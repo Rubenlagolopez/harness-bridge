@@ -2,6 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseToml } from 'smol-toml';
+import { parse as parseYaml } from 'yaml';
 import {
   getAdapter,
   implementedAdapters,
@@ -26,6 +27,15 @@ import {
 
 function diagCovers(diags: Diagnostic[], kind: ArtifactKind, item: string): boolean {
   return diags.some((d) => d.kind === kind && (d.item === item || d.message.includes(item)));
+}
+
+function hookMatchesFor(hook: Hook): (h: Hook) => boolean {
+  return (h: Hook): boolean =>
+    h.event === hook.event &&
+    h.type === hook.type &&
+    h.command === hook.command &&
+    h.url === hook.url &&
+    h.prompt === hook.prompt;
 }
 
 /** Assert no source item is silently missing: present in target IR or covered by a diagnostic. */
@@ -81,8 +91,26 @@ function assertNoSilentLoss(source: Bundle, target: Bundle, planDiags: Diagnosti
       h.command === hook.command &&
       h.url === hook.url &&
       h.prompt === hook.prompt;
-    const present = target.hooks.some(hookMatches) || diagCovers(planDiags, 'hooks', hook.event);
-    if (!present) missing.push(`hooks:${hook.event}`);
+    const present = target.hooks.some(hookMatches);
+    if (!present) {
+      // Each lost hook must be accounted for by a diagnostic naming its event
+      // (or event:matcher); when several hooks share an event we require one
+      // diagnostic per lost hook, not a single shared mention.
+      const event = hook.event;
+      const allDiagsForEvent = planDiags.filter(
+        (d) =>
+          d.kind === 'hooks' &&
+          (d.item === event ||
+            d.item?.startsWith(`${event}:`) ||
+            d.message.includes(`'${event}'`)),
+      );
+      const missingForEvent = source.hooks.filter(
+        (h) => h.event === event && !target.hooks.some(hookMatchesFor(h)),
+      ).length;
+      if (allDiagsForEvent.length < missingForEvent) {
+        missing.push(`hooks:${event}`);
+      }
+    }
   }
 
   if (source.permissions) {
@@ -117,6 +145,12 @@ async function validatePlannedFilesParse(
     } else if (f.path.endsWith('.md') || f.path.endsWith('.mdc')) {
       const parsed = parseFrontmatter(text);
       expect(parsed.error, `invalid frontmatter in ${f.path}: ${parsed.error}`).toBeUndefined();
+    } else if (
+      f.path.endsWith('.yml') ||
+      f.path.endsWith('.yaml') ||
+      path.posix.basename(f.path) === '.roomodes'
+    ) {
+      expect(() => parseYaml(text), `invalid YAML in ${f.path}`).not.toThrow();
     }
   }
 }

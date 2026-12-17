@@ -1,6 +1,8 @@
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { ArtifactKind, Bundle, Diagnostic, DiagnosticCode, DiagnosticLevel } from '../ir/types.js';
 import { ARTIFACT_KINDS } from '../ir/types.js';
+import { parseFrontmatter, serializeFrontmatter } from './frontmatter.js';
 
 /** Convenience constructor for a diagnostic. */
 export function makeDiagnostic(
@@ -117,24 +119,25 @@ export function formatLossReportMarkdown(diagnostics: Diagnostic[]): string {
   return lines.join('\n');
 }
 
-const SECRET_OBJECT_KEYS = new Set(['env', 'environment', 'headers', 'http_headers']);
-const SECRET_VALUE_KEYS = /^(token|api[_-]?key|client[_-]?secret|password|secret|authorization)$/i;
+const SECRET_OBJECT_KEYS = new Set(['env', 'environment', 'headers', 'http_headers', 'httpHeaders']);
+const SECRET_VALUE_KEYS = /(api[_-]?key|token|secret|passw(?:or)?d|authorization|credentials?)/i;
 
 /**
  * Recursively mask secret values in a copy of `value`.
  *
  * Used for `inspect` output and dry-run previews: values of objects named
  * `env`, `environment` and `headers` become `***`, as do string values under
- * obviously-secret key names.  The real Bundle/planned files keep the values
- * so they are copied to the target config as-is.
+ * obviously-secret key names (any key containing api-key/token/secret/
+ * password/authorization/credential).  The real Bundle/planned files keep the
+ * values so they are copied to the target config as-is.
  */
 export function maskSecrets<T>(value: T): T {
-  return maskSecretsInner(value, undefined) as T;
+  return maskSecretsInner(value, undefined, false) as T;
 }
 
-function maskSecretsInner(value: unknown, parentKey: string | undefined): unknown {
+function maskSecretsInner(value: unknown, parentKey: string | undefined, inSecret: boolean): unknown {
   if (Array.isArray(value)) {
-    return value.map((v) => maskSecretsInner(v, parentKey));
+    return value.map((v) => maskSecretsInner(v, parentKey, inSecret));
   }
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -144,15 +147,19 @@ function maskSecretsInner(value: unknown, parentKey: string | undefined): unknow
         for (const k of Object.keys(child as Record<string, unknown>)) masked[k] = '***';
         out[key] = masked;
       } else {
-        out[key] = maskSecretsInner(child, key);
+        out[key] = maskSecretsInner(child, key, inSecret || SECRET_VALUE_KEYS.test(key));
       }
     }
     return out;
   }
-  if (typeof value === 'string' && parentKey && SECRET_VALUE_KEYS.test(parentKey)) {
+  if (typeof value === 'string' && (inSecret || (parentKey !== undefined && SECRET_VALUE_KEYS.test(parentKey)))) {
     return '***';
   }
   return value;
+}
+
+function maskStructured(value: unknown): unknown {
+  return maskSecrets(value);
 }
 
 /** Mask secrets embedded in a planned file's content for dry-run/JSON output. */
@@ -162,7 +169,7 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
       const parsed: unknown = JSON.parse(trimmed);
-      return JSON.stringify(maskSecrets(parsed), null, 2) + '\n';
+      return JSON.stringify(maskStructured(parsed), null, 2) + '\n';
     } catch {
       // Fall through: TOML tables also start with '['.
     }
@@ -171,13 +178,42 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
     try {
       const parsed = parseToml(content) as unknown;
       if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
-        let out = stringifyToml(maskSecrets(parsed) as Record<string, unknown>);
+        const masked = maskStructured(parsed) as Record<string, unknown>;
+        let out = stringifyToml(masked);
         if (!out.endsWith('\n')) out += '\n';
         return out;
       }
     } catch {
-      // Not TOML; return unchanged.
+      // Not TOML.
     }
+  }
+  // Markdown with YAML frontmatter (e.g. Copilot agents/skills) may carry
+  // secret values in frontmatter such as agent-scoped mcp-servers env maps.
+  if (/^---[ \t]*\r?\n/.test(content)) {
+    const parsed = parseFrontmatter(content);
+    if (parsed.hasFrontmatter && !parsed.error) {
+      const maskedData = maskSecrets(parsed.data);
+      if (JSON.stringify(maskedData) !== JSON.stringify(parsed.data)) {
+        return serializeFrontmatter(maskedData, parsed.body);
+      }
+      return content;
+    }
+  }
+  // YAML config files (`.aider.conf.yml`, `.roomodes`, ...).  Only rewrite when
+  // a secret value was actually masked so plain Markdown that happens to parse
+  // as a YAML mapping is left untouched.
+  try {
+    const parsed = parseYaml(content) as unknown;
+    if (parsed !== null && typeof parsed === 'object') {
+      const masked = maskSecrets(parsed);
+      if (JSON.stringify(masked) !== JSON.stringify(parsed)) {
+        let out = stringifyYaml(masked, { lineWidth: 0 });
+        if (!out.endsWith('\n')) out += '\n';
+        return out;
+      }
+    }
+  } catch {
+    // Not YAML; return unchanged.
   }
   return content;
 }

@@ -265,4 +265,82 @@ describe('secret masking', () => {
     expect(JSON.parse(masked).mcp.servers.x.env.TOKEN).toBe('***');
     expect(maskPlannedContent('plain markdown')).toBe('plain markdown');
   });
+
+  it('masks planned TOML content (env/headers and secret config keys)', () => {
+    const content = [
+      'model = "gpt-5"',
+      '[mcp_servers.local]',
+      'command = "node"',
+      'env = { API_KEY = "toml-secret-env", CACHE_DIR = "/tmp" }',
+      '[mcp_servers.remote]',
+      'http_headers = { Authorization = "Bearer toml-secret-header" }',
+      'api-key = "toml-secret-config"',
+      '',
+    ].join('\n');
+    const masked = maskPlannedContent(content) as string;
+    expect(masked).not.toContain('toml-secret-env');
+    expect(masked).not.toContain('toml-secret-header');
+    expect(masked).not.toContain('toml-secret-config');
+    expect(masked).toContain('***');
+  });
+
+  it('masks planned YAML content (.aider.conf.yml api keys, .roomodes, nested values)', () => {
+    const aider = [
+      'model: sonnet',
+      'api-key: yaml-secret-api-key',
+      'openai-api-key: yaml-secret-openai-key',
+      'read:',
+      '  - CONVENTIONS.md',
+      '',
+    ].join('\n');
+    const maskedAider = maskPlannedContent(aider) as string;
+    expect(maskedAider).not.toContain('yaml-secret-api-key');
+    expect(maskedAider).not.toContain('yaml-secret-openai-key');
+    expect(maskedAider).toContain('***');
+    expect(maskedAider).toContain('model: sonnet');
+
+    const roomodes = [
+      'customModes:',
+      '  - slug: docs-writer',
+      '    name: Docs Writer',
+      '    description: Writes docs',
+      '    apiKey: yaml-secret-roomodes-token',
+      '    groups:',
+      '      - read',
+      '',
+    ].join('\n');
+    const maskedRoomodes = maskPlannedContent(roomodes) as string;
+    expect(maskedRoomodes).not.toContain('yaml-secret-roomodes-token');
+    // Non-secret fields survive the masking preview.
+    expect(maskedRoomodes).toContain('docs-writer');
+    expect(maskedRoomodes).toContain('read');
+  });
+
+  it('masks secrets in markdown YAML frontmatter', () => {
+    const md = [
+      '---',
+      'description: Agent with scoped MCP',
+      'mcp-servers:',
+      '  custom:',
+      '    type: local',
+      '    command: node',
+      '    env:',
+      '      API_KEY: frontmatter-secret-env',
+      'api-key: frontmatter-secret-key',
+      '---',
+      '',
+      'Do the thing.',
+      '',
+    ].join('\n');
+    const masked = maskPlannedContent(md) as string;
+    expect(masked).not.toContain('frontmatter-secret-env');
+    expect(masked).not.toContain('frontmatter-secret-key');
+    expect(masked).toContain('Do the thing.');
+    expect(masked).toContain('***');
+  });
+
+  it('leaves plain markdown/YAML-looking prose without secrets untouched', () => {
+    const md = '# Title\n\nSome text with a colon: yes.\n';
+    expect(maskPlannedContent(md)).toBe(md);
+  });
 });

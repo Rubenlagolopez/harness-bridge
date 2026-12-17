@@ -88,13 +88,13 @@ export interface CliResult {
   stderr: string;
 }
 
-export function runCli(args: string[], opts: { cwd?: string } = {}): CliResult {
+export function runCli(args: string[], opts: { cwd?: string; env?: Record<string, string> } = {}): CliResult {
   const tsxBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsx');
   const cliPath = path.join(PROJECT_ROOT, 'src', 'cli.ts');
   const res = spawnSync(tsxBin, [cliPath, ...args], {
     cwd: opts.cwd ?? PROJECT_ROOT,
     encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1' },
+    env: { ...process.env, NO_COLOR: '1', ...(opts.env ?? {}) },
   });
   return { status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }

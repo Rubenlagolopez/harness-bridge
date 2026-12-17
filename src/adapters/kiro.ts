@@ -41,6 +41,7 @@ import {
   placeholderFallback,
   registerPlaceholderCodec,
   replaceCanonicalPlaceholders,
+  scanDollarPlaceholders,
   type PlaceholderCodec,
 } from '../ir/placeholders.js';
 import {
@@ -202,11 +203,16 @@ const KIRO_TAG_EXPANSIONS: Record<string, string[]> = {
 };
 
 function kiroPlaceholderToCanonicalText(chunk: string): string {
-  let s = chunk;
-  s = s.replace(/(?<!\\)\$\{@\}/g, '{{ARGS}}');
-  s = s.replace(/(?<!\\)\$\{([1-9]|10)\}/g, (_m, n: string) => `{{ARG:${n}}}`);
-  s = s.replace(/(?<!\\)\$ARGUMENTS\b/g, '{{ARGS}}');
-  return s;
+  return scanDollarPlaceholders(chunk, (text, index) => {
+    const rest = text.slice(index);
+    let m = /^\$\{@\}/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: '{{ARGS}}' };
+    m = /^\$\{([1-9]|10)\}/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: `{{ARG:${m[1]}}}` };
+    m = /^\$ARGUMENTS(?!\w)/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: '{{ARGS}}' };
+    return undefined;
+  });
 }
 
 export const kiroPlaceholders: PlaceholderCodec = {
@@ -261,8 +267,11 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function firstNonEmptyLine(body: string): string {
@@ -1015,7 +1024,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Kiro skill directory`, skill.name),
         );
       }
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '..' && dirName !== '.') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       if (folder.length > 64) {
         const truncated = folder.slice(0, 64).replace(/-+$/g, '');
         diagnostics.push(

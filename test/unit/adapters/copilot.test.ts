@@ -340,11 +340,11 @@ describe('copilot adapter — read', () => {
 });
 
 describe('copilot adapter — plan', () => {
-  it('writes the fixture back with Copilot layout, restored extras and warning diagnostics', async () => {
+  it('writes the fixture back with Copilot layout (--legacy-prompts), restored extras and warning diagnostics', async () => {
     const b = await readFixture('copilot');
     const out = await makeTempDir();
     try {
-      const plan = copilotAdapter.plan(b, { kinds: ALL });
+      const plan = copilotAdapter.plan(b, { kinds: ALL, options: { copilot: { legacyPrompts: true } } });
       expect(plan.diagnostics.filter((d) => d.level === 'error')).toEqual([]);
       expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'release-notes')).toBe(true);
       expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'release-notes')).toBe(true);
@@ -420,6 +420,56 @@ describe('copilot adapter — plan', () => {
     }
   });
 
+  it('converts Copilot prompt-file commands to manual-only skills by default', async () => {
+    const b = await readFixture('copilot');
+    const plan = copilotAdapter.plan(b, { kinds: ALL });
+    expect(plan.diagnostics.filter((d) => d.level === 'error')).toEqual([]);
+    const paths = plan.files.map((f) => f.path);
+    expect(paths).toContain('.github/skills/review-api-security/SKILL.md');
+    expect(paths.some((p) => p.startsWith('.github/prompts/'))).toBe(false);
+
+    const review = parseFrontmatter(
+      plan.files.find((f) => f.path === '.github/skills/review-api-security/SKILL.md')!.content as string,
+    );
+    expect(review.data).toMatchObject({
+      name: 'review-api-security',
+      description: 'Review a REST API implementation for common security risks',
+      'argument-hint': '[API folder or file]',
+      'disable-model-invocation': true,
+    });
+    expect(review.body).toContain('Review the REST API implementation in the scope input identified by the focus input');
+    expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'commands' && d.item === 'review-api-security')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'review-api-security')).toBe(true);
+
+    // release-notes command collides with the existing release-notes skill and must not overwrite it.
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'release-notes' && d.message.includes('already planned'))).toBe(true);
+    const existing = parseFrontmatter(
+      plan.files.find((f) => f.path === '.github/skills/release-notes/SKILL.md')!.content as string,
+    );
+    expect(existing.data.description).toBe('Draft release notes from the merged pull requests and verify the changelog.');
+  });
+
+  it('converts Claude Code command fields with loss diagnostics when targeting Copilot skills', async () => {
+    const claude = await readFixture('claude-code');
+    const plan = copilotAdapter.plan(claude, { kinds: ['commands'] });
+    expect(plan.files.map((f) => f.path)).toEqual([
+      '.github/skills/frontend-component/SKILL.md',
+      '.github/skills/review/SKILL.md',
+    ]);
+    const skill = parseFrontmatter(
+      plan.files.find((f) => f.path === '.github/skills/review/SKILL.md')!.content as string,
+    );
+    expect(skill.data).toMatchObject({
+      name: 'review',
+      'disable-model-invocation': true,
+      'argument-hint': '[focus]',
+    });
+    expect(skill.body).toContain("Review the user's arguments with focus on argument 1.");
+    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.message.includes('disable-model-invocation'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.message.includes('tools selection'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'review')).toBe(true);
+  });
+
   it('converts Claude Code artifacts into Copilot formats with fallbacks and diagnostics', async () => {
     const claude = await readFixture('claude-code');
     const plan = copilotAdapter.plan(claude, { kinds: ALL });
@@ -442,14 +492,15 @@ describe('copilot adapter — plan', () => {
     expect(deploy.body).toContain('Deploy the user\'s arguments');
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'deploy')).toBe(true);
 
-    const prompt = parseFrontmatter(
-      plan.files.find((f) => f.path === '.github/prompts/review.prompt.md')!.content as string,
+    const skillCmd = parseFrontmatter(
+      plan.files.find((f) => f.path === '.github/skills/review/SKILL.md')!.content as string,
     );
-    expect(prompt.data['argument-hint']).toBe('[focus]');
-    expect(prompt.data.tools).toEqual(['execute(git diff *)', 'read', 'grep']);
-    expect(prompt.body).toContain("Review the user's arguments with focus on argument 1.");
-    expect(prompt.body).toContain('the output of `git diff --stat`');
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.message.includes('deprecated'))).toBe(true);
+    expect(skillCmd.data['argument-hint']).toBe('[focus]');
+    expect(skillCmd.data['disable-model-invocation']).toBe(true);
+    expect(skillCmd.data.tools).toBeUndefined();
+    expect(skillCmd.body).toContain("Review the user's arguments with focus on argument 1.");
+    expect(skillCmd.body).toContain('the output of `git diff --stat`');
+    expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'commands' && d.item === 'review')).toBe(true);
 
     const agent = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/agents/code-reviewer.agent.md')!.content as string,
@@ -594,7 +645,8 @@ describe('copilot adapter — plan', () => {
     expect(paths).toContain('.github/instructions/manual-rule.instructions.md');
     expect(paths).toContain('.github/skills/my-skill/SKILL.md');
     expect(paths).toContain('.github/skills/my-skill/scripts/run.sh');
-    expect(paths).toContain('.github/prompts/ship.prompt.md');
+    expect(paths).toContain('.github/skills/ship/SKILL.md');
+    expect(paths.some((p) => p.startsWith('.github/prompts/'))).toBe(false);
     expect(paths).toContain('.github/agents/readonly-agent.agent.md');
     expect(paths).toContain('.github/agents/tool-agent.agent.md');
     expect(paths).toContain('.mcp.json');
@@ -625,13 +677,21 @@ describe('copilot adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('metadata'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('unsafe path'))).toBe(true);
 
-    const prompt = parseFrontmatter(
-      plan.files.find((f) => f.path === '.github/prompts/ship.prompt.md')!.content as string,
+    const shipSkill = parseFrontmatter(
+      plan.files.find((f) => f.path === '.github/skills/ship/SKILL.md')!.content as string,
     );
-    expect(prompt.data.agent).toBe('deployer');
-    expect(prompt.data.model).toBe('opus');
-    expect(prompt.data.tools).toEqual(['execute(npm run *)']);
-    expect(prompt.body).toContain("Ship the user's arguments to the contents of `plan.md`");
+    expect(shipSkill.data).toMatchObject({
+      name: 'ship',
+      description: 'Ship it',
+      'argument-hint': '[env]',
+      'disable-model-invocation': true,
+    });
+    expect(shipSkill.data.agent).toBeUndefined();
+    expect(shipSkill.data.model).toBeUndefined();
+    expect(shipSkill.body).toContain("Ship the user's arguments to the contents of `plan.md`");
+    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('agent'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'ship')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('tools selection'))).toBe(true);
 
     const readonlyAgent = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/agents/readonly-agent.agent.md')!.content as string,

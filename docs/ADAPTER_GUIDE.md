@@ -6,9 +6,10 @@ reference for your harness in `docs/research-final/<slug>.md`. **Never invent
 fields**: if a field, path or convention is not in the research-final file,
 leave it in `extra`/drop it with a diagnostic instead of guessing.
 
-Phase 1 ships three reference adapters (`claude-code`, `opencode`, `agents-md`)
-and registered stubs for every other harness. A new adapter replaces its stub
-file (`src/adapters/<slug>.ts`).
+All 14 harness adapters are implemented (`claude-code`, `opencode`, `codex`,
+`gemini-cli`, `copilot`, `cursor`, `grok`, `windsurf`, `cline`, `kiro`,
+`roo-code`, `zed`, `aider`, `agents-md`). New work extends or adds an adapter
+in its own file (`src/adapters/<slug>.ts`).
 
 ---
 
@@ -92,10 +93,10 @@ export const <camelSlug>Adapter: Adapter = {
 export default <camelSlug>Adapter;
 ```
 
-Then update `src/adapters/registry.ts`: replace the stub import with your
-adapter import and `register(yourAdapter)`. (Keep every impl in its own file;
-do not put maps in central tables unless you prefer to — self-registration keeps
-parallel work conflict-free.)
+Then update `src/adapters/registry.ts`: add your adapter import and
+`register(yourAdapter)`. (Keep every impl in its own file; do not put maps in
+central tables unless you prefer to — self-registration keeps parallel work
+conflict-free.)
 
 ---
 
@@ -387,8 +388,9 @@ Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
   `harness-bridge-out/<target>/<file>.snippet.json` under the out dir **and**
   emit a `dropped`/`approximated` diagnostic plus instructions in the report;
   never touch files outside `--out`.
-- Stub adapters (`createStubAdapter` in `src/adapters/stub.ts`) emit
-  `unsupported-kind` (level `error`) and plan no files.
+- Every registered adapter now implements at least one artifact kind; there is
+  no stub adapter factory. Unsupported kinds use the fallbacks above or emit
+  `dropped` diagnostics naming each item.
 
 ### Diagnostic codes & levels
 
@@ -509,7 +511,7 @@ npm run build
 ## 7. Checklist for a new adapter
 
 1. [ ] Read `docs/ARCHITECTURE.md` and `docs/research-final/<slug>.md` fully.
-2. [ ] Replace `src/adapters/<slug>.ts` stub with a real `Adapter`; update
+2. [ ] Create `src/adapters/<slug>.ts` with a real `Adapter`; update
        `src/adapters/registry.ts` import/registration if needed.
 3. [ ] Set accurate `id`, `displayName`, `status`, `supports` (all 8 kinds).
 4. [ ] `detect(root)` checks cheap harness markers.

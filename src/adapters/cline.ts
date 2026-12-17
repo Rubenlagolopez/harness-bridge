@@ -154,8 +154,11 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function escapeSingleQuotes(cmd: string): string {
@@ -688,7 +691,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Cline skill directory`, skill.name),
         );
       }
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '..' && dirName !== '.') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       let desc = skill.description;

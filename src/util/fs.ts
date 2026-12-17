@@ -55,7 +55,10 @@ export async function isFile(p: string): Promise<boolean> {
 
 export async function readTextIfExists(p: string): Promise<string | undefined> {
   try {
-    return await fs.readFile(p, 'utf8');
+    const text = await fs.readFile(p, 'utf8');
+    // Strip a leading UTF-8 BOM so JSON/TOML/YAML/frontmatter parsers see
+    // clean text (many editors save Windows/UTF-8-BOM files).
+    return text.startsWith('\uFEFF') ? text.slice(1) : text;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') return undefined;
@@ -332,6 +335,39 @@ function parseMergeYaml(text: string): { value?: Record<string, unknown>; error?
   }
 }
 
+/** Merge YAML arrays of `{ slug: ... }` objects by slug (incoming wins, unrelated existing entries survive). */
+function mergeSluggedArray(existing: unknown[], incoming: unknown[]): unknown[] {
+  const slugOf = (item: unknown): string | undefined =>
+    isPlainObject(item) && typeof item.slug === 'string' ? item.slug : undefined;
+  const incomingBySlug = new Map<string, unknown>();
+  for (const item of incoming) {
+    const slug = slugOf(item);
+    if (slug !== undefined && !incomingBySlug.has(slug)) incomingBySlug.set(slug, item);
+  }
+  const seen = new Set<string>();
+  const out: unknown[] = [];
+  for (const item of existing) {
+    const slug = slugOf(item);
+    if (slug !== undefined) {
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      out.push(structuredClone(incomingBySlug.has(slug) ? incomingBySlug.get(slug) : item));
+    } else {
+      out.push(structuredClone(item));
+    }
+  }
+  for (const item of incoming) {
+    const slug = slugOf(item);
+    if (slug === undefined) {
+      out.push(structuredClone(item));
+    } else if (!seen.has(slug)) {
+      seen.add(slug);
+      out.push(structuredClone(item));
+    }
+  }
+  return out;
+}
+
 /**
  * Apply a plan's files under `outDir`.
  *
@@ -503,6 +539,15 @@ export async function writePlannedFiles(
         }
         merged.read = combined;
       }
+      // Roo Code's `.roomodes` `customModes` entries are keyed by `slug`:
+      // preserve pre-existing unrelated modes and update matching slugs in place.
+      if (
+        Array.isArray(existingYaml.customModes) &&
+        Array.isArray(incomingYaml.customModes) &&
+        incomingYaml.customModes.length > 0
+      ) {
+        merged.customModes = mergeSluggedArray(existingYaml.customModes, incomingYaml.customModes);
+      }
       let text = stringifyYamlText(merged, { lineWidth: 0 });
       if (!text.endsWith('\n')) text += '\n';
       preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'merged' });
@@ -515,6 +560,9 @@ export async function writePlannedFiles(
       let text: string;
       if (base.length === 0) {
         text = addition;
+      } else if (base.trimEnd().endsWith(addition.trimEnd()) && addition.trimEnd().length > 0) {
+        // Idempotent: the same block is already appended at the end.
+        text = base;
       } else {
         const separator = base.endsWith('\n\n') ? '' : base.endsWith('\n') ? '\n' : '\n\n';
         text = base + separator + addition;

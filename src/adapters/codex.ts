@@ -43,6 +43,7 @@ import {
   placeholderFallback,
   registerPlaceholderCodec,
   replaceCanonicalPlaceholders,
+  scanDollarPlaceholders,
   type PlaceholderCodec,
 } from '../ir/placeholders.js';
 import {
@@ -147,15 +148,22 @@ registerEventMap('codex', {
 export const codexPromptPlaceholders: PlaceholderCodec = {
   id: 'codex',
   toCanonical(text: string): string {
-    return mapOutsideFences(text, (chunk) => {
-      const dollar = '\u0000DOLLAR\u0000';
-      let s = chunk.replace(/\$\$/g, dollar);
-      s = s.replace(/\$ARGUMENTS\b/g, '{{ARGS}}');
-      s = s.replace(/\$([1-9])\b/g, (_m, n: string) => `{{ARG:${n}}}`);
-      s = s.replace(/\$([A-Z][A-Z0-9_]*)\b/g, (_m, n: string) => `{{INPUT:${n}}}`);
-      s = s.replace(/\u0000DOLLAR\u0000/g, '$');
-      return s;
-    });
+    return mapOutsideFences(text, (chunk) =>
+      scanDollarPlaceholders(
+        chunk,
+        (source, index) => {
+          const rest = source.slice(index);
+          let m = /^\$ARGUMENTS(?!\w)/.exec(rest);
+          if (m) return { consumed: m[0].length, replacement: '{{ARGS}}' };
+          m = /^\$([1-9])(?!\w)/.exec(rest);
+          if (m) return { consumed: m[0].length, replacement: `{{ARG:${m[1]}}}` };
+          m = /^\$([A-Z][A-Z0-9_]*)(?!\w)/.exec(rest);
+          if (m) return { consumed: m[0].length, replacement: `{{INPUT:${m[1]}}}` };
+          return undefined;
+        },
+        true,
+      ),
+    );
   },
   fromCanonical(text: string): { text: string; diagnostics: { code: 'lossy' | 'dropped'; message: string }[] } {
     const diagnostics: { code: 'lossy' | 'dropped'; message: string }[] = [];
@@ -183,13 +191,15 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function safeRelPathNoExt(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '.' || s === '');
+  return safeRelFile(rel);
 }
 
 function firstNonEmptyLine(body: string): string {
@@ -1102,7 +1112,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       const dirName = asString(sExtra.dirName);
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '.' && dirName !== '..') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
 
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(sExtra.frontmatterName) ?? folder;

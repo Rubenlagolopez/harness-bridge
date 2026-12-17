@@ -168,34 +168,123 @@ export function mapOutsideFences(
 }
 
 // ---------------------------------------------------------------------------
+// Shared dollar-placeholder scanning helpers
+// ---------------------------------------------------------------------------
+
+function isWordChar(ch: string | undefined): boolean {
+  return ch !== undefined && /[A-Za-z0-9_]/.test(ch);
+}
+
+function countPrecedingBackslashes(text: string, index: number): number {
+  let n = 0;
+  for (let i = index - 1; i >= 0 && text[i] === '\\'; i -= 1) n += 1;
+  return n;
+}
+
+export interface DollarTokenMatch {
+  consumed: number;
+  replacement: string;
+}
+
+/**
+ * Scan `$`-prefixed placeholders outside fenced blocks, respecting:
+ *  - backslash escapes (`\$ARGUMENTS` stays literal; `\\$1` is unescaped),
+ *  - word boundaries (`foo$ARGUMENTS` / `x$1` stay literal),
+ *  - adjacent tokens (`$1$2` both convert because the second `$` immediately
+ *    follows the previous token).
+ */
+export function scanDollarPlaceholders(
+  text: string,
+  resolve: (text: string, index: number) => DollarTokenMatch | undefined,
+  handleDoubleDollar = false,
+): string {
+  let out = '';
+  let i = 0;
+  let prevTokenEnd = -1;
+  while (i < text.length) {
+    const ch = text[i]!;
+    if (handleDoubleDollar && ch === '$' && text[i + 1] === '$') {
+      out += '$';
+      i += 2;
+      prevTokenEnd = i;
+      continue;
+    }
+    if (ch === '$') {
+      const escaped = countPrecedingBackslashes(text, i) % 2 === 1;
+      const prev = i > 0 ? text[i - 1] : undefined;
+      const adjacent = i === prevTokenEnd;
+      if (!escaped && (!isWordChar(prev) || adjacent)) {
+        const match = resolve(text, i);
+        if (match) {
+          out += match.replacement;
+          i += match.consumed;
+          prevTokenEnd = i;
+          continue;
+        }
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/** Apply `transformText` to text segments outside inline `` !`cmd` `` shell tokens. */
+export function mapOutsideInlineShell(
+  chunk: string,
+  shellToken: (command: string) => string,
+  transformText: (text: string) => string,
+): string {
+  const re = /(^|\s)!`([^`\n]+)`/g;
+  let out = '';
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(chunk)) !== null) {
+    const pre = m[1] ?? '';
+    out += transformText(chunk.slice(last, m.index)) + pre + shellToken(m[2] ?? '');
+    last = m.index + m[0].length;
+  }
+  out += transformText(chunk.slice(last));
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // Claude Code codec
 // ---------------------------------------------------------------------------
 
 function claudeTransformText(chunk: string): string {
-  let s = chunk;
-  // Inline shell injection: !`cmd` at line start or after whitespace.
-  s = s.replace(/(^|\s)!`([^`\n]+)`/g, (_m, pre: string, cmd: string) => `${pre}{{SHELL:${cmd}}}`);
-  // $ARGUMENTS[N] (0-based in Claude Code) -> 1-based canonical.
-  s = s.replace(/(?<!\\)\$ARGUMENTS\[(\d+)\]/g, (_m, n: string) => `{{ARG:${Number(n) + 1}}}`);
-  // $ARGUMENTS
-  s = s.replace(/(?<!\\)\$ARGUMENTS\b/g, '{{ARGS}}');
-  // $N shorthand for $ARGUMENTS[N] (0-based: $0 = first).
-  s = s.replace(/(?<!\\)\$(\d+)\b/g, (_m, n: string) => `{{ARG:${Number(n) + 1}}}`);
+  const withDollars = scanDollarPlaceholders(chunk, (text, index) => {
+    const rest = text.slice(index);
+    let m = /^\$ARGUMENTS\[(\d+)\](?!\w)/.exec(rest);
+    if (m) {
+      return { consumed: m[0].length, replacement: `{{ARG:${Number(m[1]) + 1}}}` };
+    }
+    m = /^\$ARGUMENTS(?!\w)/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: '{{ARGS}}' };
+    m = /^\$(\d+)(?!\w)/.exec(rest);
+    if (m) {
+      return { consumed: m[0].length, replacement: `{{ARG:${Number(m[1]) + 1}}}` };
+    }
+    return undefined;
+  });
   // @path file references (at line start or after whitespace). Avoid emails and @mentions.
-  s = s.replace(/(^|\s)@([A-Za-z0-9._~/-]+)/g, (m, pre: string, path: string) => {
+  return withDollars.replace(/(^|\s)@([A-Za-z0-9._~/-]+)/g, (m, pre: string, path: string) => {
     const trailing = /[.,;:!?]+$/.exec(path);
     const punct = trailing ? trailing[0] : '';
     const clean = path.slice(0, path.length - punct.length);
     if (!/[./~]/.test(clean)) return m;
     return `${pre}{{FILE:${clean}}}${punct}`;
   });
-  return s;
 }
 
 export const claudeCodePlaceholders: PlaceholderCodec = {
   id: 'claude-code',
   toCanonical(text: string): string {
-    return mapOutsideFences(text, claudeTransformText, (cmd) => `{{SHELL:${cmd}}}`);
+    return mapOutsideFences(
+      text,
+      (chunk) => mapOutsideInlineShell(chunk, (cmd) => `{{SHELL:${cmd}}}`, claudeTransformText),
+      (cmd) => `{{SHELL:${cmd}}}`,
+    );
   },
   fromCanonical(text: string): { text: string; diagnostics: PlaceholderDiagnostic[] } {
     const diagnostics: PlaceholderDiagnostic[] = [];
@@ -230,20 +319,24 @@ export const claudeCodePlaceholders: PlaceholderCodec = {
 // ---------------------------------------------------------------------------
 
 function openCodeTransformText(chunk: string): string {
-  let s = chunk;
-  // !`cmd` shell block (line start or after whitespace).
-  s = s.replace(/(^|\s)!`([^`\n]+)`/g, (_m, pre: string, cmd: string) => `${pre}{{SHELL:${cmd}}}`);
-  s = s.replace(/(?<!\\)\$ARGUMENTS\b/g, '{{ARGS}}');
-  // OpenCode positional args are 1-based: $1 = first.
-  s = s.replace(/(?<!\\)\$(\d+)\b/g, (_m, n: string) => `{{ARG:${Number(n)}}}`);
   // @path is NOT expanded in OpenCode stored templates; leave it literal.
-  return s;
+  return scanDollarPlaceholders(chunk, (text, index) => {
+    const rest = text.slice(index);
+    let m = /^\$ARGUMENTS(?!\w)/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: '{{ARGS}}' };
+    // OpenCode positional args are 1-based: $1 = first.
+    m = /^\$(\d+)(?!\w)/.exec(rest);
+    if (m) return { consumed: m[0].length, replacement: `{{ARG:${Number(m[1])}}}` };
+    return undefined;
+  });
 }
 
 export const openCodePlaceholders: PlaceholderCodec = {
   id: 'opencode',
   toCanonical(text: string): string {
-    return mapOutsideFences(text, openCodeTransformText);
+    return mapOutsideFences(text, (chunk) =>
+      mapOutsideInlineShell(chunk, (cmd) => `{{SHELL:${cmd}}}`, openCodeTransformText),
+    );
   },
   fromCanonical(text: string): { text: string; diagnostics: PlaceholderDiagnostic[] } {
     const diagnostics: PlaceholderDiagnostic[] = [];

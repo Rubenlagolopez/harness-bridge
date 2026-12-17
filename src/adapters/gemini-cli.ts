@@ -157,6 +157,7 @@ registerEventMap('gemini-cli', {
 function geminiToCanonicalText(text: string): string {
   let out = '';
   let i = 0;
+  let prevTokenEnd = -1;
   while (i < text.length) {
     const ch = text[i]!;
     if ((ch === '!' || ch === '@') && text[i + 1] === '{') {
@@ -187,13 +188,23 @@ function geminiToCanonicalText(text: string): string {
           out += `{{FILE:${inner}}}`;
         }
         i = closed + 1;
+        prevTokenEnd = i;
         continue;
       }
     }
     if (text.startsWith('{{args}}', i)) {
-      out += '{{ARGS}}';
-      i += '{{args}}'.length;
-      continue;
+      // Respect backslash escaping: `\{{args}}` stays literal.
+      let backslashes = 0;
+      for (let k = i - 1; k >= 0 && text[k] === '\\'; k -= 1) backslashes += 1;
+      const prev = i > 0 ? text[i - 1] : undefined;
+      const adjacent = i === prevTokenEnd;
+      const prevIsWord = prev !== undefined && /[A-Za-z0-9_]/.test(prev);
+      if (backslashes % 2 === 0 && (!prevIsWord || adjacent)) {
+        out += '{{ARGS}}';
+        i += '{{args}}'.length;
+        prevTokenEnd = i;
+        continue;
+      }
     }
     out += ch;
     i += 1;
@@ -204,6 +215,9 @@ function geminiToCanonicalText(text: string): string {
 export const geminiCliPlaceholders: PlaceholderCodec = {
   id: 'gemini-cli',
   toCanonical(text: string): string {
+    // Gemini CLI substitutes templates (including !{...}/@{...}/{{args}}) even
+    // inside Markdown code fences, so unlike the other codecs we transform the
+    // entire prompt text (the fixture /git:commit relies on this).
     return geminiToCanonicalText(text);
   },
   fromCanonical(text: string): { text: string; diagnostics: { code: 'lossy' | 'dropped'; message: string }[] } {
@@ -246,13 +260,15 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function safeRelPathNoExt(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '.' || s === '');
+  return safeRelFile(rel);
 }
 
 function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
@@ -1199,7 +1215,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       const dirName = asString(sExtra.dirName);
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '.' && dirName !== '..') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       if (skill.description.length > 0) {

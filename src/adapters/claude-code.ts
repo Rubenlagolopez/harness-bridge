@@ -204,8 +204,11 @@ function firstNonEmptyLine(body: string): string {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
@@ -803,7 +806,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for directory path`, skill.name));
       }
-      if (typeof sExtra.dirName === 'string' && sExtra.dirName.length > 0 && !sExtra.dirName.includes('/')) {
+      if (
+        typeof sExtra.dirName === 'string' &&
+        !/[\\/\0\u0000-\u001f\u007f]/.test(sExtra.dirName) &&
+        sExtra.dirName !== '.' &&
+        sExtra.dirName !== '..' &&
+        Buffer.byteLength(sExtra.dirName, 'utf8') <= 200
+      ) {
         folder = sExtra.dirName;
       }
       const extraFm = copyPlainObject(sExtra.frontmatter);

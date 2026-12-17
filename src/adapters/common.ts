@@ -3,6 +3,7 @@
  * foreign-extra loss reporting, and the rules -> instructions fallback.
  */
 
+import { createHash } from 'node:crypto';
 import {
   ARTIFACT_KINDS,
   type Adapter,
@@ -73,7 +74,14 @@ export function stripUndefinedDeep(value: unknown): unknown {
   return value;
 }
 
-/** kebab-case identifier; always returns a non-empty [a-z0-9-]+ string. */
+/** Maximum length of a generated kebab identifier (path component safe). */
+export const MAX_KEBAB_LENGTH = 64;
+
+/**
+ * kebab-case identifier; always returns a non-empty [a-z0-9-]+ string no
+ * longer than MAX_KEBAB_LENGTH (long names are truncated with a stable hash
+ * suffix so they cannot exceed filesystem filename limits or collide silently).
+ */
 export function toKebab(input: string, fallback = 'item'): string {
   const s = input
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -81,7 +89,31 @@ export function toKebab(input: string, fallback = 'item'): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return s.length > 0 ? s : fallback;
+  const base = s.length > 0 ? s : fallback;
+  if (base.length <= MAX_KEBAB_LENGTH) return base;
+  const hash = createHash('sha1').update(input).digest('hex').slice(0, 8);
+  const head = base.slice(0, MAX_KEBAB_LENGTH - 9).replace(/-+$/g, '');
+  return `${head || fallback.slice(0, MAX_KEBAB_LENGTH - 9)}-${hash}`;
+}
+
+/** True if `seg` is a single safe path component (no separators, traversal, control chars, or overlong UTF-8). */
+export function isSafePathSegment(seg: string): boolean {
+  if (seg.length === 0 || seg === '.' || seg === '..') return false;
+  if (seg.includes('/') || seg.includes('\\') || seg.includes('\0')) return false;
+  if (/[\u0000-\u001f\u007f]/.test(seg)) return false;
+  if (/^[A-Za-z]:/.test(seg)) return false;
+  if (Buffer.byteLength(seg, 'utf8') > 200) return false;
+  return true;
+}
+
+/** True if `rel` is a safe relative POSIX path confined under an output directory. */
+export function isSafeRelPath(rel: string): boolean {
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel)) return false;
+  if (/[\u0000-\u001f\u007f]/.test(rel)) return false;
+  const segs = rel.split('/');
+  if (segs.length === 0) return false;
+  return segs.every((seg) => isSafePathSegment(seg));
 }
 
 /** kebab-case name derived from a relative path; optionally strips a file extension. */

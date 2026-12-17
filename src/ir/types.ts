@@ -220,6 +220,14 @@ export interface PlannedFile {
   mode?: number;
 }
 
+/** Adapter-scoped plan options, keyed by harness id (e.g. `{ copilot: { legacyPrompts: true } }`). */
+export type AdapterOptions = Record<string, Record<string, unknown>>;
+
+export interface PlanOptions {
+  kinds: ArtifactKind[];
+  options?: AdapterOptions;
+}
+
 export interface Adapter {
   id: HarnessId;
   displayName: string;
@@ -227,5 +235,5 @@ export interface Adapter {
   supports: Record<ArtifactKind, SupportLevel>;
   detect(root: string): Promise<boolean>;
   read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle>;
-  plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
+  plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] };
 }

@@ -12,6 +12,7 @@ import { getAdapter, detectHarnesses, listAdapters, isHarnessId } from './adapte
 import { writePlannedFiles, type WriteResult } from './util/fs.js';
 import type {
   Adapter,
+  AdapterOptions,
   ArtifactKind,
   Bundle,
   Diagnostic,
@@ -69,6 +70,7 @@ export interface WriteHarnessOptions {
   kinds?: ArtifactKind[];
   force?: boolean;
   dryRun?: boolean;
+  options?: AdapterOptions;
 }
 
 export interface WriteHarnessResult {
@@ -84,7 +86,7 @@ export async function writeHarness(
 ): Promise<WriteHarnessResult> {
   const adapter = getAdapter(id);
   const kinds = normalizeKinds(opts.kinds);
-  const plan = adapter.plan(bundle, { kinds });
+  const plan = adapter.plan(bundle, { kinds, options: opts.options });
   const outDir = opts.out ?? '.';
   if (opts.dryRun) {
     return { files: plan.files, diagnostics: plan.diagnostics };
@@ -102,6 +104,7 @@ export interface ConvertOptions {
   scope?: Scope;
   force?: boolean;
   dryRun?: boolean;
+  options?: AdapterOptions;
 }
 
 export interface ConvertTargetResult {
@@ -146,7 +149,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const targets: ConvertTargetResult[] = [];
   for (const targetId of toList) {
     const target = getAdapter(targetId);
-    const plan = target.plan(bundle, { kinds });
+    const plan = target.plan(bundle, { kinds, options: opts.options });
     let write: WriteResult | undefined;
     if (!opts.dryRun) {
       write = await writePlannedFiles(outDir, plan.files, { force: opts.force === true });

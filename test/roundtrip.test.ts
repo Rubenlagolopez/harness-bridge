@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { implementedAdapters } from '../src/index.js';
+import { HARNESS_IDS, implementedAdapters } from '../src/index.js';
 import {
   ALL,
   fixtureDir,
@@ -23,7 +23,11 @@ describe('round-trip: A -> IR -> A for every implemented adapter', () => {
       expect(await fixtureExists(adapter.id), `missing fixture directory test/fixtures/${adapter.id}`).toBe(true);
 
       const first = await adapter.read(fixtureDir(adapter.id), { scope: 'project', kinds: ALL });
-      const plan = adapter.plan(first, { kinds: ALL });
+      // Copilot reads legacy prompt files as commands; emit prompts again so the
+      // fixture round-trips (the default now converts commands to skills, which
+      // is covered by the copilot adapter unit tests).
+      const options = adapter.id === 'copilot' ? { copilot: { legacyPrompts: true } } : undefined;
+      const plan = adapter.plan(first, { kinds: ALL, options });
       const out = await makeTempDir(`hb-rt-${adapter.id}-`);
       try {
         await writePlan(out, plan.files);
@@ -41,7 +45,7 @@ describe('round-trip: A -> IR -> A for every implemented adapter', () => {
     });
   }
 
-  it('covers the three reference adapters', () => {
-    expect(implementedAdapters().map((a) => a.id).sort()).toEqual(['agents-md', 'claude-code', 'opencode']);
+  it('covers all 14 registered adapters', () => {
+    expect(implementedAdapters().map((a) => a.id)).toEqual([...HARNESS_IDS]);
   });
 });

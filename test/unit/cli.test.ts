@@ -203,25 +203,56 @@ describe('CLI', () => {
     expect(r.stdout).toContain('plan AGENTS.md');
   });
 
-  it('convert to a stub emits unsupported-kind diagnostics and exits 1', async () => {
-    const out = await makeTempDir('hb-cli-stub-');
+  it('convert with an unsupported kind (hooks -> aider) emits dropped diagnostics and exits 0', async () => {
+    const out = await makeTempDir('hb-cli-no-kind-');
     try {
       const r = runCli([
         'convert',
         '--from',
         'claude-code',
         '--to',
-        'codex',
+        'aider',
         '--src',
         fixtureDir('claude-code'),
         '--out',
         out,
+        '--kinds',
+        'hooks',
       ]);
-      expect(r.status).toBe(1);
-      expect(r.stdout).toContain('unsupported-kind');
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain('warn/dropped');
+      expect(r.stdout).toContain('hooks:');
+      expect(r.stdout).not.toContain('unsupported-kind');
+      expect(r.stdout).toContain('(no files planned)');
       expect(await fs.readdir(out)).toEqual([]);
     } finally {
       await removeDir(out);
+    }
+  });
+
+  it('convert to copilot emits skills by default and legacy prompt files with --legacy-prompts', async () => {
+    const outDefault = await makeTempDir('hb-cli-copilot-default-');
+    const outLegacy = await makeTempDir('hb-cli-copilot-legacy-');
+    try {
+      const base = ['convert', '--from', 'claude-code', '--to', 'copilot', '--src', fixtureDir('claude-code'), '--kinds', 'commands'];
+      const rDefault = runCli([...base, '--out', outDefault]);
+      expect(rDefault.status).toBe(0);
+      expect(await listFilesRel(outDefault)).toEqual([
+        '.github/skills/frontend-component/SKILL.md',
+        '.github/skills/review/SKILL.md',
+      ]);
+      const skill = await fs.readFile(path.join(outDefault, '.github', 'skills', 'review', 'SKILL.md'), 'utf8');
+      expect(skill).toContain('disable-model-invocation: true');
+
+      const rLegacy = runCli([...base, '--out', outLegacy, '--legacy-prompts']);
+      expect(rLegacy.status).toBe(0);
+      expect(await listFilesRel(outLegacy)).toEqual([
+        '.github/prompts/frontend-component.prompt.md',
+        '.github/prompts/review.prompt.md',
+      ]);
+    } finally {
+      await removeDir(outDefault);
+      await removeDir(outLegacy);
     }
   });
 
@@ -261,5 +292,145 @@ describe('CLI', () => {
     expect(runCli(['inspect', '--from', 'nope']).status).toBe(2);
     expect(runCli(['inspect', '--from', 'claude-code', '--scope', 'weird']).status).toBe(2);
     expect(runCli(['unknown-command']).status).toBe(2);
+  });
+
+  it('--from auto errors clearly (exit 1) when no or multiple harnesses are present', async () => {
+    const empty = await makeTempDir('hb-cli-auto-empty-');
+    const mixed = await makeTempDir('hb-cli-auto-mixed-');
+    try {
+      const rEmpty = runCli(['convert', '--from', 'auto', '--to', 'opencode', '--src', empty, '--out', empty, '--dry-run']);
+      expect(rEmpty.status).toBe(1);
+      expect(rEmpty.stderr).toContain('No harness configuration detected');
+
+      await fs.writeFile(path.join(mixed, 'CLAUDE.md'), 'Claude instructions\n');
+      await fs.writeFile(path.join(mixed, 'AGENTS.md'), 'Agents instructions\n');
+      const rMixed = runCli(['convert', '--from', 'auto', '--to', 'opencode', '--src', mixed, '--out', mixed, '--dry-run']);
+      expect(rMixed.status).toBe(1);
+      expect(rMixed.stderr).toContain('Multiple harnesses detected');
+      expect(rMixed.stderr).toContain('claude-code');
+      expect(rMixed.stderr).toContain('agents-md');
+      expect(rMixed.stdout).not.toContain('Converting');
+    } finally {
+      await removeDir(empty);
+      await removeDir(mixed);
+    }
+  });
+
+  it('--scope user uses a fake HOME when --src is omitted (inspect and convert)', async () => {
+    const home = await makeTempDir('hb-cli-fakehome-');
+    try {
+      await fs.mkdir(path.join(home, '.claude'), { recursive: true });
+      await fs.writeFile(path.join(home, '.claude', 'CLAUDE.md'), 'Fake HOME instructions\n');
+      const env = { HOME: home };
+      const inspect = runCli(['inspect', '--from', 'claude-code', '--scope', 'user', '--json'], { env });
+      expect(inspect.status, inspect.stderr).toBe(0);
+      const bundle = JSON.parse(inspect.stdout);
+      expect(bundle.instructions[0].body).toContain('Fake HOME instructions');
+
+      const out = path.join(home, 'converted');
+      const r = runCli(
+        ['convert', '--from', 'claude-code', '--to', 'opencode', '--scope', 'user', '--out', out, '--dry-run'],
+        { env },
+      );
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toContain('.config/opencode/AGENTS.md');
+      expect(r.stdout).toContain('Fake HOME instructions');
+    } finally {
+      await removeDir(home);
+    }
+  });
+
+  it('--kinds filters multiple kinds and only writes those artifacts', async () => {
+    const out = await makeTempDir('hb-cli-kinds-multi-');
+    try {
+      const r = runCli([
+        'convert',
+        '--from',
+        'claude-code',
+        '--to',
+        'copilot',
+        '--src',
+        fixtureDir('claude-code'),
+        '--out',
+        out,
+        '--kinds',
+        'skills,mcp',
+      ]);
+      expect(r.status, r.stderr).toBe(0);
+      const files = await listFilesRel(out);
+      expect(files).toContain('.mcp.json');
+      expect(files.some((f) => f.startsWith('.github/skills/'))).toBe(true);
+      expect(files.some((f) => f.startsWith('.opencode/'))).toBe(false);
+      expect(files.some((f) => f.includes('copilot-instructions'))).toBe(false);
+      expect(files.some((f) => f.startsWith('.github/instructions/'))).toBe(false);
+      expect(files.some((f) => f.startsWith('.github/commands/'))).toBe(false);
+      expect(files.some((f) => f.startsWith('.github/agents/'))).toBe(false);
+      expect(files.some((f) => f.startsWith('.github/hooks/'))).toBe(false);
+    } finally {
+      await removeDir(out);
+    }
+  });
+
+  it('--report writes the markdown loss report with file plan, diagnostics and no secrets', async () => {
+    const tmp = await makeTempDir('hb-cli-report-');
+    try {
+      const report = path.join(tmp, 'aider-report.md');
+      const out = path.join(tmp, 'never-written');
+      const r = runCli([
+        'convert',
+        '--from',
+        'claude-code',
+        '--to',
+        'aider',
+        '--src',
+        fixtureDir('claude-code'),
+        '--out',
+        out,
+        '--dry-run',
+        '--report',
+        report,
+      ]);
+      expect(r.status, r.stderr).toBe(0);
+      const text = await fs.readFile(report, 'utf8');
+      expect(text).toContain('# harness-bridge conversion report');
+      expect(text).toContain('- From: `claude-code`');
+      expect(text).toContain('- To: `aider`');
+      expect(text).toContain('- Mode: dry-run (nothing written)');
+      expect(text).toContain('### File plan');
+      expect(text).toContain('`CONVENTIONS.md`');
+      expect(text).toContain('`.aider.conf.yml` (merge: yaml)');
+      expect(text).toContain('## Loss report by kind');
+      expect(text).toContain('`warn/dropped`');
+      expect(text).toContain('api-server');
+      expect(text).not.toContain('super-secret-header-token');
+      expect(text).not.toContain('super-secret-env-value');
+      await expect(fs.access(out)).rejects.toThrow();
+    } finally {
+      await removeDir(tmp);
+    }
+  });
+
+  it('exits 1 on runtime IO errors (--out points at a file)', async () => {
+    const tmp = await makeTempDir('hb-cli-ioerr-');
+    try {
+      const outFile = path.join(tmp, 'not-a-dir');
+      await fs.writeFile(outFile, 'blocking file\n');
+      const r = runCli([
+        'convert',
+        '--from',
+        'claude-code',
+        '--to',
+        'opencode',
+        '--src',
+        fixtureDir('claude-code'),
+        '--out',
+        outFile,
+      ]);
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain('ERROR');
+      expect(await fs.readFile(outFile, 'utf8')).toBe('blocking file\n');
+    } finally {
+      await removeDir(tmp);
+    }
   });
 });

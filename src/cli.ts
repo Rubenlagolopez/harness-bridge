@@ -25,6 +25,7 @@ import {
   maskPlannedContent,
   readHarnessDetailed,
   resolveSourceHarness,
+  type AdapterOptions,
   type ArtifactKind,
   type Bundle,
   type ConvertResult,
@@ -170,6 +171,7 @@ interface ConvertMeta {
   kinds: ArtifactKind[];
   dryRun: boolean;
   force: boolean;
+  options?: AdapterOptions;
 }
 
 function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
@@ -284,9 +286,10 @@ async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
   const out = rawOpts.out !== undefined ? String(rawOpts.out) : '.';
   const dryRun = rawOpts.dryRun === true;
   const force = rawOpts.force === true;
+  const options: AdapterOptions | undefined = rawOpts.legacyPrompts === true ? { copilot: { legacyPrompts: true } } : undefined;
 
-  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun });
-  const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force };
+  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun, options });
+  const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force, options };
 
   let hasErrors = false;
   for (const target of result.targets) {
@@ -417,6 +420,7 @@ function buildProgram(): Command {
     .option('--scope <scope>', 'project|user', 'project')
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
     .option('--force', 'overwrite existing non-merge files')
+    .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
     .option('--report <file>', 'write a markdown loss report')
     .option('--json', 'print machine-readable JSON (MCP secrets masked)')
     .exitOverride()

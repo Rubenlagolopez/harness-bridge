@@ -136,8 +136,11 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '' || s === '.' || s === '..');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
@@ -989,7 +992,7 @@ function planSkills(
       );
     }
     const dirName = asString(sExtra.dirName);
-    if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '.' && dirName !== '..') folder = dirName;
+    if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
     if (folder.length > 64) {
       const trimmed = folder.slice(0, 64).replace(/-+$/g, '');
       diagnostics.push(
@@ -1284,7 +1287,7 @@ function planAgents(
     payload.customModes = modesProject;
     let content = stringifyYaml(payload, { lineWidth: 0 });
     if (!content.endsWith('\n')) content += '\n';
-    filesMapPut(files, { path: '.roomodes', content });
+    filesMapPut(files, { path: '.roomodes', content, merge: 'yaml' });
   }
   if (modesUser.length > 0) {
     const content = stringifyYaml({ customModes: modesUser }, { lineWidth: 0 });

@@ -90,6 +90,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -182,7 +183,10 @@ export const copilotPromptPlaceholders: PlaceholderCodec = {
   id: 'copilot',
   toCanonical(text: string): string {
     return mapOutsideFences(text, (chunk) =>
-      chunk.replace(/\$\{input:([^:}]+)(?::[^}]*)?\}/g, (_m, name: string) => `{{INPUT:${name.trim()}}}`,),
+      chunk.replace(
+        /(?<!\\)\$\{input:([^:}]+)(?::[^}]*)?\}/g,
+        (_m, name: string) => `{{INPUT:${name.trim()}}}`,
+      ),
     );
   },
   fromCanonical(text: string): { text: string; diagnostics: { code: 'lossy' | 'dropped'; message: string }[] } {
@@ -232,8 +236,11 @@ function copyPlainObject(value: unknown): Record<string, unknown> {
 }
 
 function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
-  return !rel.split('/').some((s) => s === '..' || s === '');
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
 }
 
 function firstNonEmptyLine(body: string): string {
@@ -977,10 +984,12 @@ interface PendingInstructionFile {
   ruleSections: string[];
 }
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
+  const adapterOptions = isPlainObject(opts.options?.[ADAPTER_ID]) ? opts.options![ADAPTER_ID]! : {};
+  const legacyPrompts = adapterOptions.legacyPrompts === true;
   const ctx: ToolContext = { mcpServers: bundle.mcpServers.map((s) => s.name) };
   const copilotExtra = isPlainObject(bundle.extra?.[ADAPTER_ID])
     ? (bundle.extra[ADAPTER_ID] as Record<string, unknown>)
@@ -1145,7 +1154,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       const dirName = asString(sExtra.dirName);
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '..' && dirName !== '.') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = folder;
       if (skill.description.length > 0) fm.description = skill.description;
@@ -1197,57 +1206,143 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     }
   }
 
-  // ---- commands (legacy VS Code Local prompt files) -----------------------
+  // ---- commands: default -> manual-only skills; --legacy-prompts -> prompt files
   if (wantKind(kinds, 'commands')) {
     for (const cmd of bundle.commands) {
       reportForeignExtras(ADAPTER_ID, 'commands', cmd.name, cmd.extra, diagnostics);
       const cExtra = isPlainObject(cmd.extra?.[ADAPTER_ID]) ? cmd.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(cExtra.frontmatter);
-      const fm: Record<string, unknown> = { ...extraFm };
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for prompt file path`, cmd.name),
-        );
-      }
-      fm.name = safeName;
-      if (cmd.description !== undefined) fm.description = cmd.description;
-      else delete fm.description;
-      if (cmd.argumentHint !== undefined) fm['argument-hint'] = cmd.argumentHint;
-      else delete fm['argument-hint'];
-      if (cmd.agent !== undefined) fm.agent = cmd.agent;
-      else delete fm.agent;
-      if (cmd.model !== undefined) {
-        fm.model = cmd.model;
-        diagnostics.push(
           diag(
             'warn',
-            'model',
+            'lossy',
             'commands',
-            `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Copilot prompt files`,
+            `Command name '${cmd.name}' normalized to '${safeName}' for ${legacyPrompts ? 'prompt file' : 'skill directory'} path`,
             cmd.name,
           ),
         );
-      } else {
-        delete fm.model;
       }
-      if (cmd.allowedTools !== undefined) {
-        fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx);
-      } else {
-        delete fm.tools;
+
+      if (legacyPrompts) {
+        // Legacy VS Code Local prompt files (`.prompt.md`); deprecated and not
+        // read by the Copilot harness, Copilot CLI or GitHub.com.
+        const fm: Record<string, unknown> = { ...extraFm };
+        fm.name = safeName;
+        if (cmd.description !== undefined) fm.description = cmd.description;
+        else delete fm.description;
+        if (cmd.argumentHint !== undefined) fm['argument-hint'] = cmd.argumentHint;
+        else delete fm['argument-hint'];
+        if (cmd.agent !== undefined) fm.agent = cmd.agent;
+        else delete fm.agent;
+        if (cmd.model !== undefined) {
+          fm.model = cmd.model;
+          diagnostics.push(
+            diag(
+              'warn',
+              'model',
+              'commands',
+              `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Copilot prompt files`,
+              cmd.name,
+            ),
+          );
+        } else {
+          delete fm.model;
+        }
+        if (cmd.allowedTools !== undefined) {
+          fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx);
+        } else {
+          delete fm.tools;
+        }
+        const ph = copilotPromptPlaceholders.fromCanonical(cmd.body);
+        for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+        const base = cmd.scope === 'user' ? '.copilot/prompts' : '.github/prompts';
+        const rel = `${base}/${safeName}.prompt.md`;
+        const content = serializeFrontmatter(fm, ph.text.trim());
+        filesMapPut(files, { path: rel, content });
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'commands',
+            `Command '${cmd.name}' written as legacy VS Code Local prompt file ${rel}; prompt files are deprecated (Local harness removed by Feb 2027) and are not read by Copilot harness, CLI or GitHub.com — consider converting to a skill`,
+            cmd.name,
+          ),
+        );
+        continue;
       }
-      const ph = copilotPromptPlaceholders.fromCanonical(cmd.body);
+
+      // Default: Copilot agent skill with disable-model-invocation: true
+      // (manual `/name` invocation only), following the official migration
+      // guidance for deprecated prompt files.
+      const description =
+        cmd.description !== undefined && cmd.description.trim().length > 0
+          ? cmd.description
+          : firstNonEmptyLine(cmd.body) || `Converted command '${cmd.name}'`;
+      for (const k of Object.keys(extraFm)) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'dropped',
+            'commands',
+            `Prompt-file frontmatter field '${k}' on command '${cmd.name}' is not representable in a Copilot skill; dropped`,
+            cmd.name,
+          ),
+        );
+      }
+      const fm: Record<string, unknown> = {
+        name: safeName,
+        description,
+        'disable-model-invocation': true,
+      };
+      if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
+        fm['argument-hint'] = cmd.argumentHint;
+      }
+      if (cmd.agent !== undefined) {
+        diagnostics.push(
+          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in a Copilot skill; dropped`, cmd.name),
+        );
+      }
+      if (cmd.model !== undefined) {
+        diagnostics.push(
+          diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' has no Copilot skill equivalent; dropped`, cmd.name),
+        );
+      }
+      if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'dropped',
+            'commands',
+            `Command tools selection (${cmd.allowedTools.join(', ')}) is dropped when converting a prompt file to a Copilot skill`,
+            cmd.name,
+          ),
+        );
+      }
+      const ph = copilotSkillPlaceholders.fromCanonical(cmd.body);
       for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
-      const base = cmd.scope === 'user' ? '.copilot/prompts' : '.github/prompts';
-      const rel = `${base}/${safeName}.prompt.md`;
-      const content = serializeFrontmatter(fm, ph.text.trim());
-      filesMapPut(files, { path: rel, content });
+      const base = cmd.scope === 'user' ? '.copilot/skills' : '.github/skills';
+      const rel = `${base}/${safeName}/SKILL.md`;
+      if (files.has(rel)) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'commands',
+            `Command '${cmd.name}' converts to skill ${rel}, which was already planned by another artifact and was not overwritten (use --legacy-prompts to emit a prompt file instead)`,
+            cmd.name,
+          ),
+        );
+        continue;
+      }
+      filesMapPut(files, { path: rel, content: serializeFrontmatter(fm, ph.text.trim()) });
       diagnostics.push(
         diag(
           'warn',
-          'lossy',
+          'approximated',
           'commands',
-          `Command '${cmd.name}' written as legacy VS Code Local prompt file ${rel}; prompt files are deprecated (Local harness removed by Feb 2027) and are not read by Copilot harness, CLI or GitHub.com — consider converting to a skill`,
+          `Command '${cmd.name}' converted to a Copilot agent skill at ${rel} with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)`,
           cmd.name,
         ),
       );

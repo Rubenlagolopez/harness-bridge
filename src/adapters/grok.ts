@@ -1005,7 +1005,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       const dirName = asString(sExtra.dirName);
-      if (dirName && dirName.length > 0 && !dirName.includes('/') && dirName !== '..' && dirName !== '.') folder = dirName;
+      if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = folder;
       if (skill.description.length > 0) fm.description = skill.description;

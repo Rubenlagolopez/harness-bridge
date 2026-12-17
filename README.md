@@ -36,17 +36,22 @@ harness-bridge detect [dir]                 # which harness configs exist in dir
 harness-bridge inspect --from <id> [--src dir] [--scope project|user] [--json]   # dump IR
 harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
         [--kinds instructions,rules,skills,commands,agents,mcp,hooks,permissions]
-        [--scope project|user] [--dry-run] [--force] [--report report.md] [--json]
+        [--scope project|user] [--dry-run] [--force] [--legacy-prompts]
+        [--report report.md] [--json]
 ```
 
 - `--src` defaults to `.` (`$HOME` when `--scope user`); `--out` defaults to `.`.
 - `--from auto` detects the source harness (errors if none or ambiguous).
 - `--dry-run` prints the masked file plan + diagnostics and writes nothing.
+- `--legacy-prompts` is a Copilot-only flag: write commands as legacy VS Code
+  Local prompt files (`.github/prompts/*.prompt.md`) instead of the default
+  manual-only skills (`.github/skills/<name>/SKILL.md`). Prompt files are still
+  read as command input either way.
 - Every conversion prints a loss report grouped by kind (counts + messages);
   `--report <file>` writes the same report (file plan + diagnostics, no secrets)
   as Markdown.
 - Exit codes: `0` success even with warnings, `1` runtime/IO errors or
-  error-level diagnostics (including stub targets), `2` bad usage.
+  error-level diagnostics (including write conflicts), `2` bad usage.
 - `list --json`, `detect --json`, `inspect --json`, `convert --json` emit
   machine-readable output with secrets masked.
 
@@ -70,36 +75,37 @@ npx tsx src/cli.ts convert --from auto --to opencode,agents-md \
 npx tsx src/cli.ts convert --from claude-code --to opencode --scope user --out ./out
 ```
 
-## Support matrix (phase 1)
+## Support matrix
 
+All 14 harness adapters are implemented (`list` prints the same table).
 `full` = all IR fields of the kind are read/written; `partial` = supported with
 documented lossy fields/transports; `none` = not native (fallback or dropped
 with diagnostics).
 
 | Harness id | Display name | Status | instructions | rules | skills | commands | agents | mcp | hooks | permissions |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `claude-code` | Claude Code | active (implemented) | full | full | full | full | partial | partial | partial | full |
-| `opencode` | OpenCode | active (implemented) | full | none | partial | full | partial | partial | none | partial |
-| `codex` | Codex | stub | none | none | none | none | none | none | none | none |
-| `gemini-cli` | Gemini CLI | stub | none | none | none | none | none | none | none | none |
-| `copilot` | GitHub Copilot | stub | none | none | none | none | none | none | none | none |
-| `cursor` | Cursor | stub | none | none | none | none | none | none | none | none |
-| `grok` | Grok (Cursor Terminal UI) | stub | none | none | none | none | none | none | none | none |
-| `windsurf` | Windsurf / Devin Desktop | stub | none | none | none | none | none | none | none | none |
-| `cline` | Cline | stub | none | none | none | none | none | none | none | none |
-| `kiro` | Kiro | stub | none | none | none | none | none | none | none | none |
-| `roo-code` | Roo Code | stub | none | none | none | none | none | none | none | none |
-| `zed` | Zed | stub | none | none | none | none | none | none | none | none |
-| `aider` | Aider | stub | none | none | none | none | none | none | none | none |
-| `agents-md` | AGENTS.md + Agent Skills (generic) | active (implemented) | full | none | partial | none | none | none | none | none |
+| `claude-code` | Claude Code | active | full | full | full | full | partial | partial | partial | full |
+| `opencode` | OpenCode | active | full | none | partial | full | partial | partial | none | partial |
+| `codex` | Codex | active | full | none | partial | partial | partial | partial | partial | partial |
+| `gemini-cli` | Gemini CLI | active | full | none | partial | partial | partial | partial | partial | partial |
+| `copilot` | GitHub Copilot | active | full | partial | partial | partial | partial | partial | partial | none |
+| `cursor` | Cursor | active | full | full | partial | none | partial | partial | partial | partial |
+| `grok` | Grok (Cursor Terminal UI) | active | full | partial | partial | none | partial | partial | partial | partial |
+| `windsurf` | Windsurf / Devin Desktop | active | full | full | partial | partial | partial | partial | partial | full |
+| `cline` | Cline | active | full | full | partial | partial | none | partial | partial | none |
+| `kiro` | Kiro | active | full | full | partial | partial | partial | partial | partial | none |
+| `roo-code` | Roo Code (archived) | archived | full | partial | partial | partial | partial | partial | none | none |
+| `zed` | Zed | active | partial | none | partial | none | partial | partial | none | partial |
+| `aider` | Aider | active | full | none | none | none | none | none | none | none |
+| `agents-md` | AGENTS.md + Agent Skills (generic) | active | full | none | partial | none | none | none | none | none |
 
-Stub adapters are registered, support no kinds, and emit error-level
-`unsupported-kind` diagnostics so every CLI command works end to end today.
-See `docs/ADAPTER_GUIDE.md` for how to implement them (fixtures added under
-`test/fixtures/<slug>/` are picked up by the round-trip and matrix tests
-automatically).
+Every registered adapter implements at least one kind and has a fixture under
+`test/fixtures/<slug>/`; the round-trip and matrix tests cover all 14
+automatically. Unknown/unsupported kinds are handled per spec section 6
+(fallback where documented, otherwise `dropped` diagnostics naming each item —
+never `unsupported-kind` errors now that all adapters are implemented).
 
-### Implemented adapters (phase 1)
+### Adapters
 
 **`claude-code`** (`docs/research-final/claude-code.md`)
 - Instructions: `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`, nested
@@ -164,6 +170,116 @@ automatically).
 - Agents, MCP, hooks, permissions: no equivalent in the standard -> dropped
   with diagnostics (no fabricated files).
 
+**`codex`** (`docs/research-final/codex.md`)
+- Instructions: `AGENTS.md` / `AGENTS.override.md` root + nested + configured
+  fallback names; user `~/.codex/AGENTS.md`; empty files skipped with info
+  diagnostic. Rules: none native -> `AGENTS.md` sections / nested files.
+- Skills: `.agents/skills/<name>/SKILL.md`, supporting files and optional
+  `agents/openai.yaml` metadata; commands: deprecated `.codex/prompts/*.md`
+  read as input, written as skills (lossy diagnostics).
+- Agents: `.codex/agents/<name>.toml`; MCP: `.codex/config.toml`
+  `[mcp_servers.*]` (stdio + HTTP, TOML deep merge); hooks: `.codex/hooks.json`
+  + inline config `[hooks]` (command / `mcp_tool` handlers); permissions:
+  experimental Starlark `.rules` `prefix_rule` best effort + config extras.
+
+**`gemini-cli`** (`docs/research-final/gemini-cli.md`)
+- Instructions: `GEMINI.md` (+ nested, configured `context.fileName`, user
+  `~/.gemini/GEMINI.md`); rules fallback to `GEMINI.md` sections. Skills:
+  `.gemini/skills` (only name/description documented; other fields dropped with
+  diagnostics). Commands: `.gemini/commands/**/*.toml` (prompt + description;
+  `{{args}}`, `!{cmd}`, `@{file}` placeholders).
+- Agents: `.gemini/agents/*.md` (local/remote, tools, inline MCP, model,
+  temperature, max_turns, timeout). MCP: `.gemini/settings.json` `mcpServers`
+  (command / url / httpUrl). Hooks: `settings.json` hooks (command handlers).
+  Permissions: `.gemini/policies/*.toml` best effort + `tools.allowed` etc.
+
+**`copilot`** (`docs/research-final/github-copilot.md`)
+- Instructions: `.github/copilot-instructions.md`, `AGENTS.md` nested,
+  root `CLAUDE.md`/`GEMINI.md`/`.claude/CLAUDE.md`; user
+  `~/.copilot/copilot-instructions.md`. Rules: `.github/instructions/
+  *.instructions.md` (`applyTo`, `description`, `excludeAgent`, `name`; always
+  rules appended to instructions). Skills: `.github/skills/<name>/SKILL.md`
+  (+ `.agents/skills`/`.claude/skills` reads), user `~/.copilot/skills`.
+- Commands: prompt files `.github/prompts/*.prompt.md` are read as input;
+  output defaults to manual-only skills (`disable-model-invocation: true`) per
+  the official migration guidance, with `agent`/`model`/`tools` and placeholder
+  substitution loss diagnostics. `--legacy-prompts` still emits the deprecated
+  prompt files (with a deprecation warning).
+- Agents: `.github/agents/*.agent.md` (legacy `.chatmode.md` read as input);
+  MCP: portable `.mcp.json` (`mcpServers`; `.github/mcp.json` and
+  `.vscode/mcp.json` `servers` read as input), user `~/.copilot/mcp-config.json`.
+  Hooks: `.github/hooks/*.json` (`version: 1`), user `~/.copilot/hooks/`.
+  Permissions: no portable file-based artifact -> dropped with diagnostics.
+
+**`cursor`** (`docs/research-final/cursor.md`)
+- Instructions: `AGENTS.md` root/nested (`CLAUDE.md` read as input; legacy
+  `.cursorrules` read only). Rules: `.cursor/rules/**/*.mdc`
+  (description/globs/alwaysApply -> activation modes; legacy `RULE.md` read
+  only). Skills: `.cursor/skills` (+ compatible reads); commands migrated to
+  skills with `disable-model-invocation: true`.
+- Agents: `.cursor/agents/*.md`; MCP: `.cursor/mcp.json` (env/headers/auth/
+  envFile); hooks: `.cursor/hooks.json`; permissions:
+  `.cursor/permissions.json` (allowlist/autoRun; ask/deny have no equivalent).
+
+**`grok`** (`docs/research-final/grok.md`)
+- Cursor Terminal UI layout: instructions `AGENTS.md` root/nested; rules
+  `.grok/rules/*.md`; skills `.grok/skills`; commands -> manual-only skills;
+  agents `.grok/agents/*.md`; MCP `.grok/config.toml` (`mcp_servers`, TOML deep
+  merge); hooks `.grok/hooks/*.json`; permissions `permission` table in
+  `config.toml` (compact tokens + verbose rules; extras preserved).
+
+**`windsurf`** (`docs/research-final/windsurf.md`)
+- Windsurf is Devin Desktop: reads legacy `.windsurf/` and current `.devin/`
+  plus `AGENTS.md`/instruction files; always writes the current `.devin/`
+  layout (`.devin/rules/*.md`, `.devin/skills`, `.devin/agents`,
+  `.devin/mcp_config.json` + `.local.json`, `.devin/hooks.v1.json`,
+  `.devin/config.json` permissions allow/ask/deny).
+- Legacy Cascade workflows are read as commands and written as manual-only
+  skills; legacy `.windsurf/` paths are read-only.
+
+**`cline`** (`docs/research-final/cline.md`)
+- Current `.cline/` layout (+ legacy `.clinerules/` reads): instructions
+  `AGENTS.md`; rules `.cline/rules/*.md` (`paths`); skills `.cline/skills`;
+  workflows `.cline/workflows/*.md`; hooks executable files under `.cline/hooks/`
+  (written mode 0o755).
+- Agents have no documented schema -> dropped with diagnostics. MCP is
+  global-only (`~/.cline/data/settings/cline_mcp_settings.json`): written to
+  `harness-bridge-out/cline/cline_mcp_settings.snippet.json` under `--out` with
+  an approximated diagnostic. Permissions: none -> dropped.
+
+**`kiro`** (`docs/research-final/kiro.md`)
+- Instructions `AGENTS.md` root/nested (user `.kiro/steering/AGENTS.md`); rules
+  `.kiro/steering/*.md` (`inclusion`, `fileMatchPattern`); skills
+  `.kiro/skills`; commands `.kiro/prompts/*.md` (`${1}`..`${10}`,
+  `$ARGUMENTS`, `${@}`); agents `.kiro/agents/*.md|json`; MCP
+  `.kiro/settings/mcp.json`; hooks `.kiro/hooks/*.json` (version `v1`,
+  command/agent actions). Permissions: agent-scoped/user-only -> dropped.
+
+**`roo-code`** (`docs/research-final/roo-code.md`)
+- Archived harness (archived 2026-05-15): every plan emits a warning diagnostic.
+  Instructions `AGENTS.md`; rules `.roo/rules/**` (+ legacy reads); skills
+  `.roo/skills` (+ mode-specific); commands `.roo/commands/**/*.md`; agents
+  `.roomodes` YAML/JSON customModes (groups/edit fileRegex; unknown fields
+  preserved in extra with unverified diagnostic); MCP `.roo/mcp.json`. Hooks
+  and permissions: none -> dropped.
+
+**`zed`** (`docs/research-final/zed.md`)
+- Instructions: first-match instruction file list (`.rules`, `AGENTS.md`, ...;
+  user `~/.config/zed/AGENTS.md`), partial. Rules: none native -> `AGENTS.md`
+  sections. Skills `.agents/skills`. Commands -> manual-only skills. Agents:
+  `agent.profiles` in `.zed/settings.json` (best effort: tools/model/name; no
+  prompt or persona field). MCP: `context_servers` -> snippet file under
+  `harness-bridge-out/zed/`. Permissions: `agent.tool_permissions` partial.
+  Hooks: none -> dropped.
+
+**`aider`** (`docs/research-final/aider.md`)
+- Instructions: `CONVENTIONS.md` + `.aider.conf.yml` `read:` list (plus any
+  read-only context files); config keys preserved in bundle extra and merged
+  back into `.aider.conf.yml` with YAML deep merge (`read:` is additive and
+  deduplicated). Rules/skills/commands have no native format -> appended to
+  `CONVENTIONS.md` sections with approximated/lossy diagnostics; supporting
+  skill files dropped. Agents, MCP, hooks, permissions -> dropped.
+
 ### Fallback summary (spec section 6)
 
 - rules -> appended to main instruction file as sections with glob scope in
@@ -190,11 +306,10 @@ src/
   util/diagnostics.ts     # diagnostics, loss report formatting, secret masking
   adapters/common.ts      # shared adapter helpers (extras, fallbacks, tool lists)
   adapters/registry.ts    # registers every adapter (importing registers maps)
-  adapters/claude-code.ts opencode.ts agents-md.ts   # full adapters
-  adapters/stub.ts + <slug>.ts                       # registered stubs
+  adapters/<slug>.ts      # one adapter per harness (14 implemented adapters)
 test/
   fixtures/<slug>/...     # realistic sample trees
-  unit/*.test.ts          # utils, CLI, adapters, stubs
+  unit/*.test.ts          # utils, CLI, registry, secrets, per-adapter tests
   roundtrip.test.ts       # A -> IR -> A for every implemented adapter
   matrix.test.ts          # every implemented source x target
   helpers.ts
@@ -210,32 +325,94 @@ npm run build
 ```
 
 Tests cover frontmatter, placeholders, tool/event maps, the safe writer
-(confinement, force, JSON/JSONC/TOML merge, symlink escape), each reference
-adapter's read/plan, stub behavior, CLI e2e (dry-run, real write, `--force`,
-secret masking, exit codes, user scope), round-trip for every implemented
-adapter, and the full conversion matrix.
+(confinement, force, JSON/JSONC/TOML/YAML merge, symlink escape), all 14
+adapters' read/plan, registry invariants, adversarial path/malformed/idempotence
+cases, secret masking across every adapter and CLI output path, CLI e2e
+(dry-run, real write, `--force`, `--legacy-prompts`, exit codes, user scope),
+round-trip for every adapter, and the full 14x14 conversion matrix.
 
-## Status and known limitations / TODO
+## Known limitations
 
-- **TODO (phase 2):** implement the 11 stub adapters (codex, gemini-cli,
-  copilot, cursor, grok, windsurf, cline, kiro, roo-code, zed, aider) on top of
-  the core; each has a stub file and is wired into the registry/CLI/tests.
-- OpenCode writes its shared config to `opencode.json` (merging into it if it
-  exists); an existing `opencode.jsonc` is read but a conversion writes a new
-  `opencode.json` rather than rewriting the `.jsonc` file. JSONC comments are
-  not preserved when merging.
-- Claude user-scope MCP servers (`~/.claude.json` project/user blocks) are not
-  read; `.mcp.json` is the project MCP source. Claude plugins/marketplaces and
+- **Shared config merging.** JSON/JSONC/TOML/YAML shared configs are
+  deep-merged key-by-key in place; arrays/primitives replace existing values
+  (`.aider.conf.yml` `read:` is additive and deduplicated). JSONC comments are
+  not preserved when a JSONC file is merged (re-emitted as JSON). Markdown
+  `append-md` merges are idempotent by content check only in the writer's
+  merge mode; adapters writing single files are overwritten with `--force`.
+- **Conflicts.** Without `--force`, existing non-merge files abort the whole
+  write and are reported as conflicts (exit code 1); merge targets are merged
+  even without `--force`. Malformed existing merge targets are conflicts unless
+  `--force` overwrites them.
+- **Copilot commands.** Prompt files (`.github/prompts/*.prompt.md`) are read as
+  input, but are deprecated (VS Code Local harness removed by Feb 2027). Default
+  output converts commands to manual-only skills
+  (`.github/skills/<name>/SKILL.md`, `disable-model-invocation: true`);
+  `agent`, `model`, `tools` selection and prompt placeholder substitution are
+  dropped with diagnostics. A command whose skill path collides with an
+  existing planned skill is skipped with a diagnostic instead of overwriting.
+  `--legacy-prompts` emits deprecated prompt files instead. Copilot has no
+  portable file-based permissions artifact; permission rules are dropped.
+- **OpenCode.** Writes its shared config to `opencode.json` (merging into it if
+  it exists); an existing `opencode.jsonc` is read but a conversion writes a new
+  `opencode.json` rather than rewriting the `.jsonc` file. OpenCode
+  `instructions` entries that are globs or URLs are not fetched or expanded
+  (`unverified`, empty body) and are preserved as config entries for round-trip.
+  Plugin/hook runtime code and config extras such as `policies` are preserved on
+  same-harness round-trip and reported dropped otherwise; hooks are never
+  translated to generated plugin code. SSE MCP transport and `allowedTools` for
+  skills have no equivalent -> diagnostics.
+- **Claude Code.** User-scope MCP servers (`~/.claude.json` project/user blocks)
+  are not read; `.mcp.json` is the project MCP source. Plugins/marketplaces and
   dynamic workflows (`.claude/workflows/*.js`) are outside the v1 artifact
-  kinds and not converted.
-- OpenCode plugin/hook runtime code and config extras such as `policies` are
-  preserved on same-harness round-trip and reported dropped otherwise; hooks
-  are never translated to generated plugin code.
-- OpenCode `instructions` entries that are globs or URLs are not fetched or
-  expanded (`unverified`, empty body) and are preserved as config entries for
-  round-trip.
-- Rule fallback to nested `AGENTS.md` uses a literal directory prefix; complex
-  globs/brace expansions fall back to prose scope in the root file.
-- `maskPlannedContent` masks planned JSON/JSONC file previews; future adapters
-  planning TOML configs should extend it (writer/report file plans never print
-  content).
+  kinds. `ws` MCP transport and `mcp_tool`/`agent` hook handler types are dropped
+  with diagnostics.
+- **Codex.** Deprecated prompts are read but written as skills; `mcp_tool` /
+  `agent` hook handlers have no portable equivalent where documented; Starlark
+  permissions are best-effort `prefix_rule` approximations and approval/sandbox
+  keys are preserved as config extras.
+- **Gemini CLI.** Skills expose only documented `name`/`description` fields
+  (other skill fields are dropped with diagnostics); policies TOML is best
+  effort; hooks support command handlers (other handler types are dropped).
+- **Cursor / Grok.** Commands are migrated to manual-only skills; legacy
+  `.cursorrules` / `.cursor/rules/**/RULE.md` are read-only inputs; Cursor
+  permissions only express allowlist/autoRun (ask/deny are approximated or
+  dropped); Grok config extras are preserved.
+- **Windsurf / Devin.** Legacy `.windsurf/` layouts and workflows are read as
+  input only; writes always use `.devin/`. Legacy Cascade workflows become
+  manual-only skills.
+- **Cline.** MCP is global-only, so conversions emit
+  `harness-bridge-out/cline/cline_mcp_settings.snippet.json` under `--out`
+  instead of touching files outside `--out`; agents have no file-based schema
+  and are dropped; permissions are dropped. Hooks are executable files written
+  with mode `0o755`.
+- **Kiro.** Permissions are agent-scoped/user-only and are dropped; agent
+  enabled/disabled hook extras may be approximated per research notes.
+- **Roo Code.** Archived (2026-05-15) and emits a warning diagnostic on every
+  plan; hooks and permissions have no format and are dropped; unknown
+  `.roomodes` fields are preserved in extra with an `unverified` diagnostic.
+- **Zed.** Instructions are a first-match list (partial); agent profiles lack a
+  prompt/persona field so only tools/model/name round-trip; `context_servers`
+  are emitted as a snippet under `harness-bridge-out/zed/`; hooks are dropped;
+  permissions are a partial `tool_permissions` approximation.
+- **Aider.** Only instruction files and `.aider.conf.yml` are native; rules,
+  skills and commands are appended to `CONVENTIONS.md` as always-on sections
+  (supporting skill files/field loss reported); agents, MCP, hooks and
+  permissions are dropped with diagnostics.
+- **agents-md.** Rules fall back to `AGENTS.md` sections with prose glob scope;
+  commands fall back to Agent Skills (`approximated`, placeholder fallbacks and
+  dropped fields diagnostics; no `disable-model-invocation` field); agents, MCP,
+  hooks and permissions are dropped.
+- **Rule fallback to nested `AGENTS.md`** uses a literal directory prefix;
+  complex globs/brace expansions fall back to prose scope in the root file.
+- **Secret masking in previews.** `maskPlannedContent` masks JSON/JSONC, TOML,
+  YAML and Markdown YAML frontmatter previews (keys named env/environment/
+  headers/http_headers and keys containing api-key/token/secret/password/
+  authorization/credential); binary planned content is rendered as a byte
+  placeholder/base64 without inspection. Real secret values are still copied
+  verbatim into target config files, and diagnostic messages never include
+  secret values.
+- **Chained conversions.** Converting `A -> B -> C` in two steps loses anything
+  `B` could not represent (e.g. `claude-code -> aider -> opencode` flattens
+  skills/commands into `CONVENTIONS.md` and drops MCP/agents); direct `A -> C`
+  preserves more. Keep each step's loss report; see `docs/CHAINING.md` for
+  documented differences.
