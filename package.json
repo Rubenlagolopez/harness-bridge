@@ -25,6 +25,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
     "test": "vitest run",
+    "test:binary": "HB_CLI_BIN=dist/bin/harness-bridge-linux-x64 vitest run",
+    "smoke:binary": "sh scripts/smoke-binary.sh dist/bin/harness-bridge-linux-x64",
+    "parity": "sh scripts/parity-check.sh dist/bin/harness-bridge-linux-x64",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "tsx src/cli.ts"
   },

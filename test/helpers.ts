@@ -89,12 +89,22 @@ export interface CliResult {
 }
 
 export function runCli(args: string[], opts: { cwd?: string; env?: Record<string, string> } = {}): CliResult {
-  const tsxBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsx');
-  const cliPath = path.join(PROJECT_ROOT, 'src', 'cli.ts');
-  const res = spawnSync(tsxBin, [cliPath, ...args], {
+  const cliBin = process.env.HB_CLI_BIN;
+  const spawnOpts = {
     cwd: opts.cwd ?? PROJECT_ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8' as const,
     env: { ...process.env, NO_COLOR: '1', ...(opts.env ?? {}) },
-  });
+  };
+  let res;
+  if (cliBin) {
+    // Resolve relative HB_CLI_BIN values against the repo root so the one
+    // foreign-cwd test still finds a repo-relative binary path.
+    const binPath = path.isAbsolute(cliBin) ? cliBin : path.resolve(PROJECT_ROOT, cliBin);
+    res = spawnSync(binPath, args, spawnOpts);
+  } else {
+    const tsxBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsx');
+    const cliPath = path.join(PROJECT_ROOT, 'src', 'cli.ts');
+    res = spawnSync(tsxBin, [cliPath, ...args], spawnOpts);
+  }
   return { status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }

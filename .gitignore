@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Cross-compiled binaries from `make bins` (already covered by dist/, kept explicit)
+dist/bin/
 coverage/
 *.tsbuildinfo
 .DS_Store

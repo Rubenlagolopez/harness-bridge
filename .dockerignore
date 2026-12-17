@@ -1,0 +1,29 @@
+# VCS, CI, editor and OS noise (never needed inside the images)
+.git
+.gitignore
+.github
+.opencode
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Host-installed dependencies and build output must never leak into the context.
+# Images install their own dependencies and rebuild dist/ from source.
+node_modules
+dist
+coverage
+.vitest
+
+# Host-side orchestration files (not needed in the images)
+Makefile
+docker-compose.yml
+
+# Large planning/research docs not referenced by tests or binaries.
+# Keep test/fixtures, src/, test/, scripts/, package*.json, bun.lock,
+# tsconfig.json, vitest.config.ts and docs/ADAPTER_GUIDE.md (shipped in npm package).
+docs/research
+docs/research-*
+docs/comparison
+docs/plan
+docs/plans
+docs/plan-*

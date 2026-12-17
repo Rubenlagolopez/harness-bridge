@@ -35,6 +35,7 @@ import {
   type PlannedFile,
   type Scope,
 } from './index.js';
+import { VERSION } from './version.js';
 
 class UsageError extends Error {}
 
@@ -374,7 +375,7 @@ function buildProgram(): Command {
   program
     .name('harness-bridge')
     .description('Convert AI coding harness customization artifacts with an explicit loss report.')
-    .version('0.1.0', '-V, --version')
+    .version(VERSION, '-V, --version')
     .showHelpAfterError(false)
     .exitOverride();
 
