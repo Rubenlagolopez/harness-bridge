@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "lastUsedProvider": "openai-compatible",
+  "modes": {},
+  "providers": {
+    "openai-compatible": {
+      "settings": {
+        "provider": "openai-compatible",
+        "apiKey": "",
+        "model": "qwen4-35b-a3b",
+        "baseUrl": "https://api.nan.builders/v1"
+      },
+      "updatedAt": "2026-12-17T00:00:00.000Z",
+      "tokenSource": "manual"
+    }
+  }
+}

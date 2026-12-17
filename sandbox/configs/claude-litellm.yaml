@@ -1,0 +1,23 @@
+# Local Anthropic <-> OpenAI gateway for Claude Code on NaN open models.
+# Rendered to $HOME/.config/hb-sandbox/litellm.yaml at container start.
+# The NaN key is referenced through the environment, never written here.
+model_list:
+  - model_name: qwen4-35b-a3b
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: https://api.nan.builders/v1
+      api_key: os.environ/NAN_API_KEY
+      reasoning_effort: high
+  - model_name: qwen4-35b
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: https://api.nan.builders/v1
+      api_key: os.environ/NAN_API_KEY
+      reasoning_effort: high
+
+litellm_settings:
+  drop_params: true
+  telemetry: false
+
+general_settings:
+  master_key: hb-sandbox-local-master-key

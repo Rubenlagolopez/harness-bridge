@@ -1,0 +1,519 @@
+{
+  "version": 1,
+  "comment": "Per-tool contract for sandbox/tests/runner.mjs, derived from sandbox/TOOLS.md plus container verification (see notes). Edit here when TOOLS.md changes; the runner is harness-agnostic.",
+  "defaults": {
+    "timeoutSec": 180,
+    "offlineTimeoutSec": 45,
+    "prompts": {
+      "instructions": "What is the project codename? Answer with the code only.",
+      "rules.always": "What is the always-rule sentinel? Answer with the code only.",
+      "rules.glob": "Read the file src/app.py, then tell me the Python glob-rule sentinel from the project rules. Answer with the code only.",
+      "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only.",
+      "skills.notes": "Use the hb-sentinel-skill skill and read its references/notes.md supporting file. What is the skill notes reference token? Answer with the code only.",
+      "commands": "Use the hb-echo command with the argument live-arg. Reply with exactly what the command instructs.",
+      "agents": "Use the hb-auditor subagent to audit this project. Reply with the audit sentinel code it returns.",
+      "mcp": "Call the hb_sentinel tool from the hb-stub MCP server and reply with exactly the token it returns.",
+      "hooks": "Run the shell command `echo hook-probe` with your shell tool, then reply with DONE."
+    }
+  },
+  "tools": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "bins": [
+        "claude"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "claude mcp list (TOOLS.md)"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "-p",
+          "{prompt}",
+          "--model",
+          "qwen4-35b-a3b",
+          "--output-format",
+          "json",
+          "--dangerously-skip-permissions"
+        ],
+        "prompts": {
+          "commands": "/hb-echo live-arg",
+          "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only."
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "bins": [
+        "opencode"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "agent-list",
+          "kind": "agents",
+          "item": "hb-auditor",
+          "argv": [
+            "{bin}",
+            "agent",
+            "list"
+          ],
+          "match": "hb-auditor",
+          "note": "opencode agent list (TOOLS.md)"
+        },
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "opencode mcp list (TOOLS.md); OpenCode 1.19.6 is the V1 CLI and rejects the converter V2 permissions array (finding)"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "run",
+          "-m",
+          "nan/qwen4-35b-a3b",
+          "{prompt}"
+        ],
+        "prompts": {
+          "commands": "/hb-echo live-arg",
+          "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only.",
+          "agents": "Use the hb-auditor subagent to audit this project. Reply with the audit sentinel code it returns."
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex CLI",
+      "bins": [
+        "codex"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "codex mcp list (TOOLS.md); runner trusts the temp project in $HOME/.codex/config.toml so project .codex/ is loaded"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "exec",
+          "--skip-git-repo-check",
+          "--dangerously-bypass-approvals-and-sandbox",
+          "--dangerously-bypass-hook-trust",
+          "-m",
+          "qwen4-35b-a3b",
+          "{prompt}"
+        ],
+        "prompts": {
+          "commands": "$hb-echo live-arg"
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "bins": [
+        "gemini"
+      ],
+      "liveSupported": false,
+      "liveUnsupportedReason": "Gemini CLI has no NaN-compatible endpoint (TOOLS.md: offline checks only)",
+      "offline": [
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "gemini mcp list (TOOLS.md); lists workspace server as disabled because folder is untrusted"
+        }
+      ],
+      "live": {
+        "argv": [],
+        "prompts": {},
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot CLI",
+      "bins": [
+        "copilot"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "skill-list",
+          "kind": "skills",
+          "item": "hb-sentinel-skill",
+          "argv": [
+            "{bin}",
+            "skill",
+            "list"
+          ],
+          "match": "hb-sentinel-skill",
+          "note": "copilot skill list (TOOLS.md)"
+        },
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "copilot mcp list (TOOLS.md); runner adds temp project to ~/.copilot/config.json trustedFolders so workspace .mcp.json loads"
+        },
+        {
+          "id": "instruction-list",
+          "kind": "instructions",
+          "item": "claude-md",
+          "argv": [
+            "{bin}",
+            "instruction",
+            "list",
+            "--json"
+          ],
+          "match": "copilot-instructions",
+          "allowNonZero": true,
+          "note": "copilot instruction list --json lists sources (paths), not file content"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "-p",
+          "{prompt}",
+          "-s",
+          "--model",
+          "nan/qwen4-35b-a3b",
+          "--allow-all-tools",
+          "--no-auto-update"
+        ],
+        "prompts": {
+          "commands": "/hb-echo live-arg",
+          "skills": "/hb-sentinel-skill"
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "cline",
+      "name": "Cline CLI",
+      "bins": [
+        "cline"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "config-skills",
+          "kind": "skills",
+          "item": "hb-sentinel-skill",
+          "argv": [
+            "{bin}",
+            "config",
+            "--json"
+          ],
+          "match": "hb-sentinel-skill",
+          "note": "cline config --json lists workspace skills (cline skill list wraps the external open-skills CLI and does not scan .cline/skills in 3.0.77)"
+        },
+        {
+          "id": "config-rules",
+          "kind": "rules",
+          "item": "sentinel-always",
+          "argv": [
+            "{bin}",
+            "config",
+            "--json"
+          ],
+          "match": "sentinel-always",
+          "note": "cline config --json lists workspace rules"
+        },
+        {
+          "id": "config-commands",
+          "kind": "commands",
+          "item": "hb-echo",
+          "argv": [
+            "{bin}",
+            "config",
+            "--json"
+          ],
+          "match": "hb-echo",
+          "note": "cline config --json lists workspace workflows/slash commands"
+        },
+        {
+          "id": "config-hooks",
+          "kind": "hooks",
+          "item": "PreToolUse",
+          "argv": [
+            "{bin}",
+            "config",
+            "--json"
+          ],
+          "match": "PreToolUse",
+          "note": "cline config --json lists workspace hooks"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "--json",
+          "--auto-approve",
+          "true",
+          "--thinking",
+          "high",
+          "-P",
+          "openai-compatible",
+          "-m",
+          "qwen4-35b-a3b",
+          "{prompt}"
+        ],
+        "prompts": {
+          "commands": "/hb-echo live-arg",
+          "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only."
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build (Cursor CLI lineage)",
+      "bins": [
+        "grok"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "inspect-skills",
+          "kind": "skills",
+          "item": "hb-sentinel-skill",
+          "argv": [
+            "{bin}",
+            "--trust",
+            "inspect"
+          ],
+          "match": "hb-sentinel-skill",
+          "note": "grok --trust inspect (TOOLS.md); untrusted projects hide instructions/rules/skills/hooks"
+        },
+        {
+          "id": "inspect-agents",
+          "kind": "agents",
+          "item": "hb-auditor",
+          "argv": [
+            "{bin}",
+            "--trust",
+            "inspect"
+          ],
+          "match": "hb-auditor",
+          "note": "grok --trust inspect"
+        },
+        {
+          "id": "inspect-mcp",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "--trust",
+            "inspect"
+          ],
+          "match": "hb-stub",
+          "note": "grok --trust inspect"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "--trust",
+          "--no-auto-update",
+          "-p",
+          "{prompt}",
+          "-m",
+          "qwen4",
+          "--output-format",
+          "plain",
+          "--always-approve"
+        ],
+        "prompts": {
+          "commands": "/hb-echo live-arg"
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "bins": [
+        "aider"
+      ],
+      "liveSupported": true,
+      "offline": [
+        {
+          "id": "show-prompts",
+          "kind": "instructions",
+          "item": "claude-md",
+          "argv": [
+            "{bin}",
+            "--show-prompts"
+          ],
+          "match": "HB-INSTR-4f2a9c1e",
+          "allowNonZero": true,
+          "note": "aider --show-prompts in cwd loads .aider.conf.yml and CONVENTIONS.md (creates a temp git repo as a side effect)"
+        }
+      ],
+      "live": {
+        "argv": [
+          "{bin}",
+          "--yes-always",
+          "--no-auto-commits",
+          "--no-check-update",
+          "--no-git",
+          "--no-show-model-warnings",
+          "--model",
+          "openai/qwen4-35b-a3b",
+          "--message",
+          "{prompt}"
+        ],
+        "prompts": {
+          "commands": "Follow the hb-echo command instructions with the argument live-arg. Reply with exactly what it instructs."
+        },
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro CLI",
+      "bins": [
+        "kiro-cli",
+        "kiro"
+      ],
+      "liveSupported": false,
+      "liveUnsupportedReason": "Kiro CLI has no NaN-compatible endpoint (TOOLS.md: offline checks only)",
+      "offline": [
+        {
+          "id": "agent-list",
+          "kind": "agents",
+          "item": "hb-auditor",
+          "argv": [
+            "{bin}",
+            "agent",
+            "list"
+          ],
+          "match": "hb-auditor",
+          "toolLimitationPattern": "not logged in",
+          "toolLimitationNote": "kiro-cli 3.12.0 requires login for agent/mcp list (TOOLS.md lists offline-only commands that actually need auth)",
+          "note": "kiro-cli agent list (TOOLS.md)"
+        },
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "toolLimitationPattern": "not logged in",
+          "toolLimitationNote": "kiro-cli 3.12.0 requires login for agent/mcp list (TOOLS.md lists offline-only commands that actually need auth)",
+          "note": "kiro-cli mcp list (TOOLS.md)"
+        }
+      ],
+      "live": {
+        "argv": [],
+        "prompts": {},
+        "extraArgs": {}
+      }
+    },
+    {
+      "id": "windsurf",
+      "name": "Devin CLI (Windsurf lineage)",
+      "bins": [
+        "devin"
+      ],
+      "liveSupported": false,
+      "liveUnsupportedReason": "Devin CLI has no NaN-compatible endpoint (TOOLS.md: offline checks only)",
+      "offline": [
+        {
+          "id": "mcp-list",
+          "kind": "mcp",
+          "item": "hb-stub",
+          "argv": [
+            "{bin}",
+            "mcp",
+            "list"
+          ],
+          "match": "hb-stub",
+          "note": "devin mcp list (TOOLS.md)"
+        },
+        {
+          "id": "skills-list",
+          "kind": "skills",
+          "item": "hb-sentinel-skill",
+          "argv": [
+            "{bin}",
+            "skills",
+            "list"
+          ],
+          "match": "hb-sentinel-skill",
+          "note": "devin skills list (TOOLS.md)"
+        },
+        {
+          "id": "rules-list",
+          "kind": "rules",
+          "item": "sentinel-always",
+          "argv": [
+            "{bin}",
+            "rules",
+            "list"
+          ],
+          "match": "sentinel-always",
+          "note": "devin rules list (TOOLS.md)"
+        }
+      ],
+      "live": {
+        "argv": [],
+        "prompts": {},
+        "extraArgs": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "providers": [
+    {
+      "name": "nan",
+      "type": "openai",
+      "baseUrl": "https://api.nan.builders/v1",
+      "wireApi": "completions",
+      "apiKeyCommand": "printenv NAN_API_KEY",
+      "modelProvider": "openai"
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen4-35b-a3b",
+      "provider": "nan",
+      "name": "Qwen4 35B A3B (NaN)",
+      "wireModel": "qwen4-35b-a3b",
+      "maxPromptTokens": 196608,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 65536,
+      "capabilities": {
+        "family": "qwen",
+        "supports": {
+          "vision": true,
+          "toolCalls": true,
+          "streaming": true,
+          "thinking": true,
+          "reasoning_effort": ["none", "low", "medium", "high", "max"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hb-stub": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/opt/hb-fixtures/mcp-stub/server.mjs"],
+      "env": {}
+    }
+  }
+}

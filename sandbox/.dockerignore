@@ -1,0 +1,15 @@
+# Build context is sandbox/ (narrow). Everything not needed by the Dockerfile
+# is ignored; in particular test-runner files owned by another developer and
+# any runtime logs/secrets.
+tests/
+fixtures/
+reports/
+*.log
+*.env
+*.key
+nan.env
+run-tests.sh
+README.md
+sandbox.sh
+.dockerignore
+.git

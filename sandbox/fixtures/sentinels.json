@@ -1,0 +1,76 @@
+{
+  "description": "Deterministic sentinel tokens embedded in source-claude-code/ and the MCP stub. Every token is a fixed hex suffix so tests can grep for it and model answers can be verified deterministically.",
+  "mcpStub": {
+    "server": "hb-stub",
+    "tool": "hb_sentinel",
+    "inContainerScript": "/opt/hb-fixtures/mcp-stub/server.mjs",
+    "fixtureScript": "mcp-stub/server.mjs"
+  },
+  "sentinels": {
+    "instructions": {
+      "token": "HB-INSTR-4f2a9c1e",
+      "kind": "instructions",
+      "item": "claude-md",
+      "source": "CLAUDE.md"
+    },
+    "ruleAlways": {
+      "token": "HB-RULE-ALWAYS-7b3d5e01",
+      "kind": "rules",
+      "item": "sentinel-always",
+      "source": ".claude/rules/sentinel-always.md"
+    },
+    "ruleGlob": {
+      "token": "HB-RULE-GLOB-9a6c2f84",
+      "kind": "rules",
+      "item": "sentinel-glob",
+      "source": ".claude/rules/sentinel-glob.md"
+    },
+    "skill": {
+      "token": "HB-SKILL-2e8b4d77",
+      "kind": "skills",
+      "item": "hb-sentinel-skill",
+      "source": ".claude/skills/hb-sentinel-skill/SKILL.md"
+    },
+    "skillNote": {
+      "token": "HB-SKILL-NOTE-1d7c4a90",
+      "kind": "skills",
+      "item": "hb-sentinel-skill",
+      "source": ".claude/skills/hb-sentinel-skill/references/notes.md"
+    },
+    "command": {
+      "token": "HB-CMD-5c1f8a30",
+      "kind": "commands",
+      "item": "hb-echo",
+      "source": ".claude/commands/hb-echo.md"
+    },
+    "agent": {
+      "token": "HB-AGENT-8d4e2b96",
+      "kind": "agents",
+      "item": "hb-auditor",
+      "source": ".claude/agents/hb-auditor.md"
+    },
+    "mcp": {
+      "token": "HB-MCP-3f7a1c52",
+      "kind": "mcp",
+      "item": "hb-stub",
+      "source": ".mcp.json"
+    },
+    "hook": {
+      "token": "HB-HOOK-6e9d0b43",
+      "kind": "hooks",
+      "item": "PreToolUse",
+      "source": ".claude/settings.json",
+      "logFile": ".hb-hook.log"
+    },
+    "permissions": {
+      "kind": "permissions",
+      "item": ".claude/settings.json",
+      "source": ".claude/settings.json",
+      "rules": {
+        "allow": ["Read(./src/**)", "Bash(git status *)"],
+        "ask": ["Bash(git push *)"],
+        "deny": ["Read(./.env)"]
+      }
+    }
+  }
+}

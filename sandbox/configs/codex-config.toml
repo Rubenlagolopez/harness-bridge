@@ -1,0 +1,14 @@
+# Render target: $HOME/.codex/config.toml
+model_provider = "nan"
+model = "qwen4-35b-a3b"
+model_context_window = 262144
+model_reasoning_effort = "high"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+check_for_update_on_startup = false
+
+[model_providers.nan]
+name = "NaN"
+base_url = "https://api.nan.builders/v1"
+env_key = "NAN_API_KEY"
+wire_api = "responses"

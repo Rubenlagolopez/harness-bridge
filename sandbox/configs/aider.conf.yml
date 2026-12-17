@@ -1,0 +1,9 @@
+# Render target: $HOME/.aider.conf.yml
+openai-api-base: https://api.nan.builders/v1
+model: openai/qwen4-35b-a3b
+weak-model: openai/qwen4-35b-a3b
+yes-always: true
+check-update: false
+analytics-disable: true
+show-model-warnings: false
+auto-commits: false

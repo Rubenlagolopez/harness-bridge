@@ -1,0 +1,13 @@
+{
+  "usageStatisticsEnabled": false,
+  "telemetry": {
+    "enabled": false,
+    "logPrompts": false
+  },
+  "general": {
+    "checkForUpdates": false
+  },
+  "ui": {
+    "hideBanner": true
+  }
+}

@@ -1,0 +1,3 @@
+# Test reports contain run artifacts (scrubbed of secrets) and are not committed.
+*
+!.gitignore

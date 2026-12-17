@@ -1,0 +1,21 @@
+# Render target: $HOME/.grok/config.toml
+[models]
+default = "qwen4"
+default_reasoning_effort = "high"
+
+[model.qwen4]
+model = "qwen4-35b-a3b"
+base_url = "https://api.nan.builders/v1"
+name = "Qwen4 35B A3B (NaN)"
+description = "NaN cluster model qwen4-35b-a3b"
+env_key = "NAN_API_KEY"
+api_backend = "chat_completions"
+context_window = 262144
+max_completion_tokens = 65536
+supports_reasoning_effort = true
+reasoning_effort = "high"
+supports_backend_search = false
+
+[cli]
+auto_update = false
+show_tips = false

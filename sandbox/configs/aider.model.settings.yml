@@ -1,0 +1,4 @@
+# Render target: $HOME/.aider.model.settings.yml
+- name: openai/qwen4-35b-a3b
+  extra_params:
+    reasoning_effort: high
