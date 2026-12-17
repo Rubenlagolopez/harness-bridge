@@ -221,7 +221,7 @@ never `unsupported-kind` errors now that all adapters are implemented).
   envFile); hooks: `.cursor/hooks.json`; permissions:
   `.cursor/permissions.json` (allowlist/autoRun; ask/deny have no equivalent).
 
-**`grok`** (`docs/research-final/grok.md`)
+**`grok`** (`docs/research-final/cursor.md`, "Terminal UI" sections)
 - Cursor Terminal UI layout: instructions `AGENTS.md` root/nested; rules
   `.grok/rules/*.md`; skills `.grok/skills`; commands -> manual-only skills;
   agents `.grok/agents/*.md`; MCP `.grok/config.toml` (`mcp_servers`, TOML deep
@@ -314,6 +314,11 @@ test/
   matrix.test.ts          # every implemented source x target
   helpers.ts
 docs/ADAPTER_GUIDE.md     # how to implement/register/test a new adapter
+docs/ARCHITECTURE.md      # IR, adapter contract, fallback rules
+docs/AUDIT.md             # independent-style audit report and findings
+docs/ROADMAP.md           # planned future work (P0/P1/P2)
+docs/CHAINING.md          # chained vs direct conversions
+docs/research-final/      # reconciled, authoritative format references
 ```
 
 ## Development
