@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test + typecheck (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run typecheck and vitest suite in node:24 container
+        run: docker buildx build -f docker/Dockerfile --target test .
+
+  bins:
+    name: Build release binaries
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cross-compile binaries with Bun in Docker
+        run: |
+          rm -rf dist/bin
+          docker buildx build -f docker/Dockerfile --target export --output type=local,dest=dist/bin .
+
+      - name: Verify SHA256SUMS
+        run: cd dist/bin && sha256sum -c SHA256SUMS
+
+      - name: Inspect artifacts
+        run: ls -la dist/bin && file dist/bin/*
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-bridge-binaries
+          path: dist/bin/*
+          if-no-files-found: error
+
+  test-binary:
+    name: Vitest suite against compiled binary (Docker)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run full test suite with HB_CLI_BIN in container
+        run: docker buildx build -f docker/Dockerfile --target test-binary .
+
+  smoke-linux:
+    name: Smoke Linux binary without Node/Bun (Docker)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Smoke-test Linux binary in debian:bookworm-slim container
+        run: docker buildx build -f docker/Dockerfile --target smoke .
+
+  smoke-native:
+    name: Native smoke (${{ matrix.os }} / ${{ matrix.asset }})
+    needs: bins
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: ${{ !matrix.required }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: harness-bridge-linux-x64
+            kind: sh
+            required: true
+          - os: ubuntu-24.04-arm
+            asset: harness-bridge-linux-arm64
+            kind: sh
+            required: false
+          - os: macos-latest
+            asset: harness-bridge-darwin-arm64
+            kind: sh
+            required: true
+          - os: macos-15-intel
+            asset: harness-bridge-darwin-x64
+            kind: sh
+            required: false
+          - os: windows-latest
+            asset: harness-bridge-windows-x64.exe
+            kind: pwsh
+            required: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download binaries artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: harness-bridge-binaries
+          path: dist/bin
+
+      - name: Make binary executable (Unix)
+        if: matrix.kind == 'sh'
+        run: chmod +x "dist/bin/${{ matrix.asset }}"
+
+      - name: Smoke test (Unix)
+        if: matrix.kind == 'sh'
+        run: sh scripts/smoke-binary.sh "dist/bin/${{ matrix.asset }}" "$GITHUB_WORKSPACE"
+
+      - name: Smoke test (Windows)
+        if: matrix.kind == 'pwsh'
+        shell: pwsh
+        run: pwsh ./scripts/smoke-binary.ps1 -Binary "dist/bin/${{ matrix.asset }}" -RepoRoot "${{ github.workspace }}"
