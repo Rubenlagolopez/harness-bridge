@@ -1,0 +1,221 @@
+/**
+ * Canonical intermediate representation (IR) shared by every adapter.
+ *
+ * See docs/ARCHITECTURE.md section 3.  Adapters convert their on-disk format
+ * to/from these types; conversion between harnesses always goes through the
+ * IR and never directly from one harness format to another.
+ */
+
+export const HARNESS_IDS = [
+  'claude-code',
+  'opencode',
+  'codex',
+  'gemini-cli',
+  'copilot',
+  'cursor',
+  'grok',
+  'windsurf',
+  'cline',
+  'kiro',
+  'roo-code',
+  'zed',
+  'aider',
+  'agents-md',
+] as const;
+
+export type HarnessId = (typeof HARNESS_IDS)[number];
+
+export const ARTIFACT_KINDS = [
+  'instructions',
+  'rules',
+  'skills',
+  'commands',
+  'agents',
+  'mcp',
+  'hooks',
+  'permissions',
+] as const;
+
+export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
+
+export type Scope = 'project' | 'user';
+
+export type SupportLevel = 'full' | 'partial' | 'none';
+
+export type CanonicalEvent =
+  | 'sessionStart'
+  | 'sessionEnd'
+  | 'userPromptSubmit'
+  | 'preToolUse'
+  | 'postToolUse'
+  | 'stop'
+  | 'subagentStart'
+  | 'subagentStop'
+  | 'preCompact'
+  | 'notification'
+  | 'fileSave'
+  | `other:${string}`;
+
+export type DiagnosticLevel = 'info' | 'warn' | 'error';
+
+export type DiagnosticCode =
+  | 'dropped'
+  | 'lossy'
+  | 'approximated'
+  | 'unverified'
+  | 'parse-error'
+  | 'model'
+  | 'unsupported-kind';
+
+export interface Diagnostic {
+  level: DiagnosticLevel;
+  code: DiagnosticCode;
+  kind: ArtifactKind;
+  item?: string;
+  message: string;
+}
+
+export interface Bundle {
+  source: HarnessId;
+  instructions: Instruction[];
+  rules: Rule[];
+  skills: Skill[];
+  commands: Command[];
+  agents: Agent[];
+  mcpServers: McpServer[];
+  hooks: Hook[];
+  permissions?: Permissions;
+  diagnostics: Diagnostic[];
+  /**
+   * Bundle-level unmapped data, keyed by harness id (extension to section 3).
+   * Holds top-level config/settings keys that have no IR home so they can be
+   * restored when writing back to the same harness (e.g. Claude settings
+   * `defaultMode`, OpenCode config `policies`).  Adapters targeting another
+   * harness report these as dropped diagnostics.
+   */
+  extra?: Record<string, Record<string, unknown>>;
+}
+
+export interface Base {
+  /** kebab-case identifier */
+  name: string;
+  scope: Scope;
+  /** relative path it was read from */
+  sourcePath?: string;
+  /**
+   * Unmapped fields keyed by harness id, restored when writing back to the
+   * same harness.  Adapters MUST emit dropped diagnostics when a foreign
+   * harness's extra fields are not representable in the target.
+   */
+  extra?: Record<string, Record<string, unknown>>;
+}
+
+export interface Instruction extends Base {
+  /** '' = root; nested AGENTS.md / CLAUDE.md keep their subdirectory */
+  dir: string;
+  body: string;
+}
+
+export interface Rule extends Base {
+  description?: string;
+  activation: 'always' | 'glob' | 'model' | 'manual';
+  globs?: string[];
+  body: string;
+}
+
+export interface SkillFile {
+  /** path relative to the skill directory (e.g. `scripts/run.sh`) */
+  path: string;
+  content: Uint8Array;
+}
+
+export interface Skill extends Base {
+  description: string;
+  body: string;
+  /** scripts/, references/, assets/, ... copied verbatim (excluding SKILL.md) */
+  files: SkillFile[];
+  /** canonical tool names */
+  allowedTools?: string[];
+  disableModelInvocation?: boolean;
+  license?: string;
+  compatibility?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface Command extends Base {
+  description?: string;
+  argumentHint?: string;
+  /** placeholders in canonical form ({{ARGS}}, {{ARG:n}}, {{SHELL:cmd}}, ...) */
+  body: string;
+  model?: string;
+  agent?: string;
+  allowedTools?: string[];
+}
+
+export interface Agent extends Base {
+  description: string;
+  /** system prompt */
+  body: string;
+  /** canonical; undefined = inherit all */
+  tools?: string[];
+  disallowedTools?: string[];
+  /** passed through verbatim + 'model' diagnostic */
+  model?: string;
+  mode?: 'primary' | 'subagent' | 'all';
+}
+
+export interface McpServer extends Base {
+  transport: 'stdio' | 'http' | 'sse';
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  cwd?: string;
+  url?: string;
+  headers?: Record<string, string>;
+  enabled?: boolean;
+  timeoutMs?: number;
+  includeTools?: string[];
+  excludeTools?: string[];
+}
+
+export interface Hook {
+  event: CanonicalEvent;
+  /** tool matcher, canonical tool names where possible */
+  matcher?: string;
+  type: 'command' | 'http' | 'prompt';
+  command?: string;
+  url?: string;
+  prompt?: string;
+  timeoutMs?: number;
+  scope: Scope;
+  sourcePath?: string;
+  extra?: Base['extra'];
+}
+
+/** canonical "tool(pattern)" strings */
+export interface Permissions {
+  allow: string[];
+  ask: string[];
+  deny: string[];
+}
+
+export interface PlannedFile {
+  /** path relative to the output directory (always POSIX separators) */
+  path: string;
+  content: string | Uint8Array;
+  /**
+   * Shared config files are deep-merged into an existing file instead of
+   * overwriting it (`json`/`jsonc` and `toml`), or appended (`append-md`).
+   */
+  merge?: 'json' | 'toml' | 'append-md';
+}
+
+export interface Adapter {
+  id: HarnessId;
+  displayName: string;
+  status: 'active' | 'legacy' | 'archived';
+  supports: Record<ArtifactKind, SupportLevel>;
+  detect(root: string): Promise<boolean>;
+  read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle>;
+  plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
+}

@@ -1,0 +1,535 @@
+# harness-bridge Adapter Guide
+
+This guide explains exactly how to implement a new harness adapter on top of the
+core. Read `docs/ARCHITECTURE.md` first, then the authoritative format
+reference for your harness in `docs/research-final/<slug>.md`. **Never invent
+fields**: if a field, path or convention is not in the research-final file,
+leave it in `extra`/drop it with a diagnostic instead of guessing.
+
+Phase 1 ships three reference adapters (`claude-code`, `opencode`, `agents-md`)
+and registered stubs for every other harness. A new adapter replaces its stub
+file (`src/adapters/<slug>.ts`).
+
+---
+
+## 1. Adapter contract
+
+From `src/ir/types.ts`:
+
+```ts
+interface Adapter {
+  id: HarnessId;
+  displayName: string;
+  status: 'active' | 'legacy' | 'archived';
+  supports: Record<ArtifactKind, 'full' | 'partial' | 'none'>;
+  detect(root: string): Promise<boolean>;
+  read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle>;
+  plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
+}
+interface PlannedFile {
+  path: string;                       // POSIX relative path under --out
+  content: string | Uint8Array;
+  merge?: 'json' | 'toml' | 'append-md';
+}
+```
+
+Rules that every adapter must follow:
+
+- **`plan` is pure.** No filesystem reads/writes, network, clock or random
+  values. It receives a canonical `Bundle` and returns planned files + loss
+  diagnostics. The shared writer (`src/util/fs.ts`) is the only code that
+  touches the output tree.
+- **`read` tolerates malformed input.** On invalid JSON/YAML/TOML emit a
+  `warn` diagnostic with code `parse-error` naming the file/item and keep
+  reading the remaining artifacts. Never throw on bad user files.
+- **Kinds filter.** `opts.kinds` is a list; if it is empty treat it as all
+  eight kinds. Only read/plan the kinds listed. Use `wantKind(kinds, kind)`.
+- **Scope.** `read(root, { scope: 'user' })` receives `root = $HOME` (the CLI
+  resolves that; adapters read user paths relative to `root`, e.g.
+  `.claude/settings.json` or `.config/opencode/opencode.json`). `plan` still
+  emits paths relative to `--out`; for user-scope items mirror the user layout
+  under `--out` (e.g. Claude `.claude/...`, OpenCode `.config/opencode/...`).
+- **`supports`** must reflect reality: `full`, `partial` or `none` per kind.
+  Anything with at least one non-`none` kind is picked up automatically by the
+  round-trip and matrix tests and **must** have a fixture directory.
+- **Skeleton** (new file `src/adapters/<slug>.ts`):
+
+```ts
+import { ALL_KINDS, createBundle, diag, wantKind, ... } from './common.js';
+import { registerToolMap } from '../ir/tools.js';
+import { registerEventMap } from '../ir/events.js';
+import type { Adapter, ArtifactKind, Bundle, Diagnostic, PlannedFile, Scope } from '../ir/types.js';
+
+registerToolMap('<slug>', { /* see section 3 */ });
+registerEventMap('<slug>', { /* see section 3, omit if no declarative hooks */ });
+
+const ADAPTER_ID = '<slug>' as const;
+
+async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle> {
+  const bundle = createBundle(ADAPTER_ID);
+  const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
+  // read each wanted kind using helpers from util/fs.ts + util/frontmatter.ts
+  return bundle;
+}
+
+function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+  const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
+  const files = new Map<string, PlannedFile>();
+  const diagnostics: Diagnostic[] = [];
+  // build files + diagnostics (pure!)
+  return { files: [...files.values()], diagnostics };
+}
+
+export const <camelSlug>Adapter: Adapter = {
+  id: ADAPTER_ID,
+  displayName: '<Human name>',
+  status: 'active', // 'legacy' for legacy-only harnesses, 'archived' for archived ones
+  supports: { instructions: 'full', rules: 'none', /* ...all eight kinds... */ },
+  async detect(root) { /* cheap path checks only */ return false; },
+  read,
+  plan,
+};
+export default <camelSlug>Adapter;
+```
+
+Then update `src/adapters/registry.ts`: replace the stub import with your
+adapter import and `register(yourAdapter)`. (Keep every impl in its own file;
+do not put maps in central tables unless you prefer to — self-registration keeps
+parallel work conflict-free.)
+
+---
+
+## 2. IR quick reference
+
+`Bundle` holds arrays for `instructions`, `rules`, `skills`, `commands`,
+`agents`, `mcpServers`, `hooks`, optional `permissions`, `diagnostics`, and
+optional bundle-level `extra`. Every artifact extends `Base`:
+
+```ts
+interface Base {
+  name: string;                 // kebab-case id (deterministic from file path if not supplied)
+  scope: 'project' | 'user';
+  sourcePath?: string;          // relative path read from (ignored by round-trip compare)
+  extra?: Record<string, Record<string, unknown>>; // extra[harnessId] = unmapped fields
+}
+```
+
+Read the exact fields of `Instruction`, `Rule`, `Skill`, `Command`, `Agent`,
+`McpServer`, `Hook`, `Permissions` and `Diagnostic` in `src/ir/types.ts`.
+Notable conventions:
+
+- `Instruction.dir`: `''` at root, subdirectory POSIX path for nested
+  `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`.
+- `Skill.files`: supporting files **excluding** `SKILL.md`, paths relative to
+  the skill directory, content as `Uint8Array`.
+- `Command.body` / `Skill.body`: placeholders in canonical form
+  (`{{ARGS}}`, `{{ARG:n}}` 1-based, `{{SHELL:cmd}}`, `{{FILE:path}}`,
+  `{{INPUT:name}}`).
+- `Agent.body` is the system prompt verbatim (not placeholder-normalized).
+- `Agent.tools` / `Skill.allowedTools` / `Command.allowedTools`: canonical tool
+  names (`read`, `bash`, `mcp:<server>:<tool>`, ...). A token with a permission
+  specifier (`Bash(git status)`) is stored as `bash(git status)` so it can be
+  rendered back; use `canonicalToolList` / `harnessToolList` helpers.
+- `Hook.event` is a canonical event or `other:<harnessName>`.
+- `Permissions` lists canonical `tool(pattern)` strings grouped by
+  `allow`/`ask`/`deny`. If the target is order-based (like OpenCode), say so in
+  a `lossy` diagnostic and emit rules in an order that approximates the
+  canonical precedence.
+- `Command.body` trimming: reference adapters `trim()` markdown bodies for
+  rules/skills/commands/agents and keep `Instruction.body` verbatim. Be
+  consistent between `read` and `plan` so round-trips are stable.
+- Sort artifact arrays deterministically (`sortByName` from `common.ts`) so
+  round-trip IR comparisons are order-stable.
+
+---
+
+## 3. Registering tool / event / placeholder mappings
+
+### 3.1 Tools (`src/ir/tools.ts`)
+
+Each adapter registers its own map at module top-level. Importing the adapter
+(which the registry does) runs the registration. (The phase-1 maps for
+`claude-code`, `opencode` and `agents-md` are also preloaded in `ir/tools.ts`
+and `ir/events.ts`, so importing those modules directly works too.)
+
+```ts
+import { registerToolMap } from '../ir/tools.js';
+
+registerToolMap('myslug', {
+  // harness tool/action name -> canonical name
+  toCanonical: { ReadFile: 'read', RunShell: 'bash', 'web_search': 'websearch' },
+  // canonical name -> harness tool/action name
+  fromCanonical: { read: 'ReadFile', bash: 'RunShell', websearch: 'web_search' },
+  // optional MCP naming convention
+  mcp: {
+    toCanonical(raw, ctx) {
+      // ctx?.mcpServers lists configured server names when the naming is ambiguous
+      const m = /^mcp__(.+?)__(.+)$/.exec(raw);
+      return m ? `mcp:${m[1]}:${m[2]}` : undefined;
+    },
+    fromCanonical(server, tool) {
+      return `mcp__${server.replace(/[^A-Za-z0-9_-]/g, '_')}__${tool}`;
+    },
+  },
+});
+```
+
+Canonical tool names are in `CANONICAL_TOOLS` (`read, write, edit, bash, grep,
+glob, list, webfetch, websearch, task, todo, notebook, skill`) plus
+`mcp:<server>:<tool>`. Rules:
+
+- Unknown tool -> caller must pass it through unchanged and emit a `lossy`
+  diagnostic. Use the helpers, which do this for you:
+  - `toCanonicalTool(harness, raw, ctx?)` / `fromCanonicalTool(harness, canonical, ctx?)`
+  - `toCanonicalRule(harness, rawRule, ctx?)` / `fromCanonicalRule(...)`
+    (splits `tool(specifier)`)
+  - `toCanonicalMatcher(harness, matcher, ctx?)` / `fromCanonicalMatcher(...)`
+    (simple `|`/`,` tool lists; regexes pass through)
+  - `canonicalToolList(harness, value, kind, itemName, diagnostics, ctx?)` and
+    `harnessToolList(harness, tools, kind, itemName, diagnostics, ctx)` for
+    allowed-tools/agent tool lists (handles YAML arrays and space/comma strings,
+    preserving `Bash(git add *)` style specifiers).
+- OpenCode's MCP tool names (`<server>_<tool>`) are ambiguous without the
+  configured server list: pass `{ mcpServers: [...] }` in `ToolContext`.
+
+### 3.2 Events (`src/ir/events.ts`)
+
+Only adapters with declarative hooks register an event map:
+
+```ts
+import { registerEventMap, toCanonicalEvent, fromCanonicalEvent } from '../ir/events.js';
+
+registerEventMap('myslug', {
+  sessionStart: 'SessionStart',
+  sessionEnd: 'SessionEnd',
+  userPromptSubmit: 'UserPromptSubmit',
+  preToolUse: 'PreToolUse',
+  postToolUse: 'PostToolUse',
+  stop: 'Stop',
+  subagentStart: 'SubagentStart',
+  subagentStop: 'SubagentStop',
+  preCompact: 'PreCompact',
+  notification: 'Notification',
+  fileSave: 'FileChanged', // map the closest real event; mention approximation if semantics differ
+});
+```
+
+- Canonical events: `sessionStart, sessionEnd, userPromptSubmit, preToolUse,
+  postToolUse, stop, subagentStart, subagentStop, preCompact, notification,
+  fileSave`, plus `other:<name>` for harness-specific events.
+- Unmapped source event -> `other:<RawName>` automatically; `other:<X>` renders
+  back as `<X>`. If a canonical event has no mapping in the target (or the
+  target has no hook system), drop the hook and emit a `dropped` diagnostic
+  naming the event — never fabricate plugin/hook code.
+- Events that the target cannot represent should still round-trip through
+  `other:<RawName>` when reading/writing the same harness.
+
+### 3.3 Placeholders (`src/ir/placeholders.ts`)
+
+Canonical tokens: `{{ARGS}}`, `{{ARG:n}}` (1-based), `{{SHELL:cmd}}`,
+`{{FILE:path}}`, `{{INPUT:name}}`. Each adapter has a codec:
+
+```ts
+import {
+  registerPlaceholderCodec,
+  mapOutsideFences,
+  findCanonicalPlaceholders,
+  replaceCanonicalPlaceholders,
+  placeholderFallback,
+  type PlaceholderCodec,
+} from '../ir/placeholders.js';
+
+export const myCodec: PlaceholderCodec = {
+  id: 'myslug',
+  toCanonical(text) {
+    // Use mapOutsideFences(text, transform) so literal examples in fenced code
+    // blocks are not rewritten. Convert native syntax to canonical tokens:
+    // $ARGUMENTS -> {{ARGS}}, ${1} (1-based) -> {{ARG:1}}, !{cmd} -> {{SHELL:cmd}}, ...
+    return mapOutsideFences(text, (chunk) => chunk.replace(/\$ARGUMENTS\b/g, '{{ARGS}}'));
+  },
+  fromCanonical(text) {
+    const diagnostics = [];
+    const out = replaceCanonicalPlaceholders(text, (token) => {
+      switch (token.type) {
+        case 'args': return '$ARGUMENTS';
+        case 'arg': return `\${${token.index}}`;
+        case 'shell': return `!{${token.command}}`;
+        default:
+          diagnostics.push({ code: 'lossy', message: `... ${token.raw} replaced with readable text` });
+          return placeholderFallback(token);
+      }
+    });
+    return { text: out, diagnostics };
+  },
+};
+registerPlaceholderCodec('myslug', myCodec);
+```
+
+- Check `docs/research-final/<slug>.md` for exact native syntax and positional
+  base (Claude `$0` is first/0-based; OpenCode `$1` is first/1-based).
+- Tokens the target cannot express -> leave `placeholderFallback(token)` (e.g.
+  "the user's arguments") and emit a `lossy` diagnostic in `plan` for each
+  `fromCanonical` diagnostic.
+- Apply the codec to command bodies and skill bodies (not instructions or agent
+  system prompts).
+
+---
+
+## 4. Helpers you should use
+
+### `src/adapters/common.ts`
+
+| Helper | Purpose |
+|---|---|
+| `ALL_KINDS`, `wantKind(kinds, kind)` | kind filtering |
+| `createBundle(source)`, `diag(level, code, kind, message, item?)` | bundle + diagnostics |
+| `toKebab`, `kebabFromPath`, `kebabBasename` | deterministic kebab identifiers |
+| `trimBody`, `joinPath`, `sortByName`, `isPlainObject`, `stripUndefinedDeep` | misc |
+| `setItemExtra(target, harnessId, data)` | store unmapped fields on an item, pruning `undefined`/empty objects |
+| `reportForeignExtras(targetId, kind, itemName, item.extra, diagnostics, skipKeys?)` | emit `dropped` diagnostics for every foreign harness's extra fields not re-emitted by the target |
+| `reportForeignBundleExtras(targetId, bundle, diagnostics, kind?)` | same for bundle-level config/settings extras (`bundle.extra`) |
+| `canonicalToolList`, `harnessToolList` | tool allow/deny lists with specifier preservation + unknown-tool diagnostics |
+| `planRulesAsInstructionSections(rules, targetId, { allowNestedDirs, nestedFileName })` | shared section-6 rules fallback (returns `sectionsByDir` + `approximated` diagnostics) |
+| `simpleDirPrefix(globs)`, `ruleSectionText(rule)` | building blocks for the rules fallback |
+| `hookItemName(hook)` | stable diagnostic item name for hooks |
+| `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
+
+### `src/util/frontmatter.ts`
+
+- `parseFrontmatter(text)` -> `{ hasFrontmatter, data, body, error? }`.
+  Never throws; invalid YAML gives `data: {}` + `error` (emit a `parse-error`
+  diagnostic and continue). Only recognises `---` on the first line.
+- `serializeFrontmatter(data, body)` -> `---\n<yaml>---\n<body>` (no block if
+  `data` is empty; adds a trailing newline if missing).
+- Lenient coercion: `asString`, `asBoolean` (accepts `true/false/yes/no/on/off/1/0`),
+  `asStringList` (comma/newline/whitespace splitting options), `asStringRecord`.
+
+### `src/util/fs.ts` (read helpers + writer)
+
+Read helpers (never throw on missing files): `pathExists`, `isDirectory`,
+`readTextIfExists`, `readBytesIfExists`, `readJsoncIfExists` (comments/trailing
+commas, returns `{exists, value, errors}`), `readJsonStrictIfExists` (use for
+Claude settings, which forbid comments), `readTomlIfExists`, `parseJsonc`,
+`walkFiles(root, { skipDirs })`, `walkDirs(root, { skipDirs })`. Both walkers
+skip symlinks, `.git`, `node_modules` and return sorted POSIX relative paths.
+
+Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
+
+- Path confinement: absolute paths, `..`, NUL bytes and symlink escapes are
+  refused (preflight throws on invalid paths/duplicates).
+- Existing non-merge files are never overwritten without `force`; if any file
+  conflicts, **nothing** is written and conflicts are returned.
+- `merge: 'json'` deep-merges planned keys into an existing JSON **or JSONC**
+  file (objects recurse, arrays/primitives replace; JSONC is re-emitted as
+  JSON); `merge: 'toml'` deep-merges TOML tables; `merge: 'append-md'` appends
+  to markdown. Malformed existing merge targets are conflicts unless `force`.
+- Planned `merge: 'json'|'toml'` content is validated before writing.
+- Use `merge` for every shared config file (`opencode.json`, `.mcp.json`,
+  `.claude/settings.json`, `config.toml`, `settings.json`, ...), so unrelated
+  user keys survive conversion.
+- `plan` must return unique paths. Do not write files yourself.
+
+### `src/util/diagnostics.ts`
+
+`makeDiagnostic`, `DiagnosticCollector`, `groupDiagnostics`,
+`formatLossReport`, `formatLossReportMarkdown`, `maskSecrets`,
+`maskPlannedContent`, `maskBundleSecrets`. The CLI uses these for reports,
+`inspect --json`, `--json` and dry-run previews.
+
+---
+
+## 5. Extras, fidelity and fallbacks
+
+### Unmapped fields (`extra`)
+
+- **Item-level**: store unmapped/frontmatter fields under
+  `item.extra[harnessId]`. Recommended shape for markdown frontmatter is
+  `{ frontmatter: { ...unknownFields } }` so foreign-extra reporting is
+  granular. Internal location hints (e.g. Claude's `file`, OpenCode's `file`,
+  skill `dirName`) may also live there; list them in `skipKeys` when calling
+  `reportForeignExtras` if they are not real user fields.
+- **Bundle-level**: `bundle.extra[harnessId]` holds top-level config/settings
+  keys with no IR home (e.g. Claude `$schema`/`permissions.defaultMode`,
+  OpenCode `$schema`/`policies`/`mcp.timeout`). Restore them when writing to the
+  same harness.
+- When planning to another harness, **always** call `reportForeignExtras(...)`
+  for every artifact item you process and `reportForeignBundleExtras(...)` for
+  bundle extras (typically under kind `permissions`). This is how field losses
+  become explicit `dropped` diagnostics.
+- When reading the same harness, re-emit your own `extra[ownId]` so a
+  round-trip preserves unknown frontmatter/config keys.
+
+### Fallbacks when the target lacks a kind (spec section 6)
+
+- **rules -> instructions**: use `planRulesAsInstructionSections`. Each rule
+  becomes a `## <description|name>` section with prose scope ("Applies to files
+  matching `...`") and an `approximated` diagnostic naming the rule. If the
+  target supports nested instruction files and all globs share a simple
+  literal directory prefix (e.g. `src/api/**/*.ts` -> `src/api`), write a nested
+  `AGENTS.md` in that directory instead of appending to the root file. The CLI/
+  matrix checks either the converted section is present or the rule is named
+  in a diagnostic.
+- **commands -> skills**: convert to a skill at the target's skills path with
+  `description` (synthesized if missing), body run through the target
+  placeholder codec (fallbacks + `lossy` diagnostics), `allowedTools` if
+  supported. Emit an `approximated` diagnostic naming the command; report
+  dropped `argumentHint`/`model`/`agent`/`allowedTools` fields with diagnostics
+  (use code `model` for model fields). If the target skill format supports
+  `disable-model-invocation`, set it (see target research); otherwise mention
+  the loss in the approximated message.
+- **agents -> skill or dropped**: decide per research-final. If your target
+  supports no agent concept and you do not convert to skills, emit a `dropped`
+  diagnostic per agent naming it (with a message about lost tool/model/mode
+  restrictions).
+- **hooks / permissions -> dropped** with `dropped` diagnostics per hook/rule
+  (never fabricate plugin code or settings).
+- **Global-only config** (e.g. Cline MCP, Zed `context_servers`): write
+  `harness-bridge-out/<target>/<file>.snippet.json` under the out dir **and**
+  emit a `dropped`/`approximated` diagnostic plus instructions in the report;
+  never touch files outside `--out`.
+- Stub adapters (`createStubAdapter` in `src/adapters/stub.ts`) emit
+  `unsupported-kind` (level `error`) and plan no files.
+
+### Diagnostic codes & levels
+
+`info | warn | error` and codes `dropped | lossy | approximated | unverified |
+parse-error | model | unsupported-kind`. CLI exit code is 1 when any diagnostic
+has level `error` or the writer reports conflicts/errors; warnings do not fail
+the run. Use `item` to name the artifact (rule/skill/command/agent/server
+name, MCP server name, hook event, permission rule string) — the matrix test
+uses it to verify no item was silently lost.
+
+### Secrets
+
+Never include MCP `env`/`environment`/`headers` values (or header/oauth values
+in hook/server extras) in diagnostic messages. Keep real values in planned
+config content — the CLI masks them in `inspect`, dry-run output, JSON output
+and `--report` using `maskSecrets`/`maskBundleSecrets`/`maskPlannedContent`.
+Planned JSON config files are masked automatically; if you plan a non-JSON
+format that can contain secrets (e.g. TOML), extend `maskPlannedContent` or
+avoid embedding values in previews.
+
+### Models and parse errors
+
+- `Agent.model` and `Command.model` pass through verbatim; emit a diagnostic
+  with code `model` naming the item and target, telling the user to verify it.
+- Invalid JSON/JSONC/TOML/frontmatter -> `warn` + `parse-error`, skip/fallback
+  that file and continue.
+
+---
+
+## 6. Fixtures and tests
+
+### Fixtures: `test/fixtures/<slug>/`
+
+Create a realistic project tree drawn from examples in
+`docs/research-final/<slug>.md`, with **multiple items per supported kind**.
+Include edge cases as applicable:
+
+- multiple root/nested instruction files, globs lists/comma strings, unscoped
+  rules, model/manual activation;
+- commands/skills with all placeholder kinds and literal placeholders inside
+  fenced code blocks;
+- skills with supporting `scripts/`, `references/`, `assets/` files; optional
+  frontmatter fields (`allowedTools`, `disableModelInvocation`, `license`,
+  `compatibility`, `metadata`);
+- MCP stdio + http (and sse where supported) servers with `env`/`headers`
+  containing obvious fake secrets (e.g. `super-secret-env-value`) so masking is
+  testable; disabled servers; timeouts; server extras;
+- hooks with matchers, timeout, extra fields, prompt/http handlers;
+- permissions in allow/ask/deny (or ordered rules), plus extra settings/config
+  keys;
+- malformed-input edge cases live in unit tests using temp dirs, not in the
+  main fixture (round-trip reads the fixture and expects no parse errors).
+
+Any adapter with `supports != none` is automatically covered by
+`test/roundtrip.test.ts` and `test/matrix.test.ts`; if its fixture directory is
+missing those tests fail with a clear message.
+
+### Round-trip requirements (`test/roundtrip.test.ts`)
+
+`read(fixture) -> plan(same harness) -> write temp dir -> read -> IR deep-equal`
+ignoring `sourcePath` and read `diagnostics`. To make this work:
+
+- Derive `name`s deterministically from the file path (or frontmatter) so the
+  regenerated layout reads back with the same names.
+- Restore exact paths where several files share a directory role (e.g. Claude
+  `CLAUDE.md` / `CLAUDE.local.md` / `.claude/CLAUDE.md`) via an `extra` location
+  hint or deterministic naming.
+- Normalize bodies consistently (`trimBody` for rules/skills/commands/agents;
+  verbatim for instructions), and use `serializeFrontmatter` for output.
+- Store/re-emit unknown frontmatter and config keys via `extra` (including
+  value-type quirks like OpenCode's boolean `metadata.opencode/autoinvoke`,
+  which is represented as the string `"false"` in IR metadata but re-emitted
+  as a boolean).
+- Sort artifact arrays deterministically (`sortByName`), and make one config
+  file per target so JSONC→JSON conversion still re-reads identically.
+- The regenerated tree must read back without `error`/`parse-error`
+  diagnostics.
+
+### Matrix requirements (`test/matrix.test.ts`)
+
+For every implemented source x target pair (discovered automatically from the
+registry): plan all kinds, write to a temp dir, assert every planned `.json`/
+`.jsonc`/`.md`/`.toml` file parses (JSONC with no errors, strict JSON parses,
+frontmatter has no parse error, TOML parses), re-read the target and assert no
+`error`/`parse-error` diagnostics, and assert **no source item is silently
+lost**: every source instruction/rule/skill/command/agent/MCP server/hook/
+permission rule must either be present in the target IR or be named by a
+diagnostic (prefer `diag.item`). Name dropped/synthesized items explicitly in
+diagnostics.
+
+### Unit tests: `test/unit/adapters/<slug>.test.ts`
+
+Cover, at minimum:
+
+- `read` of the fixture: assertions per kind, placeholders, frontmatter extras,
+  canonical tool/event names, ordering, user-scope paths if supported;
+- malformed input (bad JSON/TOML/YAML, missing required fields, unsupported
+  transports/handler types) yields `parse-error`/`dropped` warnings and does
+  not throw;
+- `plan` from the fixture: expected paths, frontmatter/config content, shared
+  config merging, restored extras;
+- `plan` from another harness's fixture or a hand-built generic `Bundle`:
+  fallbacks, diagnostics for every dropped/lossy/approximated field, secret
+  values preserved in planned content, no level-error diagnostics for
+  implemented conversions;
+- `detect` true/false.
+
+Also run CLI smoke tests (`npx tsx src/cli.ts convert --from <src> --to <dst> --src test/fixtures/<src> --out /tmp/... --dry-run` and a real write) and:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+---
+
+## 7. Checklist for a new adapter
+
+1. [ ] Read `docs/ARCHITECTURE.md` and `docs/research-final/<slug>.md` fully.
+2. [ ] Replace `src/adapters/<slug>.ts` stub with a real `Adapter`; update
+       `src/adapters/registry.ts` import/registration if needed.
+3. [ ] Set accurate `id`, `displayName`, `status`, `supports` (all 8 kinds).
+4. [ ] `detect(root)` checks cheap harness markers.
+5. [ ] Register tool map (`registerToolMap`) with both directions and MCP
+       naming; unknown tools pass through + `lossy`.
+6. [ ] Register event map (`registerEventMap`) if the harness has declarative
+       hooks; map canonical -> real names; `other:` round-trips.
+7. [ ] Register placeholder codec (`registerPlaceholderCodec`) if the harness
+       supports placeholders, using `mapOutsideFences`; fallbacks + `lossy`.
+8. [ ] `read` honours `scope` and `kinds`, tolerates malformed files with
+       `parse-error` warnings, preserves unknown fields in `extra`, and sorts
+       arrays deterministically.
+9. [ ] `plan` is pure, builds each path once (`plannedFileMap`), uses `merge`
+       for shared JSON/TOML configs, restores own `extra` fields, reports
+       foreign extras, implements section-6 fallbacks, emits `model`
+       diagnostics, and names every dropped/lost item in diagnostics.
+10. [ ] Secrets never appear in diagnostics; target config keeps real values.
+11. [ ] Add `test/fixtures/<slug>/` realistic fixture with edge cases.
+12. [ ] Add `test/unit/adapters/<slug>.test.ts` covering read, plan, malformed
+        inputs, fallbacks and detect.
+13. [ ] `npm run typecheck && npm test` green (round-trip + matrix automatically
+        include the new adapter).
+14. [ ] Smoke-test the CLI dry-run and real write; update README support matrix.

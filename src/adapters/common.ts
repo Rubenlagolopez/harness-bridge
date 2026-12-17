@@ -1,0 +1,471 @@
+/**
+ * Shared helpers for adapters: bundle creation, diagnostics, naming,
+ * foreign-extra loss reporting, and the rules -> instructions fallback.
+ */
+
+import {
+  ARTIFACT_KINDS,
+  type Adapter,
+  type ArtifactKind,
+  type Bundle,
+  type Diagnostic,
+  type HarnessId,
+  type Hook,
+  type Instruction,
+  type PlannedFile,
+  type Rule,
+} from '../ir/types.js';
+import { makeDiagnostic } from '../util/diagnostics.js';
+import { asStringList } from '../util/frontmatter.js';
+import {
+  formatRuleString,
+  fromCanonicalTool,
+  isMcpCanonical,
+  parseRuleString,
+  toCanonicalTool,
+  type ToolContext,
+} from '../ir/tools.js';
+
+export const ALL_KINDS: ArtifactKind[] = [...ARTIFACT_KINDS];
+
+export function createBundle(source: HarnessId): Bundle {
+  return {
+    source,
+    instructions: [],
+    rules: [],
+    skills: [],
+    commands: [],
+    agents: [],
+    mcpServers: [],
+    hooks: [],
+    diagnostics: [],
+  };
+}
+
+export function diag(
+  level: Diagnostic['level'],
+  code: Diagnostic['code'],
+  kind: ArtifactKind,
+  message: string,
+  item?: string,
+): Diagnostic {
+  return makeDiagnostic(level, code, kind, message, item);
+}
+
+export function wantKind(kinds: ArtifactKind[], kind: ArtifactKind): boolean {
+  return kinds.length === 0 || kinds.includes(kind);
+}
+
+export function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Uint8Array);
+}
+
+export function stripUndefinedDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripUndefinedDeep);
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v === undefined) continue;
+      out[k] = stripUndefinedDeep(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+/** kebab-case identifier; always returns a non-empty [a-z0-9-]+ string. */
+export function toKebab(input: string, fallback = 'item'): string {
+  const s = input
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s.length > 0 ? s : fallback;
+}
+
+/** kebab-case name derived from a relative path; optionally strips a file extension. */
+export function kebabFromPath(relPath: string, stripExt = true): string {
+  let p = relPath.replace(/\\/g, '/');
+  if (stripExt) p = p.replace(/\.(md|mdx|markdown|json|jsonc|toml|yaml|yml|txt)$/i, '');
+  return toKebab(p, 'item');
+}
+
+/** Basename without extension, kebab-cased. */
+export function kebabBasename(relPath: string, stripExt = true): string {
+  const base = relPath.replace(/\\/g, '/').split('/').pop() ?? relPath;
+  return kebabFromPath(base, stripExt);
+}
+
+export function trimBody(body: string): string {
+  return body.replace(/\r\n/g, '\n').trim();
+}
+
+function pruneEmptyObjects(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(pruneEmptyObjects);
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      const cleaned = pruneEmptyObjects(v);
+      if (isPlainObject(cleaned) && Object.keys(cleaned).length === 0) continue;
+      out[k] = cleaned;
+    }
+    return out;
+  }
+  return value;
+}
+
+export function setItemExtra(
+  target: { extra?: Record<string, Record<string, unknown>> },
+  harnessId: string,
+  data: Record<string, unknown>,
+): void {
+  const clean = pruneEmptyObjects(stripUndefinedDeep(data));
+  if (!isPlainObject(clean)) return;
+  const keys = Object.keys(clean);
+  if (keys.length === 0) return;
+  target.extra ??= {};
+  target.extra[harnessId] = clean as Record<string, unknown>;
+}
+
+/**
+ * Emit a `dropped` diagnostic for every foreign harness extra field that the
+ * target cannot re-emit.  `skipKeys` lists internal markers (e.g. location
+ * hints) that are not real lost fields.
+ */
+export function reportForeignExtras(
+  targetId: HarnessId,
+  kind: ArtifactKind,
+  itemName: string,
+  extra: Record<string, Record<string, unknown>> | undefined,
+  out: Diagnostic[],
+  skipKeys: string[] = [],
+): void {
+  if (!extra) return;
+  for (const [harness, fields] of Object.entries(extra)) {
+    if (harness === targetId) continue;
+    if (!isPlainObject(fields)) continue;
+    for (const [key, value] of Object.entries(fields)) {
+      if (skipKeys.includes(key)) continue;
+      if (isPlainObject(value) && Object.keys(value).length > 0) {
+        for (const sub of Object.keys(value)) {
+          out.push(
+            diag(
+              'warn',
+              'dropped',
+              kind,
+              `Field '${key}.${sub}' from ${harness} is not representable in ${targetId}; dropped`,
+              itemName,
+            ),
+          );
+        }
+      } else {
+        out.push(
+          diag(
+            'warn',
+            'dropped',
+            kind,
+            `Field '${key}' from ${harness} is not representable in ${targetId}; dropped`,
+            itemName,
+          ),
+        );
+      }
+    }
+  }
+}
+
+/** Report bundle-level foreign config extras as dropped diagnostics. */
+export function reportForeignBundleExtras(
+  targetId: HarnessId,
+  bundle: Bundle,
+  out: Diagnostic[],
+  kind: ArtifactKind = 'permissions',
+): void {
+  if (!bundle.extra) return;
+  for (const [harness, fields] of Object.entries(bundle.extra)) {
+    if (harness === targetId) continue;
+    if (!isPlainObject(fields)) continue;
+    for (const [key, value] of Object.entries(fields)) {
+      if (isPlainObject(value) && Object.keys(value).length > 0) {
+        for (const sub of Object.keys(value)) {
+          out.push(
+            diag(
+              'warn',
+              'dropped',
+              kind,
+              `Config field '${key}.${sub}' from ${harness} is not representable in ${targetId}; dropped`,
+              `${key}.${sub}`,
+            ),
+          );
+        }
+      } else {
+        out.push(
+          diag(
+            'warn',
+            'dropped',
+            kind,
+            `Config field '${key}' from ${harness} is not representable in ${targetId}; dropped`,
+            key,
+          ),
+        );
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Rules -> instructions fallback (spec section 6)
+// ---------------------------------------------------------------------------
+
+/**
+ * If every glob shares a simple literal directory prefix (e.g.
+ * `src/api/**\/*.ts` -> `src/api`), return that prefix; otherwise null.
+ */
+export function simpleDirPrefix(globs: string[]): string | null {
+  if (globs.length === 0) return null;
+  let common: string | null = null;
+  for (const raw of globs) {
+    const norm = raw.trim().replace(/\\/g, '/').replace(/^\.\//, '');
+    if (norm.length === 0 || norm.startsWith('/') || /^[A-Za-z]:/.test(norm)) return null;
+    if (!/[*?[\]{}]/.test(norm)) return null;
+    const segs = norm.split('/');
+    const literal: string[] = [];
+    for (const seg of segs) {
+      if (seg === '' || seg === '..' || /[*?[\]{}]/.test(seg)) break;
+      literal.push(seg);
+    }
+    if (literal.length === 0) return null;
+    const prefix = literal.join('/');
+    if (common === null) common = prefix;
+    else if (common !== prefix) return null;
+  }
+  if (!common) return null;
+  if (common.split('/').some((s) => s === '' || s === '.' || s === '..')) return null;
+  return common;
+}
+
+export function ruleSectionText(rule: Rule): string {
+  const heading = rule.description?.trim() || rule.name;
+  const lines: string[] = [`## ${heading}`];
+  let scope = '';
+  if (rule.activation === 'glob' && rule.globs && rule.globs.length > 0) {
+    scope = `Applies to files matching ${rule.globs.map((g) => `\`${g}\``).join(', ')}.`;
+  } else if (rule.activation === 'always') {
+    scope = 'Always applies.';
+  } else if (rule.activation === 'model') {
+    scope = 'Applies when the model determines this rule is relevant.';
+  } else if (rule.activation === 'manual') {
+    scope = 'Applies when the user explicitly requests this rule.';
+  }
+  if (scope) lines.push('', scope);
+  if (rule.body.trim().length > 0) lines.push('', rule.body.trim());
+  return lines.join('\n');
+}
+
+export interface RulesFallbackResult {
+  /** directory ('' = root) -> markdown sections to append to that directory's instruction file */
+  sectionsByDir: Map<string, string[]>;
+  diagnostics: Diagnostic[];
+}
+
+/**
+ * Apply the spec fallback for harnesses without native scoped rules:
+ * append rule sections to the main instruction file as prose with the scope
+ * stated ("Applies to files matching ..."), preferring a nested AGENTS.md in
+ * the directory when globs share a simple directory prefix.
+ */
+export function planRulesAsInstructionSections(
+  rules: Rule[],
+  targetId: HarnessId,
+  opts: { allowNestedDirs: boolean; nestedFileName?: string },
+): RulesFallbackResult {
+  const sectionsByDir = new Map<string, string[]>();
+  const diagnostics: Diagnostic[] = [];
+  for (const rule of rules) {
+    let dir = '';
+    if (opts.allowNestedDirs && rule.activation === 'glob' && rule.globs && rule.globs.length > 0) {
+      const prefix = simpleDirPrefix(rule.globs);
+      if (prefix) dir = prefix;
+    }
+    const list = sectionsByDir.get(dir) ?? [];
+    list.push(ruleSectionText(rule));
+    sectionsByDir.set(dir, list);
+    if (dir) {
+      diagnostics.push(
+        diag(
+          'warn',
+          'approximated',
+          'rules',
+          `Rule '${rule.name}' has no native rule format in ${targetId}; converted to nested instructions at ${dir}/${opts.nestedFileName ?? 'AGENTS.md'} (glob scope approximated by directory scoping)`,
+          rule.name,
+        ),
+      );
+    } else {
+      const scope =
+        rule.activation === 'glob' && rule.globs
+          ? ` with glob scope stated in prose (${rule.globs.join(', ')})`
+          : ` (activation: ${rule.activation})`;
+      diagnostics.push(
+        diag(
+          'warn',
+          'approximated',
+          'rules',
+          `Rule '${rule.name}' has no native rule format in ${targetId}; appended to ${opts.nestedFileName ?? 'AGENTS.md'} as an always-loaded section${scope}`,
+          rule.name,
+        ),
+      );
+    }
+  }
+  return { sectionsByDir, diagnostics };
+}
+
+// ---------------------------------------------------------------------------
+// Planning helpers
+// ---------------------------------------------------------------------------
+
+/** Collect planned files in a path-keyed map so one path can be built once. */
+export function plannedFileMap(): Map<string, PlannedFile> {
+  return new Map();
+}
+
+export function sortByName<T extends { name: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+/** root instruction file body merge helper (multiple root instructions -> one file). */
+export function mergeInstructionBodies(bodies: string[]): string {
+  return bodies
+    .map((b) => b.trim())
+    .filter((b) => b.length > 0)
+    .join('\n\n')
+    .concat(bodies.length > 0 ? '\n' : '');
+}
+
+/**
+ * Common plan entry checks: validate a hook's fields are present enough to
+ * render and report foreign extras.  Adapters can use directly.
+ */
+export function hookItemName(hook: Hook): string {
+  return `${hook.event}${hook.matcher ? `:${hook.matcher}` : ''}`;
+}
+
+export function allKindsFor(supports: Record<ArtifactKind, 'full' | 'partial' | 'none'>): ArtifactKind[] {
+  return ARTIFACT_KINDS.filter((k) => supports[k] !== 'none');
+}
+
+/** Helper for adapters that need to describe themselves in diagnostics. */
+export function targetLabel(adapter: Pick<Adapter, 'id' | 'displayName'>): string {
+  return `${adapter.displayName} (${adapter.id})`;
+}
+
+export function asInstructionBody(value: string | undefined): string {
+  return value ?? '';
+}
+
+// ---------------------------------------------------------------------------
+// Tool-list helpers (skills allowed-tools, agent tools lists)
+// ---------------------------------------------------------------------------
+
+/**
+ * Split a tool list given as a YAML array or a space/comma separated string.
+ * Whitespace inside parentheses (e.g. `Bash(git add *)`) is preserved.
+ */
+export function splitToolSpecList(value: unknown): string[] | undefined {
+  if (Array.isArray(value)) return asStringList(value);
+  if (typeof value !== 'string') return undefined;
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of value) {
+    if (ch === '(') {
+      depth += 1;
+      cur += ch;
+    } else if (ch === ')') {
+      depth = Math.max(0, depth - 1);
+      cur += ch;
+    } else if (depth === 0 && (ch === ',' || /\s/.test(ch))) {
+      if (cur.trim().length > 0) parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim().length > 0) parts.push(cur.trim());
+  return parts;
+}
+
+/**
+ * Convert a harness tool list to canonical tool names.  A token with a
+ * permission specifier (`Bash(git status)`) becomes `bash(git status)`; the
+ * IR field is documented as canonical tool names, with specifiers retained so
+ * pre-approved-tool lists survive a round-trip.
+ */
+export function canonicalToolList(
+  harnessId: HarnessId | string,
+  value: unknown,
+  kind: ArtifactKind,
+  itemName: string,
+  diagnostics: Diagnostic[],
+  ctx?: ToolContext,
+): string[] | undefined {
+  const raw = splitToolSpecList(value);
+  if (!raw) return undefined;
+  const out: string[] = [];
+  for (const token of raw) {
+    const parsed = parseRuleString(token);
+    const conv = toCanonicalTool(harnessId, parsed.tool, ctx);
+    if (!conv.known) {
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Unknown tool '${token}' passed through`, itemName));
+    }
+    out.push(formatRuleString(conv.name, parsed.specifier));
+  }
+  return out;
+}
+
+/** Convert canonical tool names (or `tool(spec)` strings) to harness names. */
+export function harnessToolList(
+  harnessId: HarnessId | string,
+  tools: string[],
+  kind: ArtifactKind,
+  itemName: string,
+  diagnostics: Diagnostic[],
+  ctx?: ToolContext,
+): string[] {
+  const out: string[] = [];
+  for (const token of tools) {
+    const parsed = parseRuleString(token);
+    const conv = fromCanonicalTool(harnessId, parsed.tool, ctx);
+    if (!conv.known) {
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, itemName));
+    }
+    let spec = parsed.specifier;
+    if (isMcpCanonical(parsed.tool) && spec !== undefined) {
+      diagnostics.push(
+        diag('warn', 'lossy', kind, `${harnessId} MCP tool names cannot carry a parenthesised specifier; '${token}' written without '(${spec})'`, itemName),
+      );
+      spec = undefined;
+    }
+    out.push(formatRuleString(conv.name, spec));
+  }
+  return out;
+}
+
+/** Deduplicate instructions by dir while preserving order. */
+export function groupByDir(instructions: Instruction[]): Map<string, Instruction[]> {
+  const map = new Map<string, Instruction[]>();
+  for (const ins of instructions) {
+    const list = map.get(ins.dir) ?? [];
+    list.push(ins);
+    map.set(ins.dir, list);
+  }
+  return map;
+}
+
+/** Join path segments with POSIX separators, skipping empty ones. */
+export function joinPath(...parts: (string | undefined)[]): string {
+  return parts
+    .filter((p): p is string => typeof p === 'string' && p.length > 0)
+    .map((p) => p.replace(/^\/+|\/+$/g, ''))
+    .filter((p) => p.length > 0)
+    .join('/');
+}

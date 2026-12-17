@@ -1,0 +1,1067 @@
+/**
+ * Claude Code adapter (authoritative reference: docs/research-final/claude-code.md).
+ *
+ * Reads/writes:
+ *  - CLAUDE.md (+ CLAUDE.local.md, .claude/CLAUDE.md, nested CLAUDE.md)
+ *  - .claude/rules/**\/*.md (paths frontmatter)
+ *  - .claude/skills/<name>/SKILL.md (+ supporting files)
+ *  - .claude/commands/**\/*.md
+ *  - .claude/agents/**\/*.md
+ *  - .mcp.json (mcpServers)
+ *  - .claude/settings.json (hooks + permissions + preserved unknown settings keys)
+ */
+
+import * as path from 'node:path';
+import {
+  ALL_KINDS,
+  createBundle,
+  diag,
+  isPlainObject,
+  kebabFromPath,
+  plannedFileMap,
+  reportForeignBundleExtras,
+  reportForeignExtras,
+  setItemExtra,
+  sortByName,
+  stripUndefinedDeep,
+  toKebab,
+  trimBody,
+  wantKind,
+  joinPath,
+  hookItemName,
+  canonicalToolList,
+  harnessToolList,
+} from './common.js';
+import {
+  claudeCodePlaceholders,
+} from '../ir/placeholders.js';
+import {
+  formatRuleString,
+  fromCanonicalTool,
+  isMcpCanonical,
+  parseRuleString,
+  registerToolMap,
+  toCanonicalMatcher,
+  fromCanonicalMatcher,
+  toCanonicalRule,
+  type ToolContext,
+} from '../ir/tools.js';
+import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
+import {
+  asBoolean,
+  asString,
+  asStringList,
+  asStringRecord,
+  parseFrontmatter,
+  serializeFrontmatter,
+} from '../util/frontmatter.js';
+import {
+  pathExists,
+  readBytesIfExists,
+  readJsonStrictIfExists,
+  readTextIfExists,
+  walkDirs,
+  walkFiles,
+} from '../util/fs.js';
+import type {
+  Adapter,
+  Agent,
+  ArtifactKind,
+  Bundle,
+  Command,
+  Diagnostic,
+  Hook,
+  Instruction,
+  McpServer,
+  PlannedFile,
+  Rule,
+  Scope,
+  Skill,
+  SkillFile,
+} from '../ir/types.js';
+
+// ---------------------------------------------------------------------------
+// Tool & event map registration (see docs/ADAPTER_GUIDE.md)
+// ---------------------------------------------------------------------------
+
+registerToolMap('claude-code', {
+  toCanonical: {
+    Read: 'read',
+    Write: 'write',
+    Edit: 'edit',
+    Bash: 'bash',
+    PowerShell: 'bash',
+    Grep: 'grep',
+    Glob: 'glob',
+    WebFetch: 'webfetch',
+    WebSearch: 'websearch',
+    Agent: 'task',
+    TodoWrite: 'todo',
+    NotebookEdit: 'notebook',
+    Skill: 'skill',
+  },
+  fromCanonical: {
+    read: 'Read',
+    write: 'Write',
+    edit: 'Edit',
+    bash: 'Bash',
+    grep: 'Grep',
+    glob: 'Glob',
+    webfetch: 'WebFetch',
+    websearch: 'WebSearch',
+    task: 'Agent',
+    todo: 'TodoWrite',
+    notebook: 'NotebookEdit',
+    skill: 'Skill',
+  },
+  mcp: {
+    toCanonical(raw: string): string | undefined {
+      const m = /^mcp__(.+?)__(.+)$/.exec(raw);
+      if (!m) return undefined;
+      return `mcp:${m[1]}:${m[2]}`;
+    },
+    fromCanonical(server: string, tool: string): string {
+      return `mcp__${server.replace(/[^A-Za-z0-9_-]/g, '_')}__${tool}`;
+    },
+  },
+});
+
+registerEventMap('claude-code', {
+  sessionStart: 'SessionStart',
+  sessionEnd: 'SessionEnd',
+  userPromptSubmit: 'UserPromptSubmit',
+  preToolUse: 'PreToolUse',
+  postToolUse: 'PostToolUse',
+  stop: 'Stop',
+  subagentStart: 'SubagentStart',
+  subagentStop: 'SubagentStop',
+  preCompact: 'PreCompact',
+  notification: 'Notification',
+  fileSave: 'FileChanged',
+});
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+const ADAPTER_ID = 'claude-code' as const;
+const CTX_EMPTY: ToolContext = {};
+
+function canonicalToolsFromClaude(
+  value: unknown,
+  kind: ArtifactKind,
+  itemName: string,
+  diagnostics: Diagnostic[],
+): string[] | undefined {
+  return canonicalToolList(ADAPTER_ID, value, kind, itemName, diagnostics, CTX_EMPTY);
+}
+
+function claudeToolsFromCanonical(
+  tools: string[],
+  kind: ArtifactKind,
+  itemName: string,
+  diagnostics: Diagnostic[],
+  ctx: ToolContext,
+): string[] {
+  return harnessToolList(ADAPTER_ID, tools, kind, itemName, diagnostics, ctx);
+}
+
+function claudeRuleFromCanonical(
+  canonical: string,
+  ctx: ToolContext,
+  diagnostics: Diagnostic[],
+  item: string,
+): string {
+  const parsed = parseRuleString(canonical);
+  const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
+  if (!conv.known) {
+    diagnostics.push(
+      diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown canonical tool '${parsed.tool}' passed through`, item),
+    );
+  }
+  let spec = parsed.specifier;
+  if (isMcpCanonical(parsed.tool) && spec !== undefined) {
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        'permissions',
+        `Claude Code MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`,
+        item,
+      ),
+    );
+    spec = undefined;
+  }
+  return formatRuleString(conv.name, spec);
+}
+
+function firstNonEmptyLine(body: string): string {
+  for (const line of body.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t.length > 0) return t;
+  }
+  return '';
+}
+
+function safeRelFile(rel: string): boolean {
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\')) return false;
+  return !rel.split('/').some((s) => s === '..' || s === '');
+}
+
+function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
+  map.set(file.path, file);
+}
+
+function copyPlainObject(value: unknown): Record<string, unknown> {
+  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
+}
+
+// ---------------------------------------------------------------------------
+// Read
+// ---------------------------------------------------------------------------
+
+async function readInstructions(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  const candidates: { dir: string; rel: string }[] = [];
+  if (scope === 'project') {
+    candidates.push(
+      { dir: '', rel: 'CLAUDE.md' },
+      { dir: '', rel: 'CLAUDE.local.md' },
+      { dir: '', rel: '.claude/CLAUDE.md' },
+    );
+    const dirs = await walkDirs(root, { skipDirs: ['.claude', 'dist', 'build', 'out', 'vendor', '.next'] });
+    for (const dir of dirs) {
+      candidates.push({ dir, rel: `${dir}/CLAUDE.md` }, { dir, rel: `${dir}/CLAUDE.local.md` });
+    }
+  } else {
+    candidates.push({ dir: '', rel: '.claude/CLAUDE.md' });
+  }
+  for (const c of candidates) {
+    const text = await readTextIfExists(path.join(root, c.rel));
+    if (text === undefined) continue;
+    const ins: Instruction = {
+      name: kebabFromPath(c.rel, false),
+      scope,
+      sourcePath: c.rel,
+      dir: c.dir,
+      body: text,
+    };
+    setItemExtra(ins, ADAPTER_ID, { file: c.rel });
+    bundle.instructions.push(ins);
+  }
+}
+
+async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  const rulesRoot = path.join(root, '.claude', 'rules');
+  const files = (await walkFiles(rulesRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
+  const rules: Rule[] = [];
+  for (const rel of files) {
+    const sourcePath = `.claude/rules/${rel}`;
+    const name = kebabFromPath(rel);
+    const text = (await readTextIfExists(path.join(rulesRoot, rel))) ?? '';
+    const parsed = parseFrontmatter(text);
+    if (parsed.error) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'rules', `Rule '${name}' has invalid frontmatter (${parsed.error}); treated as unscoped`, name),
+      );
+    }
+    const globs = asStringList(parsed.data.paths, { split: 'comma' });
+    const rule: Rule = {
+      name,
+      scope,
+      sourcePath,
+      activation: globs && globs.length > 0 ? 'glob' : 'always',
+      body: trimBody(parsed.body),
+    };
+    if (globs && globs.length > 0) rule.globs = globs;
+    const extraFm: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(parsed.data)) {
+      if (k === 'paths') continue;
+      extraFm[k] = v;
+    }
+    setItemExtra(rule, ADAPTER_ID, { frontmatter: extraFm });
+    rules.push(rule);
+  }
+  bundle.rules.push(...sortByName(rules));
+}
+
+async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  const skillsRoot = path.join(root, '.claude', 'skills');
+  const files = await walkFiles(skillsRoot);
+  const skillMdFiles = files.filter((f) => path.posix.basename(f) === 'SKILL.md');
+  const skills: Skill[] = [];
+  for (const rel of skillMdFiles) {
+    const skillDirRel = path.posix.dirname(rel);
+    const folderName = skillDirRel === '.' ? '' : path.posix.basename(skillDirRel);
+    const name = toKebab(folderName || 'skill', 'skill');
+    const sourcePath = `.claude/skills/${rel}`;
+    const text = (await readTextIfExists(path.join(skillsRoot, rel))) ?? '';
+    const parsed = parseFrontmatter(text);
+    if (parsed.error) {
+      bundle.diagnostics.push(diag('warn', 'parse-error', 'skills', `Skill '${name}' has invalid frontmatter: ${parsed.error}`, name));
+    }
+    const data = parsed.data;
+    const rawBody = trimBody(parsed.body);
+    const description = asString(data.description) ?? firstNonEmptyLine(rawBody);
+    const body = claudeCodePlaceholders.toCanonical(rawBody);
+    const skill: Skill = {
+      name,
+      scope,
+      sourcePath,
+      description,
+      body,
+      files: [],
+    };
+    if (folderName && name !== folderName) setItemExtra(skill, ADAPTER_ID, { dirName: folderName });
+
+    const disable = asBoolean(data['disable-model-invocation']);
+    if (disable !== undefined) skill.disableModelInvocation = disable;
+    const license = asString(data.license);
+    if (license !== undefined) skill.license = license;
+    const compatibility = asString(data.compatibility);
+    if (compatibility !== undefined) skill.compatibility = compatibility;
+    const metadata = asStringRecord(data.metadata);
+    if (metadata !== undefined) skill.metadata = metadata;
+
+    if (data['allowed-tools'] !== undefined) {
+      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'skills', name, bundle.diagnostics);
+      if (tools !== undefined) skill.allowedTools = tools;
+    }
+
+    const mappedKeys = new Set([
+      'name',
+      'description',
+      'disable-model-invocation',
+      'license',
+      'compatibility',
+      'metadata',
+      'allowed-tools',
+    ]);
+    const extraFm: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(data)) {
+      if (!mappedKeys.has(k)) extraFm[k] = v;
+    }
+    const fmName = asString(data.name);
+    if (fmName !== undefined && fmName !== folderName && fmName !== name) {
+      extraFm.frontmatterName = fmName;
+    } else if (fmName !== undefined && folderName && fmName !== folderName) {
+      extraFm.frontmatterName = fmName;
+    }
+    setItemExtra(skill, ADAPTER_ID, { ...(skill.extra?.[ADAPTER_ID] ?? {}), frontmatter: extraFm });
+
+    // Supporting files in the same skill directory, excluding SKILL.md.
+    const dirRel = skillDirRel === '.' ? '' : skillDirRel;
+    const prefix = dirRel ? `${dirRel}/` : '';
+    const supporting: SkillFile[] = [];
+    for (const f of files) {
+      if (!f.startsWith(prefix)) continue;
+      const inner = f.slice(prefix.length);
+      if (inner === 'SKILL.md' || inner.startsWith('SKILL.md/')) continue;
+      if (!safeRelFile(inner)) continue;
+      const bytes = await readBytesIfExists(path.join(skillsRoot, f));
+      if (bytes !== undefined) supporting.push({ path: inner, content: bytes });
+    }
+    supporting.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+    skill.files = supporting;
+    skills.push(skill);
+  }
+  bundle.skills.push(...sortByName(skills));
+}
+
+async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  const commandsRoot = path.join(root, '.claude', 'commands');
+  const files = (await walkFiles(commandsRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
+  const commands: Command[] = [];
+  for (const rel of files) {
+    const name = kebabFromPath(rel);
+    const sourcePath = `.claude/commands/${rel}`;
+    const text = (await readTextIfExists(path.join(commandsRoot, rel))) ?? '';
+    const parsed = parseFrontmatter(text);
+    if (parsed.error) {
+      bundle.diagnostics.push(diag('warn', 'parse-error', 'commands', `Command '${name}' has invalid frontmatter: ${parsed.error}`, name));
+    }
+    const data = parsed.data;
+    const cmd: Command = {
+      name,
+      scope,
+      sourcePath,
+      body: claudeCodePlaceholders.toCanonical(trimBody(parsed.body)),
+    };
+    const description = asString(data.description);
+    if (description !== undefined) cmd.description = description;
+    const argumentHint = asString(data['argument-hint']);
+    if (argumentHint !== undefined) cmd.argumentHint = argumentHint;
+    const model = asString(data.model);
+    if (model !== undefined) cmd.model = model;
+    const agent = asString(data.agent);
+    if (agent !== undefined) cmd.agent = agent;
+    if (data['allowed-tools'] !== undefined) {
+      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'commands', name, bundle.diagnostics);
+      if (tools !== undefined) cmd.allowedTools = tools;
+    }
+    const mappedKeys = new Set(['description', 'argument-hint', 'model', 'agent', 'allowed-tools']);
+    const extraFm: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(data)) {
+      if (!mappedKeys.has(k)) extraFm[k] = v;
+    }
+    setItemExtra(cmd, ADAPTER_ID, { frontmatter: extraFm });
+    commands.push(cmd);
+  }
+  bundle.commands.push(...sortByName(commands));
+}
+
+async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  const agentsRoot = path.join(root, '.claude', 'agents');
+  const files = (await walkFiles(agentsRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
+  const agents: Agent[] = [];
+  for (const rel of files) {
+    const sourcePath = `.claude/agents/${rel}`;
+    const text = (await readTextIfExists(path.join(agentsRoot, rel))) ?? '';
+    const parsed = parseFrontmatter(text);
+    if (parsed.error) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'agents', `Agent file '${rel}' has invalid frontmatter and was skipped: ${parsed.error}`, rel),
+      );
+      continue;
+    }
+    const data = parsed.data;
+    const rawName = asString(data.name);
+    if (rawName === undefined || rawName.trim().length === 0) {
+      // Missing name: treated as documentation by Claude Code.
+      continue;
+    }
+    const description = asString(data.description);
+    if (description === undefined) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'agents', `Agent '${rawName}' is missing required description and was skipped`, rawName),
+      );
+      continue;
+    }
+    const name = toKebab(rawName, 'agent');
+    const agent: Agent = {
+      name,
+      scope,
+      sourcePath,
+      description,
+      body: trimBody(parsed.body),
+      model: asString(data.model),
+    };
+    if (agent.model === undefined) delete agent.model;
+    if (data.tools !== undefined) {
+      const tools = canonicalToolsFromClaude(data.tools, 'agents', name, bundle.diagnostics);
+      if (tools !== undefined) agent.tools = tools;
+    }
+    if (data.disallowedTools !== undefined) {
+      const disallowed = canonicalToolsFromClaude(data.disallowedTools, 'agents', name, bundle.diagnostics);
+      if (disallowed !== undefined) agent.disallowedTools = disallowed;
+    }
+    const mappedKeys = new Set(['name', 'description', 'tools', 'disallowedTools', 'model']);
+    const extraFm: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(data)) {
+      if (!mappedKeys.has(k)) extraFm[k] = v;
+    }
+    const extra: Record<string, unknown> = { frontmatter: extraFm };
+    if (rawName !== name) extra.originalName = rawName;
+    setItemExtra(agent, ADAPTER_ID, extra);
+    agents.push(agent);
+  }
+  bundle.agents.push(...sortByName(agents));
+}
+
+async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+  if (scope === 'user') return; // user-scope MCP lives in ~/.claude.json; not read here
+  const filePath = path.join(root, '.mcp.json');
+  const res = await readJsonStrictIfExists(filePath);
+  if (!res.exists) return;
+  if (res.error) {
+    bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', `.mcp.json is not valid JSON: ${res.error}`, '.mcp.json'));
+    return;
+  }
+  if (!isPlainObject(res.value)) {
+    bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', '.mcp.json top-level value is not an object', '.mcp.json'));
+    return;
+  }
+  const serversRaw = res.value.mcpServers;
+  if (serversRaw === undefined) return;
+  if (!isPlainObject(serversRaw)) {
+    bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', '.mcp.json "mcpServers" is not an object', '.mcp.json'));
+    return;
+  }
+  const servers: McpServer[] = [];
+  for (const [name, entryRaw] of Object.entries(serversRaw)) {
+    if (!isPlainObject(entryRaw)) {
+      bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', `MCP server '${name}' is not an object; skipped`, name));
+      continue;
+    }
+    const entry = entryRaw;
+    const typeRaw = asString(entry.type)?.toLowerCase();
+    const url = asString(entry.url);
+    const command = asString(entry.command);
+    if (url !== undefined && typeRaw === undefined) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'mcp', `MCP server '${name}' has a url but no type; Claude Code skips such entries`, name),
+      );
+      continue;
+    }
+    let transport: McpServer['transport'];
+    if (typeRaw === 'stdio' || (typeRaw === undefined && command !== undefined)) transport = 'stdio';
+    else if (typeRaw === 'http' || typeRaw === 'streamable-http') transport = 'http';
+    else if (typeRaw === 'sse') transport = 'sse';
+    else if (typeRaw === 'ws') {
+      bundle.diagnostics.push(
+        diag('warn', 'dropped', 'mcp', `MCP server '${name}' uses WebSocket transport ('ws'), which is not representable in the canonical IR; dropped`, name),
+      );
+      continue;
+    } else {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'mcp', `MCP server '${name}' has unsupported or missing type '${typeRaw ?? ''}'; skipped`, name),
+      );
+      continue;
+    }
+    const server: McpServer = { name, scope, sourcePath: '.mcp.json', transport };
+    if (command !== undefined) server.command = command;
+    const args = asStringList(entry.args, { split: 'comma' });
+    if (args !== undefined && args.length > 0) server.args = args;
+    const env = asStringRecord(entry.env);
+    if (env !== undefined && Object.keys(env).length > 0) server.env = env;
+    if (url !== undefined) server.url = url;
+    const headers = asStringRecord(entry.headers);
+    if (headers !== undefined && Object.keys(headers).length > 0) server.headers = headers;
+    if (typeof entry.timeout === 'number' && Number.isFinite(entry.timeout)) server.timeoutMs = entry.timeout;
+    const mappedKeys = new Set(['type', 'command', 'args', 'env', 'url', 'headers', 'timeout']);
+    const extraEntry: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(entry)) {
+      if (!mappedKeys.has(k)) extraEntry[k] = v;
+    }
+    setItemExtra(server, ADAPTER_ID, extraEntry);
+    servers.push(server);
+  }
+  bundle.mcpServers.push(...sortByName(servers));
+}
+
+async function readSettings(root: string, scope: Scope, bundle: Bundle, kinds: ArtifactKind[]): Promise<void> {
+  const settingsPath = path.join(root, '.claude', 'settings.json');
+  const res = await readJsonStrictIfExists(settingsPath);
+  if (!res.exists) return;
+  if (res.error) {
+    bundle.diagnostics.push(
+      diag('warn', 'parse-error', 'permissions', `.claude/settings.json is not valid strict JSON (${res.error}); hooks and permissions skipped`, '.claude/settings.json'),
+    );
+    return;
+  }
+  if (!isPlainObject(res.value)) {
+    bundle.diagnostics.push(
+      diag('warn', 'parse-error', 'permissions', '.claude/settings.json top-level value is not an object', '.claude/settings.json'),
+    );
+    return;
+  }
+  const settings = res.value;
+  const wantHooks = wantKind(kinds, 'hooks');
+  const wantPermissions = wantKind(kinds, 'permissions');
+
+  // Unmapped top-level settings keys (e.g. $schema, model, env, statusLine)
+  const settingsExtra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(settings)) {
+    if (k === 'hooks' || k === 'permissions') continue;
+    settingsExtra[k] = v;
+  }
+
+  if (wantHooks && settings.hooks !== undefined) {
+    if (!isPlainObject(settings.hooks)) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'hooks', '.claude/settings.json "hooks" is not an object; skipped', '.claude/settings.json'),
+      );
+    } else {
+      for (const [eventRaw, groupsRaw] of Object.entries(settings.hooks)) {
+        if (!Array.isArray(groupsRaw)) {
+          bundle.diagnostics.push(
+            diag('warn', 'parse-error', 'hooks', `Hooks for event '${eventRaw}' are not an array; skipped`, eventRaw),
+          );
+          continue;
+        }
+        for (const groupRaw of groupsRaw) {
+          if (!isPlainObject(groupRaw)) {
+            bundle.diagnostics.push(
+              diag('warn', 'parse-error', 'hooks', `Hook matcher group for '${eventRaw}' is not an object; skipped`, eventRaw),
+            );
+            continue;
+          }
+          const matcherRaw = asString(groupRaw.matcher);
+          const handlersRaw = groupRaw.hooks;
+          if (!Array.isArray(handlersRaw)) {
+            bundle.diagnostics.push(
+              diag('warn', 'parse-error', 'hooks', `Hook matcher group for '${eventRaw}' has no hooks array; skipped`, eventRaw),
+            );
+            continue;
+          }
+          for (const handlerRaw of handlersRaw) {
+            if (!isPlainObject(handlerRaw)) {
+              bundle.diagnostics.push(
+                diag('warn', 'parse-error', 'hooks', `Hook handler for '${eventRaw}' is not an object; skipped`, eventRaw),
+              );
+              continue;
+            }
+            const typeRaw = asString(handlerRaw.type);
+            if (typeRaw !== 'command' && typeRaw !== 'http' && typeRaw !== 'prompt') {
+              bundle.diagnostics.push(
+                diag(
+                  'warn',
+                  'dropped',
+                  'hooks',
+                  `Hook handler type '${typeRaw ?? ''}' for event '${eventRaw}' is not representable in the canonical IR; dropped`,
+                  eventRaw,
+                ),
+              );
+              continue;
+            }
+            const hook: Hook = {
+              event: toCanonicalEvent(ADAPTER_ID, eventRaw),
+              type: typeRaw,
+              scope,
+              sourcePath: '.claude/settings.json',
+            };
+            if (matcherRaw !== undefined) hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw);
+            if (typeRaw === 'command') {
+              const cmd = asString(handlerRaw.command);
+              if (cmd !== undefined) hook.command = cmd;
+            } else if (typeRaw === 'http') {
+              const url = asString(handlerRaw.url);
+              if (url !== undefined) hook.url = url;
+            } else {
+              const prompt = asString(handlerRaw.prompt);
+              if (prompt !== undefined) hook.prompt = prompt;
+            }
+            if (typeof handlerRaw.timeout === 'number' && Number.isFinite(handlerRaw.timeout)) {
+              hook.timeoutMs = Math.round(handlerRaw.timeout * 1000);
+            }
+            const mappedKeys = new Set(['type', 'command', 'url', 'prompt', 'timeout']);
+            const extraHandler: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(handlerRaw)) {
+              if (!mappedKeys.has(k)) extraHandler[k] = v;
+            }
+            setItemExtra(hook, ADAPTER_ID, extraHandler);
+            bundle.hooks.push(hook);
+          }
+        }
+      }
+    }
+  }
+
+  let permissionsExtra: Record<string, unknown> = {};
+  if (wantPermissions && settings.permissions !== undefined) {
+    if (!isPlainObject(settings.permissions)) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'permissions', '.claude/settings.json "permissions" is not an object; skipped', '.claude/settings.json'),
+      );
+    } else {
+      const perms = settings.permissions;
+      for (const [k, v] of Object.entries(perms)) {
+        if (k === 'allow' || k === 'ask' || k === 'deny') continue;
+        permissionsExtra[k] = v;
+      }
+      const permissions = { allow: [] as string[], ask: [] as string[], deny: [] as string[] };
+      for (const effect of ['allow', 'ask', 'deny'] as const) {
+        const rawList = perms[effect];
+        if (rawList === undefined) continue;
+        if (!Array.isArray(rawList)) {
+          bundle.diagnostics.push(
+            diag('warn', 'parse-error', 'permissions', `permissions.${effect} is not an array; skipped`, '.claude/settings.json'),
+          );
+          continue;
+        }
+        for (const rawRule of rawList) {
+          if (typeof rawRule !== 'string') continue;
+          const conv = toCanonicalRule(ADAPTER_ID, rawRule, CTX_EMPTY);
+          if (!conv.known) {
+            bundle.diagnostics.push(
+              diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown permission tool in '${rawRule}' passed through`, rawRule),
+            );
+          }
+          permissions[effect].push(conv.rule);
+        }
+      }
+      bundle.permissions = permissions;
+    }
+  }
+
+  if (Object.keys(settingsExtra).length > 0 || Object.keys(permissionsExtra).length > 0) {
+    bundle.extra ??= {};
+    const existing = isPlainObject(bundle.extra[ADAPTER_ID]) ? (bundle.extra[ADAPTER_ID] as Record<string, unknown>) : {};
+    const updated: Record<string, unknown> = { ...existing };
+    if (Object.keys(settingsExtra).length > 0) updated.settings = settingsExtra;
+    if (Object.keys(permissionsExtra).length > 0) updated.permissions = permissionsExtra;
+    bundle.extra[ADAPTER_ID] = updated;
+  }
+}
+
+async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle> {
+  const bundle = createBundle(ADAPTER_ID);
+  const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
+  const scope = opts.scope;
+
+  if (wantKind(kinds, 'instructions')) await readInstructions(root, scope, bundle);
+  if (wantKind(kinds, 'rules')) await readRules(root, scope, bundle);
+  if (wantKind(kinds, 'skills')) await readSkills(root, scope, bundle);
+  if (wantKind(kinds, 'commands')) await readCommands(root, scope, bundle);
+  if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle);
+  if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle);
+  await readSettings(root, scope, bundle, kinds);
+
+  return bundle;
+}
+
+// ---------------------------------------------------------------------------
+// Plan
+// ---------------------------------------------------------------------------
+
+function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+  const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
+  const files = plannedFileMap();
+  const diagnostics: Diagnostic[] = [];
+  const ctx: ToolContext = { mcpServers: bundle.mcpServers.map((s) => s.name) };
+  const claudeExtra = isPlainObject(bundle.extra?.[ADAPTER_ID])
+    ? (bundle.extra[ADAPTER_ID] as Record<string, unknown>)
+    : {};
+
+  // ---- instructions -------------------------------------------------------
+  if (wantKind(kinds, 'instructions')) {
+    const byPath = new Map<string, { bodies: string[]; names: string[] }>();
+    for (const ins of bundle.instructions) {
+      reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
+      const hint = asString(ins.extra?.[ADAPTER_ID]?.file);
+      let rel: string;
+      if (hint && safeRelFile(hint)) {
+        rel = hint;
+      } else if (ins.scope === 'user') {
+        rel = '.claude/CLAUDE.md';
+      } else if (ins.dir) {
+        rel = joinPath(ins.dir, 'CLAUDE.md');
+      } else {
+        rel = 'CLAUDE.md';
+      }
+      const entry = byPath.get(rel) ?? { bodies: [], names: [] };
+      entry.bodies.push(ins.body);
+      entry.names.push(ins.name);
+      byPath.set(rel, entry);
+    }
+    for (const [rel, entry] of byPath) {
+      let content: string;
+      if (entry.bodies.length > 1) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'instructions',
+            `Multiple instructions (${entry.names.join(', ')}) merged into ${rel}; Claude Code has one instruction file per path`,
+            rel,
+          ),
+        );
+        content = entry.bodies
+          .map((b) => b.trim())
+          .filter((b) => b.length > 0)
+          .join('\n\n');
+        if (content.length > 0) content += '\n';
+      } else {
+        content = entry.bodies[0] ?? '';
+      }
+      filesMapPut(files, { path: rel, content });
+    }
+  }
+
+  // ---- rules --------------------------------------------------------------
+  if (wantKind(kinds, 'rules')) {
+    for (const rule of bundle.rules) {
+      reportForeignExtras(ADAPTER_ID, 'rules', rule.name, rule.extra, diagnostics);
+      if (rule.description !== undefined && rule.description.length > 0) {
+        diagnostics.push(
+          diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' is not supported by Claude Code rules; dropped`, rule.name),
+        );
+      }
+      if (rule.activation === 'model' || rule.activation === 'manual') {
+        diagnostics.push(
+          diag('warn', 'lossy', 'rules', `Rule activation '${rule.activation}' approximated as an always-loaded Claude Code rule`, rule.name),
+        );
+      }
+      const safeName = toKebab(rule.name, 'rule');
+      if (safeName !== rule.name) {
+        diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name));
+      }
+      const extraFm = copyPlainObject(rule.extra?.[ADAPTER_ID]?.frontmatter);
+      const fm: Record<string, unknown> = { ...extraFm };
+      if (rule.activation === 'glob' && rule.globs && rule.globs.length > 0) fm.paths = rule.globs;
+      else delete fm.paths;
+      const content = serializeFrontmatter(fm, rule.body.trim());
+      filesMapPut(files, { path: `.claude/rules/${safeName}.md`, content });
+    }
+  }
+
+  // ---- skills -------------------------------------------------------------
+  if (wantKind(kinds, 'skills')) {
+    for (const skill of bundle.skills) {
+      reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['frontmatterName', 'dirName']);
+      const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
+      let folder = toKebab(skill.name, 'skill');
+      if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for directory path`, skill.name));
+      }
+      if (typeof sExtra.dirName === 'string' && sExtra.dirName.length > 0 && !sExtra.dirName.includes('/')) {
+        folder = sExtra.dirName;
+      }
+      const extraFm = copyPlainObject(sExtra.frontmatter);
+      const fm: Record<string, unknown> = { ...extraFm };
+      fm.name = asString(sExtra.frontmatterName) ?? folder;
+      if (skill.description.length > 0) fm.description = skill.description;
+      if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
+      else delete fm['disable-model-invocation'];
+      if (skill.allowedTools !== undefined) {
+        fm['allowed-tools'] = claudeToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx).join(' ');
+      } else {
+        delete fm['allowed-tools'];
+      }
+      if (skill.license !== undefined) fm.license = skill.license;
+      if (skill.compatibility !== undefined) fm.compatibility = skill.compatibility;
+      if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) fm.metadata = skill.metadata;
+      const ph = claudeCodePlaceholders.fromCanonical(skill.body);
+      for (const d of ph.diagnostics) {
+        diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      }
+      const content = serializeFrontmatter(fm, ph.text.trim());
+      filesMapPut(files, { path: `.claude/skills/${folder}/SKILL.md`, content });
+      for (const f of skill.files) {
+        if (!safeRelFile(f.path)) {
+          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          continue;
+        }
+        filesMapPut(files, { path: `.claude/skills/${folder}/${f.path}`, content: f.content });
+      }
+    }
+  }
+
+  // ---- commands -----------------------------------------------------------
+  if (wantKind(kinds, 'commands')) {
+    for (const cmd of bundle.commands) {
+      reportForeignExtras(ADAPTER_ID, 'commands', cmd.name, cmd.extra, diagnostics);
+      const cExtra = isPlainObject(cmd.extra?.[ADAPTER_ID]) ? cmd.extra[ADAPTER_ID] : {};
+      const extraFm = copyPlainObject(cExtra.frontmatter);
+      const fm: Record<string, unknown> = { ...extraFm };
+      if (cmd.description !== undefined) fm.description = cmd.description;
+      if (cmd.argumentHint !== undefined) fm['argument-hint'] = cmd.argumentHint;
+      if (cmd.model !== undefined) {
+        fm.model = cmd.model;
+        diagnostics.push(
+          diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Claude Code`, cmd.name),
+        );
+      }
+      if (cmd.agent !== undefined) fm.agent = cmd.agent;
+      if (cmd.allowedTools !== undefined) {
+        fm['allowed-tools'] = claudeToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx).join(' ');
+      }
+      const safeName = toKebab(cmd.name, 'command');
+      if (safeName !== cmd.name) {
+        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for file path`, cmd.name));
+      }
+      const ph = claudeCodePlaceholders.fromCanonical(cmd.body);
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      const content = serializeFrontmatter(fm, ph.text.trim());
+      filesMapPut(files, { path: `.claude/commands/${safeName}.md`, content });
+    }
+  }
+
+  // ---- agents -------------------------------------------------------------
+  if (wantKind(kinds, 'agents')) {
+    for (const agent of bundle.agents) {
+      reportForeignExtras(ADAPTER_ID, 'agents', agent.name, agent.extra, diagnostics, ['originalName']);
+      const aExtra = isPlainObject(agent.extra?.[ADAPTER_ID]) ? agent.extra[ADAPTER_ID] : {};
+      const extraFm = copyPlainObject(aExtra.frontmatter);
+      const safeName = toKebab(agent.name, 'agent');
+      if (safeName !== agent.name) {
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}'`, agent.name));
+      }
+      const fmName = asString(aExtra.originalName) ?? safeName;
+      const fm: Record<string, unknown> = { ...extraFm };
+      fm.name = fmName;
+      if (agent.description.length > 0) fm.description = agent.description;
+      else {
+        fm.description = '';
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Claude Code requires description`, agent.name));
+      }
+      if (agent.tools !== undefined) {
+        fm.tools = claudeToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx).join(', ');
+      }
+      if (agent.disallowedTools !== undefined) {
+        fm.disallowedTools = claudeToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx).join(', ');
+      }
+      if (agent.model !== undefined) {
+        fm.model = agent.model;
+        diagnostics.push(
+          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Claude Code`, agent.name),
+        );
+      }
+      if (agent.mode !== undefined && agent.mode !== 'subagent') {
+        diagnostics.push(
+          diag('warn', 'lossy', 'agents', `Agent mode '${agent.mode}' has no Claude Code agent equivalent; omitted (custom agents are subagents)`, agent.name),
+        );
+      }
+      const content = serializeFrontmatter(fm, agent.body.trim());
+      filesMapPut(files, { path: `.claude/agents/${safeName}.md`, content });
+    }
+  }
+
+  // ---- MCP ----------------------------------------------------------------
+  if (wantKind(kinds, 'mcp')) {
+    const serversOut: Record<string, unknown> = {};
+    let any = false;
+    for (const server of bundle.mcpServers) {
+      reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
+      if (server.scope === 'user') {
+        diagnostics.push(
+          diag('warn', 'lossy', 'mcp', `Claude Code user-scope MCP servers live in ~/.claude.json; server '${server.name}' written to .mcp.json under --out`, server.name),
+        );
+      }
+      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const entry: Record<string, unknown> = { ...sExtra };
+      if (server.transport === 'stdio') {
+        if (!server.command) {
+          diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no command for stdio transport; dropped`, server.name));
+          continue;
+        }
+        entry.type = 'stdio';
+        entry.command = server.command;
+        if (server.args && server.args.length > 0) entry.args = server.args;
+        if (server.env && Object.keys(server.env).length > 0) entry.env = server.env;
+      } else {
+        if (!server.url) {
+          diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no url for ${server.transport} transport; dropped`, server.name));
+          continue;
+        }
+        entry.type = server.transport;
+        entry.url = server.url;
+        if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
+      }
+      if (server.timeoutMs !== undefined) entry.timeout = server.timeoutMs;
+      if (server.cwd !== undefined) {
+        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Claude Code .mcp.json does not support; dropped`, server.name));
+      }
+      if (server.enabled === false) {
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled`, server.name));
+      }
+      if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
+        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Claude Code does not support; dropped`, server.name));
+      }
+      serversOut[server.name] = entry;
+      any = true;
+    }
+    if (any) {
+      const content = JSON.stringify({ mcpServers: serversOut }, null, 2) + '\n';
+      filesMapPut(files, { path: '.mcp.json', content, merge: 'json' });
+    }
+  }
+
+  // ---- hooks + permissions (shared .claude/settings.json) ------------------
+  const wantHooks = wantKind(kinds, 'hooks');
+  const wantPermissions = wantKind(kinds, 'permissions');
+
+  if (wantPermissions) {
+    reportForeignBundleExtras(ADAPTER_ID, bundle, diagnostics);
+  }
+
+  let hooksOut: Record<string, unknown[]> | undefined;
+  if (wantHooks && bundle.hooks.length > 0) {
+    const map: Record<string, unknown[]> = {};
+    for (const hook of bundle.hooks) {
+      reportForeignExtras(ADAPTER_ID, 'hooks', hookItemName(hook), hook.extra, diagnostics);
+      const eventName = fromCanonicalEvent(ADAPTER_ID, hook.event);
+      if (!eventName) {
+        diagnostics.push(diag('warn', 'dropped', 'hooks', `Hook event '${hook.event}' has no Claude Code event mapping; dropped`, hookItemName(hook)));
+        continue;
+      }
+      const hExtra = copyPlainObject(hook.extra?.[ADAPTER_ID]);
+      const handler: Record<string, unknown> = { ...hExtra };
+      handler.type = hook.type;
+      if (hook.type === 'command') {
+        if (!hook.command) {
+          diagnostics.push(diag('warn', 'dropped', 'hooks', `Command hook for '${hook.event}' has no command; dropped`, hookItemName(hook)));
+          continue;
+        }
+        handler.command = hook.command;
+      } else if (hook.type === 'http') {
+        if (!hook.url) {
+          diagnostics.push(diag('warn', 'dropped', 'hooks', `HTTP hook for '${hook.event}' has no url; dropped`, hookItemName(hook)));
+          continue;
+        }
+        handler.url = hook.url;
+      } else {
+        if (!hook.prompt) {
+          diagnostics.push(diag('warn', 'dropped', 'hooks', `Prompt hook for '${hook.event}' has no prompt; dropped`, hookItemName(hook)));
+          continue;
+        }
+        handler.prompt = hook.prompt;
+      }
+      if (hook.timeoutMs !== undefined) handler.timeout = hook.timeoutMs / 1000;
+      const group: Record<string, unknown> = {};
+      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      group.hooks = [handler];
+      const list = map[eventName] ?? [];
+      list.push(group);
+      map[eventName] = list;
+    }
+    if (Object.keys(map).length > 0) hooksOut = map;
+  }
+
+  let permsOut: Record<string, unknown> | undefined;
+  const permExtra = copyPlainObject(claudeExtra.permissions);
+  if (wantPermissions && (bundle.permissions !== undefined || Object.keys(permExtra).length > 0)) {
+    const perms: Record<string, unknown> = { ...permExtra };
+    if (bundle.permissions) {
+      for (const effect of ['allow', 'ask', 'deny'] as const) {
+        perms[effect] = bundle.permissions[effect].map((rule) =>
+          claudeRuleFromCanonical(rule, ctx, diagnostics, rule),
+        );
+      }
+    }
+    if (Object.keys(perms).length > 0) permsOut = perms;
+  }
+
+  const settingsExtra = copyPlainObject(claudeExtra.settings);
+  if (hooksOut !== undefined || permsOut !== undefined || (wantPermissions && Object.keys(settingsExtra).length > 0)) {
+    const settings: Record<string, unknown> = { ...settingsExtra };
+    if (hooksOut !== undefined) settings.hooks = hooksOut;
+    if (permsOut !== undefined) settings.permissions = permsOut;
+    if (Object.keys(settings).length > 0) {
+      const content = JSON.stringify(settings, null, 2) + '\n';
+      filesMapPut(files, { path: '.claude/settings.json', content, merge: 'json' });
+    }
+  }
+
+  return { files: [...files.values()], diagnostics };
+}
+
+// ---------------------------------------------------------------------------
+// Adapter export
+// ---------------------------------------------------------------------------
+
+export const claudeCodeAdapter: Adapter = {
+  id: ADAPTER_ID,
+  displayName: 'Claude Code',
+  status: 'active',
+  supports: {
+    instructions: 'full',
+    rules: 'full',
+    skills: 'full',
+    commands: 'full',
+    agents: 'partial',
+    mcp: 'partial',
+    hooks: 'partial',
+    permissions: 'full',
+  },
+  async detect(root: string): Promise<boolean> {
+    return (
+      (await pathExists(path.join(root, 'CLAUDE.md'))) ||
+      (await pathExists(path.join(root, '.claude'))) ||
+      (await pathExists(path.join(root, '.mcp.json')))
+    );
+  },
+  read,
+  plan,
+};
+
+export default claudeCodeAdapter;

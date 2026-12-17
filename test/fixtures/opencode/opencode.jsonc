@@ -1,0 +1,71 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+  "default_agent": "build",
+  "instructions": [
+    "CONTRIBUTING.md",
+    "docs/guidelines/*.md",
+    "https://example.com/instructions.md",
+  ],
+  "skills": ["./team-skills"],
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+  ],
+  "policies": [
+    { "action": "provider.use", "resource": "openai", "effect": "deny" },
+  ],
+  "mcp": {
+    "timeout": { "startup": 20000, "catalog": 25000 },
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": { "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}" },
+        "timeout": { "startup": 15000, "execution": 60000 },
+        "codemode": false,
+      },
+      "local-tools": {
+        "type": "local",
+        "command": ["node", "scripts/mcp-server.js", "--verbose"],
+        "cwd": ".",
+        "environment": { "API_KEY": "opencode-super-secret", "CACHE_DIR": "/tmp/cache" },
+        "disabled": false,
+        "pool": true,
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["bunx", "@playwright/mcp"],
+        "environment": { "DEBUG": "pw:api" },
+      },
+    },
+  },
+  "agents": {
+    "planner": {
+      "description": "Plans multi-step changes before implementation",
+      "mode": "primary",
+      "model": { "providerID": "anthropic", "model": "claude-sonnet-5-5", "variant": "high" },
+      "system": "Break work into small verifiable steps. Do not edit files.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+      ],
+      "steps": 8,
+      "color": "#ff6b6b",
+    },
+  },
+  "commands": {
+    "audit": {
+      "template": "Audit $ARGUMENTS and report findings.",
+      "description": "Audit a package",
+      "agent": "general",
+      "model": "anthropic/claude-sonnet-5-5#high",
+      "subagent": true,
+    },
+  },
+}

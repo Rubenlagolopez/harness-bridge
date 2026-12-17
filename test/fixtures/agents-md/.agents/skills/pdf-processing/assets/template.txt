@@ -1,0 +1,2 @@
+Full name: {{full_name}}
+Email: {{email}}

@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "api-server": {
+      "type": "http",
+      "url": "https://api.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer super-secret-header-token"
+      },
+      "timeout": 45000,
+      "alwaysLoad": true
+    },
+    "local-tools": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["scripts/mcp-server.js", "--port", "3000"],
+      "env": {
+        "API_KEY": "super-secret-env-value",
+        "CACHE_DIR": "/tmp/cache"
+      },
+      "timeout": 30000
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    },
+    "sse-server": {
+      "type": "sse",
+      "url": "https://sse.example.com/mcp",
+      "headers": {
+        "X-Api-Key": "sse-secret-key"
+      }
+    }
+  }
+}
