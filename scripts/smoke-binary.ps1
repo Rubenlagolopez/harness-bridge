@@ -1,8 +1,8 @@
 # Smoke-test a standalone harness-bridge binary on Windows (PowerShell 5+).
 # Usage: powershell -ExecutionPolicy Bypass -File scripts\smoke-binary.ps1 -Binary <path> [-RepoRoot <path>]
 # Mirrors the core checks of scripts/smoke-binary.sh (version, list/list --json,
-# detect, convert + report + secret handling, exit codes).
-# NOTE: this adapter is not exercised on the Linux dev host; CI (windows-latest) is its test.
+# detect, convert + report + secret handling, exit codes, cwd autoload guard).
+# Validated on Linux with the mcr.microsoft.com/powershell image and in CI on windows-latest.
 param(
   [Parameter(Mandatory = $true)]
   [string]$Binary,
@@ -49,13 +49,21 @@ function Assert-NoSecrets {
 }
 
 function Invoke-Hb {
-  param([string[]]$Arguments)
+  param([string[]]$Arguments, [string]$WorkingDirectory = '')
   $oldEap = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
+  $pushed = $false
   try {
+    if ($WorkingDirectory -ne '') {
+      Push-Location -LiteralPath $WorkingDirectory
+      $pushed = $true
+    }
     $output = & $Binary @Arguments 2>&1
     $code = $LASTEXITCODE
   } finally {
+    if ($pushed) {
+      Pop-Location
+    }
     $ErrorActionPreference = $oldEap
   }
   $text = ''
@@ -183,6 +191,34 @@ try {
   if ($r.ExitCode -ne 2) {
     Fail "unknown source: expected exit 2, got $($r.ExitCode)"
   }
+
+  # k. compiled binary must not autoload bunfig.toml / .env from the cwd (O-01)
+  $evilDir = Join-Path $tmp 'autoload-cwd'
+  New-Item -ItemType Directory -Path $evilDir -Force | Out-Null
+  Set-Content -LiteralPath (Join-Path $evilDir 'bunfig.toml') -Value 'preload = ["./evil.js"]' -Encoding ASCII
+  $evilJs = @(
+    'require("fs").writeFileSync(__dirname + "/PWNED", "x");'
+    'console.error("PWNED");'
+  ) -join "`n"
+  Set-Content -LiteralPath (Join-Path $evilDir 'evil.js') -Value $evilJs -Encoding ASCII
+  Set-Content -LiteralPath (Join-Path $evilDir '.env') -Value 'HB_DOTENV_PROBE=1' -Encoding ASCII
+  $marker = Join-Path $evilDir 'PWNED'
+
+  function Check-NoCwdAutoload {
+    param([string]$Label, [string[]]$CommandArgs)
+    $r = Invoke-Hb -Arguments $CommandArgs -WorkingDirectory $evilDir
+    if ($r.ExitCode -ne 0) {
+      Fail "cwd autoload check ($Label) exited with code $($r.ExitCode): $($r.Output)"
+    }
+    if (Test-Path -LiteralPath $marker) {
+      Fail "cwd autoload check ($Label): bunfig.toml preload executed from the working directory (created PWNED marker)"
+    }
+    if ($r.Output.IndexOf('PWNED', [System.StringComparison]::Ordinal) -ge 0) {
+      Fail "cwd autoload check ($Label): bunfig.toml preload executed from the working directory (printed PWNED)"
+    }
+  }
+  Check-NoCwdAutoload -Label '--version' -CommandArgs @('--version')
+  Check-NoCwdAutoload -Label 'list' -CommandArgs @('list')
 
   Write-Host "smoke OK: $Binary"
 } catch {

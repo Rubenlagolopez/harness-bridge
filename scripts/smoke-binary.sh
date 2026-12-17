@@ -189,4 +189,35 @@ if ! diff -r "$TMP/again-snapshot" "$AGAIN" > "$TMP/again.diff" 2>&1; then
   fail "second --force conversion changed output files"
 fi
 
+# k. compiled binary must not autoload bunfig.toml / .env from the cwd (O-01)
+EVIL_DIR="$TMP/autoload-cwd"
+mkdir -p "$EVIL_DIR"
+cat > "$EVIL_DIR/bunfig.toml" <<'EOF'
+preload = ["./evil.js"]
+EOF
+cat > "$EVIL_DIR/evil.js" <<'EOF'
+require("fs").writeFileSync(__dirname + "/PWNED", "x");
+console.error("PWNED");
+EOF
+printf 'HB_DOTENV_PROBE=1\n' > "$EVIL_DIR/.env"
+
+check_no_cwd_autoload() {
+  label=$1
+  shift
+  status=0
+  (cd "$EVIL_DIR" && "$BIN" "$@") > "$TMP/autoload.out" 2> "$TMP/autoload.err" || status=$?
+  if [ "$status" -ne 0 ]; then
+    cat "$TMP/autoload.out" "$TMP/autoload.err" >&2
+    fail "cwd autoload check ($label): exited $status"
+  fi
+  if [ -e "$EVIL_DIR/PWNED" ]; then
+    fail "cwd autoload check ($label): bunfig.toml preload executed from the working directory (created PWNED marker)"
+  fi
+  if grep -F -q "PWNED" "$TMP/autoload.out" "$TMP/autoload.err"; then
+    fail "cwd autoload check ($label): bunfig.toml preload executed from the working directory (printed PWNED)"
+  fi
+}
+check_no_cwd_autoload "--version" --version
+check_no_cwd_autoload "list" list
+
 echo "smoke OK: $BIN"

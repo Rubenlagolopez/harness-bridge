@@ -37,7 +37,17 @@ for target in $TARGETS; do
   esac
 
   echo "  compiling bun-$target -> $out"
+  # Security (O-01): never let the compiled binary load config or code from
+  # the user's current working directory. Bun normally autoloads bunfig.toml
+  # (including `preload` scripts) and .env from cwd, which would let an
+  # untrusted repository execute code as soon as harness-bridge runs in it.
+  # tsconfig.json and package.json autoloading are off by default; pass the
+  # flags explicitly so all four stay disabled if Bun's defaults change.
   bun build --compile --minify \
+    --no-compile-autoload-bunfig \
+    --no-compile-autoload-dotenv \
+    --no-compile-autoload-tsconfig \
+    --no-compile-autoload-package-json \
     --target="bun-$target" \
     --define "__HB_VERSION__=\"$VERSION\"" \
     --outfile="$out" \

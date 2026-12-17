@@ -158,6 +158,25 @@ overrides:
 Linux binaries require glibc (tested in Debian bookworm; documented requirement
 glibc 2.28+); Alpine/musl is not supported.
 
+### Security defaults
+
+Bun-compiled executables autoload `bunfig.toml` (including `preload` scripts)
+and `.env` files from the **current working directory** by default. Because
+`harness-bridge` is meant to be run inside untrusted repositories, that would
+let a repository execute arbitrary code or inject environment variables on
+startup, even for `--version` (audit O-01). `scripts/build-binaries.sh`
+therefore always passes:
+
+- `--no-compile-autoload-bunfig`
+- `--no-compile-autoload-dotenv`
+- `--no-compile-autoload-tsconfig`
+- `--no-compile-autoload-package-json`
+
+The last two are already off by default in Bun; they are passed explicitly so
+all four stay disabled if defaults change. Do not remove these flags without
+keeping the cwd-autoload regression checks in `scripts/smoke-binary.sh`,
+`scripts/smoke-binary.ps1` and `test/unit/binary.test.ts` (binary mode).
+
 ---
 
 ## 4. Version embedding

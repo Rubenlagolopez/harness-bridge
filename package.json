@@ -1,6 +1,6 @@
 {
   "name": "harness-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Convert AI coding harness customization artifacts between harnesses with an explicit loss report.",
   "type": "module",
   "bin": {

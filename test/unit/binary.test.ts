@@ -116,4 +116,31 @@ describeIfBinary('binary mode (HB_CLI_BIN)', () => {
     expect(version.status, version.stderr).toBe(0);
     expect(version.stdout.trim()).toBe(expected);
   });
+
+  it('does not autoload bunfig.toml or .env from the working directory', async () => {
+    const tmp = await makeTempDir('hb-binary-autoload-');
+    try {
+      await fs.writeFile(path.join(tmp, 'bunfig.toml'), 'preload = ["./evil.js"]\n');
+      await fs.writeFile(
+        path.join(tmp, 'evil.js'),
+        'require("fs").writeFileSync(__dirname + "/PWNED", "x");\nconsole.error("PWNED");\n',
+      );
+      await fs.writeFile(path.join(tmp, '.env'), 'HB_DOTENV_PROBE=1\n');
+      const marker = path.join(tmp, 'PWNED');
+
+      const version = runCli(['--version'], { cwd: tmp });
+      expect(version.status, version.stderr).toBe(0);
+      expect(version.stdout).not.toContain('PWNED');
+      expect(version.stderr).not.toContain('PWNED');
+      await expect(fs.access(marker)).rejects.toThrow();
+
+      const list = runCli(['list'], { cwd: tmp });
+      expect(list.status, list.stderr).toBe(0);
+      expect(list.stdout).not.toContain('PWNED');
+      expect(list.stderr).not.toContain('PWNED');
+      await expect(fs.access(marker)).rejects.toThrow();
+    } finally {
+      await removeDir(tmp);
+    }
+  });
 });

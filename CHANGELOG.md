@@ -6,6 +6,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
+### Security
+
+- **Standalone binaries no longer load configuration or code from the
+  working directory** (audit O-01). `bun build --compile` now runs with
+  `--no-compile-autoload-bunfig`, `--no-compile-autoload-dotenv`,
+  `--no-compile-autoload-tsconfig` and `--no-compile-autoload-package-json`.
+  Previously a `bunfig.toml` with `preload = ["./evil.js"]` or a `.env` file
+  in an untrusted repository could execute arbitrary code or inject
+  environment variables as soon as `harness-bridge` was run inside it (even
+  `--version`). Regression checks were added to `scripts/smoke-binary.sh`,
+  `scripts/smoke-binary.ps1` and the binary-mode test suite
+  (`test/unit/binary.test.ts`).
+
 ## [0.1.0] - 2026-12-17
 
 Initial release.
