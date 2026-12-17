@@ -10,6 +10,15 @@ Every item lists acceptance criteria; the project rule "never lose data silently
 applies to all of them (a regression test in `test/unit/audit-regressions.test.ts`
 or the relevant adapter test is part of "done").
 
+> **Status update (2026-12-17):** Standalone binary distribution has landed on
+> top of the audit: six cross-compiled binaries built with Bun in Docker, a
+> Docker-only development pipeline (with no-make `scripts/docker.sh`),
+> `scripts/install.sh`, and GitHub Actions CI/release workflows (not yet run —
+> the repository has no remote). See [`docs/BUILDING.md`](BUILDING.md) and the
+> updated R-1/R-2 sections below for what is delivered and what remains (npm
+> publish, code signing/notarization, GHCR image, Homebrew/Scoop manifests,
+> first CI run after pushing to GitHub).
+
 ---
 
 ## Milestone overview
@@ -295,15 +304,40 @@ fixture + unit tests — the matrix picks them up automatically):
 ## P3 — Ongoing: release engineering
 
 ### R-1 — Publishable package  (S)
+**Delivered (2026-12-17):** standalone binaries via `bun build --compile`
+inside Docker for 6 targets (`linux-x64`, `linux-x64-baseline`, `linux-arm64`,
+`darwin-arm64`, `darwin-x64`, `windows-x64.exe`) with `SHA256SUMS`;
+compile-time version injection (`src/version.ts`); `scripts/install.sh`;
+`CHANGELOG.md`; Docker-only dev pipeline; tag-driven release workflow. See
+[`docs/BUILDING.md`](BUILDING.md).
+
+*Remaining:*
 - `npm publish` workflow (tag-driven), `files` check, `npm pack --dry-run`
-  test, provenance, `CHANGELOG.md`, semver policy (adapter output changes may
-  need minor bumps); optional standalone binaries via `node --experimental-sea`
-  or `bun build --compile`.
+  test, provenance, semver policy (adapter output changes may need minor
+  bumps) — the package is not published to npm yet.
+- Code signing / notarization (macOS Gatekeeper, Windows SmartScreen), SLSA
+  provenance / cosign signatures, SBOM.
+- Optional multi-arch GHCR Docker image; Homebrew tap / Scoop manifest.
+- First real GitHub Release after pushing the repository to GitHub (no remote
+  configured today).
 
 ### R-2 — CI  (S)
-- GitHub Actions: `typecheck`, `test`, `build`, CLI smoke on Node 24 for
-  ubuntu/macos/windows; matrix cache for npm; coverage report threshold (e.g.
-  lines ≥ 80% on `src/ir`, `src/util`, adapters).
+**Delivered (2026-12-17):** GitHub Actions workflows under
+`.github/workflows/`: `ci.yml` (Docker-based `test`, `bins` with uploaded
+artifact, `test-binary`, `smoke-linux`, and native `smoke-native` matrix on
+Ubuntu/macOS/Windows) and `release.yml` (tag `v*` → verify tag matches
+`package.json` → `make ci` → GitHub Release with the 6 binaries, `SHA256SUMS`,
+`install.sh`); BuildKit cache mounts for npm and Bun. See
+[`docs/BUILDING.md`](BUILDING.md).
+
+*Remaining:*
+- First real CI run after pushing the repository to GitHub (no remote is
+  configured today; workflows are validated only through the local Docker
+  pipeline).
+- CLI smoke on Node 24 for Ubuntu/macOS/Windows (tests currently run in the
+  Linux Node 24 container; native jobs smoke the compiled binaries).
+- Coverage report threshold (e.g. lines ≥ 80% on `src/ir`, `src/util`,
+  adapters).
 
 ### R-3 — Lint/format  (S)
 - Add Biome or ESLint + Prettier config (project currently has none), run in CI

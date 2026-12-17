@@ -16,17 +16,77 @@ that is lossy or dropped.
   `--force`; shared config files (`opencode.json`, `.mcp.json`,
   `.claude/settings.json`, TOML configs) are deep-merged key-by-key.
 
-## Requirements
+## Install (no Node required)
 
-Node 24+, npm. Install and run:
+`harness-bridge` ships as a single self-contained executable for Linux, macOS
+and Windows. Node.js, npm and Bun are **not** required to run it.
 
-```bash
-npm install
-npm run build      # tsc -> dist/, also makes dist/cli.js executable
-npm start -- list  # or: npx tsx src/cli.ts list
+### Install script (Linux and macOS)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/harness-bridge/harness-bridge/main/scripts/install.sh | sh
 ```
 
-Binary name: `harness-bridge` (`bin` in `package.json` -> `dist/cli.js`).
+> Replace `harness-bridge/harness-bridge` with the published repository slug if
+> the project lives elsewhere. The script needs only a POSIX shell and `curl`
+> (or `wget`): it downloads the matching release asset and `SHA256SUMS` from
+> GitHub Releases, verifies the SHA-256 checksum, and installs `harness-bridge`
+> into `~/.local/bin` (override with `--dir <dir>` or `HB_INSTALL_DIR`). It
+> prints a note if that directory is not on your `PATH`.
+
+Installer options (`scripts/install.sh`):
+
+| Option | Meaning |
+|---|---|
+| `--version <vX.Y.Z>` | Install a specific release tag (default: latest) |
+| `--dir <dir>` | Install directory (default: `$HB_INSTALL_DIR` or `$HOME/.local/bin`) |
+| `--dry-run` | Print the resolved platform, asset, URL and install path without downloading |
+| `-h`, `--help` | Show usage |
+
+On Windows, download `harness-bridge-windows-x64.exe` from the
+[GitHub Releases](https://github.com/harness-bridge/harness-bridge/releases)
+page instead (the POSIX installer does not support Windows).
+
+### Direct download
+
+Download an asset from GitHub Releases and place it on your `PATH` (verify it
+against `SHA256SUMS` from the same release):
+
+| Asset | Platform / CPU | Notes |
+|---|---|---|
+| `harness-bridge-linux-x64` | Linux x86-64 | glibc 2.28+; use the baseline build on older CPUs |
+| `harness-bridge-linux-x64-baseline` | Linux x86-64 | for x86-64 CPUs without AVX2 (same glibc requirement) |
+| `harness-bridge-linux-arm64` | Linux arm64 / aarch64 | glibc 2.28+ |
+| `harness-bridge-darwin-arm64` | macOS 11+ Apple Silicon | unsigned binary (see below) |
+| `harness-bridge-darwin-x64` | macOS 11+ Intel | unsigned binary (see below) |
+| `harness-bridge-windows-x64.exe` | Windows 10+ x64 | unsigned binary (see below) |
+
+**Platform requirements:**
+
+- **Linux:** glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, Fedora, ...), x64
+  or arm64. **Alpine/musl is not supported** because the binary is linked
+  against glibc; use a glibc-based distribution/container or build from source.
+- **macOS:** macOS 11 or newer, Apple Silicon (`darwin-arm64`) or Intel
+  (`darwin-x64`).
+- **Windows:** Windows 10 or newer, x64.
+
+Each binary is self-contained and about 90–116 MB (~86–111 MiB). The release
+binaries are **not code-signed or notarized** yet:
+
+- **macOS Gatekeeper:** if macOS quarantines the download, clear the
+  quarantine attribute: `xattr -d com.apple.quarantine ./harness-bridge`.
+- **Windows SmartScreen:** when running the `.exe`, choose **More info →
+  Run anyway**.
+
+### Quick start with the binary
+
+```sh
+harness-bridge --version
+harness-bridge list
+harness-bridge detect .
+harness-bridge convert --from claude-code --to cursor --dry-run
+harness-bridge convert --from claude-code --to cursor --src ./my-project --out ./converted
+```
 
 ## CLI usage
 
@@ -297,6 +357,7 @@ never `unsupported-kind` errors now that all adapters are implemented).
 src/
   cli.ts                  # commander entry
   index.ts                # public API: readHarness, writeHarness, convert
+  version.ts              # version from __HB_VERSION__ define or package.json
   ir/types.ts             # canonical IR
   ir/placeholders.ts      # placeholder codecs + canonical token helpers
   ir/tools.ts             # canonical tools + registerToolMap + rule/matcher helpers
@@ -309,25 +370,82 @@ src/
   adapters/<slug>.ts      # one adapter per harness (14 implemented adapters)
 test/
   fixtures/<slug>/...     # realistic sample trees
-  unit/*.test.ts          # utils, CLI, registry, secrets, per-adapter tests
+  unit/*.test.ts          # utils, CLI, registry, secrets, adapters, binary, installer, audit regressions
   roundtrip.test.ts       # A -> IR -> A for every implemented adapter
   matrix.test.ts          # every implemented source x target
   helpers.ts
+docker/Dockerfile         # multi-stage test/typecheck/build/test-binary/smoke/export
+docker-compose.yml        # Compose wrapper around the same stages
+Makefile                  # Docker-only entry points (make help)
+scripts/
+  docker.sh               # no-make wrapper mirroring the Makefile targets
+  build-binaries.sh       # bun build --compile for 6 targets + SHA256SUMS
+  smoke-binary.sh         # POSIX smoke test for the Linux/macOS binary
+  smoke-binary.ps1        # Windows PowerShell smoke test
+  parity-check.sh         # tsx vs binary output/report comparison
+  install.sh              # end-user installer (curl | sh)
+.github/workflows/        # ci.yml + release.yml (GitHub Actions)
+bun.lock                  # Bun lockfile for the binary build stage
+package-lock.json         # npm lockfile for the Node test stage / local Node
+CHANGELOG.md              # release notes (Keep a Changelog)
 docs/ADAPTER_GUIDE.md     # how to implement/register/test a new adapter
 docs/ARCHITECTURE.md      # IR, adapter contract, fallback rules
 docs/AUDIT.md             # independent-style audit report and findings
-docs/ROADMAP.md           # planned future work (P0/P1/P2)
+docs/ROADMAP.md           # planned future work (P0/P1/P2) and release status
+docs/BUILDING.md          # maintainer guide: Docker pipeline, binaries, releases
 docs/CHAINING.md          # chained vs direct conversions
 docs/research-final/      # reconciled, authoritative format references
 ```
 
-## Development
+## Development with Docker (no Node or Bun on host)
+
+The supported maintainer workflow needs only **Docker Engine with buildx**
+(and `git`); Node, npm and Bun all run inside containers. GNU `make` is
+optional: use `sh scripts/docker.sh <command>` (it resolves the repository root
+from its own location, so it works from any directory) or the equivalent
+`make <target>`.
+
+| Command | Make equivalent | What it does |
+|---|---|---|
+| `sh scripts/docker.sh test` | `make test` | typecheck + full vitest suite in a `node:24-bookworm-slim` container |
+| `sh scripts/docker.sh typecheck` | `make typecheck` | `tsc --noEmit` only |
+| `sh scripts/docker.sh bins` | `make bins` | cross-compile the 6 standalone binaries into `dist/bin/` with Bun and verify `dist/bin/SHA256SUMS` |
+| `sh scripts/docker.sh test-binary` | `make test-binary` | full vitest suite against the compiled Linux binary (`HB_CLI_BIN`) |
+| `sh scripts/docker.sh smoke` | `make smoke` | smoke-test the Linux binary in a Node/Bun-free `debian:bookworm-slim` container |
+| `sh scripts/docker.sh ci` | `make ci` | `test` + `bins` (with checksum check) + `test-binary` + `smoke` |
+| `sh scripts/docker.sh lock` | `make lock` | regenerate `bun.lock` in the Bun container (host-owned) |
+| `sh scripts/docker.sh clean` | `make clean` | remove `dist/bin/` |
+
+`sh scripts/docker.sh ci` is the full gate: typecheck and vitest on Node 24,
+cross-compiled binaries (ELF, Mach-O and PE32+) with `SHA256SUMS`, the complete
+test suite driving the Linux binary, and a smoke test in a Debian image with
+neither Node nor Bun installed. Artifacts land in `dist/bin/`, owned by the
+host user. `docker compose build test|typecheck|test-binary|smoke` runs the
+same stages if you prefer Compose; `bins` is the supported way to emit files
+because Compose has no `--output type=local` equivalent.
+
+After changing dependencies, regenerate `bun.lock` with
+`sh scripts/docker.sh lock` (or `make lock`) and commit it; `package-lock.json`
+is the separate npm lockfile for the Node test stage. Both stay committed.
+See [docs/BUILDING.md](docs/BUILDING.md) for pipeline internals, digest
+pinning, adding targets, and the release checklist.
+
+## Development with local Node (optional)
+
+Local Node is only needed for this path (Node 24 + npm). Install and run:
 
 ```bash
+npm ci
 npm run typecheck
 npm test
-npm run build
+npm run build      # tsc -> dist/, also makes dist/cli.js executable
+npm run start -- list  # or: npx tsx src/cli.ts list
 ```
+
+With local Node, the built CLI entry is `dist/cli.js` (`bin` name
+`harness-bridge`). After `sh scripts/docker.sh bins` has produced the Linux
+binary, `npm run test:binary` (full suite with `HB_CLI_BIN`),
+`npm run smoke:binary` and `npm run parity` can also be run locally.
 
 Tests cover frontmatter, placeholders, tool/event maps, the safe writer
 (confinement, force, JSON/JSONC/TOML/YAML merge, symlink escape), all 14
