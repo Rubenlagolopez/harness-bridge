@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/format.sh",
+        "timeout": 30
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "./scripts/approve-network.sh",
+        "timeout": 30,
+        "matcher": "curl|wget|nc"
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "prompt",
+        "prompt": "Only allow reads of source files",
+        "timeout": 10,
+        "failClosed": true
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/check-done.sh",
+        "loop_limit": 3
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": ".cursor/hooks/log-prompt.sh",
+        "matcher": "Shell|Read|Write"
+      }
+    ]
+  }
+}

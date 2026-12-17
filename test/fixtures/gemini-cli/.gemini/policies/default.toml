@@ -1,0 +1,15 @@
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git"
+decision = "ask_user"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "rm -rf"
+decision = "deny"
+denyMessage = "Destructive command blocked"
+
+[[rule]]
+toolName = "mcp_docs_*"
+decision = "allow"

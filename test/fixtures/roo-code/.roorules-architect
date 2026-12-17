@@ -1,0 +1,4 @@
+# Architect Mode Rules
+
+- Document trade-offs and call out risky migrations.
+- Prefer incremental changes over big-bang refactors.

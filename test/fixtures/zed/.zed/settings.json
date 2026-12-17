@@ -1,0 +1,96 @@
+{
+  "context_server_timeout": 45,
+  "context_servers": {
+    "local-tools": {
+      "command": "node",
+      "args": ["scripts/mcp-server.js", "--port", "3000"],
+      "env": {
+        "API_KEY": "zed-super-secret-env-value",
+        "CACHE_DIR": "/tmp/cache"
+      }
+    },
+    "remote-server": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer zed-super-secret-header-token"
+      }
+    },
+    "disabled-server": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "enabled": false
+    },
+    "remote-with-options": {
+      "url": "https://mcp.example.com/options",
+      "headers": {
+        "X-Api-Key": "zed-options-secret-key"
+      },
+      "timeout": 45,
+      "settings": {
+        "region": "us-east-1"
+      }
+    }
+  },
+  "agent": {
+    "default_profile": "ask",
+    "profiles": {
+      "ask": {
+        "name": "Ask",
+        "tools": {
+          "read_file": true,
+          "grep": true,
+          "terminal": false,
+          "edit_file": false
+        },
+        "enable_all_context_servers": false,
+        "context_servers": {
+          "local-tools": {
+            "tools": {
+              "search": true,
+              "fetch": false
+            }
+          }
+        },
+        "default_model": {
+          "provider": "zed.dev",
+          "model": "claude-sonnet-4-5"
+        }
+      },
+      "writer": {
+        "name": "Writer",
+        "tools": {
+          "read_file": true,
+          "write_file": true,
+          "edit_file": true,
+          "terminal": false
+        },
+        "enable_all_context_servers": true,
+        "default_model": {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-5"
+        }
+      }
+    },
+    "tool_permissions": {
+      "default": "confirm",
+      "tools": {
+        "terminal": {
+          "default": "confirm",
+          "always_allow": [
+            { "pattern": "^cargo\\s+(build|test|check)" },
+            { "pattern": "^npm\\s+(install|test|run)" }
+          ],
+          "always_confirm": [
+            { "pattern": "sudo\\s+/" }
+          ],
+          "always_deny": [
+            { "pattern": "rm\\s+-rf" }
+          ]
+        },
+        "mcp:local-tools:search": {
+          "default": "allow"
+        }
+      }
+    }
+  }
+}

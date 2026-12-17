@@ -1,0 +1,29 @@
+approval_policy = "on-request"
+approvals_reviewer = "user"
+
+[features]
+hooks = true
+
+[mcp_servers.local-tools]
+command = "node"
+args = ["scripts/mcp-server.js", "--port", "3000"]
+env = { API_KEY = "super-secret-env-value", CACHE_DIR = "/tmp/cache" }
+env_vars = ["LOCAL_TOKEN"]
+cwd = "."
+enabled = true
+tool_timeout_sec = 30
+startup_timeout_sec = 15
+enabled_tools = ["search", "fetch"]
+disabled_tools = ["delete"]
+required = true
+
+[mcp_servers.docs-http]
+url = "https://mcp.example.com/mcp"
+http_headers = { Authorization = "Bearer super-secret-header-token" }
+bearer_token_env_var = "DOCS_TOKEN"
+enabled = true
+startup_timeout_ms = 45000
+
+[mcp_servers.docs-http.oauth]
+client_id = "my-client"
+callback_url = "http://127.0.0.1/callback"

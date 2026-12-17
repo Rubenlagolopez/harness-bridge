@@ -1,0 +1,8 @@
+---
+alwaysApply: false
+---
+
+- Every database migration must have both `up` and `down` functions
+  so it can be fully reversed
+- Never alter a column type in-place. Add a new column, backfill,
+  then drop the old one in a separate migration

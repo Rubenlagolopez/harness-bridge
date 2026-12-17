@@ -1,0 +1,10 @@
+---
+globs: src/components/**/*.tsx, packages/ui/**/*.tsx
+alwaysApply: false
+---
+
+- Use named exports, not default exports
+- Co-locate styles in a module CSS file next to the component
+- Keep components under 200 lines. Extract subcomponents into the same
+  directory when a file grows beyond that
+- Prefer composition over prop drilling

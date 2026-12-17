@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "disableAllHooks": false,
+  "hooks": {
+    "sessionEnd": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/audit-end.cjs",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

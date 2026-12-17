@@ -1,0 +1,8 @@
+---
+alwaysApply: true
+---
+
+- All source files must include the company copyright header
+- When you are unsure about implementation details, read the relevant
+  source files before proposing changes
+- Never modify generated files in the `dist/` or `build/` directories

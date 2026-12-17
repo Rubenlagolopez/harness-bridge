@@ -1,0 +1,25 @@
+# Command execution rules for this workspace.
+
+prefix_rule(
+    pattern = ["gh", "pr", "view"],
+    decision = "prompt",
+    justification = "Viewing PRs is allowed with approval",
+    match = [
+        "gh pr view 7888",
+        "gh pr view --repo openai/codex",
+        "gh pr view 7888 --json title,body,comments",
+    ],
+    not_match = [
+        "gh pr --repo openai/codex view 7888",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "status"],
+)
+
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "Use a safer deletion command",
+)

@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "local-tools": {
+      "command": "python",
+      "args": ["${workspaceFolder}/tools/mcp_server.py"],
+      "env": {
+        "API_KEY": "${env:API_KEY}"
+      },
+      "envFile": ".env.local"
+    },
+    "docs": {
+      "url": "https://api.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer super-secret-header-token"
+      },
+      "auth": {
+        "CLIENT_ID": "${env:MCP_CLIENT_ID}",
+        "CLIENT_SECRET": "super-secret-client-secret"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    }
+  }
+}

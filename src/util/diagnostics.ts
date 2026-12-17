@@ -1,3 +1,4 @@
+import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import type { ArtifactKind, Bundle, Diagnostic, DiagnosticCode, DiagnosticLevel } from '../ir/types.js';
 import { ARTIFACT_KINDS } from '../ir/types.js';
 
@@ -116,7 +117,7 @@ export function formatLossReportMarkdown(diagnostics: Diagnostic[]): string {
   return lines.join('\n');
 }
 
-const SECRET_OBJECT_KEYS = new Set(['env', 'environment', 'headers']);
+const SECRET_OBJECT_KEYS = new Set(['env', 'environment', 'headers', 'http_headers']);
 const SECRET_VALUE_KEYS = /^(token|api[_-]?key|client[_-]?secret|password|secret|authorization)$/i;
 
 /**
@@ -163,7 +164,19 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
       const parsed: unknown = JSON.parse(trimmed);
       return JSON.stringify(maskSecrets(parsed), null, 2) + '\n';
     } catch {
-      return content;
+      // Fall through: TOML tables also start with '['.
+    }
+  }
+  if (/^\s*(?:\[|#|[A-Za-z0-9_"'.-]+\s*=)/.test(content)) {
+    try {
+      const parsed = parseToml(content) as unknown;
+      if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+        let out = stringifyToml(maskSecrets(parsed) as Record<string, unknown>);
+        if (!out.endsWith('\n')) out += '\n';
+        return out;
+      }
+    } catch {
+      // Not TOML; return unchanged.
     }
   }
   return content;

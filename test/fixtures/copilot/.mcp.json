@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "super-secret-header-token"
+      },
+      "tools": ["*"],
+      "oauthClientId": "context7-client-id"
+    },
+    "local-tools": {
+      "type": "local",
+      "command": "node",
+      "args": ["scripts/mcp-server.js", "--port", "3000"],
+      "env": {
+        "API_KEY": "super-secret-env-value",
+        "CACHE_DIR": "/tmp/cache"
+      },
+      "tools": ["list_files", "read_file"]
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}

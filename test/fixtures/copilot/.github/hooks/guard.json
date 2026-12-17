@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/check-tool.cjs",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "command": "python scripts/guard.py",
+        "matcher": "edit|execute",
+        "timeout": 5
+      }
+    ],
+    "sessionStart": [
+      {
+        "type": "prompt",
+        "prompt": "Summarize repository conventions relevant to the current task."
+      }
+    ],
+    "notification": [
+      {
+        "type": "http",
+        "url": "https://hooks.example.com/copilot/notify",
+        "headers": {
+          "Authorization": "Bearer hook-secret-token"
+        },
+        "allowedEnvVars": ["GITHUB_TOKEN"],
+        "timeoutSec": 8,
+        "matcher": "permission_prompt"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "command": "echo recover",
+        "timeoutSec": 15,
+        "env": {
+          "HOOK_DEBUG": "1"
+        }
+      }
+    ]
+  }
+}

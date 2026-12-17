@@ -1,0 +1,9 @@
+name = "explorer"
+description = "Read-heavy codebase explorer that maps modules before implementation."
+developer_instructions = """
+Explore the repository and summarize the architecture before changes begin.
+Prefer reading files and tests over running destructive commands.
+"""
+
+[skills]
+include_instructions = false

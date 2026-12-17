@@ -1,0 +1,26 @@
+customModes:
+  - slug: docs-writer
+    name: "📝 Documentation Writer"
+    description: A specialized mode for writing and editing technical documentation.
+    roleDefinition: You are a technical writer specializing in clear documentation.
+    whenToUse: Use this mode for writing and editing documentation.
+    customInstructions: Focus on clarity and completeness in documentation.
+    groups:
+      - read
+      - - edit
+        - fileRegex: \.(md|mdx)$
+          description: Markdown files only
+      - command
+  - slug: code-auditor
+    name: Code Auditor
+    description: Read-only security auditing mode
+    roleDefinition: You are a security auditor focused on finding vulnerabilities.
+    groups:
+      - read
+  - slug: mcp-helper
+    name: MCP Helper
+    description: Helper mode with MCP tool access
+    roleDefinition: You help operate configured MCP tools.
+    groups:
+      - read
+      - mcp

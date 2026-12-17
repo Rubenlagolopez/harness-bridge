@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "local-only": {
+      "command": "node",
+      "args": ["scripts/mcp-local.js"],
+      "env": { "LOCAL_TOKEN": "super-secret-local-token" },
+      "disabled": true
+    }
+  }
+}

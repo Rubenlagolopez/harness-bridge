@@ -1,0 +1,7 @@
+{
+  "name": "api-reviewer",
+  "description": "Reviews API contract changes",
+  "prompt": "You review API contracts for backwards compatibility and consistency.",
+  "model": "auto",
+  "tools": ["read_file", "grep_search"]
+}

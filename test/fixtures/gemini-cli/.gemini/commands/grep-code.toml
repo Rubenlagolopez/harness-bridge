@@ -1,0 +1,6 @@
+description = "Search the codebase and summarize the findings."
+prompt = """Please summarize the findings for the pattern `{{args}}`.
+
+Search Results:
+!{grep -r {{args}} .}
+"""

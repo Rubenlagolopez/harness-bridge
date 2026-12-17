@@ -1,0 +1,7 @@
+interface:
+  display_name: "Commit Helper"
+  short_description: "Create focused semantic commits"
+  brand_color: "#3B82F6"
+  default_prompt: "Group my current changes into focused commits"
+policy:
+  allow_implicit_invocation: false

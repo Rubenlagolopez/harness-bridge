@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-bravesearch"],
+      "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" },
+      "autoApprove": ["search"],
+      "disabled": false
+    },
+    "api-server": {
+      "url": "https://api.example.com/mcp",
+      "headers": { "Authorization": "Bearer super-secret-header-token" },
+      "requestTimeout": 45000,
+      "disabledTools": ["delete_all"]
+    },
+    "rate-limited": {
+      "url": "https://limited.example.com/mcp",
+      "headers": { "X-Api-Key": "super-secret-api-key" },
+      "timeout": 30000,
+      "autoApprove": ["*"],
+      "disabled": true
+    }
+  }
+}

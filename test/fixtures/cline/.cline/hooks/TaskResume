@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Legacy/classic Cline event with no canonical equivalent (round-trips as other:TaskResume).
+cat > /dev/null
+echo '{"cancel": false, "contextModification": "Task resumed: re-check open files"}'

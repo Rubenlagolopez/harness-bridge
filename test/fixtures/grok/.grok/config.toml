@@ -1,0 +1,23 @@
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+env = { API_KEY = "${MY_API_KEY}" }
+startup_timeout_sec = 45
+tool_timeout_sec = 120
+
+[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"
+headers = { "x-mcp-session-id" = "{{session_id}}" }
+
+[permission]
+rules = [
+  { action = "allow", tool = "bash", pattern = "git *" },
+  { action = "allow", tool = "read", pattern = "src/**/*.ts" },
+  { action = "deny", tool = "bash", pattern = "rm -rf *" },
+  { action = "ask", tool = "edit", pattern = "src/**/*.rs" },
+  { action = "allow", tool = "mcp", pattern = "linear__list_issues" },
+  { action = "allow", tool = "webfetch", pattern = "docs.github.com" }
+]
+
+[plugins]
+paths = ["./team-plugins"]

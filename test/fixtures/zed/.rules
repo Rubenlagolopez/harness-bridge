@@ -1,0 +1,5 @@
+# Project conventions
+
+- Run `cargo test` before declaring work done.
+- Prefer small, focused commits.
+- Keep the agent focused on the requested change.

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Read the prompt JSON from stdin, then inject a reminder into the next turn.
+cat > /dev/null
+echo '{"cancel": false, "contextModification": "Remember to run tests before finishing"}'

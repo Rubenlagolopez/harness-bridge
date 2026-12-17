@@ -19,6 +19,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { parse as parseJsoncText, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { parse as parseTomlText, stringify as stringifyTomlText } from 'smol-toml';
+import { parse as parseYamlText, stringify as stringifyYamlText } from 'yaml';
 import type { PlannedFile } from '../ir/types.js';
 
 // ---------------------------------------------------------------------------
@@ -321,6 +322,16 @@ function parseMergeToml(text: string): { value?: Record<string, unknown>; error?
   }
 }
 
+function parseMergeYaml(text: string): { value?: Record<string, unknown>; error?: string } {
+  try {
+    const value: unknown = parseYamlText(text);
+    if (!isPlainObject(value)) return { error: 'top-level YAML value is not a mapping' };
+    return { value: value as Record<string, unknown> };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 /**
  * Apply a plan's files under `outDir`.
  *
@@ -398,6 +409,11 @@ export async function writePlannedFiles(
         if (incomingParsed.error) {
           errors.push({ path: file.path, message: `planned TOML is invalid: ${incomingParsed.error}` });
         }
+      } else if (file.merge === 'yaml') {
+        const incomingParsed = parseMergeYaml(incoming);
+        if (incomingParsed.error) {
+          errors.push({ path: file.path, message: `planned YAML is invalid: ${incomingParsed.error}` });
+        }
       }
       continue;
     }
@@ -451,6 +467,48 @@ export async function writePlannedFiles(
       continue;
     }
 
+    if (file.merge === 'yaml') {
+      const existingParsed = parseMergeYaml(existingText ?? '');
+      const incomingParsed = parseMergeYaml(contentToString(file.content));
+      if (incomingParsed.error) {
+        errors.push({ path: file.path, message: `planned YAML is invalid: ${incomingParsed.error}` });
+        continue;
+      }
+      if (existingParsed.error) {
+        if (force) {
+          preflights.push({ file, target, exists, action: 'overwritten' });
+        } else {
+          conflicts.push({
+            path: file.path,
+            message: `existing YAML cannot be merged (${existingParsed.error}); use --force to overwrite`,
+          });
+        }
+        continue;
+      }
+      const existingYaml = existingParsed.value ?? {};
+      const incomingYaml = incomingParsed.value ?? {};
+      const merged = deepMerge(existingYaml, incomingYaml) as Record<string, unknown>;
+      // Aider's `.aider.conf.yml` `read:` list is additive: keep existing read
+      // entries and append the newly planned ones instead of clobbering them.
+      if (Object.prototype.hasOwnProperty.call(incomingYaml, 'read')) {
+        const toList = (value: unknown): unknown[] =>
+          value === undefined || value === null ? [] : Array.isArray(value) ? [...value] : [value];
+        const existingRead = toList(existingYaml.read);
+        const incomingRead = toList(incomingYaml.read);
+        const combined: unknown[] = [...existingRead];
+        for (const entry of incomingRead) {
+          if (!combined.some((existing) => JSON.stringify(existing) === JSON.stringify(entry))) {
+            combined.push(entry);
+          }
+        }
+        merged.read = combined;
+      }
+      let text = stringifyYamlText(merged, { lineWidth: 0 });
+      if (!text.endsWith('\n')) text += '\n';
+      preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'merged' });
+      continue;
+    }
+
     if (file.merge === 'append-md') {
       const addition = contentToString(file.content);
       const base = existingText ?? '';
@@ -486,7 +544,7 @@ export async function writePlannedFiles(
       await assertNoSymlinkEscape(realOut, pf.target);
       await fs.mkdir(path.dirname(pf.target), { recursive: true });
       let data: string | Uint8Array;
-      if (pf.file.merge === 'json' || pf.file.merge === 'toml') {
+      if (pf.file.merge === 'json' || pf.file.merge === 'toml' || pf.file.merge === 'yaml') {
         data = pf.incomingMergedText ?? contentToString(pf.file.content);
       } else if (pf.file.merge === 'append-md') {
         data = pf.incomingMergedText ?? contentToString(pf.file.content);
@@ -494,6 +552,7 @@ export async function writePlannedFiles(
         data = pf.file.content;
       }
       await fs.writeFile(pf.target, data);
+      if (pf.file.mode !== undefined) await fs.chmod(pf.target, pf.file.mode);
       written.push({ path: pf.file.path, action: pf.action });
     } catch (err) {
       errors.push({ path: pf.file.path, message: err instanceof Error ? err.message : String(err) });

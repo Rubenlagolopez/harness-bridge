@@ -1,0 +1,30 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "block-rm",
+      "trigger": "PreToolUse",
+      "matcher": "execute_bash",
+      "action": { "type": "command", "command": "./scripts/check-rm.sh" },
+      "timeout": 10
+    },
+    {
+      "name": "ask-before-write",
+      "trigger": "PreToolUse",
+      "matcher": "fs_write",
+      "action": { "type": "agent", "prompt": "Check whether this file write is expected." },
+      "enabled": false
+    },
+    {
+      "name": "prompt-review",
+      "trigger": "PromptSubmit",
+      "action": { "type": "agent", "prompt": "Classify the request and note risks." }
+    },
+    {
+      "name": "session-boot",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "echo boot" },
+      "timeout": 5
+    }
+  ]
+}

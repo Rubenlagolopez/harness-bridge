@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "local-tools": {
+      "command": "node",
+      "args": ["scripts/mcp-server.js", "--port", "3000"],
+      "cwd": ".",
+      "env": {
+        "API_KEY": "roo-super-secret-env-value",
+        "CACHE_DIR": "/tmp/cache"
+      },
+      "alwaysAllow": ["search", "fetch"],
+      "disabled": false,
+      "timeout": 45,
+      "watchPaths": ["src/**/*.ts"],
+      "disabledTools": ["dangerous"]
+    },
+    "remote-http": {
+      "type": "streamable-http",
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer roo-super-secret-header-token"
+      },
+      "alwaysAllow": ["query"],
+      "disabled": false,
+      "timeout": 90
+    },
+    "legacy-sse": {
+      "type": "sse",
+      "url": "https://sse.example.com/mcp",
+      "headers": {
+        "X-Api-Key": "roo-sse-secret-key"
+      },
+      "disabled": true
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}

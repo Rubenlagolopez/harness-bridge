@@ -1,0 +1,9 @@
+{
+  // JSONC is supported for permissions.json
+  "mcpAllowlist": ["github:*", "linear:list_issues"],
+  "terminalAllowlist": ["git", "npm", "npm:install*"],
+  "autoRun": {
+    "allow_instructions": ["Read-only inspections of build artifacts under ./dist are fine."],
+    "block_instructions": ["Never run database migrations against the production schema in this repo."]
+  }
+}

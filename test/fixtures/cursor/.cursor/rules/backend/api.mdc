@@ -1,0 +1,8 @@
+---
+description: Backend API route conventions
+globs: "src/api/**/*.ts, src/api/**/*.tsx"
+alwaysApply: false
+---
+
+- Validate every request body with the shared schema.
+- Return RFC 7807 problem details for errors.

@@ -1,0 +1,3 @@
+# Windsurf Compatibility Rules
+
+- Always run npm test before pushing

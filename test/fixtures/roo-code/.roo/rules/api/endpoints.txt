@@ -1,0 +1,4 @@
+# API Endpoint Rules
+
+- Validate every request body.
+- Return the standard error response shape.

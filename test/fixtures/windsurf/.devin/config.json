@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": ["Read(**)", "Exec(npm run *)", "mcp__github__create_issue"],
+    "ask": ["Exec(git push *)", "Write(./config/**)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Exec(curl *)", "mcp__github__*"]
+  },
+  "read_config_from": {
+    "cursor": false,
+    "windsurf": true
+  }
+}

@@ -182,10 +182,14 @@ export interface Hook {
   event: CanonicalEvent;
   /** tool matcher, canonical tool names where possible */
   matcher?: string;
-  type: 'command' | 'http' | 'prompt';
+  type: 'command' | 'http' | 'prompt' | 'mcp_tool';
   command?: string;
   url?: string;
   prompt?: string;
+  /** mcp_tool handler fields (Codex): configured MCP server + tool + template input */
+  server?: string;
+  tool?: string;
+  input?: Record<string, unknown>;
   timeoutMs?: number;
   scope: Scope;
   sourcePath?: string;
@@ -205,9 +209,15 @@ export interface PlannedFile {
   content: string | Uint8Array;
   /**
    * Shared config files are deep-merged into an existing file instead of
-   * overwriting it (`json`/`jsonc` and `toml`), or appended (`append-md`).
+   * overwriting it (`json`/`jsonc`, `toml` and `yaml`), or appended
+   * (`append-md`).
    */
-  merge?: 'json' | 'toml' | 'append-md';
+  merge?: 'json' | 'toml' | 'yaml' | 'append-md';
+  /**
+   * Optional POSIX file mode (e.g. `0o755` for executable hook scripts).
+   * Applied by the shared writer after the content is written.
+   */
+  mode?: number;
 }
 
 export interface Adapter {

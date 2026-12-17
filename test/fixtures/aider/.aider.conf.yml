@@ -1,0 +1,15 @@
+model: sonnet
+architect: true
+edit-format: diff
+read:
+  - CONVENTIONS.md
+  - docs/STYLE.md
+auto-lint: true
+lint-cmd:
+  - "python: ruff check"
+test-cmd: pytest
+auto-test: false
+yes-always: false
+gitignore: true
+auto-commits: true
+show-diffs: false

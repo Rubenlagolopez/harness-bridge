@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "server-name": {
+      "command": "npx",
+      "args": ["-y", "@company/mcp-server"],
+      "env": { "API_KEY": "super-secret-env-value" }
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "transport": "http",
+      "headers": { "Authorization": "Bearer super-secret-header-token" },
+      "oauthClientId": "client-id-123",
+      "disabled": false
+    },
+    "sse-legacy": {
+      "url": "https://sse.example.com/mcp",
+      "transport": "sse",
+      "headers": { "X-Api-Key": "sse-secret-key" },
+      "disabledTools": ["dangerous_tool", "drop_database"]
+    }
+  }
+}

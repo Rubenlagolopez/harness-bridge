@@ -1,0 +1,88 @@
+{
+  "model": { "name": "gemini-3-pro-preview" },
+  "general": { "defaultApprovalMode": "default" },
+  "context": { "fileName": ["GEMINI.md"] },
+  "mcp": { "allowed": ["local-tools", "docs-http"] },
+  "mcpServers": {
+    "local-tools": {
+      "command": "node",
+      "args": ["scripts/mcp-server.js", "--verbose"],
+      "env": { "API_KEY": "super-secret-env-value" },
+      "cwd": ".",
+      "timeout": 30000,
+      "trust": false,
+      "description": "Local tools server",
+      "includeTools": ["search"],
+      "excludeTools": ["delete"]
+    },
+    "docs-http": {
+      "httpUrl": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer super-secret-header-token" },
+      "timeout": 5000
+    },
+    "events-sse": {
+      "url": "https://sse.example.com/mcp",
+      "headers": { "X-Api-Key": "sse-secret-key" }
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "sequential": true,
+        "hooks": [
+          {
+            "name": "session-notes",
+            "type": "command",
+            "command": "python3 .gemini/hooks/session_start.py",
+            "timeout": 5000,
+            "description": "Load session notes"
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "name": "secret-scan",
+            "type": "command",
+            "command": ".gemini/hooks/security.sh",
+            "timeout": 5000,
+            "description": "Scans edits for secrets"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "hooks": [
+          {
+            "name": "lint",
+            "type": "command",
+            "command": ".gemini/hooks/lint.sh"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": "stop",
+        "hooks": [
+          {
+            "name": "summary",
+            "type": "command",
+            "command": ".gemini/hooks/summary.sh",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  },
+  "tools": {
+    "allowed": ["run_shell_command(git status)"],
+    "confirmationRequired": ["run_shell_command(npm publish)"],
+    "exclude": ["run_shell_command(rm -rf)"]
+  }
+}
