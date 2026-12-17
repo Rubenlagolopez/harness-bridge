@@ -172,12 +172,40 @@ export function fromCanonicalRule(
 }
 
 /**
+ * Hook-matcher vocabularies are not always the same as the tool-name
+ * vocabulary used in agent/allowlist fields (e.g. Copilot hooks match
+ * runtime tool names like `bash`/`view`, while custom-agent `tools` use
+ * aliases like `execute`/`read`).  Adapters can register a dedicated
+ * matcher map; when absent the tool map is used.
+ */
+export interface MatcherMap {
+  toCanonical: Record<string, string>;
+  /** Values may contain `|`-separated alternatives (e.g. `bash|powershell`). */
+  fromCanonical: Record<string, string>;
+}
+
+const matcherMaps = new Map<string, MatcherMap>();
+
+export function registerMatcherMap(harnessId: string, map: MatcherMap): void {
+  matcherMaps.set(harnessId, map);
+}
+
+function dedupeParts(parts: string[]): string[] {
+  const out: string[] = [];
+  for (const p of parts) {
+    if (!out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
+/**
  * Convert a harness hook tool matcher to canonical form.
  * Simple `|`/`,`-separated tool lists are mapped; complex regexes pass through.
  */
 export function toCanonicalMatcher(harnessId: HarnessId | string, matcher: string, ctx?: ToolContext): string {
   const map = toolMaps.get(harnessId);
-  if (!map) return matcher;
+  const matcherMap = matcherMaps.get(harnessId);
+  if (!map && !matcherMap) return matcher;
   if (matcher === '' || matcher === '*') return matcher;
   const parts = matcher.split(/[|,]/).map((p) => p.trim());
   if (parts.some((p) => p.length === 0)) return matcher;
@@ -187,17 +215,24 @@ export function toCanonicalMatcher(harnessId: HarnessId | string, matcher: strin
       converted.push('*');
       continue;
     }
+    const direct = matcherMap?.toCanonical[part];
+    if (direct !== undefined) {
+      converted.push(direct);
+      continue;
+    }
+    if (!map) return matcher;
     const conv = toCanonicalTool(harnessId, part, ctx);
     if (!conv.known) return matcher;
     converted.push(conv.name);
   }
-  return converted.join('|');
+  return dedupeParts(converted).join('|');
 }
 
 /** Convert a canonical hook matcher back to harness form. */
 export function fromCanonicalMatcher(harnessId: HarnessId | string, matcher: string, ctx?: ToolContext): string {
   const map = toolMaps.get(harnessId);
-  if (!map) return matcher;
+  const matcherMap = matcherMaps.get(harnessId);
+  if (!map && !matcherMap) return matcher;
   if (matcher === '' || matcher === '*') return matcher;
   const parts = matcher.split(/[|,]/).map((p) => p.trim());
   if (parts.some((p) => p.length === 0)) return matcher;
@@ -207,11 +242,17 @@ export function fromCanonicalMatcher(harnessId: HarnessId | string, matcher: str
       converted.push('*');
       continue;
     }
+    const direct = matcherMap?.fromCanonical[part];
+    if (direct !== undefined) {
+      converted.push(...direct.split('|'));
+      continue;
+    }
+    if (!map) return matcher;
     const conv = fromCanonicalTool(harnessId, part, ctx);
     if (!conv.known) return matcher;
     converted.push(conv.name);
   }
-  return converted.join('|');
+  return dedupeParts(converted).join('|');
 }
 
 // ---------------------------------------------------------------------------

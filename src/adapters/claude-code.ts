@@ -171,13 +171,22 @@ function claudeRuleFromCanonical(
   ctx: ToolContext,
   diagnostics: Diagnostic[],
   item: string,
-): string {
+): string | undefined {
   const parsed = parseRuleString(canonical);
   const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
   if (!conv.known) {
+    // Emitting the unknown tool verbatim (e.g. `*(*)` or `external_directory(*)`)
+    // would produce a permission rule Claude Code cannot interpret.
     diagnostics.push(
-      diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown canonical tool '${parsed.tool}' passed through`, item),
+      diag(
+        'warn',
+        'dropped',
+        'permissions',
+        `${conv.notes[0] ?? `No Claude Code equivalent for canonical tool '${parsed.tool}'`}; rule '${canonical}' dropped`,
+        item,
+      ),
     );
+    return undefined;
   }
   let spec = parsed.specifier;
   if (isMcpCanonical(parsed.tool) && spec !== undefined) {
@@ -1022,9 +1031,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const perms: Record<string, unknown> = { ...permExtra };
     if (bundle.permissions) {
       for (const effect of ['allow', 'ask', 'deny'] as const) {
-        perms[effect] = bundle.permissions[effect].map((rule) =>
-          claudeRuleFromCanonical(rule, ctx, diagnostics, rule),
-        );
+        const mapped: string[] = [];
+        for (const rule of bundle.permissions[effect]) {
+          const out = claudeRuleFromCanonical(rule, ctx, diagnostics, rule);
+          if (out !== undefined) mapped.push(out);
+        }
+        perms[effect] = mapped;
       }
     }
     if (Object.keys(perms).length > 0) permsOut = perms;

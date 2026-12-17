@@ -406,7 +406,9 @@ describe('copilot adapter — plan', () => {
         command: 'node .github/hooks/check-tool.cjs',
         timeoutSec: 10,
       });
-      expect(guard.hooks.preToolUse[1].matcher).toBe('edit|execute');
+      // Hook matchers use Copilot's runtime tool names (edit/apply_patch, bash/powershell),
+      // not the custom-agent aliases (execute/read) used in agent `tools` lists.
+      expect(guard.hooks.preToolUse[1].matcher).toBe('edit|apply_patch|bash|powershell');
       expect(guard.hooks.notification[0]).toMatchObject({
         type: 'http',
         headers: { Authorization: 'Bearer hook-secret-token' },
@@ -518,8 +520,18 @@ describe('copilot adapter — plan', () => {
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.github/hooks/hooks.json')!.content as string);
     expect(hooks.version).toBe(1);
     expect(hooks.hooks.postToolUse[0].command).toBe('.claude/hooks/lint.sh');
-    expect(hooks.hooks.userPromptSubmitted[0].type).toBe('prompt');
+    // Copilot only supports prompt hooks on sessionStart; a prompt hook on any
+    // other event must be dropped with a diagnostic instead of emitted inert.
+    expect(hooks.hooks.userPromptSubmitted).toBeUndefined();
+    expect(
+      plan.diagnostics.some(
+        (d) => d.code === 'dropped' && d.kind === 'hooks' && d.message.includes("only on 'sessionStart'"),
+      ),
+    ).toBe(true);
     expect(hooks.hooks.sessionStart[0].type).toBe('http');
+    // Hook matchers use the runtime tool vocabulary (bash, not the agent alias execute).
+    expect(hooks.hooks.postToolUse[0].matcher).toBe('edit|apply_patch|create');
+    expect(hooks.hooks.preToolUse[0].matcher).toBe('bash|powershell');
 
     for (const rule of ['bash(npm run *)', 'read(./.env)', 'bash(git push *)', 'write(./secrets/**)']) {
       expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === rule)).toBe(true);
@@ -720,7 +732,12 @@ describe('copilot adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
 
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.github/hooks/hooks.json')!.content as string);
-    expect(hooks.hooks.preToolUse[0]).toMatchObject({ type: 'command', command: 'echo pre', timeoutSec: 1.5, matcher: 'execute' });
+    expect(hooks.hooks.preToolUse[0]).toMatchObject({
+      type: 'command',
+      command: 'echo pre',
+      timeoutSec: 1.5,
+      matcher: 'bash|powershell',
+    });
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'hooks' && d.message.includes('fileSave'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'read(./x)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash(curl *)')).toBe(true);

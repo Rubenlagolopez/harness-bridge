@@ -225,6 +225,17 @@ registerEventMap('myslug', {
 - Events that the target cannot represent should still round-trip through
   `other:<RawName>` when reading/writing the same harness.
 
+**Hook matcher vocabulary.** `toCanonicalMatcher` / `fromCanonicalMatcher`
+use the adapter's tool map unless the adapter registers a dedicated matcher
+map with `registerMatcherMap(harnessId, { toCanonical, fromCanonical })`
+(`src/ir/tools.ts`). Register one whenever hook matchers use a different
+vocabulary than agent/allowlist tool names — e.g. Copilot hooks match runtime
+tool names (`bash`, `view`, `create`, `edit`, `apply_patch`, `grep`, `rg`, …)
+while custom-agent `tools` use aliases (`execute`, `read`, …). Values in
+`fromCanonical` may contain `|`-separated alternatives; duplicates are removed
+automatically. Only emit a matcher on events where the target documents
+matcher semantics.
+
 ### 3.3 Placeholders (`src/ir/placeholders.ts`)
 
 Canonical tokens: `{{ARGS}}`, `{{ARG:n}}` (1-based), `{{SHELL:cmd}}`,

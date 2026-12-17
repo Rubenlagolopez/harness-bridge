@@ -57,6 +57,7 @@ import {
 import {
   fromCanonicalMatcher,
   parseRuleString,
+  registerMatcherMap,
   registerToolMap,
   toCanonicalMatcher,
   type ToolContext,
@@ -163,6 +164,44 @@ registerToolMap('copilot', {
     fromCanonical(server: string, tool: string): string {
       return `${server}/${tool}`;
     },
+  },
+});
+
+// Hook matchers in Copilot are regexes tested against the runtime tool name
+// reported by the hook payload (`bash`, `powershell`, `view`, `create`, `edit`,
+// `apply_patch`, `grep`, `rg`, `glob`, ...), not the custom-agent tool aliases
+// (`execute`, `read`, ...).  See docs/research-final/github-copilot.md
+// ("Hooks" section) and the live hooks reference.
+registerMatcherMap('copilot', {
+  toCanonical: {
+    bash: 'bash',
+    powershell: 'bash',
+    execute: 'bash',
+    shell: 'bash',
+    view: 'read',
+    create: 'write',
+    edit: 'edit',
+    str_replace_editor: 'edit',
+    apply_patch: 'edit',
+    grep: 'grep',
+    rg: 'grep',
+    glob: 'glob',
+    web_fetch: 'webfetch',
+    web_search: 'websearch',
+    task: 'task',
+    update_todo: 'todo',
+  },
+  fromCanonical: {
+    read: 'view',
+    write: 'create',
+    edit: 'edit|apply_patch',
+    bash: 'bash|powershell',
+    grep: 'grep|rg',
+    glob: 'glob',
+    webfetch: 'web_fetch',
+    websearch: 'web_search',
+    task: 'task',
+    todo: 'update_todo',
   },
 });
 
@@ -1595,6 +1634,20 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             'dropped',
             'hooks',
             `Hook for event '${hook.event}' has no Copilot hook event mapping; dropped`,
+            hookItemName(hook),
+          ),
+        );
+        continue;
+      }
+      // Copilot prompt hooks are only supported on `sessionStart` (Copilot CLI,
+      // new interactive sessions).  Anywhere else the entry would be inert.
+      if (hook.type === 'prompt' && eventName !== 'sessionStart') {
+        diagnostics.push(
+          diag(
+            'warn',
+            'dropped',
+            'hooks',
+            `Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event '${hook.event}' (${eventName}) dropped`,
             hookItemName(hook),
           ),
         );
