@@ -1,8 +1,10 @@
 # Audit — harness-bridge
 
+> A later independent audit of the compiled binary is in [`AUDIT-OPUS.md`](AUDIT-OPUS.md).
+
 - **Date:** 2026-12-17
 - **Audited revision:** `b825dd0` (pre-audit HEAD), fixes committed on top (see §7)
-- **Auditor:** the lead model (DeepSeek V4.1 Flash), finishing the audit originally delegated to `claude-agent/opus`. The Opus subagent hit its 5-hour usage limit before producing any output (`docs/AUDIT.md` did not exist), so this audit was carried out directly by the lead model. **It is therefore not an independent-model review** — that limitation is called out wherever it matters (notably §1.3, where the reconciler and the auditor are the same model family).
+- **Auditor:** the lead model (`nan/deepseek-v4-flash`, DeepSeek V4 Flash), finishing the audit originally delegated to `claude-agent/opus`. The Opus subagent hit its 5-hour usage limit before producing any output (`docs/AUDIT.md` did not exist), so this audit was carried out directly by the lead model. **It is therefore not an independent-model review** — that limitation is called out wherever it matters (notably §1.3, where the reconciler and the auditor are the same model family).
 - **Method:** read the architecture, adapter code and tests; ran the built CLI on real conversions in both directions; inspected outputs by hand; verified the highest-impact research claims against the live official documentation; ran the full test suite (754 → 761 tests).
 - **Out of scope / not done:** exhaustive line-by-line review of all ~19.9k lines of adapter source; full live re-verification of every harness format; conversion of real-world (non-fixture) repositories.
 

@@ -72,7 +72,7 @@ downloads.
 
 Examples:
   curl -fsSL https://raw.githubusercontent.com/Rubenlagolopez/harness-bridge/main/scripts/install.sh | sh
-  sh install.sh --version v0.1.0 --dir "$HOME/bin"
+  sh install.sh --version v0.2.0 --dir "$HOME/bin"
   sh install.sh --dry-run
 EOF
 }
@@ -96,7 +96,7 @@ fi
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --version)
-      [ "$#" -ge 2 ] || die "--version requires a value (e.g. --version v0.1.0)"
+      [ "$#" -ge 2 ] || die "--version requires a value (e.g. --version v0.2.0)"
       VERSION="$2"
       shift 2
       ;;

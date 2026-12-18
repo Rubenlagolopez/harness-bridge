@@ -6,6 +6,123 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+### Added
+
+- **OpenCode V1 default dialect** (`--opencode-config v1|v2`, default `v1`):
+  V1 output uses `mcp.<name>`, the `permission` object and V1 agent/command/
+  skill frontmatter so the current stable `opencode-ai@1.19.6` loads converted
+  configs. `--opencode-config v2` opts into the V2 dialect (`mcp.servers`,
+  ordered `permissions[]`, V2 agent frontmatter). Reading accepts both
+  dialects; V2-only constructs that cannot be expressed in V1 produce
+  `dropped`/`lossy` diagnostics instead of invalid config (sandbox finding
+  S-1, audit O-02).
+- **Per-kind placeholder support.** Placeholder codecs declare which tokens
+  each artifact kind supports; OpenCode skills get readable fallbacks plus
+  `lossy` diagnostics, Kiro skills keep tokens with a CLI-only substitution
+  note, and the matrix asserts every canonical token survives or is covered by
+  a diagnostic naming the item (audit O-02/O-03).
+- **Skill `paths` in the IR.** Read/written by `claude-code`, `cursor` and
+  `grok`; targets that cannot express it emit one `dropped` diagnostic per
+  skill. The matrix gains field-level assertions for skills (`paths`,
+  `license`, `allowedTools`, `disableModelInvocation`), MCP
+  (transport/endpoint/timeout/env+header keys) and hooks
+  (event/type/matcher) (audit F-01/O-04, F-12/O-12).
+- **Golden snapshot safety net** (`test/golden/`): 198 target manifests
+  (196 source×target plans plus OpenCode V2 and Copilot legacy-prompt
+  variants) pinning planned file paths/SHA-256 hashes and diagnostics;
+  regenerate intentionally with `UPDATE_GOLDEN=1 npx vitest run test/golden`.
+- **Release archives.** `harness-bridge-<target>.tar.gz` and `.tar.xz` for the
+  5 Unix targets and `harness-bridge-windows-x64.zip` for Windows, each
+  containing a single executable at the archive root, plus `SHA256SUMS` over
+  the 11 archives. `scripts/install.sh` downloads, verifies and extracts the
+  `.tar.gz` archive; the Windows `.zip` is a manual download (audit O-07).
+- **Real-harness verification sandbox** (`sandbox/`): a disposable Docker
+  image with the real Claude Code, OpenCode, Codex CLI, Gemini CLI, Copilot
+  CLI, Cline CLI, Kiro CLI, Grok Build (Cursor CLI), Aider and Devin CLI plus
+  the compiled Linux binary, fixtures, MCP stub and e2e runner. Live checks run
+  against the NaN cluster with model `qwen4-35b-a3b` (reasoning effort `high`).
+- **Supply-chain and tooling commands:** base images pinned by tag + multi-arch
+  index digest in `docker/Dockerfile` ARG defaults; `sh scripts/docker.sh pins`
+  prints current digests and detects drift (audit O-10).
+- **Documentation and license:** user-first `README.md` rewrite with worked
+  recipes, full Spanish translation `README.es.md`, MIT `LICENSE`
+  (`Copyright (c) 2026 Ruben Lago Lopez`) and `license: MIT` in `package.json`.
+
+### Changed
+
+- **OpenCode defaults changed from V2 to V1.** V1 is what stable
+  `opencode-ai@1.19.6` accepts; V2 remains available with
+  `--opencode-config v2` and is covered by its own golden snapshot.
+- **CI builds all targets once.** `ci.yml` is reusable via `workflow_call`;
+  the `bins` job cross-compiles the 6 targets a single time and uploads the
+  `harness-bridge-binaries` artifact, and `test-binary`/`smoke-linux` reuse it
+  through a BuildKit named context. `release.yml` now calls the full CI
+  workflow (including the native smoke matrix on Linux/macOS/Windows) before
+  publishing the same CI-built archives (audit O-05/O-06).
+- **Single Docker pipeline entrypoint.** `scripts/docker.sh` is the only
+  implementation; Makefile targets delegate to it. `docker-compose.yml` was
+  removed (audit O-09).
+- **Installer and slug.** `scripts/install.sh` now uses
+  `Rubenlagolopez/harness-bridge`, downloads/verifies/extracts the `.tar.gz`
+  release archive, and its tests run end-to-end against a local fake release
+  server.
+- **Adapter helper deduplication.** Shared helpers (`safeRelFile`,
+  `filesMapPut`, `copyPlainObject`, `firstNonEmptyLine`, `trimBody`,
+  `sortHooks`/`hookSortKey`, `mergeBundleExtra`) moved into
+  `src/adapters/common.ts`; output is byte-identical, enforced by the golden
+  manifests (audit O-08).
+- **Diagnostics accuracy.** Cline (and other adapters) now report items that
+  are written in an approximated form as `approximated` instead of `dropped`;
+  the matrix asserts that an item present in the target re-read has no
+  whole-item `dropped` diagnostic (sandbox finding T-4).
+- **Stricter matrix loss checks.** `diagCovers` uses exact `item` equality
+  (no substring matching), the duplicated hook-matcher predicate is
+  de-duplicated, and field-level assertions cover the highest-value
+  cross-harness fields (audit F-12/O-12).
+- **Documentation hygiene.** Fixed `docs/AUDIT.md` auditor attribution to
+  `nan/deepseek-v4-flash` (DeepSeek V4 Flash) and added a pointer to
+  `docs/AUDIT-OPUS.md` (audit O-13); updated `docs/ROADMAP.md` with v0.2.0
+  status and completed items.
+
+### Fixed
+
+- **OpenCode configs now load in stable OpenCode.** The V2-only default
+  (`permissions` array, `mcp.servers`, V2 agent `permissions:`) made
+  `opencode-ai@1.19.6` reject the whole project config; V1 is now the default
+  (S-1).
+- **Silent OpenCode/Kiro skill placeholder loss.** Claude Code → OpenCode
+  skills no longer keep `$ARGUMENTS`/`$1`/`` !`cmd` `` literally without a
+  diagnostic; they get readable fallbacks + `lossy` diagnostics. Kiro skill
+  tokens carry a "Kiro CLI-only substitution" note (O-02/O-03).
+- **Skill `paths` preserved.** Claude Code ↔ Cursor/Grok no longer drop skill
+  `paths` with a factually wrong diagnostic (F-01/O-04).
+- **Matrix diagnostic matching.** Short item names can no longer be "covered"
+  by unrelated substring matches; duplicate hook-matcher predicates removed
+  (F-12/O-12).
+
+### Security
+
+- **Sandbox isolation hardening (T-1/T-2/T-3):** the repository is mounted
+  read-only; every live check attempt and negative control runs in a fresh
+  child container containing only that check's converted project (no
+  `/workspace`, source fixtures or other targets' trees); transcripts are
+  parsed so passes that relied on reading the artifact file are reported as
+  `pass-via-file-read`; negative controls are added; expected-unsupported
+  checks observed passing are reported as `unexpected-pass`; the Docker socket
+  is mounted only into the orchestrator (never in live child containers or
+  interactive shells).
+
+### Tests
+
+- 33 test files / 809 tests in normal Node mode: 807 passed, 2 binary-mode
+  tests skipped without `HB_CLI_BIN` (stripped environment and bunfig/.env
+  autoload). Added golden snapshots (198 target manifests), V1/V2 OpenCode
+  dialect tests and regressions, per-kind placeholder tests, skill `paths`
+  field-level matrix assertions, stricter exact-item matrix checks, installer
+  archive end-to-end tests, and sandbox isolation/contract tests.
+
 ## [0.1.1] - 2026-12-17
 
 ### Security

@@ -1,8 +1,10 @@
 # harness-bridge — Development Roadmap
 
-Status: post-v0.1 (commit `bea0216`, audit complete in `docs/AUDIT.md`).
-Scope: everything still open after the audit — correctness follow-ups, fidelity,
-DX/safety, new artifact kinds and harnesses, and release engineering.
+Status: post-v0.2.0 (2026-12-18).
+Scope: everything still open after the v0.2.0 release and the two audits —
+correctness follow-ups, fidelity, DX/safety, new artifact kinds and harnesses,
+and release engineering. See [`AUDIT.md`](AUDIT.md) and
+[`AUDIT-OPUS.md`](AUDIT-OPUS.md).
 
 Effort scale: **S** ≈ ≤1 day, **M** ≈ 2–4 days, **L** ≈ 1–2 weeks.
 Priority: **P0** = next release (v0.2), **P1** = v0.3, **P2** = v0.4 / later.
@@ -10,8 +12,32 @@ Every item lists acceptance criteria; the project rule "never lose data silently
 applies to all of them (a regression test in `test/unit/audit-regressions.test.ts`
 or the relevant adapter test is part of "done").
 
-> **Status update (2026-12-17):** Standalone binary distribution has landed on
-> top of the audit: six cross-compiled binaries built with Bun in Docker, a
+> **Status update (2026-12-18, v0.2.0):** The v0.2.0 release lands the
+> correctness and distribution work from the sandbox audit
+> (`docs/AUDIT-OPUS.md` and the sandbox findings S-1/T-1…T-5):
+> OpenCode now emits the stable V1 dialect by default (`--opencode-config v2`
+> opts into V2), placeholders are declared per artifact kind, skill `paths`
+> is in the IR, diagnostics and the matrix are stricter, adapters share their
+> helpers, release archives (`.tar.gz`/`.tar.xz`/`.zip`) with `SHA256SUMS` are
+> built once in CI, the release workflow is gated on native smoke, base images
+> are digest-pinned, and `docker-compose.yml` is gone in favour of
+> `scripts/docker.sh`. A real-harness Docker sandbox (real Claude Code,
+> OpenCode, Codex, Gemini CLI, Copilot CLI, Cline, Kiro, Grok, Aider and Devin
+> CLIs; live model `qwen4-35b-a3b` on NaN) verifies the converted artifacts
+> against the real tools with read-only repo mounts and isolated per-check
+> containers; see [`sandbox/README.md`](../sandbox/README.md).
+>
+> **Audit-OPUS findings (O-01…O-13):** O-01 fixed in 0.1.1; O-02, O-03, O-04
+> (= F-01), O-05, O-06, O-07, O-08, O-09, O-10, O-12 (= F-12) and O-13 fixed in
+> 0.2.0. O-11 (PowerShell smoke never executed locally; the script is now part
+> of the gated Windows native CI job) remains open until the first CI run.
+>
+> **Still open:** F-08, F-09, F-10, F-11, F-13, C-1…C-7 (F-08/F-09 were
+> originally listed for v0.2 but deferred; C-1…C-5 and C-6/C-7 move to v0.3),
+> W-1…W-6, S-1…S-4, X-1…X-5, R-1/R-2 remaining items, R-3…R-5.
+
+> **Status update (2026-12-17):** Standalone binary distribution landed on top
+> of the first audit: six cross-compiled binaries built with Bun in Docker, a
 > Docker-only development pipeline (with no-make `scripts/docker.sh`),
 > `scripts/install.sh`, and GitHub Actions CI/release workflows (not yet run —
 > the repository has no remote). See [`docs/BUILDING.md`](BUILDING.md) and the
@@ -35,7 +61,13 @@ or the relevant adapter test is part of "done").
 ## P0 — v0.2: Correctness & fidelity
 
 ### F-01 — Skill `paths` and other shared skill fields in the IR  (S–M)
-*Audit:* F-01 (High). *Files:* `src/ir/types.ts`, `src/adapters/{claude-code,cursor,grok}.ts`, every other adapter's skill plan, `test/matrix.test.ts`.
+*Audit:* F-01 (High). **Status: done (v0.2.0)** — `Skill.paths` is in the IR,
+read/written by `claude-code`, `cursor` and `grok`, and diagnosed as `dropped`
+elsewhere; matrix field-level assertions cover `paths`, `license`,
+`allowedTools` and `disableModelInvocation`. The broader shared-field audit
+(`argument-hint`, `user-invocable`, `when_to_use`, …) is not required for the
+core fix; remaining harness-specific fields continue to round-trip via `extra`.
+*Files:* `src/ir/types.ts`, `src/adapters/{claude-code,cursor,grok}.ts`, every other adapter's skill plan, `test/matrix.test.ts`.
 
 - Add `paths?: string[]` to `Skill` (canonical: list of globs). Read/write in
   `claude-code` (`.claude/skills/<name>/SKILL.md` frontmatter `paths`),
@@ -56,7 +88,7 @@ or the relevant adapter test is part of "done").
   `allowedTools`, `disableModelInvocation`).
 
 ### F-08 — Matcher semantics per event  (S)
-*Audit:* F-08 (Low). *Files:* `src/adapters/{copilot,cursor,grok,windsurf,codex,kiro,gemini-cli}.ts`, `src/ir/events.ts`, `docs/ADAPTER_GUIDE.md`.
+*Audit:* F-08 (Low). **Status: open (deferred from v0.2 to v0.3).** *Files:* `src/adapters/{copilot,cursor,grok,windsurf,codex,kiro,gemini-cli}.ts`, `src/ir/events.ts`, `docs/ADAPTER_GUIDE.md`.
 
 - Extend the event map with metadata: which events accept a matcher in the
   target, and what the matcher is tested against (`toolName`, notification
@@ -70,7 +102,7 @@ or the relevant adapter test is part of "done").
   matcher value; tool-event matchers unchanged.
 
 ### F-09 — Permission mapping hygiene  (S)
-*Audit:* F-09 (Low). *Files:* `src/adapters/*.ts`, `src/adapters/common.ts`.
+*Audit:* F-09 (Low). **Status: open (deferred from v0.2 to v0.3).** *Files:* `src/adapters/*.ts`, `src/adapters/common.ts`.
 
 - Deduplicate mapped permission rules (OpenCode agent `edit` deny emitted twice).
 - Audit every adapter's permission plan for "unknown canonical tool passed
@@ -81,7 +113,12 @@ or the relevant adapter test is part of "done").
   the target's mapped rule vocabulary or explicitly diagnosed as approximated.
 
 ### F-12 — Stronger loss accounting in tests  (S)
-*Audit:* F-12 (Info). *Files:* `test/matrix.test.ts`, `test/helpers.ts`.
+*Audit:* F-12 (Info) / O-12 (Low). **Status: done (v0.2.0)** — `diagCovers`
+matches the exact diagnostic `item`, the duplicated hook-matcher predicate is
+de-duplicated (`hookMatchesFor`), and the matrix asserts field-level fidelity
+for skills, MCP and hooks. Golden manifests pin all 196 default source×target
+plans plus the OpenCode V2 and Copilot legacy-prompt variants.
+*Files:* `test/matrix.test.ts`, `test/helpers.ts`.
 
 - Replace substring matching in `diagCovers` with exact `item` match (with
   normalised fallbacks) so short names cannot accidentally match.
@@ -304,11 +341,16 @@ fixture + unit tests — the matrix picks them up automatically):
 ## P3 — Ongoing: release engineering
 
 ### R-1 — Publishable package  (S)
-**Delivered (2026-12-17):** standalone binaries via `bun build --compile`
-inside Docker for 6 targets (`linux-x64`, `linux-x64-baseline`, `linux-arm64`,
-`darwin-arm64`, `darwin-x64`, `windows-x64.exe`) with `SHA256SUMS`;
-compile-time version injection (`src/version.ts`); `scripts/install.sh`;
-`CHANGELOG.md`; Docker-only dev pipeline; tag-driven release workflow. See
+**Delivered (2026-12-17 / 2026-12-18):** standalone binaries via
+`bun build --compile` inside Docker for 6 targets (`linux-x64`,
+`linux-x64-baseline`, `linux-arm64`, `darwin-arm64`, `darwin-x64`,
+`windows-x64.exe`) with `SHA256SUMS`; compile-time version injection
+(`src/version.ts`); **v0.2.0:** release archives (`harness-bridge-<target>.tar.gz`
+and `.tar.xz` for Unix, `.zip` for Windows) with `SHA256SUMS` over the 11
+archives, `scripts/install.sh` downloading/verifying/extracting the `.tar.gz`,
+base-image digest pins in the Dockerfile (`sh scripts/docker.sh pins`),
+MIT `LICENSE`, `README.es.md`; `CHANGELOG.md`; Docker-only dev pipeline;
+tag-driven release workflow gated on reusable CI. See
 [`docs/BUILDING.md`](BUILDING.md).
 
 *Remaining:*
@@ -322,18 +364,20 @@ compile-time version injection (`src/version.ts`); `scripts/install.sh`;
   configured today).
 
 ### R-2 — CI  (S)
-**Delivered (2026-12-17):** GitHub Actions workflows under
-`.github/workflows/`: `ci.yml` (Docker-based `test`, `bins` with uploaded
-artifact, `test-binary`, `smoke-linux`, and native `smoke-native` matrix on
-Ubuntu/macOS/Windows) and `release.yml` (tag `v*` → verify tag matches
-`package.json` → `make ci` → GitHub Release with the 6 binaries, `SHA256SUMS`,
-`install.sh`); BuildKit cache mounts for npm and Bun. See
-[`docs/BUILDING.md`](BUILDING.md).
+**Delivered (2026-12-17 / 2026-12-18):** GitHub Actions workflows under
+`.github/workflows/`: `ci.yml` (Docker-based `test`, `bins` building all 6
+targets once and uploading the single `harness-bridge-binaries` artifact,
+`test-binary`, `smoke-linux`, and native `smoke-native` matrix on
+Ubuntu/macOS/Windows; reusable via `workflow_call`) and `release.yml`
+(tag `v*` → verify tag matches `package.json` → calls the full reusable CI
+including native smoke → GitHub Release with the 11 archives, `SHA256SUMS`
+and `install.sh`). BuildKit cache mounts for npm and Bun; digest-pinned base
+images. See [`docs/BUILDING.md`](BUILDING.md).
 
 *Remaining:*
 - First real CI run after pushing the repository to GitHub (no remote is
   configured today; workflows are validated only through the local Docker
-  pipeline).
+  pipeline). O-11 (PowerShell smoke run locally) stays open until then.
 - CLI smoke on Node 24 for Ubuntu/macOS/Windows (tests currently run in the
   Linux Node 24 container; native jobs smoke the compiled binaries).
 - Coverage report threshold (e.g. lines ≥ 80% on `src/ir`, `src/util`,
@@ -378,8 +422,9 @@ Ubuntu/macOS/Windows) and `release.yml` (tag `v*` → verify tag matches
 3. Should `--expand-imports` (`C-2`) be opt-in only, or default for targets
    without imports?
 4. Do we want npm publishing (`R-1`) and under what package name/scope?
-5. Is an independent-model audit pass (Opus after reset) required before v0.2
-   is tagged?
+5. ~~Is an independent-model audit pass (Opus after reset) required before v0.2
+   is tagged?~~ Done: [`docs/AUDIT-OPUS.md`](AUDIT-OPUS.md) (2026-12-17);
+   findings tracked in the status note above and in v0.2.0.
 
 ---
 
