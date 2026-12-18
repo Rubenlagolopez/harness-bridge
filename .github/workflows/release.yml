@@ -54,6 +54,11 @@ jobs:
     name: Publish GitHub Release
     needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the release
+      actions: read        # download the CI artifact
+      id-token: write      # Sigstore OIDC for build provenance attestations
+      attestations: write  # store attestations on GitHub
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -89,6 +94,16 @@ jobs:
             test -f "dist/bin/$f" || { echo "::error::missing release asset dist/bin/$f"; exit 1; }
           done
           ls -la dist/bin
+
+      - name: Attest build provenance (Sigstore, SLSA)
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/bin/harness-bridge-*.tar.gz
+            dist/bin/harness-bridge-*.tar.xz
+            dist/bin/harness-bridge-windows-x64.zip
+            dist/bin/SHA256SUMS
+            scripts/install.sh
 
       - name: Create GitHub Release
         env:

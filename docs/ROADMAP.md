@@ -359,8 +359,10 @@ tag-driven release workflow gated on reusable CI. See
 - `npm publish` workflow (tag-driven), `files` check, `npm pack --dry-run`
   test, provenance, semver policy (adapter output changes may need minor
   bumps) — the package is not published to npm yet.
-- Code signing / notarization (macOS Gatekeeper, Windows SmartScreen), SLSA
-  provenance / cosign signatures, SBOM.
+- Code signing / notarization (macOS Gatekeeper, Windows SmartScreen) — needs
+  a paid Apple Developer ID and a Windows signing identity (e.g. Azure Artifact
+  Signing). SBOM. (~~SLSA provenance~~ — done in 0.2.1 via GitHub build
+  provenance attestations.)
 - Optional multi-arch GHCR Docker image; Homebrew tap / Scoop manifest.
 - First real GitHub Release after pushing the repository to GitHub (no remote
   configured today).

@@ -268,6 +268,22 @@ Release binaries are **not code-signed or notarized yet**:
 - **Windows SmartScreen:** when running `harness-bridge.exe`, choose
   **More info → Run anyway**.
 
+### Verify build provenance
+
+From v0.2.1 on, every release archive, `SHA256SUMS` and `install.sh` carries a
+signed [GitHub build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+(Sigstore, SLSA provenance). It proves the file was built from this repository
+by the release workflow and has not been modified since. Verify a download with
+the GitHub CLI:
+
+```sh
+gh attestation verify harness-bridge-linux-x64.tar.gz --repo Rubenlagolopez/harness-bridge
+```
+
+This is independent of OS code signing: it does not remove the Gatekeeper or
+SmartScreen warnings above, but it lets you check the binary's origin before
+you bypass them.
+
 ### From source
 
 You do not need Node.js or Bun on your host to build the release binaries:

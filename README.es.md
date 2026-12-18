@@ -276,6 +276,22 @@ Los binarios de las versiones **todavía no están firmados ni notarizados**:
 - **SmartScreen en Windows:** al ejecutar `harness-bridge.exe`, elige
   **Más información → Ejecutar de todas formas**.
 
+### Verificar el origen de la compilación
+
+A partir de la v0.2.1, cada archivo de la release, `SHA256SUMS` e `install.sh`
+incluyen una [atestación de procedencia de GitHub](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+firmada (Sigstore, procedencia SLSA). Demuestra que el archivo se compiló a
+partir de este repositorio con el flujo de publicación y que no se ha
+modificado desde entonces. Verifica una descarga con la CLI de GitHub:
+
+```sh
+gh attestation verify harness-bridge-linux-x64.tar.gz --repo Rubenlagolopez/harness-bridge
+```
+
+Esto es independiente de la firma de código del sistema operativo: no elimina
+los avisos de Gatekeeper o SmartScreen indicados arriba, pero te permite
+comprobar el origen del binario antes de saltártelos.
+
 ### Desde el código fuente
 
 No necesitas Node.js ni Bun en tu equipo para compilar los binarios de las

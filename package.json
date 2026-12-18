@@ -1,6 +1,6 @@
 {
   "name": "harness-bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "description": "Convert AI coding harness customization artifacts between harnesses with an explicit loss report.",
   "type": "module",

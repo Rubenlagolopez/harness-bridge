@@ -6,6 +6,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-18
+
+### Added
+
+- **Build provenance attestations.** The release workflow signs every release
+  archive, `SHA256SUMS` and `install.sh` with a Sigstore-backed GitHub build
+  provenance attestation (SLSA). Verify with
+  `gh attestation verify <file> --repo Rubenlagolopez/harness-bridge`. The
+  attestation permissions (`id-token`, `attestations`) are granted only to the
+  release job.
+
+### Notes
+
+- OS code signing (Apple Developer ID notarization, Windows Authenticode) is
+  still not done; it needs paid signing identities. Binary size is unchanged:
+  `strip` removes Bun's embedded `.bun` section and breaks the executable, so
+  binaries must not be stripped.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
