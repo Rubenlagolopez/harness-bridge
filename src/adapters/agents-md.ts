@@ -14,21 +14,26 @@ import * as path from 'node:path';
 import {
   ALL_KINDS,
   canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  ensurePendingInstructionFile,
+  filesMapPut,
+  firstNonEmptyLine,
   harnessToolList,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
-  planRulesAsInstructionSections,
+  type PendingInstructionFile,
   plannedFileMap,
+  planRulesAsInstructionSections,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
@@ -105,30 +110,6 @@ registerToolMap('agents-md', {
 });
 
 const CTX_EMPTY: ToolContext = {};
-
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
 
 // ---------------------------------------------------------------------------
 // Read
@@ -255,12 +236,6 @@ async function read(_root: string, opts: { scope: Scope; kinds: ArtifactKind[] }
 // Plan
 // ---------------------------------------------------------------------------
 
-interface PendingInstructionFile {
-  instructionBodies: string[];
-  instructionNames: string[];
-  ruleSections: string[];
-}
-
 function planSkillFrontmatter(
   name: string,
   description: string,
@@ -289,15 +264,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
 
   // ---- instructions + rules fallback --------------------------------------
   const pending = new Map<string, PendingInstructionFile>();
-  const ensurePending = (rel: string): PendingInstructionFile => {
-    let p = pending.get(rel);
-    if (!p) {
-      p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
-      pending.set(rel, p);
-    }
-    return p;
-  };
-
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
       reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics);
@@ -307,7 +273,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       const rel = joinPath(ins.dir, 'AGENTS.md');
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.instructionBodies.push(ins.body);
       p.instructionNames.push(ins.name);
     }
@@ -323,7 +289,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     });
     diagnostics.push(...fallback.diagnostics);
     for (const [dir, sections] of fallback.sectionsByDir) {
-      const p = ensurePending(joinPath(dir, 'AGENTS.md'));
+      const p = ensurePendingInstructionFile(pending, joinPath(dir, 'AGENTS.md'));
       p.ruleSections.push(...sections);
     }
   }

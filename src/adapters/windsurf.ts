@@ -27,19 +27,23 @@ import * as path from 'node:path';
 import {
   ALL_KINDS,
   canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
+  firstNonEmptyLine,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
+  normalizeMcpPart,
   plannedFileMap,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
@@ -103,10 +107,6 @@ const CTX_EMPTY: ToolContext = {};
 // Tool, event and placeholder map registration
 // ---------------------------------------------------------------------------
 
-function windsurfMcpName(server: string): string {
-  return server.replace(/[^A-Za-z0-9_-]/g, '_');
-}
-
 registerToolMap('windsurf', {
   toCanonical: {
     read: 'read',
@@ -138,7 +138,7 @@ registerToolMap('windsurf', {
     },
     fromCanonical(server: string, tool: string): string {
       if (server === '*' && tool === '*') return 'mcp__*';
-      return `mcp__${windsurfMcpName(server)}__${tool}`;
+      return `mcp__${normalizeMcpPart(server)}__${tool}`;
     },
   },
 });
@@ -177,39 +177,6 @@ registerPlaceholderCodec('windsurf', windsurfPlaceholders);
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function filesMapPut(
-  map: Map<string, PlannedFile>,
-  diagnostics: Diagnostic[],
-  kind: ArtifactKind,
-  item: string,
-  file: PlannedFile,
-): void {
-  if (map.has(file.path)) {
-    diagnostics.push(diag('warn', 'lossy', kind, `${item} overwrote an already-planned file at ${file.path}`, item));
-  }
-  map.set(file.path, file);
-}
 
 /** Canonicalize a Devin permission rule (`Read(**)`, `Exec(npm *)`, `mcp__s__t`, `edit`). */
 function permissionRuleToCanonical(raw: string, diagnostics: Diagnostic[], item: string): string {

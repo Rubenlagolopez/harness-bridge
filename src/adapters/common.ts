@@ -133,6 +133,33 @@ export function trimBody(body: string): string {
   return body.replace(/\r\n/g, '\n').trim();
 }
 
+/** Deep-copy a plain JSON-like object, dropping undefined values; non-objects become {}. */
+export function copyPlainObject(value: unknown): Record<string, unknown> {
+  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
+}
+
+/** True if `rel` is a safe relative path for a planned output file (no traversal/absolute/control chars). */
+export function safeRelFile(rel: string): boolean {
+  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
+  return rel.split('/').every(
+    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
+  );
+}
+
+export function firstNonEmptyLine(body: string): string {
+  for (const line of body.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t.length > 0) return t;
+  }
+  return '';
+}
+
+/** MCP server/tool identifier part used by harnesses whose MCP names cannot contain punctuation. */
+export function normalizeMcpPart(server: string): string {
+  return server.replace(/[^A-Za-z0-9_-]/g, '_');
+}
+
 function pruneEmptyObjects(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(pruneEmptyObjects);
   if (isPlainObject(value)) {
@@ -379,6 +406,94 @@ export function planRulesAsInstructionSections(
 /** Collect planned files in a path-keyed map so one path can be built once. */
 export function plannedFileMap(): Map<string, PlannedFile> {
   return new Map();
+}
+
+/**
+ * Store a planned file by path. The overload with diagnostics reports a
+ * collision when a file at the same path was already planned.
+ */
+export function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void;
+export function filesMapPut(
+  map: Map<string, PlannedFile>,
+  diagnostics: Diagnostic[],
+  kind: ArtifactKind,
+  item: string,
+  file: PlannedFile,
+): void;
+export function filesMapPut(
+  map: Map<string, PlannedFile>,
+  fileOrDiagnostics: PlannedFile | Diagnostic[],
+  kind?: ArtifactKind,
+  item?: string,
+  file?: PlannedFile,
+): void {
+  if (Array.isArray(fileOrDiagnostics)) {
+    const planned = file as PlannedFile;
+    if (map.has(planned.path)) {
+      fileOrDiagnostics.push(
+        diag('warn', 'lossy', kind as ArtifactKind, `${item} overwrote an already-planned file at ${planned.path}`, item),
+      );
+    }
+    map.set(planned.path, planned);
+    return;
+  }
+  map.set(fileOrDiagnostics.path, fileOrDiagnostics);
+}
+
+/** Merge a patch into `bundle.extra[harnessId]`, preserving unrelated existing keys. */
+export function mergeBundleExtra(
+  bundle: Bundle,
+  harnessId: HarnessId,
+  patch: Record<string, unknown>,
+): void {
+  bundle.extra ??= {};
+  const existing = isPlainObject(bundle.extra[harnessId]) ? copyPlainObject(bundle.extra[harnessId]) : {};
+  bundle.extra[harnessId] = { ...existing, ...patch };
+}
+
+/**
+ * Deterministic hook sort key. Some adapters order hooks by source file first
+ * (`includeSourcePath: true`); others order only by hook fields.
+ */
+export function hookSortKey(h: Hook, includeSourcePath = true): string {
+  return [
+    ...(includeSourcePath ? [h.sourcePath ?? ''] : []),
+    h.event,
+    h.matcher ?? '',
+    h.type,
+    h.command ?? '',
+    h.url ?? '',
+    h.prompt ?? '',
+    String(h.timeoutMs ?? ''),
+  ].join('\u0000');
+}
+
+export function sortHooks(hooks: Hook[], opts: { includeSourcePath?: boolean } = {}): Hook[] {
+  const includeSourcePath = opts.includeSourcePath ?? true;
+  return [...hooks].sort((a, b) => {
+    const ka = hookSortKey(a, includeSourcePath);
+    const kb = hookSortKey(b, includeSourcePath);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+}
+
+/** Pending instruction file accumulator used by adapters that merge instructions/rules per path. */
+export interface PendingInstructionFile {
+  instructionBodies: string[];
+  instructionNames: string[];
+  ruleSections: string[];
+}
+
+export function ensurePendingInstructionFile(
+  pending: Map<string, PendingInstructionFile>,
+  rel: string,
+): PendingInstructionFile {
+  let p = pending.get(rel);
+  if (!p) {
+    p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
+    pending.set(rel, p);
+  }
+  return p;
 }
 
 export function sortByName<T extends { name: string }>(items: T[]): T[] {

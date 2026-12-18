@@ -1,0 +1,4418 @@
+{
+  "version": 1,
+  "source": "gemini-cli",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".agents/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".agents/skills/git-commit/SKILL.md",
+          "sha256": "ab18cbc6d9552aa07ab463a64d8561df4fcd14d4bf005ad4af9ac9b5cb643841"
+        },
+        {
+          "path": ".agents/skills/grep-code/SKILL.md",
+          "sha256": "f6886978faaeed308ac095bfac40e31d6de8cdd4192a0663a4e2a057db6ff63f"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "e20beb260aeb062f7342aa8d094bef9bc5dbc99cbcaf73fc39ebd5848da5250c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to an Agent Skill at .agents/skills/git-commit/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to an Agent Skill at .agents/skills/grep-code/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to an Agent Skill at .agents/skills/review/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Hook for event 'postToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Hook for event 'stop' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "MCP server 'events-sse' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "gemini-md",
+          "message": "Field 'file' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Field 'file' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "2067f169330debc1265a0275258503956872cc2ddea41bec59cdf8062bc12307"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "gemini-md",
+          "message": "Instruction 'gemini-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Instruction 'packages-api-gemini-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "code-reviewer",
+          "message": "Skill 'code-reviewer' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill 'deploy' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Hook for event 'postToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Hook for event 'stop' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "MCP server 'events-sse' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "code-reviewer",
+          "message": "Supporting files (scripts/review.js) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Supporting files (references/runbook.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/researcher.md",
+          "sha256": "56b30939d059a041c79ade10bcc55fa446eaae3239822b44088f447b5498adbe"
+        },
+        {
+          "path": ".claude/agents/security-auditor.md",
+          "sha256": "00178354f9bdf471ef05bb188bbd60de92d75b716945786d823a066ceb168b0b"
+        },
+        {
+          "path": ".claude/commands/git-commit.md",
+          "sha256": "1d10e2b53d363356bc2d02599ceca7da04e80521c98c99381dde7622a8728da2"
+        },
+        {
+          "path": ".claude/commands/grep-code.md",
+          "sha256": "07ba7c6e6347d346996b417b71f17c580f8dd1fd929e495f4bb76f6b3719e059"
+        },
+        {
+          "path": ".claude/commands/review.md",
+          "sha256": "f29ec29d906036c866a0d6a107a631f440c0118190a705dec25b302389f67fb1"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "4d017c9d00bdc707c27e9f7477ae35812818c759389f965287daa598f986cc80"
+        },
+        {
+          "path": ".claude/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".claude/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".claude/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".claude/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "f0857fe3c7bbdd2fe82941f114884f1c8d9b5a53fdb8a9ed42e4941f9a55b1b5"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/CLAUDE.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Claude Code .mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Claude Code"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PostToolUse",
+          "sha256": "92f413be0a2df653202e204358c5e8084eb02e8ead56afdb519d872243460c26"
+        },
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "f74e08b3a290edbecb1d748f4534b73a3428ebc3378c6cb1db4813ae681915c0"
+        },
+        {
+          "path": ".cline/hooks/TaskComplete",
+          "sha256": "eafe4ce5fff02991656cb3cb4cd366efcf263211e97efa8ca6c2d7ffb4b922c9"
+        },
+        {
+          "path": ".cline/hooks/TaskStart",
+          "sha256": "4c20932247afb05918a93ea12dd54f166b7bbb934551a21bc96aca5b5a896ca8"
+        },
+        {
+          "path": ".cline/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".cline/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".cline/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".cline/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".cline/workflows/git-commit.md",
+          "sha256": "e3b1919c0a92763a8be3a5bac43f7d85512f24161d195f9ca4110473cb02a445"
+        },
+        {
+          "path": ".cline/workflows/grep-code.md",
+          "sha256": "665c01c3acaa2b8c1c18f89f485436a5a1c346c0e2d5a7243a5d4e88ec618898"
+        },
+        {
+          "path": ".cline/workflows/review.md",
+          "sha256": "90d00fcdf8b834ab6bfadbcc75440597542ca58130135399d083399e8fb0849b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "0de6354c94abcd8e019357d7dfe084e6b51d11e20b9adc5fb764c297541d18c0"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "bfcbf38b3aace1ef26a74e19ac37c6e82af44484152e3daa1502e5f6b3556213"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Cline workflow at .cline/workflows/git-commit.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Cline workflow at .cline/workflows/grep-code.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cline workflow at .cline/workflows/review.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Hook for event 'postToolUse' converted to a Cline file hook at .cline/hooks/PostToolUse; Cline's JSON stdin/stdout contract differs from gemini-cli — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from gemini-cli — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from gemini-cli — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Hook for event 'stop' converted to a Cline file hook at .cline/hooks/TaskComplete; Cline's JSON stdin/stdout contract differs from gemini-cli — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'docs-http' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'events-sse' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Cline does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command description 'Generates a Git commit message based on staged changes.' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command description 'Search the codebase and summarize the findings.' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command description 'Reviews the provided context using a best practice guide.' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook matcher 'write|edit' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook timeout 5000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook timeout 5000ms for event 'sessionStart' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Hook matcher 'stop' for event 'stop' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Hook timeout 10000ms for event 'stop' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-api-gemini-md' (dir 'packages/api') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".agents/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".agents/skills/git-commit/SKILL.md",
+          "sha256": "ab18cbc6d9552aa07ab463a64d8561df4fcd14d4bf005ad4af9ac9b5cb643841"
+        },
+        {
+          "path": ".agents/skills/git-commit/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/grep-code/SKILL.md",
+          "sha256": "f6886978faaeed308ac095bfac40e31d6de8cdd4192a0663a4e2a057db6ff63f"
+        },
+        {
+          "path": ".agents/skills/grep-code/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "e20beb260aeb062f7342aa8d094bef9bc5dbc99cbcaf73fc39ebd5848da5250c"
+        },
+        {
+          "path": ".agents/skills/review/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".codex/agents/researcher.toml",
+          "sha256": "93b28705d45959d67b5f147a3c435f4c8224aa9b589acbcfaa24e060cfbd3a37"
+        },
+        {
+          "path": ".codex/agents/security-auditor.toml",
+          "sha256": "cd18be2b63f71f78dc3b7c5b0b56e2882e35052c8bc62386ee14cb7edf9bc208"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "f2ef90ead0a02324ce8f44fe599cda60ad05b8be484a2aa6dee310e8fd07ebdc"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "83f5455ac15032a93e7570a86a859544d0bb250b1188bcaf6232fd41795d463b"
+        },
+        {
+          "path": ".codex/rules/harness-bridge.rules",
+          "sha256": "4f332fceaeeb152883524e5590c984b8933622d7443e08d5a53907a6fefa9ed6"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Codex skill at .agents/skills/git-commit/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Codex skill at .agents/skills/grep-code/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Codex skill at .agents/skills/review/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent tools (read, mcp:docs:*) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent tools (read, grep) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "Codex supports only stdio and Streamable HTTP MCP transports; SSE server 'events-sse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) uses tool 'mcp:docs:*', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Codex skills have no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' timeoutMs mapped to Codex tool_timeout_sec (5s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Codex tool_timeout_sec (30s)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Codex"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/researcher.agent.md",
+          "sha256": "913190ad9d5856c09ce421b70728a22941ffd8e551c047fe6f217b2442fcdbd0"
+        },
+        {
+          "path": ".github/agents/security-auditor.agent.md",
+          "sha256": "775092e61646d30b0beb3598bc5f8793bb6b1cfc9c7f14e457a7c6555594838b"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "b12b250d2680b5363b128e20549b1f96bb7e3b7945cb2c77323f8d76836f8c2b"
+        },
+        {
+          "path": ".github/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".github/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".github/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".github/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".github/skills/git-commit/SKILL.md",
+          "sha256": "264d291a57acae3197718e7afb5042c8085ea2874c8c8a4bae6c969862598932"
+        },
+        {
+          "path": ".github/skills/grep-code/SKILL.md",
+          "sha256": "ffd2700bb4a506d04a820927cc2c9a3b8aab2a8fbbda2ae5130ad5dce79266c5"
+        },
+        {
+          "path": ".github/skills/review/SKILL.md",
+          "sha256": "b8aef55204c672f9dc0432bebd7bbb00f9a452d950a9590d637da037374a3fb0"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "fde257bc0bd4c04657419390839f773079d0cb224213269c0850457388d4cd86"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Copilot agent skill at .github/skills/git-commit/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Copilot agent skill at .github/skills/grep-code/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Copilot agent skill at .github/skills/review/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'events-sse' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Copilot's workspace .mcp.json does not support; dropped (use user mcp-config.json for cwd)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Copilot MCP config does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/researcher.md",
+          "sha256": "2353bbb9097c12b4417f06abb6b7927c19a64c166ee276f996d7558731797c47"
+        },
+        {
+          "path": ".cursor/agents/security-auditor.md",
+          "sha256": "6c1aaa9a51abef21328602deb8ea3664cfae94bfce889b77f3688b87e6b6ec48"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "5780d44067a94680ebb2eb1781ffb29379f28b23a9f70f53a7c37a31861edaaf"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "edb94a03efc6615a5c5b9f0fc6c69fcfd2aaafb535338f9ed7003deb3e600871"
+        },
+        {
+          "path": ".cursor/permissions.json",
+          "sha256": "0b43b7d10ffab4219229b7ee010ebc180b05dc9ead88e4493d0db2a5ee50a7c6"
+        },
+        {
+          "path": ".cursor/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".cursor/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".cursor/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".cursor/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".cursor/skills/git-commit/SKILL.md",
+          "sha256": "264d291a57acae3197718e7afb5042c8085ea2874c8c8a4bae6c969862598932"
+        },
+        {
+          "path": ".cursor/skills/grep-code/SKILL.md",
+          "sha256": "ffd2700bb4a506d04a820927cc2c9a3b8aab2a8fbbda2ae5130ad5dce79266c5"
+        },
+        {
+          "path": ".cursor/skills/review/SKILL.md",
+          "sha256": "b8aef55204c672f9dc0432bebd7bbb00f9a452d950a9590d637da037374a3fb0"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Cursor subagents have no tools allowlist; agent 'security-auditor' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Cursor skill at .cursor/skills/git-commit/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Cursor skill at .cursor/skills/grep-code/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Cursor subagents have no tools allowlist; agent 'researcher' tools (read, mcp:docs:*) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Cursor has no documented placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Hook matcher 'write|edit' for event 'preToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "MCP server 'events-sse' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has a tools allowlist (search), which Cursor mcp.json does not support; dropped (consider permissions.json mcpAllowlist)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/researcher.md",
+          "sha256": "aaacfc4b865757d538f9f3f172ebac683b278ac7b490800dce2e3dcb02ee5c28"
+        },
+        {
+          "path": ".gemini/agents/security-auditor.md",
+          "sha256": "52a526125d0ed8bee8aaeed36fd5014951e808c153b5e0591275c69534c05969"
+        },
+        {
+          "path": ".gemini/commands/git/commit.toml",
+          "sha256": "8c8e0f9d16dd2450775bc3eb4bb8e69e2b00c994534bb98a51c04d0175932fba"
+        },
+        {
+          "path": ".gemini/commands/grep-code.toml",
+          "sha256": "11aa30433ec580ef3029b34643fa82103b18ed779e1b1b9201561c4aa783f6be"
+        },
+        {
+          "path": ".gemini/commands/review.toml",
+          "sha256": "7cb29438bac1af28c9c44b3e1dddcd611b5c609e4c5e89f08b63e99146bfc13b"
+        },
+        {
+          "path": ".gemini/policies/harness-bridge.toml",
+          "sha256": "4cf3e19d307f291af5f5b0b7bda43a70b8f96d1d31680c24d63db01889579f25"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "20b35c900619b2de2755b2522bf656edb2d1520cf062a9b8a9c2b7f777cd3a1f"
+        },
+        {
+          "path": ".gemini/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".gemini/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".gemini/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".gemini/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/GEMINI.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": ".gemini/policies/harness-bridge.toml",
+          "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/researcher.md",
+          "sha256": "2353bbb9097c12b4417f06abb6b7927c19a64c166ee276f996d7558731797c47"
+        },
+        {
+          "path": ".grok/agents/security-auditor.md",
+          "sha256": "6c1aaa9a51abef21328602deb8ea3664cfae94bfce889b77f3688b87e6b6ec48"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "949cf35b477a3df8e626e0d959dd6bf00500798c06a260b6d07099b025d5087a"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "9b259c51aa66b0afbda335fe3f13785ca318e44b410ced4abd031004804ba46e"
+        },
+        {
+          "path": ".grok/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".grok/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".grok/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".grok/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".grok/skills/git-commit/SKILL.md",
+          "sha256": "264d291a57acae3197718e7afb5042c8085ea2874c8c8a4bae6c969862598932"
+        },
+        {
+          "path": ".grok/skills/grep-code/SKILL.md",
+          "sha256": "ffd2700bb4a506d04a820927cc2c9a3b8aab2a8fbbda2ae5130ad5dce79266c5"
+        },
+        {
+          "path": ".grok/skills/review/SKILL.md",
+          "sha256": "b8aef55204c672f9dc0432bebd7bbb00f9a452d950a9590d637da037374a3fb0"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'security-auditor' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Grok Terminal UI skill at .grok/skills/git-commit/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Grok Terminal UI skill at .grok/skills/grep-code/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Grok Terminal UI skill at .grok/skills/review/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Grok config.toml mcp_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'researcher' tools (read, mcp:docs:*) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "MCP server 'events-sse' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/researcher.md",
+          "sha256": "2f9b3208ffc51175811199b43b6879c8066676d9954250dff8a75fb99ad0a2e0"
+        },
+        {
+          "path": ".kiro/agents/security-auditor.md",
+          "sha256": "32813f441e4306ffc4d057fb11133b06e9e625cc6df1ea6216303ea761e59495"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "6a60ce25ac980dae9c2124c5aff07d45c92cdc8c6bf2173cbc50863aae014a51"
+        },
+        {
+          "path": ".kiro/prompts/git-commit.md",
+          "sha256": "e3b1919c0a92763a8be3a5bac43f7d85512f24161d195f9ca4110473cb02a445"
+        },
+        {
+          "path": ".kiro/prompts/grep-code.md",
+          "sha256": "958a46484fcf321ca3751c2df67f62f09d591bdf1ed4e4bddb543956897cc1bc"
+        },
+        {
+          "path": ".kiro/prompts/review.md",
+          "sha256": "b163398327f05e5778fe63a0586e2c00f1f645b877069638a3f9704022ac0749"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "93021d16570ee19d69928fd457c51f09e632f2703dea6d4dba1ec814ac6e7cb6"
+        },
+        {
+          "path": ".kiro/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".kiro/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".kiro/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".kiro/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Kiro mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Kiro does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git status)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm publish)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:docs:*' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command description 'Generates a Git commit message based on staged changes.' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Kiro documents no inline shell placeholder; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command description 'Search the codebase and summarize the findings.' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command description 'Reviews the provided context using a best practice guide.' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Kiro CLI prompts document no @path placeholder substitution; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "MCP server 'events-sse' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is a valid Kiro model ID"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/researcher.md",
+          "sha256": "7aa4ec4093b39e29d8e11fcff884e8e8250d788cc08c3e9751549576598b19ad"
+        },
+        {
+          "path": ".opencode/agents/security-auditor.md",
+          "sha256": "0f3673fc11d87c41b8e4bce0c1d6cc32400f39f00f91e8004610b70f2fc4c87e"
+        },
+        {
+          "path": ".opencode/commands/git-commit.md",
+          "sha256": "1d10e2b53d363356bc2d02599ceca7da04e80521c98c99381dde7622a8728da2"
+        },
+        {
+          "path": ".opencode/commands/grep-code.md",
+          "sha256": "07ba7c6e6347d346996b417b71f17c580f8dd1fd929e495f4bb76f6b3719e059"
+        },
+        {
+          "path": ".opencode/commands/review.md",
+          "sha256": "11eb4ba9a713921dd3324ef0cf4867eabff96ef211b7e9bcd30d5c87404875f2"
+        },
+        {
+          "path": ".opencode/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".opencode/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".opencode/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".opencode/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "8891bcb681a3afae34f0fdd8f0a60336d54f29a321ccc2e5047779f824e4c2c8"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'postToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'stop' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "OpenCode has no SSE MCP transport; server 'events-sse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "OpenCode commands do not expand @path file references ({{FILE:docs/best-practices.md}} replaced with readable text)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:docs:*' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "permissions",
+          "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for OpenCode"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/commands/git-commit.md",
+          "sha256": "5855c91ba2709c61323b5f9a0c8ca4c482e1836dd114fe7db7b3c5c6faaae866"
+        },
+        {
+          "path": ".roo/commands/grep-code.md",
+          "sha256": "2d10ec2f9d32d3abcd9ee3c2ff214b7cb5567e5f54f6e3561daf05ebc1f07683"
+        },
+        {
+          "path": ".roo/commands/review.md",
+          "sha256": "2825edb76ad2f39960d46e0e7c4adaa447b672d1949228a5ee8d9874e30b618c"
+        },
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "a312a168224dab212a351412f6105d28f60e0ebb48ce4e98056764db1303d7cf"
+        },
+        {
+          "path": ".roo/skills/code-reviewer/SKILL.md",
+          "sha256": "3af98c25dd24655c68b30a29d87fd17cfd3a01c1896a45182380f268609c76d3"
+        },
+        {
+          "path": ".roo/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".roo/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".roo/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "800144570c9df44eb5dcd56f69973f6fecadab70bfcb6337e17be4069c321651"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "0de6354c94abcd8e019357d7dfe084e6b51d11e20b9adc5fb764c297541d18c0"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' MCP tool 'mcp:docs:*' approximated by enabling the whole Roo 'mcp' group"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (search) are not supported by Roo Code MCP config; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "message": "Permission rule 'mcp:docs:*' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Roo Code has no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/researcher.md",
+          "sha256": "59d38b1c567c375e77ae270c0dbf51cdd74b96ab2e87cbee517255fe94429df7"
+        },
+        {
+          "path": ".devin/agents/security-auditor.md",
+          "sha256": "e2461bc242418e4369ace825a75711bf8fbf5685e23ce374a700e765459bd492"
+        },
+        {
+          "path": ".devin/config.json",
+          "sha256": "b7ddda91bac284d34a1322201c15e98ee3c2c6fe07c3051d8e2f2c6e0bb2b4a6"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "2b8b4860e1c49319c8493bc231b7f29e333376d57b7e8e072d70ec2c419cce09"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "2e5a503205606cf7c29498a86c768ea77d5d66edc3aff370b53a2952aa5347c4"
+        },
+        {
+          "path": ".devin/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".devin/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".devin/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".devin/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".devin/skills/git-commit/SKILL.md",
+          "sha256": "ab18cbc6d9552aa07ab463a64d8561df4fcd14d4bf005ad4af9ac9b5cb643841"
+        },
+        {
+          "path": ".devin/skills/grep-code/SKILL.md",
+          "sha256": "f6886978faaeed308ac095bfac40e31d6de8cdd4192a0663a4e2a057db6ff63f"
+        },
+        {
+          "path": ".devin/skills/review/SKILL.md",
+          "sha256": "e20beb260aeb062f7342aa8d094bef9bc5dbc99cbcaf73fc39ebd5848da5250c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "df14a5dcbbefb9ae294241506db48d285911d4d2097507af8fe019a48ec8c0a2"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4cbe018d7ad23624747ce3132a98e0af4f5538e1f098f12a7c9b1ac04a70df23"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' converted to a Devin skill at .devin/skills/git-commit/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' converted to a Devin skill at .devin/skills/grep-code/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Devin skill at .devin/skills/review/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Devin does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' passed through verbatim; verify it is valid for Devin"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/code-reviewer/SKILL.md",
+          "sha256": "46b0efbb49de618b3c9745d2465fca239a40b9e90f39b47c0cac56c9ce9cc174"
+        },
+        {
+          "path": ".agents/skills/code-reviewer/scripts/review.js",
+          "sha256": "a9c8c5cd0ee9fced49bf6c50840c6531bacde93a5de52b854b00c305e93558a0"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "51e5f15ef7285c40357f97aecbc03b317fce29dbdf93248cc93a1d1b3dbe6aa1"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "6d194014623b5de0f68a388068991c399949f6b33c7e9deabc642ad1b98a8f64"
+        },
+        {
+          "path": ".agents/skills/git-commit/SKILL.md",
+          "sha256": "264d291a57acae3197718e7afb5042c8085ea2874c8c8a4bae6c969862598932"
+        },
+        {
+          "path": ".agents/skills/grep-code/SKILL.md",
+          "sha256": "ffd2700bb4a506d04a820927cc2c9a3b8aab2a8fbbda2ae5130ad5dce79266c5"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "b8aef55204c672f9dc0432bebd7bbb00f9a452d950a9590d637da037374a3fb0"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "cba2a47413934db6bd982379165c9e93540fbe496baa21a07790d0f21a5c91a2"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "0de6354c94abcd8e019357d7dfe084e6b51d11e20b9adc5fb764c297541d18c0"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Command 'git-commit' has no Zed command file format; converted to a Skill at .agents/skills/git-commit/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Command 'grep-code' has no Zed command file format; converted to a Skill at .agents/skills/grep-code/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Zed command file format; converted to a Skill at .agents/skills/review/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^git$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "message": "Permission rule 'bash(npm publish)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^npm publish$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' excludeTools (delete) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Zed context_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (search) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context",
+          "message": "Config field 'settings.context' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.general",
+          "message": "Config field 'settings.general' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.mcp",
+          "message": "Config field 'settings.mcp' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.model",
+          "message": "Config field 'settings.model' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Agent 'researcher' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'kind' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'mcpServers.docs' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Field 'timeout_mins' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'kind' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'max_turns' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'temperature' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Field 'file' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "git-commit",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "grep-code",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{FILE:docs/best-practices.md}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse",
+          "message": "Field 'name' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'description' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "message": "Field 'name' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'description' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'name' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'sequential' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "message": "Field 'name' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-gemini-md",
+          "message": "Multiple instructions (gemini-md, packages-api-gemini-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "events-sse",
+          "message": "Zed context_servers has no transport/type field; SSE server 'events-sse' written as a remote url (Zed uses MCP HTTP/Streamable HTTP)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'description' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'trust' from gemini-cli is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "researcher",
+          "message": "Model 'inherit' for agent 'researcher' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        }
+      ]
+    }
+  }
+}

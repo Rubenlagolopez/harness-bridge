@@ -18,16 +18,19 @@ import * as path from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
   hookItemName,
   isPlainObject,
   kebabFromPath,
-  planRulesAsInstructionSections,
   plannedFileMap,
+  planRulesAsInstructionSections,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   stripUndefinedDeep,
@@ -93,14 +96,6 @@ const ADAPTER_ID = 'aider' as const;
 const CONFIG_FILE = '.aider.conf.yml';
 const CONVENTIONS_FILE = 'CONVENTIONS.md';
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
 function normalizeRelPath(raw: string): string | undefined {
   const s = raw.trim().replace(/\\/g, '/');
   if (s.length === 0 || s.startsWith('/') || s.startsWith('~') || /^[A-Za-z]:/.test(s)) return undefined;
@@ -109,15 +104,6 @@ function normalizeRelPath(raw: string): string | undefined {
   if (normalized === '.' || normalized.length === 0 || normalized.startsWith('../') || normalized === '..') return undefined;
   if (normalized.split('/').some((seg) => seg === '' || seg === '..')) return undefined;
   return normalized;
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  if (rel === CONFIG_FILE) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
 }
 
 interface ReadConfigResult {
@@ -310,7 +296,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let target = CONVENTIONS_FILE;
       let ownHint = false;
       if (hint !== undefined) {
-        if (safeRelFile(hint)) {
+        if (safeRelFile(hint) && hint !== CONFIG_FILE) {
           target = hint;
           ownHint = true;
         } else {

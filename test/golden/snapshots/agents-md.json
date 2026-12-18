@@ -1,0 +1,871 @@
+{
+  "version": 1,
+  "source": "agents-md",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "c27e9dfcb02b034f10047ff633a10fd672ff69b89841cb782e441ca117b3d670"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": []
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "43d694b0c49bc622461f32c600d695a4633c3976a196ed1509e8bcd731111a7f"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-core-agents-md",
+          "message": "Instruction 'packages-core-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "code-review",
+          "message": "Skill 'code-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill 'pdf-processing' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "code-review",
+          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Field(s) allowedTools, license, compatibility, metadata are not representable in Aider; dropped for skill 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Supporting files (assets/template.txt, references/FORMS.md, scripts/extract.py) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-core-agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".claude/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/SKILL.md",
+          "sha256": "2fe9804550fda68507531b0bd3ff72400d440b16081bc29655724427bcb6ab56"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/CLAUDE.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": []
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".cline/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/SKILL.md",
+          "sha256": "590b3186e83e6977c96d4de15120e8e90895d97af0f082a943e43df677b94be6"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "4cca2859c794100298f74805f0aac92c88bb22eacbf8748b90884cd51a5da025"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not documented for Cline skills; dropped for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-core-agents-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-core-agents-md' (dir 'packages/core') merged into root AGENTS.md"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "590b3186e83e6977c96d4de15120e8e90895d97af0f082a943e43df677b94be6"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": ".github/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".github/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".github/skills/pdf-processing/SKILL.md",
+          "sha256": "3af032ee14e80696c8cb9f502760b29f361e3277cd5d5bcc43e891cb68c2cc47"
+        },
+        {
+          "path": ".github/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".github/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".github/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata (author, version) is not supported by Copilot skills; dropped"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".cursor/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/SKILL.md",
+          "sha256": "e2048f2bcc8a26c1d95cedb23256393ac3903f610918af59a56dc5d15d875bb4"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; dropped"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".gemini/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/SKILL.md",
+          "sha256": "590b3186e83e6977c96d4de15120e8e90895d97af0f082a943e43df677b94be6"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/GEMINI.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".grok/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/SKILL.md",
+          "sha256": "67f005631c8437b153e7c7107aaa6bac2fc5828dd29160c05769c4b2615919be"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'pdf-processing'"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".kiro/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/SKILL.md",
+          "sha256": "3dc812a96382222de4f61a3e97d85db231bec400fcb60848463fd51158e3c66c"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".opencode/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/SKILL.md",
+          "sha256": "944cefbb1536e2c2e9f2f3520921bd3d40dac190036f8569c1ee5a5a65ceb674"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in OpenCode skill frontmatter; dropped"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".roo/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/SKILL.md",
+          "sha256": "590b3186e83e6977c96d4de15120e8e90895d97af0f082a943e43df677b94be6"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "4cca2859c794100298f74805f0aac92c88bb22eacbf8748b90884cd51a5da025"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-core-agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".devin/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/SKILL.md",
+          "sha256": "ce7c60f856c5b6af50a48ad0eae7608293f51ec1e2faba4059f11f508d212db1"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b45fb4f631903caa8e3ccf52124c9c193c3bfd4030e24e7519aa7a2f7c8d35e7"
+        },
+        {
+          "path": "packages/core/AGENTS.md",
+          "sha256": "a8dcbb43ea00c83324612ef0638310668fb24b8494ae080f24885dfac675f0dd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for 'pdf-processing' may behave differently"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(git:*)' in 'bash(git:*)' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(jq:*)' in 'bash(jq:*)' dropped"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "74e5fbf1f86a88a720b98a9aac03cc7e2a4686551829a81057b3d87ff3ead693"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "590b3186e83e6977c96d4de15120e8e90895d97af0f082a943e43df677b94be6"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/assets/template.txt",
+          "sha256": "566e6e5bb2df99bd761113d73367385fee64656d331c49404e0813e93ba95d1b"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "4cca2859c794100298f74805f0aac92c88bb22eacbf8748b90884cd51a5da025"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill compatibility is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill metadata is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-core-agents-md",
+          "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        }
+      ]
+    }
+  }
+}

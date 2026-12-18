@@ -1,0 +1,1462 @@
+{
+  "version": 1,
+  "source": "cline",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "a0892f7ffcf8fcfed90f37f01ef99fbf52f75b6475e061c15a6c5c7d76f8bc70"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".agents/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".agents/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".agents/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "1991ee7169077dc3f577cfc8e6c58e9b29506748cbac2c0fc2ffc0d2849c932b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "fa39745ec1fc7f53208c5fb7e8f72c2e850b481da5c76e32b6384f85917342ad"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to an Agent Skill at .agents/skills/deploy/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to an Agent Skill at .agents/skills/release/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Hook for event 'other:TaskResume' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "45612506fa21dedb3f912f3fd482a273b06fb7b00a8397d48d4f04f7b071e690"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "legacy-skill",
+          "message": "Skill 'legacy-skill' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "my-skill",
+          "message": "Skill 'my-skill' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Hook for event 'other:TaskResume' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "legacy-skill",
+          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "my-skill",
+          "message": "Supporting files (docs/advanced.md, scripts/run.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/commands/deploy.md",
+          "sha256": "b67d6b2dbcb9e40b64ddc8b49d5d0fdb9ef8aa2eae0de14f2560b5ea46599456"
+        },
+        {
+          "path": ".claude/commands/release.md",
+          "sha256": "73e85fc526434a86c96f38e3ddbed0e41524e0a0f6ae2052c9d39dce759013da"
+        },
+        {
+          "path": ".claude/rules/01-coding.md",
+          "sha256": "9e0578c7a43f0b5e2d019b6d804696d420623a1d024290f37b52e727731b32c2"
+        },
+        {
+          "path": ".claude/rules/backend.md",
+          "sha256": "3e16f7cd7e8d8d1caba96f456dc99aa13075a809ba98d93d8d97cb3660d88d76"
+        },
+        {
+          "path": ".claude/rules/frontend-rules.md",
+          "sha256": "1525f2228efa895f4af94282dc54c8d21ad06493750ced58241a993d4f7ade6b"
+        },
+        {
+          "path": ".claude/rules/windsurfrules.md",
+          "sha256": "5b0f171b269b93c919fc5b96f9ba036b8297e982b2b0372bec5eace1274e7f93"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+        },
+        {
+          "path": ".claude/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".claude/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".claude/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".claude/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".claude/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "fb26a4cdaedddc16bd02b2dd7d4e811fb62444c909fceab411eff54ff95432f5"
+        },
+        {
+          "path": ".cline/hooks/TaskResume",
+          "sha256": "137f2a512f931662d85cd6ee7d4e05ed05c7f37aa15759375d0b4e8203e61e84"
+        },
+        {
+          "path": ".cline/hooks/UserPromptSubmit",
+          "sha256": "836641e0d9ca43b6671e911d21b86424afa354e842e7c28aa8c366b769ea772f"
+        },
+        {
+          "path": ".cline/rules/01-coding.md",
+          "sha256": "9e0578c7a43f0b5e2d019b6d804696d420623a1d024290f37b52e727731b32c2"
+        },
+        {
+          "path": ".cline/rules/backend.md",
+          "sha256": "3e16f7cd7e8d8d1caba96f456dc99aa13075a809ba98d93d8d97cb3660d88d76"
+        },
+        {
+          "path": ".cline/rules/frontend-rules.md",
+          "sha256": "1525f2228efa895f4af94282dc54c8d21ad06493750ced58241a993d4f7ade6b"
+        },
+        {
+          "path": ".cline/rules/windsurfrules.md",
+          "sha256": "5b0f171b269b93c919fc5b96f9ba036b8297e982b2b0372bec5eace1274e7f93"
+        },
+        {
+          "path": ".cline/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".cline/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".cline/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".cline/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".cline/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".cline/workflows/deploy.md",
+          "sha256": "b67d6b2dbcb9e40b64ddc8b49d5d0fdb9ef8aa2eae0de14f2560b5ea46599456"
+        },
+        {
+          "path": ".cline/workflows/release.md",
+          "sha256": "73e85fc526434a86c96f38e3ddbed0e41524e0a0f6ae2052c9d39dce759013da"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": []
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "a0892f7ffcf8fcfed90f37f01ef99fbf52f75b6475e061c15a6c5c7d76f8bc70"
+        },
+        {
+          "path": ".agents/skills/deploy/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".agents/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".agents/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".agents/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "1991ee7169077dc3f577cfc8e6c58e9b29506748cbac2c0fc2ffc0d2849c932b"
+        },
+        {
+          "path": ".agents/skills/release/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "fa39745ec1fc7f53208c5fb7e8f72c2e850b481da5c76e32b6384f85917342ad"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Codex skill at .agents/skills/deploy/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to a Codex skill at .agents/skills/release/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in codex; dropped"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "c5fbbd199d59564a61efde690f82351e541746b7fde11842618bc336a6abefac"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "bcccea0d8ad1d9d686a38911e66b37a4f4c0768241ceda54386410a9cf319df4"
+        },
+        {
+          "path": ".github/instructions/backend.instructions.md",
+          "sha256": "654489a10d32411ddba4fe6d12007f28abc9cdeb9c5b1b92e01054161f51333a"
+        },
+        {
+          "path": ".github/instructions/frontend-rules.instructions.md",
+          "sha256": "0f4e51c0f7f1de1795a4f803a8c2e48f701cef6cc8fef30ecb73fc7d810772c5"
+        },
+        {
+          "path": ".github/skills/deploy/SKILL.md",
+          "sha256": "b56ca77de4417247701c0522c7657ebe2d1bf62f7532c6ec3b42412f25f86448"
+        },
+        {
+          "path": ".github/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".github/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".github/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".github/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".github/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".github/skills/release/SKILL.md",
+          "sha256": "afa0483fe0c5f9daf458ba200d4c36eac6500d5c726e65c7a38e64c56660ec00"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Copilot agent skill at .github/skills/deploy/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to a Copilot agent skill at .github/skills/release/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in copilot; dropped"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "282d4f33eb563895c4b545dd9e4cb29bd32542452fc98db94e55172c0c6d3f69"
+        },
+        {
+          "path": ".cursor/rules/01-coding.mdc",
+          "sha256": "3652a6100d52090108cbbc30bc4eff79fc43c2e72823cec3d9bbe61572d9e659"
+        },
+        {
+          "path": ".cursor/rules/backend.mdc",
+          "sha256": "928b0f98d9d66f7d62c3d6af00ca4512a687ea5dc85b999ad3d3b5900490875a"
+        },
+        {
+          "path": ".cursor/rules/frontend-rules.mdc",
+          "sha256": "b4809fabb066f525dac1f3806ef4071e5d4a82f3213c967e68e4e136eda19f9f"
+        },
+        {
+          "path": ".cursor/rules/windsurfrules.mdc",
+          "sha256": "9587ac7c7b216bfd58976e24a7e5a3c1439a26c46efd306d9c53c3c35db03d54"
+        },
+        {
+          "path": ".cursor/skills/deploy/SKILL.md",
+          "sha256": "b56ca77de4417247701c0522c7657ebe2d1bf62f7532c6ec3b42412f25f86448"
+        },
+        {
+          "path": ".cursor/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".cursor/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".cursor/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".cursor/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".cursor/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".cursor/skills/release/SKILL.md",
+          "sha256": "afa0483fe0c5f9daf458ba200d4c36eac6500d5c726e65c7a38e64c56660ec00"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Cursor skill at .cursor/skills/deploy/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to a Cursor skill at .cursor/skills/release/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in cursor; dropped"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/commands/deploy.toml",
+          "sha256": "096ed0f5eaaffb9d9466c7c7412f61bd973f9535f72aef28d9a328f8b9c87664"
+        },
+        {
+          "path": ".gemini/commands/release.toml",
+          "sha256": "b6c11b1d8ebfa827992029c2dd11f9745ac6c27c6e8b4214620d8bcc0b6b68b1"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "cbe99a477ff8fbf5b948e1a351c56451d3d80eac34221d4512668fcb823ff8aa"
+        },
+        {
+          "path": ".gemini/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".gemini/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".gemini/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".gemini/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".gemini/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "fa39745ec1fc7f53208c5fb7e8f72c2e850b481da5c76e32b6384f85917342ad"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+        },
+        {
+          "path": ".grok/rules/01-coding.md",
+          "sha256": "9e0578c7a43f0b5e2d019b6d804696d420623a1d024290f37b52e727731b32c2"
+        },
+        {
+          "path": ".grok/rules/backend.md",
+          "sha256": "e8eabb3730832b6e83440db6ef5880956d0eeb4fb7d64af59561473ea72a0daf"
+        },
+        {
+          "path": ".grok/rules/frontend-rules.md",
+          "sha256": "1281e3acb7d92f521732e2b1e32918434e8aee127bb320a1c4d705bbb7ecbc52"
+        },
+        {
+          "path": ".grok/rules/windsurfrules.md",
+          "sha256": "5b0f171b269b93c919fc5b96f9ba036b8297e982b2b0372bec5eace1274e7f93"
+        },
+        {
+          "path": ".grok/skills/deploy/SKILL.md",
+          "sha256": "b56ca77de4417247701c0522c7657ebe2d1bf62f7532c6ec3b42412f25f86448"
+        },
+        {
+          "path": ".grok/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".grok/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".grok/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".grok/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".grok/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".grok/skills/release/SKILL.md",
+          "sha256": "afa0483fe0c5f9daf458ba200d4c36eac6500d5c726e65c7a38e64c56660ec00"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Grok Terminal UI skill at .grok/skills/deploy/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to a Grok Terminal UI skill at .grok/skills/release/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in grok; dropped"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "656b9a68a9d35eb8bc10945eda540acd48b17e6e8e97eba87b0233ed3d8ca971"
+        },
+        {
+          "path": ".kiro/prompts/deploy.md",
+          "sha256": "b67d6b2dbcb9e40b64ddc8b49d5d0fdb9ef8aa2eae0de14f2560b5ea46599456"
+        },
+        {
+          "path": ".kiro/prompts/release.md",
+          "sha256": "73e85fc526434a86c96f38e3ddbed0e41524e0a0f6ae2052c9d39dce759013da"
+        },
+        {
+          "path": ".kiro/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".kiro/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".kiro/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".kiro/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".kiro/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".kiro/steering/01-coding.md",
+          "sha256": "6171f1fe86ccb7e5dc1572f901cbb78cb3e96e8f8cd940dad61b1f35a80ad68f"
+        },
+        {
+          "path": ".kiro/steering/backend.md",
+          "sha256": "1c1d15aaf8d6e4926a1a9f01f6e32cc51082002cf48c825d20cbd922357c369e"
+        },
+        {
+          "path": ".kiro/steering/frontend-rules.md",
+          "sha256": "2be47e2b048107ae5b14b7f46cfc5810220836f65a1a9e7c9940050c8fe927b1"
+        },
+        {
+          "path": ".kiro/steering/windsurfrules.md",
+          "sha256": "ad357912e8a4523b1219096814c592bb3e4a8e28fd3310a8b8868e343202aaa8"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in kiro; dropped"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/commands/deploy.md",
+          "sha256": "b67d6b2dbcb9e40b64ddc8b49d5d0fdb9ef8aa2eae0de14f2560b5ea46599456"
+        },
+        {
+          "path": ".opencode/commands/release.md",
+          "sha256": "73e85fc526434a86c96f38e3ddbed0e41524e0a0f6ae2052c9d39dce759013da"
+        },
+        {
+          "path": ".opencode/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".opencode/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".opencode/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".opencode/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".opencode/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "fa39745ec1fc7f53208c5fb7e8f72c2e850b481da5c76e32b6384f85917342ad"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in opencode; dropped"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/commands/deploy.md",
+          "sha256": "b67d6b2dbcb9e40b64ddc8b49d5d0fdb9ef8aa2eae0de14f2560b5ea46599456"
+        },
+        {
+          "path": ".roo/commands/release.md",
+          "sha256": "73e85fc526434a86c96f38e3ddbed0e41524e0a0f6ae2052c9d39dce759013da"
+        },
+        {
+          "path": ".roo/rules/01-coding.md",
+          "sha256": "9e0578c7a43f0b5e2d019b6d804696d420623a1d024290f37b52e727731b32c2"
+        },
+        {
+          "path": ".roo/rules/backend.md",
+          "sha256": "e8eabb3730832b6e83440db6ef5880956d0eeb4fb7d64af59561473ea72a0daf"
+        },
+        {
+          "path": ".roo/rules/frontend-rules.md",
+          "sha256": "1281e3acb7d92f521732e2b1e32918434e8aee127bb320a1c4d705bbb7ecbc52"
+        },
+        {
+          "path": ".roo/rules/windsurfrules.md",
+          "sha256": "5b0f171b269b93c919fc5b96f9ba036b8297e982b2b0372bec5eace1274e7f93"
+        },
+        {
+          "path": ".roo/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".roo/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".roo/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".roo/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".roo/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' flattened into AGENTS.md (Roo Code supports only root AGENTS.md/AGENT.md; nested/local instruction files have no Roo equivalent)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "9bd0ed67b3eb60e3cb2b32ee585aeb9bc01d82a13ee407d94abe098593b39ce6"
+        },
+        {
+          "path": ".devin/rules/01-coding.md",
+          "sha256": "eccccd2427a1d318615098bba4f7511fcd00fa339746a1173da29699fb0d730a"
+        },
+        {
+          "path": ".devin/rules/backend.md",
+          "sha256": "9dcf6fdb5b9ff45042cf913f2507dd4b0e2e3f2a1db578bc8996a7b37f72185a"
+        },
+        {
+          "path": ".devin/rules/frontend-rules.md",
+          "sha256": "11a766834afc9cf5bf6de4eb1e4c84ec877805f843990525f2bbf6335b403601"
+        },
+        {
+          "path": ".devin/rules/windsurfrules.md",
+          "sha256": "acfc8d8d7d92e6501f1fa2ea55771925062bb277ff4d026d94c64ee972e70846"
+        },
+        {
+          "path": ".devin/skills/deploy/SKILL.md",
+          "sha256": "a0892f7ffcf8fcfed90f37f01ef99fbf52f75b6475e061c15a6c5c7d76f8bc70"
+        },
+        {
+          "path": ".devin/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".devin/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".devin/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".devin/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".devin/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".devin/skills/release/SKILL.md",
+          "sha256": "1991ee7169077dc3f577cfc8e6c58e9b29506748cbac2c0fc2ffc0d2849c932b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "49ba447af68ea42f1912635160f313e6559b9f5c7dd9e442eaf13b36051c9b41"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Devin skill at .devin/skills/deploy/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' converted to a Devin skill at .devin/skills/release/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has multiple globs (src/api/**, src/server/**); combined into brace pattern '{src/api/**,src/server/**}' because Devin has a single globs string"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has multiple globs (src/components/**, src/hooks/**); combined into brace pattern '{src/components/**,src/hooks/**}' because Devin has a single globs string"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "b56ca77de4417247701c0522c7657ebe2d1bf62f7532c6ec3b42412f25f86448"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/SKILL.md",
+          "sha256": "ca474a730b5c085d9245d0dfabb9a517683c511b91d768b78b78e5344eb7fd32"
+        },
+        {
+          "path": ".agents/skills/legacy-skill/references/checklist.md",
+          "sha256": "4f75eafb75c1072b95d2bbd14a4b5ce734c0a91aaf2ac18419a41cb01b34c5a2"
+        },
+        {
+          "path": ".agents/skills/my-skill/SKILL.md",
+          "sha256": "00718b80666960e34f4ced231bb194f344ef017d08c8edb58ffdf28fa58cf263"
+        },
+        {
+          "path": ".agents/skills/my-skill/docs/advanced.md",
+          "sha256": "bba2b337e8fdbe0cb9b28bc1a9e7cc18122c7f8143fdfbb52d86b5d1d682bfb9"
+        },
+        {
+          "path": ".agents/skills/my-skill/scripts/run.sh",
+          "sha256": "1a347e0bf4c5f759801f36fe4faf510239b3815465e7110b83c66d78f87d22ad"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "afa0483fe0c5f9daf458ba200d4c36eac6500d5c726e65c7a38e64c56660ec00"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "fa39745ec1fc7f53208c5fb7e8f72c2e850b481da5c76e32b6384f85917342ad"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' has no Zed command file format; converted to a Skill at .agents/skills/deploy/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release",
+          "message": "Command 'release' has no Zed command file format; converted to a Skill at .agents/skills/release/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to AGENTS.md; Zed loads only the first matching project instruction file (.rules, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md, GEMINI.md) — remove earlier-matching legacy files if present"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "01-coding",
+          "message": "Rule '01-coding' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend",
+          "message": "Rule 'backend' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-rules",
+          "message": "Rule 'frontend-rules' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "windsurfrules",
+          "message": "Rule 'windsurfrules' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:TaskResume",
+          "message": "Field 'script' from cline is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'script' from cline is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'script' from cline is not representable in zed; dropped"
+        }
+      ]
+    }
+  }
+}

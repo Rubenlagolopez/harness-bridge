@@ -1,0 +1,1264 @@
+{
+  "version": 1,
+  "source": "aider",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "conventions-md",
+          "message": "Field 'file' from aider is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "docs-style-md",
+          "message": "Field 'file' from aider is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "de90419bd1a06e1809b751684819db78dd27a2f9304fe58bfa2b0a2bab766a3f"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/STYLE.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": []
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": "CLAUDE.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/CLAUDE.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in claude-code; dropped"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "59a483fbda69810b7dfd0ef41647ee9b56e7d31cee3a5121f0dc83b2a03b1397"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (conventions-md, docs-style-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "docs-style-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'docs-style-md' (dir 'docs') merged into root AGENTS.md"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in codex; dropped"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in copilot; dropped"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in cursor; dropped"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": "GEMINI.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/GEMINI.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in gemini-cli; dropped"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in grok; dropped"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in kiro; dropped"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in opencode; dropped"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "59a483fbda69810b7dfd0ef41647ee9b56e7d31cee3a5121f0dc83b2a03b1397"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "conventions-md",
+          "message": "Multiple instructions (conventions-md, docs-style-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "docs-style-md",
+          "message": "Multiple instructions (conventions-md, docs-style-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "45ceeb65f349621fdc249009d7f0135495db9d93cb6e44ebb7753e91910e91e1"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "97d498707aa7fed1df71e47de0adfacdfdad112ab90ad371b584c3e83dcf16fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in windsurf; dropped"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "59a483fbda69810b7dfd0ef41647ee9b56e7d31cee3a5121f0dc83b2a03b1397"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.architect",
+          "message": "Config field 'config.architect' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-commits",
+          "message": "Config field 'config.auto-commits' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-lint",
+          "message": "Config field 'config.auto-lint' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.auto-test",
+          "message": "Config field 'config.auto-test' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.edit-format",
+          "message": "Config field 'config.edit-format' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.gitignore",
+          "message": "Config field 'config.gitignore' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.lint-cmd",
+          "message": "Config field 'config.lint-cmd' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.model",
+          "message": "Config field 'config.model' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.show-diffs",
+          "message": "Config field 'config.show-diffs' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.test-cmd",
+          "message": "Config field 'config.test-cmd' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.yes-always",
+          "message": "Config field 'config.yes-always' from aider is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "conventions-md",
+          "message": "Multiple instructions (conventions-md, docs-style-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "docs-style-md",
+          "message": "Multiple instructions (conventions-md, docs-style-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        }
+      ]
+    }
+  }
+}

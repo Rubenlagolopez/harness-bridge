@@ -321,6 +321,14 @@ registerPlaceholderCodec('myslug', myCodec);
 | `createBundle(source)`, `diag(level, code, kind, message, item?)` | bundle + diagnostics |
 | `toKebab`, `kebabFromPath`, `kebabBasename` | deterministic kebab identifiers |
 | `trimBody`, `joinPath`, `sortByName`, `isPlainObject`, `stripUndefinedDeep` | misc |
+| `copyPlainObject(value)` | deep-copy a plain object dropping `undefined`; non-objects become `{}` |
+| `safeRelFile(rel)` | security check for safe relative planned-file paths (no absolute/traversal/control chars/overlong segments); adapters with reserved files (e.g. Aider `.aider.conf.yml`) add their own check |
+| `firstNonEmptyLine(body)` | first trimmed non-empty line (used for synthesized descriptions) |
+| `filesMapPut(map, file)` / `filesMapPut(map, diagnostics, kind, item, file)` | insert a `PlannedFile` by path; the diagnostic overload reports a `lossy` collision when a path is overwritten |
+| `mergeBundleExtra(bundle, harnessId, patch)` | merge bundle-level extras under `bundle.extra[harnessId]`, preserving existing keys |
+| `normalizeMcpPart(server)` | sanitize an MCP server name for harnesses whose MCP tool identifiers only allow `[A-Za-z0-9_-]` |
+| `sortHooks(hooks, { includeSourcePath? })`, `hookSortKey(hook, includeSourcePath?)` | deterministic hook ordering (`includeSourcePath` defaults to `true`; Cursor orders without it) |
+| `ensurePendingInstructionFile(pending, rel)` (`PendingInstructionFile`) | per-path accumulator for merging instruction bodies/rule sections |
 | `setItemExtra(target, harnessId, data)` | store unmapped fields on an item, pruning `undefined`/empty objects |
 | `reportForeignExtras(targetId, kind, itemName, item.extra, diagnostics, skipKeys?)` | emit `dropped` diagnostics for every foreign harness's extra fields not re-emitted by the target |
 | `reportForeignBundleExtras(targetId, bundle, diagnostics, kind?)` | same for bundle-level config/settings extras (`bundle.extra`) |
@@ -547,6 +555,35 @@ The matrix also enforces:
   canonical token in a source skill/command body is present in target re-read
   or covered by a diagnostic naming the item;
 - the hook matcher predicate lives in one helper (no inline duplicate).
+
+### Golden manifests (`test/golden/golden.test.ts`)
+
+The golden safety net pins `plan()` output for every implemented source
+fixture × every implemented target with default options (14 × 14 = 196 pairs),
+plus two option variants for the `claude-code` source:
+`opencode.configVersion: 2` (`--opencode-config v2`) and
+`copilot.legacyPrompts: true` (`--legacy-prompts`).
+
+For each source it stores `test/golden/snapshots/<source>.json` containing,
+per target, the sorted list of planned files as `{path, sha256}` (hashes, not
+content, so snapshots stay small and hold no fixture secrets) and the sorted
+diagnostics as `{level, code, kind, item, message}`.
+
+- **Refactors must keep golden byte-identical**: run `npx vitest run test/golden`
+  without `UPDATE_GOLDEN`. Moving/sharing helpers, renaming internals or
+  reordering code must not change planned paths, file contents or diagnostics.
+- **Regenerate only for intentional output changes** (new adapter behavior,
+  corrected conversion or diagnostics, new fixtures):
+  ```bash
+  UPDATE_GOLDEN=1 npx vitest run test/golden
+  ```
+  Review the snapshot diff and **justify the regeneration in the commit
+  message** (what changed and why). Never regenerate to hide an accidental
+  drift; investigate whether `plan()` became nondeterministic instead
+  (timestamps, absolute paths, unsorted arrays or map iteration order) and fix
+  the adapter (or normalize in the test and report the cause).
+- `plan()` must stay pure and deterministic: snapshots contain no timestamps or
+  absolute paths and the test must pass identically on repeated runs.
 
 ### Unit tests: `test/unit/adapters/<slug>.test.ts`
 

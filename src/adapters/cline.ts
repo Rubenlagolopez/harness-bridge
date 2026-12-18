@@ -22,18 +22,20 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
   hookItemName,
   isPlainObject,
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
@@ -151,33 +153,8 @@ const MCP_SNIPPET_PATH = 'harness-bridge-out/cline/cline_mcp_settings.snippet.js
 const HOOK_EXTENSIONS = new Set(['', '.sh', '.py', '.ts', '.bash']);
 const CLINERULES_NON_RULE_DIRS = new Set(['skills', 'workflows', 'hooks', 'plugins', 'agents']);
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
 function escapeSingleQuotes(cmd: string): string {
   return cmd.replace(/'/g, "'\\''");
-}
-
-function filesMapPut(
-  map: Map<string, PlannedFile>,
-  diagnostics: Diagnostic[],
-  kind: ArtifactKind,
-  item: string,
-  file: PlannedFile,
-): void {
-  if (map.has(file.path)) {
-    diagnostics.push(diag('warn', 'lossy', kind, `${item} overwrote an already-planned file at ${file.path}`, item));
-  }
-  map.set(file.path, file);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,5125 @@
+{
+  "version": 1,
+  "source": "copilot",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "c9288270ae3ce2e27765fd880371e5deff6e25bb58190dbd6df63be7d520abc2"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "6ceaae43dd2a647652fc9e06e472bc11d52173aa6d289e4a2dae2ab4f681cb36"
+        },
+        {
+          "path": ".agents/skills/review-api-security/SKILL.md",
+          "sha256": "32e26d8a745324ff25fffd0923a50478c224c48adfe4d7fb62b9a9a20a54ab81"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "82bf565c4a7e8dc287c10bc934aa9fbb236c03f08f1e2238d2273eaa14af2657"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        },
+        {
+          "path": "tests/AGENTS.md",
+          "sha256": "becac9e0858d0ec6267e2f4c73fa640141e94a686e9864297bc0b1c9c104cc1a"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to an Agent Skill at .agents/skills/review-api-security/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in agents-md; converted to nested instructions at tests/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook for event 'notification' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Hook for event 'other:postToolUseFailure' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Hook for event 'sessionEnd' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "MCP server 'context7' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "MCP server 'memory' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a skill at .agents/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in an Agent Skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not representable in an Agent Skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in an Agent Skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not representable in an Agent Skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no agents-md equivalent; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "0daa1dffe3a15255784db2dbf615e371b1f2fac859da1d3b5cf784db070d09e9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "github-copilot-instructions-md",
+          "message": "Instruction 'github-copilot-instructions-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Instruction 'packages-api-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (tests/**/*.py)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill 'deploy' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill 'release-notes' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook for event 'notification' (http handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Hook for event 'other:postToolUseFailure' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Hook for event 'sessionEnd' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "MCP server 'context7' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "MCP server 'memory' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field(s) allowedTools, disableModelInvocation, license are not representable in Aider; dropped for skill 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Supporting files (references/runbook.md, scripts/deploy.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field(s) disableModelInvocation, license are not representable in Aider; dropped for skill 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not representable in Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' has no Aider equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' has no Aider equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "github-copilot-instructions-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Aider command equivalent; dropped (verify model config in .aider.conf.yml)"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/legacy-helper.md",
+          "sha256": "b8eae1065737b767293c6eeb088c99b0b09474d716a75c76185ca623a0a6864d"
+        },
+        {
+          "path": ".claude/agents/local-coder.md",
+          "sha256": "9e6888a8e39be624562e4003045a91044e8a597f725f676cfb339fb64279ed29"
+        },
+        {
+          "path": ".claude/agents/reviewer.md",
+          "sha256": "c3fc24a4f267780716c60247c90aabb4ccb70f32d09950ce1a5b22261991b1d7"
+        },
+        {
+          "path": ".claude/commands/release-notes.md",
+          "sha256": "315bd1c86f3e9209940819ab7ad6a87b095893d62a2d2ba8d5f483e1f56af272"
+        },
+        {
+          "path": ".claude/commands/review-api-security.md",
+          "sha256": "db28a005b4fdbf235876db2ef5500f763847ff283177070e46b76609204abad2"
+        },
+        {
+          "path": ".claude/rules/frontend-react.md",
+          "sha256": "6a1b06907559b6c855c2c6604bff540c7c16707a00e5509fef49df2f0c1bdea0"
+        },
+        {
+          "path": ".claude/rules/manual-checklist.md",
+          "sha256": "5e23071f63bd75ac102b9262308603db3546ee25fec5c28817d0828672cb7380"
+        },
+        {
+          "path": ".claude/rules/python-tests.md",
+          "sha256": "f90643e41ad5ff5491754b4b1302d04fe21fd7a460af0eb7e728e4c91c5466cf"
+        },
+        {
+          "path": ".claude/rules/rpc-conventions.md",
+          "sha256": "e8319858fd9edf70234fde3ea7f8de965f4de76d1e699153e4971fe0eb1bcd72"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "0e4258ce0053f9797e069d93b58a8e5e918f6e5bcdb0fc830be7994166b80067"
+        },
+        {
+          "path": ".claude/skills/deploy/SKILL.md",
+          "sha256": "9a0ad82655fee79058129cfade544f3d5843ffea453c983c06631d7c58dbbf07"
+        },
+        {
+          "path": ".claude/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".claude/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".claude/skills/release-notes/SKILL.md",
+          "sha256": "31f4568df45695daee38fcbfb5fe6008c184be53b930dd28eb179612bb2f8aef"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "f77514ec0c9621e6fb1c6b974726a1749db09892cea4a076b4906e1e58e5d96b"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": "packages/api/CLAUDE.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule description 'React component conventions' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Claude Code has no named input placeholder for {{INPUT:version}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Claude Code has no named input placeholder for {{INPUT:focus}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Claude Code has no named input placeholder for {{INPUT:scope}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule activation 'manual' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Claude Code"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "c2461cd4392b1932e7a1adfcc7430182d59b2ea9e9c81e9fd8c814d7223a5b0c"
+        },
+        {
+          "path": ".cline/hooks/SessionShutdown",
+          "sha256": "c3748f21f419f0c4fdf0037fc738af15e0baea631c64128d2583e0c1ce44bdc9"
+        },
+        {
+          "path": ".cline/hooks/postToolUseFailure",
+          "sha256": "14b3d85fc67afe383176a8b44b5dfdd89375377a6bba1179f21d036011ef5f8b"
+        },
+        {
+          "path": ".cline/rules/frontend-react.md",
+          "sha256": "6a1b06907559b6c855c2c6604bff540c7c16707a00e5509fef49df2f0c1bdea0"
+        },
+        {
+          "path": ".cline/rules/manual-checklist.md",
+          "sha256": "5e23071f63bd75ac102b9262308603db3546ee25fec5c28817d0828672cb7380"
+        },
+        {
+          "path": ".cline/rules/python-tests.md",
+          "sha256": "f90643e41ad5ff5491754b4b1302d04fe21fd7a460af0eb7e728e4c91c5466cf"
+        },
+        {
+          "path": ".cline/rules/rpc-conventions.md",
+          "sha256": "e8319858fd9edf70234fde3ea7f8de965f4de76d1e699153e4971fe0eb1bcd72"
+        },
+        {
+          "path": ".cline/skills/deploy/SKILL.md",
+          "sha256": "e88fd098b9b8416f658305f2babec9a3e4f46e5e461bd1406d6c14909036f3eb"
+        },
+        {
+          "path": ".cline/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".cline/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".cline/skills/release-notes/SKILL.md",
+          "sha256": "6d38211fec8e6f052e5aa8e883e060611416ccdd5308670fd5e1aab93fb1dbb3"
+        },
+        {
+          "path": ".cline/workflows/release-notes.md",
+          "sha256": "76e433c7c5000cf8d009fdeba273a8d7b5e9903876b485714fcde49334536d9b"
+        },
+        {
+          "path": ".cline/workflows/review-api-security.md",
+          "sha256": "0250e51906aeb11a78a75917133b9a7b5b8de16babdebe70e61c50e21ca9a68e"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b7f5be8cefb572550c3ac1d3233959223cc23f7b0266136d520d2b5f5c3aa401"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "4920bf90a3842c6b1d6e40e1279a160ff442cb85cd87de52cb3e3657eeae6379"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a Cline workflow at .cline/workflows/release-notes.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Cline workflow at .cline/workflows/review-api-security.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Hook for event 'other:postToolUseFailure' converted to a Cline file hook at .cline/hooks/postToolUseFailure; Cline's JSON stdin/stdout contract differs from copilot — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from copilot — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Hook for event 'sessionEnd' converted to a Cline file hook at .cline/hooks/SessionShutdown; Cline's JSON stdin/stdout contract differs from copilot — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'context7' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'memory' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook event 'notification' has no Cline file-hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Another hook already maps to Cline file hook .cline/hooks/PreToolUse; hook for event 'preToolUse' dropped (Cline supports one executable per event name)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook handler type 'prompt' for event 'sessionStart' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Cline does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in Cline workflows; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools is not representable in Cline workflows; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not representable in Cline workflows; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command description 'Generate release notes for a version' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in Cline workflows; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not representable in Cline workflows; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command description 'Review a REST API implementation for common security risks' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Hook timeout 15000ms for event 'other:postToolUseFailure' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Hook timeout 5000ms for event 'sessionEnd' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-api-agents-md' (dir 'packages/api') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule description 'React component conventions' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'manual-checklist' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'rpc-conventions' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' is not representable in Cline workflows; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "e88fd098b9b8416f658305f2babec9a3e4f46e5e461bd1406d6c14909036f3eb"
+        },
+        {
+          "path": ".agents/skills/deploy/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "6d38211fec8e6f052e5aa8e883e060611416ccdd5308670fd5e1aab93fb1dbb3"
+        },
+        {
+          "path": ".agents/skills/release-notes/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/review-api-security/SKILL.md",
+          "sha256": "32e26d8a745324ff25fffd0923a50478c224c48adfe4d7fb62b9a9a20a54ab81"
+        },
+        {
+          "path": ".agents/skills/review-api-security/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".codex/agents/legacy-helper.toml",
+          "sha256": "0532a5b4e24925d4dacbcbb4dc12be2950a99afb5226558b5b83fd0f9ae584e2"
+        },
+        {
+          "path": ".codex/agents/local-coder.toml",
+          "sha256": "e19081a894251758c320fb4a074990325211386fbf69d8f56c62a953160f7f6f"
+        },
+        {
+          "path": ".codex/agents/reviewer.toml",
+          "sha256": "305a13e46b68719b5eab81adbac625f7aea18f8ebc18db1d3dbf43be63b3d83a"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "273a157113ab88bf12204d2a8812ade135aa224208a0ffe0496d78ed71d7a7bc"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "076a42e3426fd947fd35d841262f8bbd67a575bc5862dc6e2f19934f60b1a9d5"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "82bf565c4a7e8dc287c10bc934aa9fbb236c03f08f1e2238d2273eaa14af2657"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        },
+        {
+          "path": "tests/AGENTS.md",
+          "sha256": "becac9e0858d0ec6267e2f4c73fa640141e94a686e9864297bc0b1c9c104cc1a"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Codex skill at .agents/skills/review-api-security/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in codex; converted to nested instructions at tests/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent tools (read, grep) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent tools (read, grep, glob, edit, bash) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent tools (read, grep) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook event 'notification' has no Codex hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'sessionStart' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Codex skills have no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a skill at .agents/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Codex skills have no placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Codex skills have no placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in a Codex skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not representable in a Codex skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/legacy-helper.agent.md",
+          "sha256": "b32bbb43de8fdce862aa2fe35652f45a87fbda921d578afce1ae598e3045b765"
+        },
+        {
+          "path": ".github/agents/local-coder.agent.md",
+          "sha256": "af08de1eec54cfc388b38b1c9f27b68f014ccd43026981fd3cfb1eddd0693602"
+        },
+        {
+          "path": ".github/agents/reviewer.agent.md",
+          "sha256": "f0d76a484f7aeb22541477dd7b29dee1675ad9be3eca03fdc66afc864589845b"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": ".github/hooks/audit.json",
+          "sha256": "25657e1d4593886606430f62fea49965aa5c40c7eeb2c97270c33443211111ae"
+        },
+        {
+          "path": ".github/hooks/guard.json",
+          "sha256": "2c79a3dcc4f01ff10549c6f0147215955674edfce0b123fba9891d65537f524c"
+        },
+        {
+          "path": ".github/instructions/frontend-react.instructions.md",
+          "sha256": "4a2723b6ef946448928f277c7720ba2cd6aefa069848bc53286e6d30e7624d42"
+        },
+        {
+          "path": ".github/instructions/manual-checklist.instructions.md",
+          "sha256": "5e23071f63bd75ac102b9262308603db3546ee25fec5c28817d0828672cb7380"
+        },
+        {
+          "path": ".github/instructions/python-tests.instructions.md",
+          "sha256": "161f9f2dfb9ee724357cc7a5dd69eaa43e9d09720e6611aaa008cee92588afae"
+        },
+        {
+          "path": ".github/instructions/rpc-conventions.instructions.md",
+          "sha256": "480e3668942a4f02224d36f707192feb07cb77ffd95abe8fc6766a12123c7162"
+        },
+        {
+          "path": ".github/skills/deploy/SKILL.md",
+          "sha256": "94a5e10604a8506308de8be8a62a7e1007b5e3ef4d93558629fa881d3dd4eff3"
+        },
+        {
+          "path": ".github/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".github/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".github/skills/release-notes/SKILL.md",
+          "sha256": "31f4568df45695daee38fcbfb5fe6008c184be53b930dd28eb179612bb2f8aef"
+        },
+        {
+          "path": ".github/skills/review-api-security/SKILL.md",
+          "sha256": "4ee8cee7f76f390da36de01b0df80dee20d65d2cf73fa64097f18501a2b3cd73"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "4d1282b5aa316dbd3e038919859d306091beac377fcd41baa5cd91d86981fc2e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Copilot agent skill at .github/skills/review-api-security/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' is manual/@-mention only in Copilot (available for manual attachment in VS Code Local; no applyTo/description)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' is description-driven; Copilot only supports on-demand instruction loading in the deprecated VS Code Local harness"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converts to skill .github/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten (use --legacy-prompts to emit a prompt file instead)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in a Copilot skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command tools selection (read, grep) is dropped when converting a prompt file to a Copilot skill"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in a Copilot skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Copilot skill equivalent; dropped"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/legacy-helper.md",
+          "sha256": "134546e0c0d49696b34fa02d5b43c514f7c3a9434b5849b2abe0df1ed730631c"
+        },
+        {
+          "path": ".cursor/agents/local-coder.md",
+          "sha256": "4218bd5a4a49345cfb6c897bf4d3b9b01a3307d42f8b4f0fe1bb0e9ccfc4bdec"
+        },
+        {
+          "path": ".cursor/agents/reviewer.md",
+          "sha256": "433ece23d700e886890b7699caa3edd37fcecadb2f7fd5ac4c8b5f6f6724d33d"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "c746b862b67b94adf6c37699389163247a5735d277afaa15b5fc21c09a6f1f5f"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "369d9f40464722b2ada628ae2f98068898c5c86e8241b4d830c8e5c89d87a33e"
+        },
+        {
+          "path": ".cursor/rules/frontend-react.mdc",
+          "sha256": "d6c958db0c461c43050b6d4020051426a0eb3874cdc65992ba55f9c19949d710"
+        },
+        {
+          "path": ".cursor/rules/manual-checklist.mdc",
+          "sha256": "a125e2eacdde7b85711a7aa8b75c44afe88396f204e89fe92c7d42f53bd65a4e"
+        },
+        {
+          "path": ".cursor/rules/python-tests.mdc",
+          "sha256": "178eba903aff55443896c5caa4248a54f3780e7dd26f452eb9cbc2a331db475d"
+        },
+        {
+          "path": ".cursor/rules/rpc-conventions.mdc",
+          "sha256": "7177b4d8b9e4ee207236b85994ecd92cad32588c6ea36bb67f004c738460ec1f"
+        },
+        {
+          "path": ".cursor/skills/deploy/SKILL.md",
+          "sha256": "8388e333d10b1b96825247a275bf49038a4bd19912da1999b915bdd849928680"
+        },
+        {
+          "path": ".cursor/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".cursor/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".cursor/skills/release-notes/SKILL.md",
+          "sha256": "9c503227b844436961b05f0d2fe6ba2acbe2c06ee7155ac4cdfa8b625c5aa476"
+        },
+        {
+          "path": ".cursor/skills/review-api-security/SKILL.md",
+          "sha256": "677fd031d0585e104d13e77ecd176dcbbeabbc7424e862e4351ee1b09a8fcd92"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Cursor subagents have no tools allowlist; agent 'legacy-helper' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Cursor subagents have no tools allowlist; agent 'reviewer' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Cursor skill at .cursor/skills/review-api-security/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook for event 'notification' has no Cursor hook event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Cursor subagents have no tools allowlist; agent 'local-coder' tools (read, grep, glob, edit, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a skill at .cursor/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in a Cursor skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Cursor has no documented placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in a Cursor skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Cursor has no documented placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Cursor has no documented placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Hook matcher 'edit|bash' for event 'preToolUse' approximated as 'Write|Shell' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has a tools allowlist (list_files, read_file), which Cursor mcp.json does not support; dropped (consider permissions.json mcpAllowlist)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Cursor Agents Window equivalent; dropped"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/legacy-helper.md",
+          "sha256": "6a4611892fe8b560d13570ede85b0101f83675ad17ab41a17ad5b128e8a65dfb"
+        },
+        {
+          "path": ".gemini/agents/local-coder.md",
+          "sha256": "64445d631a4179938b6b21628a33323d0d78c9ccba4e8b9dd1ae9877a56b906c"
+        },
+        {
+          "path": ".gemini/agents/reviewer.md",
+          "sha256": "171d04149b9c60e6d31b6f951d07434eb47651dc3fcd1d616eca0d4980facf4c"
+        },
+        {
+          "path": ".gemini/commands/release-notes.toml",
+          "sha256": "54ba2c03f23bf90bb2cd51eb99fd64c42b48d950882b188dbbb6fd527e4672b2"
+        },
+        {
+          "path": ".gemini/commands/review-api-security.toml",
+          "sha256": "d75cf3d22a8931e3d3248a1526b01c3daf7ded00a6672fb3e9777710cf912efb"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "6f6d808a26dac417f6ef35bd72a9ae049b834181a579c83a13146a52f4704317"
+        },
+        {
+          "path": ".gemini/skills/deploy/SKILL.md",
+          "sha256": "e88fd098b9b8416f658305f2babec9a3e4f46e5e461bd1406d6c14909036f3eb"
+        },
+        {
+          "path": ".gemini/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".gemini/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".gemini/skills/release-notes/SKILL.md",
+          "sha256": "6d38211fec8e6f052e5aa8e883e060611416ccdd5308670fd5e1aab93fb1dbb3"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "82bf565c4a7e8dc287c10bc934aa9fbb236c03f08f1e2238d2273eaa14af2657"
+        },
+        {
+          "path": "packages/api/GEMINI.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        },
+        {
+          "path": "tests/GEMINI.md",
+          "sha256": "becac9e0858d0ec6267e2f4c73fa640141e94a686e9864297bc0b1c9c104cc1a"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in gemini-cli; converted to nested instructions at tests/GEMINI.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Gemini CLI supports only command hook handlers; 'http' hook for event 'notification' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'sessionStart' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Gemini CLI has no named input placeholder for {{INPUT:version}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Gemini CLI has no named input placeholder for {{INPUT:focus}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Gemini CLI has no named input placeholder for {{INPUT:scope}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Gemini command TOML equivalent; dropped"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/legacy-helper.md",
+          "sha256": "134546e0c0d49696b34fa02d5b43c514f7c3a9434b5849b2abe0df1ed730631c"
+        },
+        {
+          "path": ".grok/agents/local-coder.md",
+          "sha256": "4218bd5a4a49345cfb6c897bf4d3b9b01a3307d42f8b4f0fe1bb0e9ccfc4bdec"
+        },
+        {
+          "path": ".grok/agents/reviewer.md",
+          "sha256": "433ece23d700e886890b7699caa3edd37fcecadb2f7fd5ac4c8b5f6f6724d33d"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "3a9952d11e8acaf8bef41582e123b5525c8d2bc4e43440c61ca4bac552e3062f"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "7edc46618e99480d88d40b478cfe448a05ea0f72b50e68f2959b78476b304e29"
+        },
+        {
+          "path": ".grok/rules/frontend-react.md",
+          "sha256": "74c87582e5293c1b8d62f2fc84e24a429585ba0add057024ff9e9b07920c6f9a"
+        },
+        {
+          "path": ".grok/rules/manual-checklist.md",
+          "sha256": "5e23071f63bd75ac102b9262308603db3546ee25fec5c28817d0828672cb7380"
+        },
+        {
+          "path": ".grok/rules/python-tests.md",
+          "sha256": "5a4f7e81d2cb1535a5dee4adff41448d9c44f5a8272c95eab81649e4768b88df"
+        },
+        {
+          "path": ".grok/rules/rpc-conventions.md",
+          "sha256": "e8319858fd9edf70234fde3ea7f8de965f4de76d1e699153e4971fe0eb1bcd72"
+        },
+        {
+          "path": ".grok/skills/deploy/SKILL.md",
+          "sha256": "4060ef4a9c364563ddde286e4f1b79cdf339eb875341a44fd85c2bd7ac0e0d43"
+        },
+        {
+          "path": ".grok/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".grok/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".grok/skills/release-notes/SKILL.md",
+          "sha256": "31f4568df45695daee38fcbfb5fe6008c184be53b930dd28eb179612bb2f8aef"
+        },
+        {
+          "path": ".grok/skills/review-api-security/SKILL.md",
+          "sha256": "4ee8cee7f76f390da36de01b0df80dee20d65d2cf73fa64097f18501a2b3cd73"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'legacy-helper' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'reviewer' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Grok Terminal UI skill at .grok/skills/review-api-security/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Prompt hook for event 'sessionStart' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule description 'React component conventions' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'local-coder' tools (read, grep, glob, edit, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a skill at .grok/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in a Grok skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported on converted Grok skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in a Grok skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Grok Terminal UI command equivalent; dropped"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/legacy-helper.md",
+          "sha256": "6a4611892fe8b560d13570ede85b0101f83675ad17ab41a17ad5b128e8a65dfb"
+        },
+        {
+          "path": ".kiro/agents/local-coder.md",
+          "sha256": "910c3d7714ac90b0b8319165dddbeaee4da9c279fdc272b3c36311b71c03ecf4"
+        },
+        {
+          "path": ".kiro/agents/reviewer.md",
+          "sha256": "171d04149b9c60e6d31b6f951d07434eb47651dc3fcd1d616eca0d4980facf4c"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "57bdc11b5ce7fa53e2dd3f964ead0091ebc67051ba60f0432d8c12ea01a8ef43"
+        },
+        {
+          "path": ".kiro/prompts/release-notes.md",
+          "sha256": "76e433c7c5000cf8d009fdeba273a8d7b5e9903876b485714fcde49334536d9b"
+        },
+        {
+          "path": ".kiro/prompts/review-api-security.md",
+          "sha256": "0250e51906aeb11a78a75917133b9a7b5b8de16babdebe70e61c50e21ca9a68e"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "51df4a66a9c3efcfa17afa85661d5274d0b6f4003dcdd9d1d1f02e3cba4475fc"
+        },
+        {
+          "path": ".kiro/skills/deploy/SKILL.md",
+          "sha256": "b23205f4846055d43354d365679674147f5ea13ab67071c370c5fd4c5e898247"
+        },
+        {
+          "path": ".kiro/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".kiro/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".kiro/skills/release-notes/SKILL.md",
+          "sha256": "6ceaae43dd2a647652fc9e06e472bc11d52173aa6d289e4a2dae2ab4f681cb36"
+        },
+        {
+          "path": ".kiro/steering/frontend-react.md",
+          "sha256": "12136a0dcdb241e1af4575116406b5d42e5ea530d781b8f1eea2514ebd2a7bc0"
+        },
+        {
+          "path": ".kiro/steering/manual-checklist.md",
+          "sha256": "1bfd947dffce81f52592c43b6d4076ca25d5d3be5f6d449e9d771d007ee53fb9"
+        },
+        {
+          "path": ".kiro/steering/python-tests.md",
+          "sha256": "9ae9b6fe690e4b6d9d5e719a767e297d19df7f22397751dc78dcb6f316d96af6"
+        },
+        {
+          "path": ".kiro/steering/rpc-conventions.md",
+          "sha256": "923f7e15ca1dd67655c3e10e0c60afbe623e92343bbab419ee2b5692430e18d7"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook event 'notification' has no Kiro hook trigger mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Kiro does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in Kiro CLI prompts; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools is not representable in Kiro CLI prompts; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not representable in Kiro CLI prompts; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command description 'Generate release notes for a version' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Kiro has no named prompt input placeholder; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in Kiro CLI prompts; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not representable in Kiro CLI prompts; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command description 'Review a REST API implementation for common security risks' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Kiro has no named prompt input placeholder; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Kiro has no named prompt input placeholder; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is a valid Kiro model ID"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' is not representable in Kiro CLI prompts; dropped"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/legacy-helper.md",
+          "sha256": "8bb8482454ac22223facf7d0ae1a0f3fb80e54217c48e092d42a5859c5eb86a6"
+        },
+        {
+          "path": ".opencode/agents/local-coder.md",
+          "sha256": "efd5f7f44f0fcaab7f521ea61381fa866b2984d8a6f1d4548ed8394877b61827"
+        },
+        {
+          "path": ".opencode/agents/reviewer.md",
+          "sha256": "51ab8b7f78d4e98bd27be2af35578604e7708e405d28019efa6112098c049d36"
+        },
+        {
+          "path": ".opencode/commands/release-notes.md",
+          "sha256": "51949989114607c306f19f0e24394a3bdd3cd6ff71bcf69453a70ace77202646"
+        },
+        {
+          "path": ".opencode/commands/review-api-security.md",
+          "sha256": "9d1ed70f743b58e0833034dc0b6fb32c07cef17d871323e3d382a58990312a31"
+        },
+        {
+          "path": ".opencode/skills/deploy/SKILL.md",
+          "sha256": "b23205f4846055d43354d365679674147f5ea13ab67071c370c5fd4c5e898247"
+        },
+        {
+          "path": ".opencode/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".opencode/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".opencode/skills/release-notes/SKILL.md",
+          "sha256": "6ceaae43dd2a647652fc9e06e472bc11d52173aa6d289e4a2dae2ab4f681cb36"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "82bf565c4a7e8dc287c10bc934aa9fbb236c03f08f1e2238d2273eaa14af2657"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "39576722aa237b9b59a503b1209f7e9271768ed2222c03dc466cab6f809dd053"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        },
+        {
+          "path": "tests/AGENTS.md",
+          "sha256": "becac9e0858d0ec6267e2f4c73fa640141e94a686e9864297bc0b1c9c104cc1a"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in opencode; converted to nested instructions at tests/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'notification' (http handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'other:postToolUseFailure' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionEnd' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not supported in OpenCode skill frontmatter; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported in OpenCode commands; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' is not supported in OpenCode commands; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "OpenCode has no named prompt input placeholder for {{INPUT:version}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' is not supported in OpenCode commands; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "OpenCode has no named prompt input placeholder for {{INPUT:focus}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "OpenCode has no named prompt input placeholder for {{INPUT:scope}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill 'deploy' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for OpenCode"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/commands/release-notes.md",
+          "sha256": "8211d99d9b0791e1ed8fcb20074019d65ea504110a06ec9f970cf133c3eea75a"
+        },
+        {
+          "path": ".roo/commands/review-api-security.md",
+          "sha256": "8a390bd750fd4a3f5bd540c770874d99d9be010f3dfb281ab49e7d198da7a31c"
+        },
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "b519fdfcee0609397a3eb69d7aa3cdd4483f1b73aa6c0812c23a5fb645f54ca1"
+        },
+        {
+          "path": ".roo/rules/frontend-react.md",
+          "sha256": "74c87582e5293c1b8d62f2fc84e24a429585ba0add057024ff9e9b07920c6f9a"
+        },
+        {
+          "path": ".roo/rules/manual-checklist.md",
+          "sha256": "5e23071f63bd75ac102b9262308603db3546ee25fec5c28817d0828672cb7380"
+        },
+        {
+          "path": ".roo/rules/python-tests.md",
+          "sha256": "5a4f7e81d2cb1535a5dee4adff41448d9c44f5a8272c95eab81649e4768b88df"
+        },
+        {
+          "path": ".roo/rules/rpc-conventions.md",
+          "sha256": "e8319858fd9edf70234fde3ea7f8de965f4de76d1e699153e4971fe0eb1bcd72"
+        },
+        {
+          "path": ".roo/skills/deploy/SKILL.md",
+          "sha256": "e88fd098b9b8416f658305f2babec9a3e4f46e5e461bd1406d6c14909036f3eb"
+        },
+        {
+          "path": ".roo/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".roo/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".roo/skills/release-notes/SKILL.md",
+          "sha256": "6d38211fec8e6f052e5aa8e883e060611416ccdd5308670fd5e1aab93fb1dbb3"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "031f697599f910ff925b4960a35494705cb0c8716d3f4cff2c60eb67f79acd9c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b7f5be8cefb572550c3ac1d3233959223cc23f7b0266136d520d2b5f5c3aa401"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule activation 'manual' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'notification' (http handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'other:postToolUseFailure' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionEnd' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (list_files, read_file) are not supported by Roo Code MCP config; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule description 'React component conventions' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not supported by Roo Code command frontmatter; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported by Roo Code commands; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Roo Code has no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not supported by Roo Code command frontmatter; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Roo Code has no placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Roo Code has no placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "github-copilot-instructions-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Roo Code command field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/legacy-helper.md",
+          "sha256": "c538b1444a4afff9d24dff422c7fc6f0368f25a61e70b69e00f166191a9aefa0"
+        },
+        {
+          "path": ".devin/agents/local-coder.md",
+          "sha256": "54b2e76fc42ea90e8cf046a9b62c8e0bd100cc92318b34eecabba85434675597"
+        },
+        {
+          "path": ".devin/agents/reviewer.md",
+          "sha256": "7523be4740589f281e0564f99171dc8783bec015a4f471dc92c4fb20cc089721"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "34ca16eeff710207a7e75554bc42a8c3f0a10357f62821e5c0e48b56b323d58f"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "a2e93fa70cbbef2e4ae30f4c59e409bfdf4fa849bdd9ce29a6e9969b81a78da2"
+        },
+        {
+          "path": ".devin/rules/frontend-react.md",
+          "sha256": "7a71a3ab8495a46ad0e143843172a84ff2c0c027a48b28e17048768a375c59c4"
+        },
+        {
+          "path": ".devin/rules/manual-checklist.md",
+          "sha256": "b33af91ddc123f2a89a8a09a3f35a46dc74656d05d46eb18d82bec52dfb9e74c"
+        },
+        {
+          "path": ".devin/rules/python-tests.md",
+          "sha256": "7d2127f4368c81720de40724c2c84279f0eecbefa8886a0da22cd17081ca5969"
+        },
+        {
+          "path": ".devin/rules/rpc-conventions.md",
+          "sha256": "48195df4c59611bd7341e192056e735fc7e7d77eba3137b641deed770b5afe3e"
+        },
+        {
+          "path": ".devin/skills/deploy/SKILL.md",
+          "sha256": "86ea5760036cb5a9d3c55297ef16fe29f18824be2c75798e096d238a54f340c1"
+        },
+        {
+          "path": ".devin/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".devin/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".devin/skills/release-notes/SKILL.md",
+          "sha256": "33d2329ce0e2bfe47fa64965a586da2c8bca9e429b3a1f8c52426f55b116a6f7"
+        },
+        {
+          "path": ".devin/skills/review-api-security/SKILL.md",
+          "sha256": "b4757512a1a9dda47a67f4e67452178164a9208a130a7bfbac4652efeff49336"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b1bbc27e4abd3af4b43488032fdf612182bf0efb8f92d9539c49f0cab53c687e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "73a61fe06162836ca0500d63345757a82210f3216200972f2c3ed8e79959ebbe"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' converted to a Devin skill at .devin/skills/review-api-security/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Hook event 'notification' has no Devin hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Devin does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a Devin skill at .devin/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' written to Devin skill 'agent' (runs the skill as a subagent profile; semantics may differ)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools mapped to Devin skill allowed-tools (auto-approve list, not a restriction) for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' written to Devin skill 'agent' (runs the skill as a subagent profile; semantics may differ)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has multiple globs (src/components/**/*.tsx, packages/ui/**/*.tsx); combined into brace pattern '{src/components/**/*.tsx,packages/ui/**/*.tsx}' because Devin has a single globs string"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for 'deploy' may behave differently"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' passed through verbatim; verify it is valid for Devin"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' written to Devin skill 'model'; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "8388e333d10b1b96825247a275bf49038a4bd19912da1999b915bdd849928680"
+        },
+        {
+          "path": ".agents/skills/deploy/references/runbook.md",
+          "sha256": "961cbc7b753771bf3c29431050706169558a29c1029008d50845a8434f447391"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "be653a189fce57b6837077113eeea10b1819787aa02829f7d21e67236d5d575e"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "9c503227b844436961b05f0d2fe6ba2acbe2c06ee7155ac4cdfa8b625c5aa476"
+        },
+        {
+          "path": ".agents/skills/review-api-security/SKILL.md",
+          "sha256": "677fd031d0585e104d13e77ecd176dcbbeabbc7424e862e4351ee1b09a8fcd92"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "53a1e1f972b35fe32be24d85e0a98e13ca44ddc56096b8b65f7f2466f3ae76ca"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "0a710b7f421d50b9d2cdcd9ac720ed737e11c57e06dc1473f3cf3d2e74129f0e"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command 'review-api-security' has no Zed command file format; converted to a Skill at .agents/skills/review-api-security/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Rule 'frontend-react' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "manual-checklist",
+          "message": "Rule 'manual-checklist' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Rule 'python-tests' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (tests/**/*.py)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'notification' (http handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'other:postToolUseFailure' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionEnd' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (list_files, read_file) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksFiles..github/hooks/audit.json",
+          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill allowedTools (bash, read) are not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill license 'MIT' is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "legacy-helper",
+          "message": "Agent 'legacy-helper' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Agent 'local-coder' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.include-custom-instructions' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.model-policy' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.name' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Field 'frontmatter.strict-tools-list' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.disable-model-invocation' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.name' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command 'release-notes' converted to a Skill at .agents/skills/release-notes/SKILL.md, which was already planned by another artifact and was not overwritten"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command agent 'agent' is not representable in Zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command allowedTools (read, grep) are not supported in Zed skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Command argumentHint '[version]' has no Zed equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command agent 'agent' is not representable in Zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Command argumentHint '[API folder or file]' has no Zed equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{INPUT:focus}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review-api-security",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{INPUT:scope}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'allowedEnvVars' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "message": "Field 'headers.Authorization' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:edit|bash",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionEnd",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'file' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "github-copilot-instructions-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (github-copilot-instructions-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "message": "Field 'oauthClientId' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "frontend-react",
+          "message": "Field 'frontmatter.name' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "python-tests",
+          "message": "Field 'frontmatter.excludeAgent' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.argument-hint' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.context' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field 'frontmatter.user-invocable' from copilot is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "local-coder",
+          "message": "Model 'LOCAL-PROVIDER/LOCAL-MODEL' for agent 'local-coder' mapped to Zed profile.default_model; verify provider/model are valid for Zed"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "commands",
+          "item": "release-notes",
+          "message": "Model 'gpt-5' for command 'release-notes' has no Zed command equivalent; dropped"
+        }
+      ]
+    }
+  }
+}

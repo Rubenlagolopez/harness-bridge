@@ -1,0 +1,3602 @@
+{
+  "version": 1,
+  "source": "codex",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".agents/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".agents/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Hook for event 'postToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'commit'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Field 'file' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Field 'file' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "a2535b3d690de756d5e9cf270a7e1c0280105c7642b0bdaef413d4f39c503b51"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Instruction 'services-payments-agents-override-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Skill 'commit' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "release",
+          "message": "Skill 'release' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Hook for event 'postToolUse' (mcp_tool handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "MCP server 'docs-http' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field(s) disableModelInvocation are not representable in Aider; dropped for skill 'commit'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release",
+          "message": "Supporting files (references/policy.md, scripts/changelog.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".claude/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "e2be76e4a0a7edb6d3553ea8c31e77248565f820597bc4f9c7f3d23396e371da"
+        },
+        {
+          "path": ".claude/skills/commit/SKILL.md",
+          "sha256": "ba149ce55c3b05bdf1da8140b34fcb094ed567e716560839589c1715cf3a031d"
+        },
+        {
+          "path": ".claude/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".claude/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".claude/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "de845f533d8a13114e874e1d562e3e33a4547f2ccaae71de132d82826d544d24"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/CLAUDE.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Prompt hook for 'postToolUse' has no prompt; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Claude Code .mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "58c77d728b2edd78a4540220f9d504c6a73553df773e57ad24b60bf270c7b6de"
+        },
+        {
+          "path": ".cline/hooks/TaskStart",
+          "sha256": "d1b55fbb8cb9e23d7c709c596243e04012eaf2536c35e25d4b722f2f4b13f3e5"
+        },
+        {
+          "path": ".cline/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".cline/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".cline/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".cline/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7e5c909980c124c86451c0932a47401ee08a63a260d59393c212e920769cf9a9"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "16594c4ca5c1aebeed7c3a09d6d3b0ceb28eef8262bc8c6f40480a1e31b4c125"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from codex — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from codex — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'docs-http' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Hook handler type 'mcp_tool' for event 'postToolUse' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Cline does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'commit'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook timeout 30000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'services-payments-agents-override-md' (dir 'services/payments') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".agents/skills/commit/agents/openai.yaml",
+          "sha256": "31d9f186d2c21fb8f209d969b2b0c8b88c3687c7e52ffcdd3d9e3d0d65bbc234"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".agents/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".agents/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": ".codex/agents/explorer.toml",
+          "sha256": "9645d88d0902cf95c0df63becc45e63f4d3ff43009337e11fa4439d7954313ad"
+        },
+        {
+          "path": ".codex/agents/reviewer.toml",
+          "sha256": "db69fdab69c02611ff1ef977231a2b0b97d0ae19d6d559de009017613bad8607"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "5edc408709b6db4cf7af450e564740f04cc7cb239f08bb2633ef813f933441de"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "4d0e5c4b200e807503a386cacf3ef0392669997b08d7268e41f33a0809d8c8cb"
+        },
+        {
+          "path": ".codex/rules/harness-bridge.rules",
+          "sha256": "2b7e31c090662e5b5c7e6bd8f266b8b9e50d767568688a87bb173664d10fcc9e"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.override.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Codex tool_timeout_sec (30s)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/explorer.agent.md",
+          "sha256": "b83d1865b87d7cb62cf65fe394ad47d5ec72901d73269ce0d3173d160e4d2ad6"
+        },
+        {
+          "path": ".github/agents/reviewer.agent.md",
+          "sha256": "0897b7c42ce4e5d9f3120cf7b9458313cb4b39672a343e90bf68d615fa500ce1"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "b704bcc95310be4cb3b803506e1e8a92090c1d27f6278432660758c41c7124fe"
+        },
+        {
+          "path": ".github/skills/commit/SKILL.md",
+          "sha256": "ba149ce55c3b05bdf1da8140b34fcb094ed567e716560839589c1715cf3a031d"
+        },
+        {
+          "path": ".github/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".github/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".github/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "2f89c6987a7bd0fe1741f504cf8e14f9f215f4e82d8ef31bca31987acad5a826"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Prompt hook for event 'postToolUse' has no prompt; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Copilot's workspace .mcp.json does not support; dropped (use user mcp-config.json for cwd)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Copilot MCP config does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".cursor/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "58c6d1beab90e7a99a91d13197f385562e6ecc46001146bcfa93e24cda20d652"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "8e0ce8cc3b8458d0fce072b13163177e524015f531cbb657285dc40ae5f17bd6"
+        },
+        {
+          "path": ".cursor/permissions.json",
+          "sha256": "33c37d034f30f49515cb5225cc87748c13cc5149dd091a329d7ffbe343127cac"
+        },
+        {
+          "path": ".cursor/skills/commit/SKILL.md",
+          "sha256": "ba149ce55c3b05bdf1da8140b34fcb094ed567e716560839589c1715cf3a031d"
+        },
+        {
+          "path": ".cursor/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".cursor/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".cursor/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Prompt hook for event 'postToolUse' has no prompt; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has a tools allowlist (search, fetch), which Cursor mcp.json does not support; dropped (consider permissions.json mcpAllowlist)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".gemini/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".gemini/policies/harness-bridge.toml",
+          "sha256": "5b9f1580a12119e23fd29bfb231523f81cb07038bcb394dfc7a6fcdd48d3f0f6"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "ff284f2c7a8d522cb6fab61d4a7a32a73b19b4d28b39c51facf6721d28351fb6"
+        },
+        {
+          "path": ".gemini/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".gemini/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".gemini/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".gemini/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/GEMINI.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Gemini CLI supports only command hook handlers; 'mcp_tool' hook for event 'postToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": ".gemini/policies/harness-bridge.toml",
+          "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".grok/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "d63cb35ae758294beebdc1986b59f7c07094344a22324ab9bbdfe89a5bae0b91"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "8dd173c61506fd6c7d0373d5ef58717046fce87aac9f961d739f8aedd10753fd"
+        },
+        {
+          "path": ".grok/skills/commit/SKILL.md",
+          "sha256": "ba149ce55c3b05bdf1da8140b34fcb094ed567e716560839589c1715cf3a031d"
+        },
+        {
+          "path": ".grok/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".grok/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".grok/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "HTTP hook for event 'postToolUse' has no url; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Grok config.toml mcp_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".kiro/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "642a5de458f946d35ae82d797f4bb9eb32550fabc39bd4478e6c4ffaf6d56706"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "e92ffa975ad5901be5c4e1e234f211fc660e2a6237eb0735602f0b822672b343"
+        },
+        {
+          "path": ".kiro/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".kiro/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".kiro/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".kiro/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Hook handler type 'mcp_tool' for event 'postToolUse' is not supported by Kiro hooks (action.type command|agent only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Kiro mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Kiro does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(gh pr view)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git status)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'commit'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/explorer.md",
+          "sha256": "0164e0ab47214cd8a6763eaf5fea0fd46e4af3c9499d8ba3421fd40b7b93e07e"
+        },
+        {
+          "path": ".opencode/agents/reviewer.md",
+          "sha256": "6c2ae7a7932642a46718e9262d8612765f585763abe31de57cb0bb4d52fcd75b"
+        },
+        {
+          "path": ".opencode/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".opencode/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".opencode/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".opencode/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "08cbd4199bc1b7809b11f0fc2d2fc1c4c52365a4f6b36542bc033179a1a21a64"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'postToolUse' (mcp_tool handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "permissions",
+          "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Skill 'commit' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "1b2a88a522f5a1b97a049421d0d437e01776a8736fdaa419190d6c7b5ccb25bd"
+        },
+        {
+          "path": ".roo/skills/commit/SKILL.md",
+          "sha256": "9da4a2a35a6abccac71515bf55db47a66409a7f24336cd5a38a607430722de6f"
+        },
+        {
+          "path": ".roo/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".roo/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".roo/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "971d9f5ef1a48b1ad954ab72d482d1c1948ce0ea9b0d2c33ba136873d30f1709"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7e5c909980c124c86451c0932a47401ee08a63a260d59393c212e920769cf9a9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'postToolUse' (mcp_tool handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (search, fetch) are not supported by Roo Code MCP config; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "commit",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'commit'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/explorer.md",
+          "sha256": "41ff822dfe317c5cab61c85f2ef65af208e5e75e2f71dbd5688812f968d65bd8"
+        },
+        {
+          "path": ".devin/agents/reviewer.md",
+          "sha256": "cdde3b1fdb3b45c78787b7050ba5b06c6f00d8aebf7da6091f16ae827c010020"
+        },
+        {
+          "path": ".devin/config.json",
+          "sha256": "685c52587d62a768f965a3de8e2be42c5d10e801fdf76ade7d531357c9049ea3"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "745128755f4db147513c0cac70393af53412988e02355030f8894717cdd6f68f"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "01bcd04e87b314de947dd45b375dff35364195af61eb81e71eae68e89f2b5ec1"
+        },
+        {
+          "path": ".devin/skills/commit/SKILL.md",
+          "sha256": "63714e8d45a03f1f4f423da7bdbbb1c8b3183777fe08f47ed2a9e7401e7dbd90"
+        },
+        {
+          "path": ".devin/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".devin/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".devin/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "a713bd47416e95f51d95119a30531d555056dd84b495fa00f2967daf3077d717"
+        },
+        {
+          "path": "services/payments/AGENTS.md",
+          "sha256": "0aec931c2d139955ad9b3e7c846deac63dcc709872d6ee1ce356fd701d27c449"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Hook handler type 'mcp_tool' for event 'postToolUse' is not supported by Devin hooks (command|prompt only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools, which Devin does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/commit/SKILL.md",
+          "sha256": "ba149ce55c3b05bdf1da8140b34fcb094ed567e716560839589c1715cf3a031d"
+        },
+        {
+          "path": ".agents/skills/release/SKILL.md",
+          "sha256": "8c601d2226fcf3c5e6e4dc49d8f7865426e419fa935d510a711341fd8f98ca27"
+        },
+        {
+          "path": ".agents/skills/release/references/policy.md",
+          "sha256": "5fde7caee78e48eb07492c188bb2110a324cb3c2899310d3df9932c987b61097"
+        },
+        {
+          "path": ".agents/skills/release/scripts/changelog.sh",
+          "sha256": "282d106f661ad7c91ad7bc787591163230388990bbb320f61e5548f1f634d26b"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "751b38aaf36bea9f21a93b3a4e8d1f6f8c9fd51c45c0c617d7c7dd132cdf117c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7e5c909980c124c86451c0932a47401ee08a63a260d59393c212e920769cf9a9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "message": "Permission rule 'bash(gh pr view)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^gh pr view$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "message": "Permission rule 'bash(git status)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'postToolUse' (mcp_tool handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' excludeTools (delete) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Zed context_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' includeTools (search, fetch) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approval_policy",
+          "message": "Config field 'config.approval_policy' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.approvals_reviewer",
+          "message": "Config field 'config.approvals_reviewer' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.features",
+          "message": "Config field 'config.features' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "hooksDescription",
+          "message": "Config field 'hooksDescription' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.ask",
+          "message": "Config field 'permissionRules.ask' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "permissionRules.deny",
+          "message": "Config field 'permissionRules.deny' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Agent 'explorer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "message": "Field 'skills.include_instructions' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'features.shell_tool' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_effort' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'model_reasoning_summary' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:write|edit",
+          "message": "Field 'statusMessage' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'statusMessage' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'additionalContextLimit' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "message": "Field 'statusMessage' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "services-payments-agents-override-md",
+          "message": "Multiple instructions (agents-md, services-payments-agents-override-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'bearer_token_env_var' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.callback_url' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'oauth.client_id' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs-http",
+          "message": "Field 'startup_timeout_ms' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'env_vars' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'required' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'startup_timeout_sec' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.interface' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "commit",
+          "message": "Field 'openaiYaml.policy' from codex is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'gpt-6.2-sol' for agent 'reviewer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        }
+      ]
+    }
+  }
+}

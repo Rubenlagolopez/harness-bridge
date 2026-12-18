@@ -21,30 +21,33 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
+  firstNonEmptyLine,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
+  mergeBundleExtra,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
+  safeRelFile,
   setItemExtra,
   sortByName,
+  sortHooks,
   stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
 } from './common.js';
 import {
-  copyPlainObject,
   cursorEnvSyntax,
-  firstNonEmptyLine,
   plainPlaceholderCodec,
   planSurfaceAgents,
   readSurfaceAgents,
-  safeRelFile,
 } from './cursor-shared.js';
 import { registerPlaceholderCodec } from '../ir/placeholders.js';
 import {
@@ -173,32 +176,6 @@ registerPlaceholderCodec('cursor', cursorPlaceholders);
 
 const ADAPTER_ID = 'cursor' as const;
 const CTX_EMPTY: ToolContext = {};
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
-function mergeBundleExtra(bundle: Bundle, patch: Record<string, unknown>): void {
-  bundle.extra ??= {};
-  const existing = isPlainObject(bundle.extra[ADAPTER_ID]) ? copyPlainObject(bundle.extra[ADAPTER_ID]) : {};
-  bundle.extra[ADAPTER_ID] = { ...existing, ...patch };
-}
-
-function hookSortKey(h: Hook): string {
-  return [
-    h.event,
-    h.matcher ?? '',
-    h.type,
-    h.command ?? '',
-    h.url ?? '',
-    h.prompt ?? '',
-    String(h.timeoutMs ?? ''),
-  ].join('\u0000');
-}
-
-function sortHooks(hooks: Hook[]): Hook[] {
-  return [...hooks].sort((a, b) => (hookSortKey(a) < hookSortKey(b) ? -1 : hookSortKey(a) > hookSortKey(b) ? 1 : 0));
-}
 
 // ---------------------------------------------------------------------------
 // Read
@@ -590,7 +567,7 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
       hooks.push(hook);
     }
   }
-  bundle.hooks.push(...sortHooks(hooks));
+  bundle.hooks.push(...sortHooks(hooks, { includeSourcePath: false }));
 }
 
 async function readPermissions(root: string, scope: Scope, bundle: Bundle): Promise<void> {
@@ -664,7 +641,7 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
     if (!mappedKeys.has(k)) permissionsExtra[k] = v;
   }
   if (Object.keys(permissionsExtra).length > 0) extra.permissionsExtra = permissionsExtra;
-  if (Object.keys(extra).length > 0) mergeBundleExtra(bundle, extra);
+  if (Object.keys(extra).length > 0) mergeBundleExtra(bundle, ADAPTER_ID, extra);
   bundle.permissions = permissions;
 }
 

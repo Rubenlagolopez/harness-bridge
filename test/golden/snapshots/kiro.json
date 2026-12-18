@@ -1,0 +1,5098 @@
+{
+  "version": 1,
+  "source": "kiro",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-service/SKILL.md",
+          "sha256": "d4291c65bfa5ca3a7ef834352f8b03321c2c0235ce3bee32f94702ad2b633c27"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+        },
+        {
+          "path": ".agents/skills/pr-review/SKILL.md",
+          "sha256": "6cc34fdcd9e958b33ec7c4506e252e7a8853cb4352d2da8a29fe10599342d543"
+        },
+        {
+          "path": ".agents/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".agents/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "829004b9c058b14269424069a42fd07660ff6a142ef3d88f6c5c8d5539274861"
+        },
+        {
+          "path": "components/AGENTS.md",
+          "sha256": "8d125e8cc0c4b343e91fa450f11fd16e7b66ff14e3e618565ea01dc5338bb18e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to an Agent Skill at .agents/skills/deploy/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to an Agent Skill at .agents/skills/review/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in agents-md; converted to nested instructions at components/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook for event 'fileSave' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "MCP server 'web-search' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Field 'file' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Field 'file' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "9d5c5e42330aa32d1b70071e5a92602dfcdfdcb8ab899324637d29be4e734e71"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Instruction 'packages-api-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (components/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill 'deploy-service' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill 'pr-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook for event 'fileSave' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Hook for event 'preToolUse' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "MCP server 'web-search' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Field(s) license, compatibility, metadata are not representable in Aider; dropped for skill 'deploy-service'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Field(s) license, compatibility, metadata are not representable in Aider; dropped for skill 'pr-review'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Supporting files (references/checklist.md, scripts/check.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/api-reviewer.md",
+          "sha256": "9971ab1db3f119b6f5c173c0d68958ea972380b078d767c0d7e27d63678f6cba"
+        },
+        {
+          "path": ".claude/agents/backend-dev.md",
+          "sha256": "6642e29455a7c79bbc08b24f8363eb79062b9d798cb768eda7d721f1d79e22b2"
+        },
+        {
+          "path": ".claude/commands/deploy.md",
+          "sha256": "12e539a557b2eb1cd54c6dc86dc6c3a6035426f007fdeb464dc6d4ea548dec2e"
+        },
+        {
+          "path": ".claude/commands/review.md",
+          "sha256": "8cbd4d36a2f6596fada86df7cc1f66ef5b8cf2e7b617ab323a5c4dcf00bbdb7c"
+        },
+        {
+          "path": ".claude/rules/api-design.md",
+          "sha256": "70f929bb8b7b1fffa53f052012ffb112475f54024f2d82147be77ca008bf3f86"
+        },
+        {
+          "path": ".claude/rules/components.md",
+          "sha256": "6f8172de1c2f28ca77b657243f30e67d7c1ce4684ed40ca7070e2c15d2482937"
+        },
+        {
+          "path": ".claude/rules/product.md",
+          "sha256": "adefefb6a1fb3b0b64ed023ce6a13dba9f52b4e46efec3d49213f73aa5285317"
+        },
+        {
+          "path": ".claude/rules/security.md",
+          "sha256": "e03a3042c7f70e099367a7a1442cddd8c25e555d9e486e2f2b3191f3d56a470f"
+        },
+        {
+          "path": ".claude/rules/troubleshooting-guide.md",
+          "sha256": "9ff00e3f9886f53e81b2d3c7fba45a06cb4208486877fd5ce55bdd77d5b68148"
+        },
+        {
+          "path": ".claude/rules/typescript-conventions.md",
+          "sha256": "f919894706982b896fa117e5d6eba3887393f179e543af75432e0425b5044023"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "bdf5f61097aeae7c2eac0f905510aa35e203f5ecc3b6fbcf18abd66c3d082b5a"
+        },
+        {
+          "path": ".claude/skills/deploy-service/SKILL.md",
+          "sha256": "2f750e27df1a944302f9822e7ae35fafe15ef62bd169ad244bab0f7d82dd0b81"
+        },
+        {
+          "path": ".claude/skills/pr-review/SKILL.md",
+          "sha256": "6cc34fdcd9e958b33ec7c4506e252e7a8853cb4352d2da8a29fe10599342d543"
+        },
+        {
+          "path": ".claude/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".claude/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "bbbe8e42cfb972df519eb7add6cc9381c0185ad7c6ff51b73a30263bba09bff0"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "d763d22011963de252b34c0a2fb398b525532d0525bbd8becb35dbb38266566c"
+        },
+        {
+          "path": "packages/api/CLAUDE.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'REST API design patterns and conventions. Use when creating or modifying API endpoints.' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule description 'Security baseline' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No claude-code equivalent for canonical tool 'knowledge'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No claude-code equivalent for canonical tool 'list'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule activation 'model' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule activation 'manual' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Claude Code"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "18ec1347778253f5d385a7233074b6c2aa24d70762aa5f499f27cdd644ea9468"
+        },
+        {
+          "path": ".cline/hooks/TaskStart",
+          "sha256": "23efefaafa119b8a7aa6d2a800d0195c907a0d5c8ec8b7ff3f162b5b183722d8"
+        },
+        {
+          "path": ".cline/rules/api-design.md",
+          "sha256": "70f929bb8b7b1fffa53f052012ffb112475f54024f2d82147be77ca008bf3f86"
+        },
+        {
+          "path": ".cline/rules/components.md",
+          "sha256": "6f8172de1c2f28ca77b657243f30e67d7c1ce4684ed40ca7070e2c15d2482937"
+        },
+        {
+          "path": ".cline/rules/product.md",
+          "sha256": "adefefb6a1fb3b0b64ed023ce6a13dba9f52b4e46efec3d49213f73aa5285317"
+        },
+        {
+          "path": ".cline/rules/security.md",
+          "sha256": "e03a3042c7f70e099367a7a1442cddd8c25e555d9e486e2f2b3191f3d56a470f"
+        },
+        {
+          "path": ".cline/rules/troubleshooting-guide.md",
+          "sha256": "9ff00e3f9886f53e81b2d3c7fba45a06cb4208486877fd5ce55bdd77d5b68148"
+        },
+        {
+          "path": ".cline/rules/typescript-conventions.md",
+          "sha256": "f919894706982b896fa117e5d6eba3887393f179e543af75432e0425b5044023"
+        },
+        {
+          "path": ".cline/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".cline/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".cline/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".cline/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".cline/workflows/deploy.md",
+          "sha256": "587916a17924f44944a9baa8f471fee5ff79f6c05c8b38d231add4368dbb5c08"
+        },
+        {
+          "path": ".cline/workflows/review.md",
+          "sha256": "c5d948c12c0420cf8238452b2663b899a2669d80f1c2a8c0c9c7931675a030e0"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "45a4754a91d2a7c9ff3753fc1551460ad29d0c61d4d8fb3b66a1e47e56c0f8e9"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "abbf998bf70c3c21e79ab1157ccaf7f242db3f64012f71411bd85928f8b42b05"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Cline workflow at .cline/workflows/deploy.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cline workflow at .cline/workflows/review.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from kiro — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from kiro — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'api-server' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'rate-limited' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'web-search' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook event 'fileSave' has no Cline file-hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Hook handler type 'prompt' for event 'preToolUse' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook handler type 'prompt' for event 'userPromptSubmit' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility 'Requires pnpm and access to the deployment CLI' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not documented for Cline skills; dropped for 'deploy-service'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility 'Requires git' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not documented for Cline skills; dropped for 'pr-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook timeout 5000ms for event 'sessionStart' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-api-agents-md' (dir 'packages/api') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'api-design' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'REST API design patterns and conventions. Use when creating or modifying API endpoints.' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule description 'Security baseline' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'troubleshooting-guide' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{ARGS}} replaced with readable text"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+        },
+        {
+          "path": ".agents/skills/deploy/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".agents/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".agents/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+        },
+        {
+          "path": ".agents/skills/review/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".codex/agents/api-reviewer.toml",
+          "sha256": "eb88b5bdb630d1549e83d445603fa1d94f5187b89a121cd77c709944e4f1094e"
+        },
+        {
+          "path": ".codex/agents/backend-dev.toml",
+          "sha256": "498347ae1d204126016b445f6c37674197bbb22765cf5a65a95e757738029733"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "3b94a1aabc87ef642279d3318534ea87d63d48804db9fb9fef0150cc1660e426"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "4d1d52a87ddebc32260d130be8af39ae78aedff58642d828a18a8113f8a2a892"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "829004b9c058b14269424069a42fd07660ff6a142ef3d88f6c5c8d5539274861"
+        },
+        {
+          "path": "components/AGENTS.md",
+          "sha256": "8d125e8cc0c4b343e91fa450f11fd16e7b66ff14e3e618565ea01dc5338bb18e"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Codex skill at .agents/skills/deploy/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Codex skill at .agents/skills/review/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in codex; converted to nested instructions at components/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent tools (read, grep) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent disallowedTools (knowledge) are not supported by Codex custom agents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent tools (read, list, glob, grep, write, edit, bash, webfetch, websearch) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook event 'fileSave' has no Codex hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'userPromptSubmit' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' timeoutMs mapped to Codex tool_timeout_sec (45s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' timeoutMs mapped to Codex tool_timeout_sec (30s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Codex"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/api-reviewer.agent.md",
+          "sha256": "50791c8d73c1e48c14703615d4366325421597d4bd1642fe005dde15529d1eb1"
+        },
+        {
+          "path": ".github/agents/backend-dev.agent.md",
+          "sha256": "9b23597cf67b3df947f44cb48645b88c576bd150ef684759bd13c0066c16027b"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "a4eb946a167eaa034b20b594ddacd7fe0595513ca385b6f281c8b7791cec58fd"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "00f3db1869c5643773c898bb720755df8c7ed3193e6266dd7c7a7d6822249240"
+        },
+        {
+          "path": ".github/instructions/api-design.instructions.md",
+          "sha256": "3657a2f750c7672b54334ea7502af6aecbe896d71e859bb506b2b7562bbbea36"
+        },
+        {
+          "path": ".github/instructions/components.instructions.md",
+          "sha256": "cba0c147f4ac8cd08b35c7ce4e97e5d0bb1b214d8a52c6fbaf048e194f41fed4"
+        },
+        {
+          "path": ".github/instructions/troubleshooting-guide.instructions.md",
+          "sha256": "9ff00e3f9886f53e81b2d3c7fba45a06cb4208486877fd5ce55bdd77d5b68148"
+        },
+        {
+          "path": ".github/instructions/typescript-conventions.instructions.md",
+          "sha256": "c8d779aa1b0c9f409dac01d5d0fef8cee338b2cf6a38509cf67f377f8ee95c9f"
+        },
+        {
+          "path": ".github/skills/deploy-service/SKILL.md",
+          "sha256": "ff848b61fc4a352584a4f5eb33d1b39d4e3fb347381b497527a759b54d92c539"
+        },
+        {
+          "path": ".github/skills/deploy/SKILL.md",
+          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+        },
+        {
+          "path": ".github/skills/pr-review/SKILL.md",
+          "sha256": "0c3f4b4cbdcefd74701330e9255929a97cf1457491ae5910c82d836c300f6712"
+        },
+        {
+          "path": ".github/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".github/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".github/skills/review/SKILL.md",
+          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "9df8921631abcb78f12d36a3ba558a1725c85ea2ba83f8caa63a206ecea181c9"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Copilot agent skill at .github/skills/deploy/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Copilot agent skill at .github/skills/review/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' is description-driven; Copilot only supports on-demand instruction loading in the deprecated VS Code Local harness"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' is manual/@-mention only in Copilot (available for manual attachment in VS Code Local; no applyTo/description)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' disallowedTools (knowledge) cannot be combined with a Copilot tools list; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook for event 'fileSave' has no Copilot hook event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'userPromptSubmit' (userPromptSubmitted) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses excludeTools, which Copilot MCP config does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility 'Requires pnpm and access to the deployment CLI' is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata (owner, version) is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility 'Requires git' is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata (owner, version) is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No copilot equivalent for canonical tool 'list'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Copilot agent skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/api-reviewer.md",
+          "sha256": "4c8cfab3df30d27a4e98e96275b93609f87fab004067d0a374b8532ca602538e"
+        },
+        {
+          "path": ".cursor/agents/backend-dev.md",
+          "sha256": "ee21abc83a1422b40da991827835ebddb6567fef1a91e316203f67a40d718a22"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "6a6210712ff87b0877bd436a34aa9a45d03713d04bd6cd2c4fec486bf478aeee"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "607132ebbed27267cf4fc9e47f348247cb69c3343bf80d597eb6c6c2fbbde587"
+        },
+        {
+          "path": ".cursor/rules/api-design.mdc",
+          "sha256": "28f7c597e67efd501a524d9df233ff957e1a5a52ee1efa6333646d5a4c71846a"
+        },
+        {
+          "path": ".cursor/rules/components.mdc",
+          "sha256": "86c09ad5682e772b923aaf79a38f0b1a6b53305c2bf61e9cb7601557a7c61497"
+        },
+        {
+          "path": ".cursor/rules/product.mdc",
+          "sha256": "dd739e74573de7f26bc8021c69a0aa9739ece90d806308613485e60564ed5e69"
+        },
+        {
+          "path": ".cursor/rules/security.mdc",
+          "sha256": "6ffa5786879356cd9da5bd72dbc3f895a3406319afe5b1d25b7cbe0e6cea72fc"
+        },
+        {
+          "path": ".cursor/rules/troubleshooting-guide.mdc",
+          "sha256": "fab7b8327b374144f185ea9e4307b92eacaa9ca08daef8e42dea241604930a2a"
+        },
+        {
+          "path": ".cursor/rules/typescript-conventions.mdc",
+          "sha256": "3d8f1bdfc2249fa41aea0cd24b38b8c328553d62b00225c811084f69bd0b7433"
+        },
+        {
+          "path": ".cursor/skills/deploy-service/SKILL.md",
+          "sha256": "7ad0605a0250d35113157d52dd18c3f26fba0293f6fbcb9bb0a72356ae43d59a"
+        },
+        {
+          "path": ".cursor/skills/deploy/SKILL.md",
+          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+        },
+        {
+          "path": ".cursor/skills/pr-review/SKILL.md",
+          "sha256": "07cd7cf6808e68f524bc9a71d3929d66befc882b048ed0446bfd635846ba27a0"
+        },
+        {
+          "path": ".cursor/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".cursor/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".cursor/skills/review/SKILL.md",
+          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "d763d22011963de252b34c0a2fb398b525532d0525bbd8becb35dbb38266566c"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Cursor subagents have no tools allowlist; agent 'api-reviewer' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Cursor skill at .cursor/skills/deploy/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses excludeTools, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility 'Requires pnpm and access to the deployment CLI' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility 'Requires git' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Cursor subagents have no tools allowlist; agent 'backend-dev' disallowedTools (knowledge) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Cursor subagents have no tools allowlist; agent 'backend-dev' tools (read, list, glob, grep, write, edit, bash, webfetch, websearch) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Cursor has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/api-reviewer.md",
+          "sha256": "c66af62273abc448bab970d9cb095b67e57f13eac66f6e67a62883a4e0ecb7fb"
+        },
+        {
+          "path": ".gemini/agents/backend-dev.md",
+          "sha256": "b0c1b2b71a06de91b357a07151b522b01869d321cf55e6dbdb94b1218a430f2e"
+        },
+        {
+          "path": ".gemini/commands/deploy.toml",
+          "sha256": "3501cd346284e7e52c58143e6239b4b72a6bd16e8a1d631df8e0b831a258ccc2"
+        },
+        {
+          "path": ".gemini/commands/review.toml",
+          "sha256": "52ae0ccef435d53c9036af86d83c364c0f2f45b3ff2992b4ec826e7bce8b374f"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "910d740b2a208f3c22e5eed97e958edc7f6ca7ed9dd08efdf2f8f16756e95953"
+        },
+        {
+          "path": ".gemini/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".gemini/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".gemini/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".gemini/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "829004b9c058b14269424069a42fd07660ff6a142ef3d88f6c5c8d5539274861"
+        },
+        {
+          "path": "components/GEMINI.md",
+          "sha256": "8d125e8cc0c4b343e91fa450f11fd16e7b66ff14e3e618565ea01dc5338bb18e"
+        },
+        {
+          "path": "packages/api/GEMINI.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in gemini-cli; converted to nested instructions at components/GEMINI.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent disallowedTools (knowledge) are not supported by Gemini CLI subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook event 'fileSave' has no Gemini CLI event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'userPromptSubmit' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Gemini CLI custom commands have a single {{args}} placeholder; positional {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Gemini CLI custom commands have a single {{args}} placeholder; positional {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Gemini CLI custom commands have a single {{args}} placeholder; positional {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Gemini CLI skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Gemini CLI skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/api-reviewer.md",
+          "sha256": "4c8cfab3df30d27a4e98e96275b93609f87fab004067d0a374b8532ca602538e"
+        },
+        {
+          "path": ".grok/agents/backend-dev.md",
+          "sha256": "ee21abc83a1422b40da991827835ebddb6567fef1a91e316203f67a40d718a22"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "2963f1fa6b4dc76f24aa7c61a20ac2458a971ced76be9e9922eddf563bc2d66c"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "4d1d52a87ddebc32260d130be8af39ae78aedff58642d828a18a8113f8a2a892"
+        },
+        {
+          "path": ".grok/rules/api-design.md",
+          "sha256": "70f929bb8b7b1fffa53f052012ffb112475f54024f2d82147be77ca008bf3f86"
+        },
+        {
+          "path": ".grok/rules/components.md",
+          "sha256": "9b5f0ff70d025dd0eadd05c995764d7ca9c88ef7d14c9876fddb07899a9c7d7d"
+        },
+        {
+          "path": ".grok/rules/product.md",
+          "sha256": "adefefb6a1fb3b0b64ed023ce6a13dba9f52b4e46efec3d49213f73aa5285317"
+        },
+        {
+          "path": ".grok/rules/security.md",
+          "sha256": "e03a3042c7f70e099367a7a1442cddd8c25e555d9e486e2f2b3191f3d56a470f"
+        },
+        {
+          "path": ".grok/rules/troubleshooting-guide.md",
+          "sha256": "9ff00e3f9886f53e81b2d3c7fba45a06cb4208486877fd5ce55bdd77d5b68148"
+        },
+        {
+          "path": ".grok/rules/typescript-conventions.md",
+          "sha256": "aee5bd803f2dd58b9ca4478584d7ecb3e99be755bc4c2966c51a90d17548cebd"
+        },
+        {
+          "path": ".grok/skills/deploy-service/SKILL.md",
+          "sha256": "de756f69b4e62efa311d87efa45cfc1318d403262455309a7c28865f8b831a56"
+        },
+        {
+          "path": ".grok/skills/deploy/SKILL.md",
+          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+        },
+        {
+          "path": ".grok/skills/pr-review/SKILL.md",
+          "sha256": "816ff52406aa0228b51bc8185ce703fb950edcfb198cd34394cc7d5729851623"
+        },
+        {
+          "path": ".grok/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".grok/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".grok/skills/review/SKILL.md",
+          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "d763d22011963de252b34c0a2fb398b525532d0525bbd8becb35dbb38266566c"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'api-reviewer' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Grok Terminal UI skill at .grok/skills/deploy/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Grok Terminal UI skill at .grok/skills/review/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook for event 'fileSave' has no Grok Terminal UI hook event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Prompt hook for event 'preToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Prompt hook for event 'userPromptSubmit' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'REST API design patterns and conventions. Use when creating or modifying API endpoints.' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule description 'Security baseline' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'backend-dev' disallowedTools (knowledge) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'backend-dev' tools (read, list, glob, grep, write, edit, bash, webfetch, websearch) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has enabled:false, which Grok config.toml cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for 'deploy-service'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'deploy-service'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for 'pr-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'pr-review'"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/api-reviewer.md",
+          "sha256": "c4834ada94764ac43d92c68ec12be1adfeb8f46e692b4cb4c44820e72753b4e8"
+        },
+        {
+          "path": ".kiro/agents/backend-dev.md",
+          "sha256": "fcc87e15f6dc44d59a5a35704b6dba936fa0044e8ee2adfa0e7260e4a9cbbb51"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "363598034c8a382efb7c134d31ede62470be048f57c543307bf5e65364374e8b"
+        },
+        {
+          "path": ".kiro/prompts/deploy.md",
+          "sha256": "90eef2c094f0c8b6d96104dfa87bb43a015c2d6dfcdc1f09edc80b320d7318ad"
+        },
+        {
+          "path": ".kiro/prompts/review.md",
+          "sha256": "9aa71930d40e0379f5566664a3b08cf05a0acf6f952f9e37821061fc01dd2ccb"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "12583f54374534b7f1e05d3dbb1f1fa7dfe446a8a3ca03650392de16dfc9258e"
+        },
+        {
+          "path": ".kiro/skills/deploy-service/SKILL.md",
+          "sha256": "1a360035b5b2af2bdc99dda96d56f7cba9d6e8f8508cbcb6767fce36d3e11cc8"
+        },
+        {
+          "path": ".kiro/skills/pr-review/SKILL.md",
+          "sha256": "6cc34fdcd9e958b33ec7c4506e252e7a8853cb4352d2da8a29fe10599342d543"
+        },
+        {
+          "path": ".kiro/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".kiro/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".kiro/steering/api-design.md",
+          "sha256": "3b78b930ee488a56f36103bd73acc3f145c64c5965ce5a2edbd3ac02bd2c48c2"
+        },
+        {
+          "path": ".kiro/steering/components.md",
+          "sha256": "a2dcee040425616c5f0ab681a3122beb2df6780127ea4609563991f34672ce3e"
+        },
+        {
+          "path": ".kiro/steering/product.md",
+          "sha256": "44382975197227553b0d9a72d9147d93cc2dd17cad2141acf30d75afbcab7ae0"
+        },
+        {
+          "path": ".kiro/steering/security.md",
+          "sha256": "144645b2f30005945bc4e4d485389c92eb21b0f5e0ebf5358079cdee2352a658"
+        },
+        {
+          "path": ".kiro/steering/troubleshooting-guide.md",
+          "sha256": "b1c27177fb08ed01075e876ea8a64ce2edb66482a32e651de8407e9a8834e94f"
+        },
+        {
+          "path": ".kiro/steering/typescript-conventions.md",
+          "sha256": "0af85d3b014f0bb910bd643ddfaa667976abef1c0e077a6c76d073a8f24ee5f1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "d763d22011963de252b34c0a2fb398b525532d0525bbd8becb35dbb38266566c"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill 'deploy-service' keeps Kiro CLI placeholder tokens ($ARGUMENTS/${n}); substitution into skill bodies is Kiro CLI-only — IDE and other surfaces receive the literal tokens"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is a valid Kiro model ID"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/api-reviewer.md",
+          "sha256": "fe7b553803bd9bcac1ed032e3bda2e9c48e694cd3909c5176b1771d8f6013def"
+        },
+        {
+          "path": ".opencode/agents/backend-dev.md",
+          "sha256": "71aa1796e37daaf1115f816e57f08cbfcace2763945e96b59f495cc945621d71"
+        },
+        {
+          "path": ".opencode/commands/deploy.md",
+          "sha256": "200fdf9d52a4e50b2e8d0a65774612b49b5e3fe85b102f2534fb5fa6c64321cc"
+        },
+        {
+          "path": ".opencode/commands/review.md",
+          "sha256": "d84746675ebbdd9bc0f88bdc060c961f09fa91579634826ce12bd1265f491cd7"
+        },
+        {
+          "path": ".opencode/skills/deploy-service/SKILL.md",
+          "sha256": "de756f69b4e62efa311d87efa45cfc1318d403262455309a7c28865f8b831a56"
+        },
+        {
+          "path": ".opencode/skills/pr-review/SKILL.md",
+          "sha256": "816ff52406aa0228b51bc8185ce703fb950edcfb198cd34394cc7d5729851623"
+        },
+        {
+          "path": ".opencode/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".opencode/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "829004b9c058b14269424069a42fd07660ff6a142ef3d88f6c5c8d5539274861"
+        },
+        {
+          "path": "components/AGENTS.md",
+          "sha256": "8d125e8cc0c4b343e91fa450f11fd16e7b66ff14e3e618565ea01dc5338bb18e"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "d5a5b276d100da6571792e5fc3f44117863e33f91a53a7f61fa4c5f981e83b5d"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in opencode; converted to nested instructions at components/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'fileSave' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No OpenCode V1 permission key for canonical tool 'knowledge'; passed through verbatim"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "MCP server 'web-search' uses ${VAR} expansion; OpenCode uses {env:VAR} (defaults like ${VAR:-x} have no equivalent)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "OpenCode skills have no placeholder substitution syntax (placeholders only expand in commands); {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "OpenCode skills have no placeholder substitution syntax (placeholders only expand in commands); {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for OpenCode"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/commands/deploy.md",
+          "sha256": "587916a17924f44944a9baa8f471fee5ff79f6c05c8b38d231add4368dbb5c08"
+        },
+        {
+          "path": ".roo/commands/review.md",
+          "sha256": "c5d948c12c0420cf8238452b2663b899a2669d80f1c2a8c0c9c7931675a030e0"
+        },
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "5ec89a80d47a1e36c42b4b79f96fe5b4339ab2c077da5ef5773beb766fdcc908"
+        },
+        {
+          "path": ".roo/rules/api-design.md",
+          "sha256": "70f929bb8b7b1fffa53f052012ffb112475f54024f2d82147be77ca008bf3f86"
+        },
+        {
+          "path": ".roo/rules/components.md",
+          "sha256": "9b5f0ff70d025dd0eadd05c995764d7ca9c88ef7d14c9876fddb07899a9c7d7d"
+        },
+        {
+          "path": ".roo/rules/product.md",
+          "sha256": "adefefb6a1fb3b0b64ed023ce6a13dba9f52b4e46efec3d49213f73aa5285317"
+        },
+        {
+          "path": ".roo/rules/security.md",
+          "sha256": "e03a3042c7f70e099367a7a1442cddd8c25e555d9e486e2f2b3191f3d56a470f"
+        },
+        {
+          "path": ".roo/rules/troubleshooting-guide.md",
+          "sha256": "9ff00e3f9886f53e81b2d3c7fba45a06cb4208486877fd5ce55bdd77d5b68148"
+        },
+        {
+          "path": ".roo/rules/typescript-conventions.md",
+          "sha256": "aee5bd803f2dd58b9ca4478584d7ecb3e99be755bc4c2966c51a90d17548cebd"
+        },
+        {
+          "path": ".roo/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".roo/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".roo/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".roo/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "53fa90c9c405de425375cd3c00e6844a1e43b0eb79ff9ed256e9a064fa1936da"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "45a4754a91d2a7c9ff3753fc1551460ad29d0c61d4d8fb3b66a1e47e56c0f8e9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule activation 'model' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule activation 'manual' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'fileSave' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'REST API design patterns and conventions. Use when creating or modifying API endpoints.' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule description 'Security baseline' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' disallowedTools (knowledge) cannot be expressed in Roo mode groups; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Tool 'webfetch' has no Roo Code mode group equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Tool 'websearch' has no Roo Code mode group equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/api-reviewer.md",
+          "sha256": "1374f678d7d3d6b47851ef8efbb77aa27e35aa13f5f99462e5354b5872c55bba"
+        },
+        {
+          "path": ".devin/agents/backend-dev.md",
+          "sha256": "726a77188f0798303ca6bf72975ac076f00bbd4cc98bd185f686cb7eac549a31"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "828aa3471ef5e9648ad482e8b85a38dce4597043ee7333525f3c7bf28cddb744"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "82154dedbfdeb486e9699081e762ac210c712ffa5a63604d7d7c75ab0d33f020"
+        },
+        {
+          "path": ".devin/rules/api-design.md",
+          "sha256": "2f1e51cb9f8d993f5079ab51aaff1330a9e812639fb69ea121ba4856ae6d4ff5"
+        },
+        {
+          "path": ".devin/rules/components.md",
+          "sha256": "8283ef214f17d9c3d3bb841feca9c42c9b38eeb519e180abf2e0b24b0a82b5f8"
+        },
+        {
+          "path": ".devin/rules/product.md",
+          "sha256": "4a7a800465de2e8d107a052ae37761c93f729852d36914904be6286d6f53a909"
+        },
+        {
+          "path": ".devin/rules/security.md",
+          "sha256": "06c6c5d3af1ca0a22fbfdb7df6d5e54d8b7e5ed81f4b5846231d2c2a738d9162"
+        },
+        {
+          "path": ".devin/rules/troubleshooting-guide.md",
+          "sha256": "5a7ffd7616476891a7f119796d9ccaead72772cdf0a0bdfbd82ad749101e0555"
+        },
+        {
+          "path": ".devin/rules/typescript-conventions.md",
+          "sha256": "3103ecbe5f67f049ba59f3d4ef25816892ffe357b4ffbf15405849c839376c4c"
+        },
+        {
+          "path": ".devin/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".devin/skills/deploy/SKILL.md",
+          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+        },
+        {
+          "path": ".devin/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".devin/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".devin/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".devin/skills/review/SKILL.md",
+          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "d763d22011963de252b34c0a2fb398b525532d0525bbd8becb35dbb38266566c"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' converted to a Devin skill at .devin/skills/deploy/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Devin skill at .devin/skills/review/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' disallowedTools (knowledge) are not representable in Devin subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Hook event 'fileSave' has no Devin hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "MCP server 'rate-limited' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility 'Requires pnpm and access to the deployment CLI' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'deploy-service'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility 'Requires git' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'pr-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No windsurf equivalent for canonical tool 'list'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No windsurf equivalent for canonical tool 'write'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "MCP server 'web-search' uses ${VAR}-style interpolation; Devin uses ${env:VAR} / ${file:path}"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has multiple globs (src/**/*.ts, tests/**/*.ts); combined into brace pattern '{src/**/*.ts,tests/**/*.ts}' because Devin has a single globs string"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' passed through verbatim; verify it is valid for Devin"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-service/SKILL.md",
+          "sha256": "9a23e120113ff3c0253728c8ffc9e9989da351b5f0fbeed13b14fb97266bb2e3"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "236d2d0899375ad77f151798ae6d2a8f00032b47e0a6bee2ac42993883dd0862"
+        },
+        {
+          "path": ".agents/skills/pr-review/SKILL.md",
+          "sha256": "f392f923d1e3f7728d4c380e17ae1de7cefab28e4d9ef2d9fba71e0d91109ff4"
+        },
+        {
+          "path": ".agents/skills/pr-review/references/checklist.md",
+          "sha256": "200b3501b03d621372a0ac3d269d9428f93ebb5de04fe120b488ad27d0844059"
+        },
+        {
+          "path": ".agents/skills/pr-review/scripts/check.sh",
+          "sha256": "e7380c31a0244056b95884d99efe7397c225a9416db2a35733f11417cbfc82c7"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "6370f3ee67801db86799ef57d62cae7134f0e7ac0c9f351010f334e7296f0e5f"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "47c03667e5169be21ddcc9c209b4d769ae0b97a962bc4f51727138ff07dcb579"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7cacd6f84249886525f0b35b469e92e2c60653eeff95ed4e7114c1e851a06302"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Command 'deploy' has no Zed command file format; converted to a Skill at .agents/skills/deploy/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Zed command file format; converted to a Skill at .agents/skills/review/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "components",
+          "message": "Rule 'components' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (components/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "product",
+          "message": "Rule 'product' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "security",
+          "message": "Rule 'security' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "troubleshooting-guide",
+          "message": "Rule 'troubleshooting-guide' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "typescript-conventions",
+          "message": "Rule 'typescript-conventions' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/**/*.ts, tests/**/*.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'fileSave' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "api-server",
+          "message": "MCP server 'api-server' excludeTools (delete_all) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill compatibility is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Skill metadata is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill compatibility is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pr-review",
+          "message": "Skill metadata is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Agent 'api-reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Field 'rawTools' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Agent 'backend-dev' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includeMcpJson' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.includePowers' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.mcpServers' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.permissions' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.resources' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'frontmatter.welcomeMessage' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawExcludedTools' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Field 'rawTools' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "No zed equivalent for canonical tool 'knowledge'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "deploy",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARG:2}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'description' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "message": "Field 'name' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Field 'name' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'enabled' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "message": "Field 'name' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Field 'name' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Field 'name' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "message": "Field 'autoApprove' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "message": "Field 'autoApprove' from kiro is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARG:1}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-service",
+          "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{ARGS}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "api-reviewer",
+          "message": "Model 'auto' for agent 'api-reviewer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "backend-dev",
+          "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        }
+      ]
+    }
+  }
+}

@@ -14,23 +14,26 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
+  firstNonEmptyLine,
+  harnessToolList,
+  hookItemName,
   isPlainObject,
+  joinPath,
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
-  joinPath,
-  hookItemName,
-  canonicalToolList,
-  harnessToolList,
 } from './common.js';
 import {
   claudeCodePlaceholders,
@@ -202,30 +205,6 @@ function claudeRuleFromCanonical(
     spec = undefined;
   }
   return formatRuleString(conv.name, spec);
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
 }
 
 // ---------------------------------------------------------------------------

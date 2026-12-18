@@ -24,18 +24,24 @@ import { stringify as stringifyToml } from 'smol-toml';
 import {
   ALL_KINDS,
   canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  ensurePendingInstructionFile,
+  filesMapPut,
   harnessToolList,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
-  planRulesAsInstructionSections,
+  mergeBundleExtra,
+  type PendingInstructionFile,
   plannedFileMap,
+  planRulesAsInstructionSections,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   stripUndefinedDeep,
@@ -258,32 +264,8 @@ const ADAPTER_ID = 'gemini-cli' as const;
 // Helpers
 // ---------------------------------------------------------------------------
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
 function safeRelPathNoExt(rel: string): boolean {
   return safeRelFile(rel);
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
-function mergeBundleGeminiExtra(bundle: Bundle, patch: Record<string, unknown>): void {
-  bundle.extra ??= {};
-  const existing = isPlainObject(bundle.extra[ADAPTER_ID])
-    ? copyPlainObject(bundle.extra[ADAPTER_ID])
-    : {};
-  bundle.extra[ADAPTER_ID] = { ...existing, ...patch };
 }
 
 function geminiSkillPlaceholdersFromCanonical(text: string): {
@@ -1115,7 +1097,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
     settingsExtra[k] = v;
   }
   if (Object.keys(settingsExtra).length > 0) {
-    mergeBundleGeminiExtra(bundle, { settings: settingsExtra });
+    mergeBundleExtra(bundle, ADAPTER_ID, { settings: settingsExtra });
   }
   return bundle;
 }
@@ -1123,12 +1105,6 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // ---------------------------------------------------------------------------
 // Plan
 // ---------------------------------------------------------------------------
-
-interface PendingInstructionFile {
-  instructionBodies: string[];
-  instructionNames: string[];
-  ruleSections: string[];
-}
 
 function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
@@ -1141,15 +1117,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
 
   // ---- instructions + rules fallback --------------------------------------
   const pending = new Map<string, PendingInstructionFile>();
-  const ensurePending = (rel: string): PendingInstructionFile => {
-    let p = pending.get(rel);
-    if (!p) {
-      p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
-      pending.set(rel, p);
-    }
-    return p;
-  };
-
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
       reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
@@ -1163,7 +1130,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       } else {
         rel = joinPath(ins.dir, 'GEMINI.md');
       }
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.instructionBodies.push(ins.body);
       p.instructionNames.push(ins.name);
     }
@@ -1181,7 +1148,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const ruleScope: Scope = bundle.rules[0]?.scope ?? 'project';
     for (const [dir, sections] of fallback.sectionsByDir) {
       const rel = ruleScope === 'user' ? '.gemini/GEMINI.md' : joinPath(dir, 'GEMINI.md');
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.ruleSections.push(...sections);
     }
   }

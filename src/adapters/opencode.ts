@@ -17,23 +17,29 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  ensurePendingInstructionFile,
+  filesMapPut,
+  hookItemName,
   isPlainObject,
+  joinPath,
   kebabFromPath,
+  normalizeMcpPart,
+  type PendingInstructionFile,
   plannedFileMap,
+  planRulesAsInstructionSections,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
-  joinPath,
-  hookItemName,
-  planRulesAsInstructionSections,
 } from './common.js';
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
@@ -81,10 +87,6 @@ type Effect = 'allow' | 'ask' | 'deny';
 // Tool map registration
 // ---------------------------------------------------------------------------
 
-function normalizeMcpName(server: string): string {
-  return server.replace(/[^A-Za-z0-9_-]/g, '_');
-}
-
 registerToolMap('opencode', {
   toCanonical: {
     read: 'read',
@@ -115,7 +117,7 @@ registerToolMap('opencode', {
     toCanonical(raw: string, ctx?: ToolContext): string | undefined {
       const servers = [...(ctx?.mcpServers ?? [])].sort((a, b) => b.length - a.length);
       for (const server of servers) {
-        const norm = normalizeMcpName(server);
+        const norm = normalizeMcpPart(server);
         if (raw.startsWith(norm + '_') && raw.length > norm.length + 1) {
           return `mcp:${server}:${raw.slice(norm.length + 1)}`;
         }
@@ -123,7 +125,7 @@ registerToolMap('opencode', {
       return undefined;
     },
     fromCanonical(server: string, tool: string): string {
-      return `${normalizeMcpName(server)}_${tool}`;
+      return `${normalizeMcpPart(server)}_${tool}`;
     },
   },
 });
@@ -255,7 +257,7 @@ function opencodeV1KeyFromCanonical(
   if (mapped) return mapped;
   if (tool.startsWith('mcp:')) {
     const parts = splitMcpCanonical(tool);
-    if (parts) return `${normalizeMcpName(parts.server)}_${parts.tool}`;
+    if (parts) return `${normalizeMcpPart(parts.server)}_${parts.tool}`;
   }
   if (tool === 'execute' || tool === 'generate_image' || tool === 'opencode_list_mcp_resources' || tool === 'opencode_read_mcp_resource') {
     diagnostics.push(
@@ -398,18 +400,6 @@ function splitModelVariant(model: string): { model: string; variant?: string } {
   return { model };
 }
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
 function isUrl(s: string): boolean {
   return /^https?:\/\//i.test(s);
 }
@@ -422,14 +412,6 @@ function isSimpleLocalPath(entry: string): boolean {
   if (entry.length === 0 || isUrl(entry) || entry.startsWith('~') || entry.startsWith('/')) return false;
   if (hasGlobChars(entry) || entry.includes('\\')) return false;
   return !entry.split('/').some((s) => s === '..' || s === '');
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
 }
 
 function opencodeActionToCanonical(
@@ -485,7 +467,7 @@ function opencodeActionFromCanonical(
   if (mapped) return mapped;
   if (tool.startsWith('mcp:')) {
     const parts = splitMcpCanonical(tool);
-    if (parts) return `${normalizeMcpName(parts.server)}_${parts.tool}`;
+    if (parts) return `${normalizeMcpPart(parts.server)}_${parts.tool}`;
   }
   if (OPENCODE_OPAQUE_ACTIONS.has(tool)) return tool;
   diagnostics.push(
@@ -578,10 +560,6 @@ async function loadConfig(
     merged = mergeConfigObjects(merged, res.value);
   }
   return merged;
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
 }
 
 // ---------------------------------------------------------------------------
@@ -1561,12 +1539,6 @@ function splitModelForV1(
   return {};
 }
 
-interface PendingInstructionFile {
-  instructionBodies: string[];
-  instructionNames: string[];
-  ruleSections: string[];
-}
-
 function plan(
   bundle: Bundle,
   opts: { kinds: ArtifactKind[]; options?: Record<string, Record<string, unknown>> },
@@ -1609,15 +1581,6 @@ function plan(
 
   // ---- instructions -------------------------------------------------------
   const pending = new Map<string, PendingInstructionFile>();
-  const ensurePending = (rel: string): PendingInstructionFile => {
-    let p = pending.get(rel);
-    if (!p) {
-      p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
-      pending.set(rel, p);
-    }
-    return p;
-  };
-
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
       reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file', 'instructionsEntry']);
@@ -1638,7 +1601,7 @@ function plan(
         const fileName = fileHint && (fileHint === 'CLAUDE.md' || fileHint === 'AGENT.md') ? fileHint : 'AGENTS.md';
         rel = joinPath(ins.dir, fileName);
       }
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.instructionBodies.push(ins.body);
       p.instructionNames.push(ins.name);
     }
@@ -1660,7 +1623,7 @@ function plan(
       let rel: string;
       if (ruleScope === 'user') rel = '.config/opencode/AGENTS.md';
       else rel = joinPath(dir, 'AGENTS.md');
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.ruleSections.push(...sections);
     }
   }

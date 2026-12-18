@@ -7,13 +7,13 @@
 
 import * as path from 'node:path';
 import {
+  copyPlainObject,
   diag,
   isPlainObject,
   kebabFromPath,
   reportForeignExtras,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
 } from './common.js';
@@ -39,26 +39,6 @@ import type {
 } from '../ir/types.js';
 
 export type SurfaceId = 'cursor' | 'grok';
-
-export function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-export function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-export function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
 
 /** Skills/commands in Cursor/Grok have no documented placeholder substitution. */
 export function plainPlaceholderCodec(id: SurfaceId, label: string): PlaceholderCodec {

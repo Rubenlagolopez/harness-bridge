@@ -21,32 +21,35 @@ import { stringify as stringifyToml } from 'smol-toml';
 import {
   ALL_KINDS,
   canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
+  firstNonEmptyLine,
   harnessToolList,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
+  mergeBundleExtra,
+  normalizeMcpPart,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
+  sortHooks,
   toKebab,
   trimBody,
   wantKind,
 } from './common.js';
 import {
   bareEnvSyntax,
-  copyPlainObject,
-  firstNonEmptyLine,
   hasCursorBuiltinVar,
   plainPlaceholderCodec,
   planSurfaceAgents,
   readSurfaceAgents,
-  safeRelFile,
 } from './cursor-shared.js';
 import { registerPlaceholderCodec } from '../ir/placeholders.js';
 import {
@@ -100,10 +103,6 @@ import type {
 // ---------------------------------------------------------------------------
 // Tool, event and placeholder registration
 // ---------------------------------------------------------------------------
-
-function normalizeMcpPart(server: string): string {
-  return server.replace(/[^A-Za-z0-9_-]/g, '_');
-}
 
 registerToolMap('grok', {
   toCanonical: {
@@ -182,33 +181,6 @@ registerPlaceholderCodec('grok', grokPlaceholders);
 
 const ADAPTER_ID = 'grok' as const;
 const CTX_EMPTY: ToolContext = {};
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
-function mergeBundleExtra(bundle: Bundle, patch: Record<string, unknown>): void {
-  bundle.extra ??= {};
-  const existing = isPlainObject(bundle.extra[ADAPTER_ID]) ? copyPlainObject(bundle.extra[ADAPTER_ID]) : {};
-  bundle.extra[ADAPTER_ID] = { ...existing, ...patch };
-}
-
-function hookSortKey(h: Hook): string {
-  return [
-    h.sourcePath ?? '',
-    h.event,
-    h.matcher ?? '',
-    h.type,
-    h.command ?? '',
-    h.url ?? '',
-    h.prompt ?? '',
-    String(h.timeoutMs ?? ''),
-  ].join('\u0000');
-}
-
-function sortHooks(hooks: Hook[]): Hook[] {
-  return [...hooks].sort((a, b) => (hookSortKey(a) < hookSortKey(b) ? -1 : hookSortKey(a) > hookSortKey(b) ? 1 : 0));
-}
 
 const UNSUPPORTED_GROK_VAR_RE = /\$\{(workspaceFolder|workspaceFolderBasename|userHome|pathSeparator)\}/;
 
@@ -711,7 +683,7 @@ function readPermissionsFromConfig(config: Record<string, unknown>, bundle: Bund
     if (k === 'rules' || k === 'allow' || k === 'ask' || k === 'deny') continue;
     permExtra[k] = v;
   }
-  if (Object.keys(permExtra).length > 0) mergeBundleExtra(bundle, { permissionExtra: permExtra });
+  if (Object.keys(permExtra).length > 0) mergeBundleExtra(bundle, ADAPTER_ID, { permissionExtra: permExtra });
   bundle.permissions = permissions;
 }
 
@@ -830,7 +802,7 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
       }
     }
   }
-  bundle.hooks.push(...sortHooks(hooks));
+  bundle.hooks.push(...sortHooks(hooks, { includeSourcePath: true }));
 }
 
 async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle> {
@@ -859,7 +831,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
     if (consumed.has(k)) continue;
     configExtra[k] = v;
   }
-  if (Object.keys(configExtra).length > 0) mergeBundleExtra(bundle, { config: configExtra });
+  if (Object.keys(configExtra).length > 0) mergeBundleExtra(bundle, ADAPTER_ID, { config: configExtra });
 
   return bundle;
 }

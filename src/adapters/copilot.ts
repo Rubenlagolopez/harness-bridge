@@ -29,21 +29,28 @@ import * as path from 'node:path';
 import {
   ALL_KINDS,
   canonicalToolList,
+  copyPlainObject,
   createBundle,
   diag,
+  ensurePendingInstructionFile,
+  filesMapPut,
+  firstNonEmptyLine,
   harnessToolList,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
+  mergeBundleExtra,
+  type PendingInstructionFile,
   plannedFileMap,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
   ruleSectionText,
+  safeRelFile,
   setItemExtra,
   sortByName,
-  stripUndefinedDeep,
+  sortHooks,
   toKebab,
   trimBody,
   wantKind,
@@ -273,36 +280,6 @@ const copilotSkillPlaceholders: PlaceholderCodec = {
 const ADAPTER_ID = 'copilot' as const;
 const CTX_EMPTY: ToolContext = {};
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function mergeBundleExtra(bundle: Bundle, patch: Record<string, unknown>): void {
-  bundle.extra ??= {};
-  const existing = isPlainObject(bundle.extra[ADAPTER_ID]) ? copyPlainObject(bundle.extra[ADAPTER_ID]) : {};
-  bundle.extra[ADAPTER_ID] = { ...existing, ...patch };
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
 function defaultInstructionPath(scope: Scope, dir: string): string {
   if (scope === 'user') return '.copilot/copilot-instructions.md';
   if (dir.length > 0) return joinPath(dir, 'AGENTS.md');
@@ -333,23 +310,6 @@ function normalizeCopilotEvent(raw: string): string {
     Notification: 'notification',
   };
   return pascal[raw] ?? raw;
-}
-
-function hookSortKey(h: Hook): string {
-  return [
-    h.sourcePath ?? '',
-    h.event,
-    h.matcher ?? '',
-    h.type,
-    h.command ?? '',
-    h.url ?? '',
-    h.prompt ?? '',
-    String(h.timeoutMs ?? ''),
-  ].join('\u0000');
-}
-
-function sortHooks(hooks: Hook[]): Hook[] {
-  return [...hooks].sort((a, b) => (hookSortKey(a) < hookSortKey(b) ? -1 : hookSortKey(a) > hookSortKey(b) ? 1 : 0));
 }
 
 function cursorEnvToCopilot(value: string): string {
@@ -994,9 +954,9 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
       }
     }
   }
-  bundle.hooks.push(...sortHooks(hooks));
+  bundle.hooks.push(...sortHooks(hooks, { includeSourcePath: true }));
   if (Object.keys(hooksFilesMeta).length > 0) {
-    mergeBundleExtra(bundle, { hooksFiles: hooksFilesMeta });
+    mergeBundleExtra(bundle, ADAPTER_ID, { hooksFiles: hooksFilesMeta });
   }
 }
 
@@ -1020,12 +980,6 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-interface PendingInstructionFile {
-  instructionBodies: string[];
-  instructionNames: string[];
-  ruleSections: string[];
-}
-
 function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
@@ -1039,15 +993,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
 
   // ---- instructions + rules ------------------------------------------------
   const pending = new Map<string, PendingInstructionFile>();
-  const ensurePending = (rel: string): PendingInstructionFile => {
-    let p = pending.get(rel);
-    if (!p) {
-      p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
-      pending.set(rel, p);
-    }
-    return p;
-  };
-
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
       reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
@@ -1063,7 +1008,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       } else {
         rel = defaultInstructionPath(ins.scope, ins.dir);
       }
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.instructionBodies.push(ins.body);
       p.instructionNames.push(ins.name);
     }
@@ -1076,7 +1021,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const extraFm = copyPlainObject(rExtra.frontmatter);
       if (rule.activation === 'always') {
         const rootRel = rule.scope === 'user' ? '.copilot/copilot-instructions.md' : '.github/copilot-instructions.md';
-        const p = ensurePending(rootRel);
+        const p = ensurePendingInstructionFile(pending, rootRel);
         p.ruleSections.push(ruleSectionText(rule));
         diagnostics.push(
           diag(

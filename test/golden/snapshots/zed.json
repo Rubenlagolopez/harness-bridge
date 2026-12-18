@@ -1,0 +1,2280 @@
+{
+  "version": 1,
+  "source": "zed",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-server",
+          "message": "MCP server 'remote-server' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "rules",
+          "message": "Field 'file' from zed is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "9bad4c53ca014a3d4c7161fdb7a7976257ec8078af235a0d4c2b8c48aecd03da"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "rules",
+          "message": "Instruction 'rules' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "code-review",
+          "message": "Skill 'code-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill 'deploy' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-server",
+          "message": "MCP server 'remote-server' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "code-review",
+          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Field(s) disableModelInvocation are not representable in Aider; dropped for skill 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Supporting files (scripts/deploy.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/ask.md",
+          "sha256": "610552fa3087a3b2fab23e9e16699d0e1a592d35f750ef0b0bcf4bc967321979"
+        },
+        {
+          "path": ".claude/agents/writer.md",
+          "sha256": "d0665498f4b99e58aaec8b86cfacbd0bb65453bc174029662abd712cb24a2738"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "93f3e1b88a7fabb559a0d596545d0f0723099222b37518d9d96526a108a28b87"
+        },
+        {
+          "path": ".claude/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".claude/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".claude/skills/deploy/SKILL.md",
+          "sha256": "395c8d789d5ecc7c9355325d61f9a4eca8998455d33c4b3820e6aafffbb52eb1"
+        },
+        {
+          "path": ".claude/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "14558c8eb12d67f542da6a8a0e79ae3bfd318ca2ef9ce38dd9d2c354a714c346"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "No claude-code equivalent for canonical tool '*'; rule '*(*)' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent mode 'primary' has no Claude Code agent equivalent; omitted (custom agents are subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent mode 'primary' has no Claude Code agent equivalent; omitted (custom agents are subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Claude Code"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".cline/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".cline/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".cline/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "60589a03a74e18811ca2ae0da9ec6a73a3a6e57c5f8806a5b382ad415269dbd9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'disabled-server' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "remote-server",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'remote-server' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'remote-with-options' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".agents/skills/deploy/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": ".codex/agents/ask.toml",
+          "sha256": "ca18f02b9b6cc7fc731785447c33943b9e636eac7fa2b06d823c86b4459e3fc5"
+        },
+        {
+          "path": ".codex/agents/writer.toml",
+          "sha256": "9f962ef686784025079e2a8c3ac454848d671248b210b8807c7abffa917521f7"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "c04743ccfa459b8be17275d0ecbd2800a7b9f72a5201bc1558cdd82c6c9020fc"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent disallowedTools (bash, edit) are not supported by Codex custom agents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent tools (read, grep) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent disallowedTools (bash) are not supported by Codex custom agents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent tools (read, write, edit) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) uses tool '*', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern has no literal command tokens); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) uses tool 'mcp:local-tools:search', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent mode 'primary' has no Codex custom agent equivalent (custom agents are subagents); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent mode 'primary' has no Codex custom agent equivalent (custom agents are subagents); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' timeoutMs mapped to Codex tool_timeout_sec (45s)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Codex"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/ask.agent.md",
+          "sha256": "bfbd2e30bd8f414dd408be7a195df3abfd6fd35187f38e6c7bd8dfb26b5b4db9"
+        },
+        {
+          "path": ".github/agents/writer.agent.md",
+          "sha256": "305fcfce92636e58bba2ac09ffe482ceb204495c4d61e135a7e5db15a2b4f747"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        },
+        {
+          "path": ".github/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".github/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".github/skills/deploy/SKILL.md",
+          "sha256": "395c8d789d5ecc7c9355325d61f9a4eca8998455d33c4b3820e6aafffbb52eb1"
+        },
+        {
+          "path": ".github/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "b0191c2aca3b1d5dbb02dd6338b0dc091d0e303e5156d7770bf5af344237a600"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' disallowedTools (bash, edit) cannot be combined with a Copilot tools list; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' disallowedTools (bash) cannot be combined with a Copilot tools list; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' mode 'primary' has no Copilot custom agent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' mode 'primary' has no Copilot custom agent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/ask.md",
+          "sha256": "030596541973e130f3ce9b748efa67f06d3e1692efcc7a6eeaf3144c323401b9"
+        },
+        {
+          "path": ".cursor/agents/writer.md",
+          "sha256": "c6f57a86540ff0a4d58fb9039f23ec7335bb0716f069aa23343d611656621d94"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "a49c20dcbc23afa898f9fc6667490cc1bf3dbe7ea70b25a9e95365442c975ba9"
+        },
+        {
+          "path": ".cursor/permissions.json",
+          "sha256": "162c6151805a82f64d5a80c0d3e66f45360d5e8327d06b4e06859bb0b3c0d83d"
+        },
+        {
+          "path": ".cursor/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".cursor/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".cursor/skills/deploy/SKILL.md",
+          "sha256": "395c8d789d5ecc7c9355325d61f9a4eca8998455d33c4b3820e6aafffbb52eb1"
+        },
+        {
+          "path": ".cursor/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Cursor subagents have no tools allowlist; agent 'ask' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' mode 'primary' has no Cursor subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Cursor subagents have no tools allowlist; agent 'ask' disallowedTools (bash, edit) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' mode 'primary' has no Cursor subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Cursor subagents have no tools allowlist; agent 'writer' disallowedTools (bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Cursor subagents have no tools allowlist; agent 'writer' tools (read, write, edit) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/ask.md",
+          "sha256": "eb4f180e22dd149a151166142f1d3d6a745379bd80ab2bc8b5490c007d35c8dd"
+        },
+        {
+          "path": ".gemini/agents/writer.md",
+          "sha256": "fb346f999cbe9e1ad989911c8505e2e4285ebe277e6fe69199144b47a3039127"
+        },
+        {
+          "path": ".gemini/policies/harness-bridge.toml",
+          "sha256": "2adb6f812da5f74031ce4c18e203059b0cad1347ea3bfa4971983095b714c8e1"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "bc4a359f996d8bbd9940aec3b32bcab7824eeb972268528d055d48498e41d300"
+        },
+        {
+          "path": ".gemini/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".gemini/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".gemini/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".gemini/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent disallowedTools (bash, edit) are not supported by Gemini CLI subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent disallowedTools (bash) are not supported by Gemini CLI subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask): tool '*' has no Gemini CLI policy toolName mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent mode 'primary' has no Gemini CLI subagent equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent mode 'primary' has no Gemini CLI subagent equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": ".gemini/policies/harness-bridge.toml",
+          "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/ask.md",
+          "sha256": "030596541973e130f3ce9b748efa67f06d3e1692efcc7a6eeaf3144c323401b9"
+        },
+        {
+          "path": ".grok/agents/writer.md",
+          "sha256": "c6f57a86540ff0a4d58fb9039f23ec7335bb0716f069aa23343d611656621d94"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "a71e0b641457a293af9a417de641ce22883cd61d1831eda8a1410148e66d57ed"
+        },
+        {
+          "path": ".grok/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".grok/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".grok/skills/deploy/SKILL.md",
+          "sha256": "395c8d789d5ecc7c9355325d61f9a4eca8998455d33c4b3820e6aafffbb52eb1"
+        },
+        {
+          "path": ".grok/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'ask' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' has no Grok Terminal UI compact permission token for tool '*'; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' mode 'primary' has no Grok (Terminal UI) subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'ask' disallowedTools (bash, edit) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' mode 'primary' has no Grok (Terminal UI) subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'writer' disallowedTools (bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'writer' tools (read, write, edit) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "message": "MCP server 'disabled-server' has enabled:false, which Grok config.toml cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/ask.md",
+          "sha256": "e1810bd65dbaf1d3b82b0d69542675374adcab7748b5699a66e3cc7e0f32c577"
+        },
+        {
+          "path": ".kiro/agents/writer.md",
+          "sha256": "9b0d94bfbb8db88cebcbafcc4763e76422ca808a7ea4aacbe30873ea29e7c747"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "89658daf8b80e95543458f7e50113f74468293881ac9365a049508d8a56bd89a"
+        },
+        {
+          "path": ".kiro/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".kiro/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".kiro/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".kiro/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule '*(*)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(*)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(^cargo\\s+(build|test|check))' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(^npm\\s+(install|test|run))' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm\\s+-rf)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(sudo\\s+/)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:local-tools:search' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent mode 'primary' has no Kiro agent field; custom agents can be used as slash commands and subagents"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent mode 'primary' has no Kiro agent field; custom agents can be used as slash commands and subagents"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is a valid Kiro model ID"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/ask.md",
+          "sha256": "b6f79d5967b32cb8819d6cb9be267552c3ef297606a18c9009c97d39797f570f"
+        },
+        {
+          "path": ".opencode/agents/writer.md",
+          "sha256": "dde54b3c4489eeddcf6a693bd0c96be72dc64c2cc7b85602136832c6068cf5bb"
+        },
+        {
+          "path": ".opencode/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".opencode/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".opencode/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".opencode/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "ad6744b9a3f9bf188170e5d4703161161430f3e8529b14f2051d9bdc0b688f32"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:local-tools:search' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "permissions",
+          "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "Skill 'deploy' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for OpenCode"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "df076fbb2010654cba16dddc92d6ae95bce69213ba5d7e9c0784b499708475f8"
+        },
+        {
+          "path": ".roo/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".roo/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".roo/skills/deploy/SKILL.md",
+          "sha256": "84bde8ec4ea48fa534ac093190fbecf42490231d223a9df8a317fb7c6e8f41a2"
+        },
+        {
+          "path": ".roo/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "77d875bcc0cffe168222940f54c20b62787e81b0080f1edb6538e55782644a46"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "rules",
+          "message": "Instruction 'rules' flattened into AGENTS.md (Roo Code supports only root AGENTS.md/AGENT.md; nested/local instruction files have no Roo equivalent)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:local-tools:search",
+          "message": "Permission rule 'mcp:local-tools:search' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'deploy'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' disallowedTools (bash, edit) cannot be expressed in Roo mode groups; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' has an empty system prompt; Roo Code modes require a non-empty roleDefinition"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' disallowedTools (bash) cannot be expressed in Roo mode groups; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' has an empty system prompt; Roo Code modes require a non-empty roleDefinition"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/ask.md",
+          "sha256": "9e395515f18f07c062bfbfabcf625e88a0908f064b3fb7f1ca3bbd5dafe6d971"
+        },
+        {
+          "path": ".devin/agents/writer.md",
+          "sha256": "6f519ab78723693e6a36eb555a5afccf8d885f0fd392aefec62e7ebac6cb4724"
+        },
+        {
+          "path": ".devin/config.json",
+          "sha256": "7b9803e322d353f728a42c27f48c4278a930b6ac277e944db1a3f151a900e098"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "3246a7fb6345511d1712a118649407fe601da6d9095377092c13348385b8a7a5"
+        },
+        {
+          "path": ".devin/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".devin/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".devin/skills/deploy/SKILL.md",
+          "sha256": "7473bec53a5c597a4622e3c6904662dbe3567c1131543a2372572301fbfd0dfa"
+        },
+        {
+          "path": ".devin/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent 'ask' disallowedTools (bash, edit) are not representable in Devin subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent 'writer' disallowedTools (bash) are not representable in Devin subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "MCP server 'remote-with-options' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "agentSettings.default_profile",
+          "message": "Config field 'agentSettings.default_profile' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "settings.context_server_timeout",
+          "message": "Config field 'settings.context_server_timeout' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Agent mode 'primary' has no direct Devin equivalent; agent 'ask' written as a custom subagent profile"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.context_servers' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Agent mode 'primary' has no direct Devin equivalent; agent 'writer' written as a custom subagent profile"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Field 'profile.enable_all_context_servers' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "writer",
+          "message": "No windsurf equivalent for canonical tool 'write'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-with-options",
+          "message": "Field 'settings.region' from zed is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "No windsurf equivalent for canonical tool '*'"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' passed through verbatim; verify it is valid for Devin"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "f20edef8e8106e538fdbc3a02c0833915e56aa21911daf7df6586c3a892ea76f"
+        },
+        {
+          "path": ".agents/skills/code-review/references/checklist.md",
+          "sha256": "39384e8751800d0f2fa154e5f4ec1368d31abfcd6365b79fad245868a178b79c"
+        },
+        {
+          "path": ".agents/skills/deploy/SKILL.md",
+          "sha256": "395c8d789d5ecc7c9355325d61f9a4eca8998455d33c4b3820e6aafffbb52eb1"
+        },
+        {
+          "path": ".agents/skills/deploy/scripts/deploy.sh",
+          "sha256": "027bdaab4b493c0f158d0b5192d71464b7c33736a5ec36aaa7a040ec117044cd"
+        },
+        {
+          "path": ".rules",
+          "sha256": "584fc5b106119159b08fc6aee22e203b8d36beff6fa2f68858a651efd40a8623"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "0d3946c37573b492f9e8e26f62f8cc553256d3fdc1b8ab1c2302571351ee670e"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "message": "Permission rule '*(*)' (ask) approximated as Zed agent.tool_permissions.default 'confirm'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "message": "Permission rule 'bash(*)' (ask) approximated as Zed tool_permissions.tools['terminal'].default 'confirm'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^cargo\\s+(build|test|check)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm\\s+(install|test|run)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex 'rm\\s+-rf'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex 'sudo\\s+/'"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "ask",
+          "message": "Model 'zed.dev/claude-sonnet-4-5' for agent 'ask' mapped to Zed profile.default_model; verify provider/model are valid for Zed"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "writer",
+          "message": "Model 'anthropic/claude-sonnet-4-5' for agent 'writer' mapped to Zed profile.default_model; verify provider/model are valid for Zed"
+        }
+      ]
+    }
+  }
+}

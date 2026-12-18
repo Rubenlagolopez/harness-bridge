@@ -19,20 +19,23 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
+  firstNonEmptyLine,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   splitToolSpecList,
-  stripUndefinedDeep,
   toKebab,
   trimBody,
   wantKind,
@@ -266,39 +269,6 @@ registerPlaceholderCodec('kiro', kiroPlaceholders);
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function filesMapPut(
-  map: Map<string, PlannedFile>,
-  diagnostics: Diagnostic[],
-  kind: ArtifactKind,
-  item: string,
-  file: PlannedFile,
-): void {
-  if (map.has(file.path)) {
-    diagnostics.push(diag('warn', 'lossy', kind, `${item} overwrote an already-planned file at ${file.path}`, item));
-  }
-  map.set(file.path, file);
-}
 
 /** Convert Kiro tool selectors/tags/built-in IDs to canonical tool names. */
 function kiroToolsToCanonical(

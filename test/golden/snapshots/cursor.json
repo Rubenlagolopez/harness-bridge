@@ -1,0 +1,3316 @@
+{
+  "version": 1,
+  "source": "cursor",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/react-patterns/SKILL.md",
+          "sha256": "c8d9fab36d0059708432c4c1c16a73de8f3f3be614eb6bccf209a2ae86a29cfc"
+        },
+        {
+          "path": ".agents/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".agents/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".agents/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "aec31aa4693a94063af346f6e1f50283b28c7fa2339e4c2d2de4235e042f3f23"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        },
+        {
+          "path": "src/api/AGENTS.md",
+          "sha256": "5ae750fd850023a979573aefef9035d4698b3561c8c80d9b2b00e3608caa441c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in agents-md; converted to nested instructions at src/api/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook for event 'fileSave' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Hook for event 'other:beforeShellExecution' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "MCP server 'docs' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "filesystem",
+          "message": "MCP server 'filesystem' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in agents-md; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in agents-md; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'release-checklist'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "6a9f6f8eb7ca12d4a25b06c335ac12a51975ecca93e78c471e931c50e8d3a2bb"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-web-agents-md",
+          "message": "Instruction 'packages-web-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/api/**/*.ts, src/api/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook for event 'fileSave' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Hook for event 'other:beforeShellExecution' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook for event 'preToolUse' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "MCP server 'docs' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "filesystem",
+          "message": "MCP server 'filesystem' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field(s) metadata are not representable in Aider; dropped for skill 'react-patterns'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in aider; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Supporting files (references/patterns.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Field(s) disableModelInvocation are not representable in Aider; dropped for skill 'release-checklist'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in aider; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Supporting files (scripts/verify.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-web-agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/security-auditor.md",
+          "sha256": "6bf29717115e4d2c8f13f4895ae6942236743b2bdcf20bc24e51f77ab2ea434c"
+        },
+        {
+          "path": ".claude/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".claude/rules/always.md",
+          "sha256": "906a71b28aeb23fa0fc6af8efdee7a5ec402be98f2245b217ec8c136b5947b8b"
+        },
+        {
+          "path": ".claude/rules/backend-api.md",
+          "sha256": "7f585a922226d2a2da4ef6b67e1ba81ac2276679936c0af2a0252b29a6c46681"
+        },
+        {
+          "path": ".claude/rules/migrations.md",
+          "sha256": "8c0c3347bee889e575329b2246a1c14a2b4651285e0d4780f5e0b5b36bc44cee"
+        },
+        {
+          "path": ".claude/rules/react-components.md",
+          "sha256": "2d6ceab73c9f94b35233e3b1b3599f8f79ed553f8509328d52e21a2b12620944"
+        },
+        {
+          "path": ".claude/rules/rpc-conventions.md",
+          "sha256": "3557b568e30caf45132dd128c125b651e6b25d24fea256c9906b83aa9e632054"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "c6c89990ef8440443ba3b00cf0eb2698586b965708555ff2d5be9412f04a8ec7"
+        },
+        {
+          "path": ".claude/skills/react-patterns/SKILL.md",
+          "sha256": "9323bdcbe006caabdf92ff09a41e4c638cefd17f079fc1d21adc0a5efbe9bd9c"
+        },
+        {
+          "path": ".claude/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".claude/skills/release-checklist/SKILL.md",
+          "sha256": "7f115601be8e12c3ac09108290844952941fec6e57bfc352f54f55202277d3cf"
+        },
+        {
+          "path": ".claude/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "13fe9300f8d6b9e51b41416a4786c74150119309b296f56ad9245cd0455a1c71"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "124d3be867ae52f1ec0e4e7e491856ae31beb3a9249694147a87e1eb81705366"
+        },
+        {
+          "path": "packages/web/CLAUDE.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule description 'Backend API route conventions' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'manual' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/TaskComplete",
+          "sha256": "8188540f4a4be891adec17885965af7686573216d3089be67ce029680b1b6025"
+        },
+        {
+          "path": ".cline/hooks/UserPromptSubmit",
+          "sha256": "d92f5159132ca15ac25eec2c1e2f2ffbd969d4162ae2d9cf26951e31f4a4ac98"
+        },
+        {
+          "path": ".cline/hooks/beforeShellExecution",
+          "sha256": "d6a46fd43f8234bc76dd9946bcc85fd4087fc172ed69b72be88664bd02392b04"
+        },
+        {
+          "path": ".cline/rules/always.md",
+          "sha256": "906a71b28aeb23fa0fc6af8efdee7a5ec402be98f2245b217ec8c136b5947b8b"
+        },
+        {
+          "path": ".cline/rules/backend-api.md",
+          "sha256": "7f585a922226d2a2da4ef6b67e1ba81ac2276679936c0af2a0252b29a6c46681"
+        },
+        {
+          "path": ".cline/rules/migrations.md",
+          "sha256": "8c0c3347bee889e575329b2246a1c14a2b4651285e0d4780f5e0b5b36bc44cee"
+        },
+        {
+          "path": ".cline/rules/react-components.md",
+          "sha256": "2d6ceab73c9f94b35233e3b1b3599f8f79ed553f8509328d52e21a2b12620944"
+        },
+        {
+          "path": ".cline/rules/rpc-conventions.md",
+          "sha256": "3557b568e30caf45132dd128c125b651e6b25d24fea256c9906b83aa9e632054"
+        },
+        {
+          "path": ".cline/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".cline/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".cline/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".cline/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b4df042dc3e477a73f08784c8695421acb1f3a4847ff7532890771bb2d0bf641"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "a74538956e4b4b6a672654b951cadda8175aedf88255544926433669e24da679"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Hook for event 'other:beforeShellExecution' converted to a Cline file hook at .cline/hooks/beforeShellExecution; Cline's JSON stdin/stdout contract differs from cursor — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' converted to a Cline file hook at .cline/hooks/TaskComplete; Cline's JSON stdin/stdout contract differs from cursor — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Hook for event 'userPromptSubmit' converted to a Cline file hook at .cline/hooks/UserPromptSubmit; Cline's JSON stdin/stdout contract differs from cursor — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'docs' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "filesystem",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'filesystem' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook event 'fileSave' has no Cline file-hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Hook handler type 'prompt' for event 'preToolUse' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in cline; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not documented for Cline skills; dropped for 'react-patterns'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in cline; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'release-checklist'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Hook timeout 30000ms for event 'other:beforeShellExecution' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-web-agents-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-web-agents-md' (dir 'packages/web') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule description 'Backend API route conventions' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'migrations' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'rpc-conventions' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".agents/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".agents/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".agents/skills/release-checklist/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".codex/agents/security-auditor.toml",
+          "sha256": "25010405fb1233154f0be301bf9da2ebf281e2f258d9bfc3473296016948c27b"
+        },
+        {
+          "path": ".codex/agents/test-writer.toml",
+          "sha256": "95691feb7f746d2909ec33a8a4218f1e542cc3f9f32b0f0c16f9ce4a7f6d4cbc"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "0aed37f3ab6d7f6d8455a793ee450a13480b4f1b09f46998d320536035be612e"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "99a50fa1adfb795b19b357073e3de526a0af25faad097da60244b58143706c2a"
+        },
+        {
+          "path": ".codex/rules/harness-bridge.rules",
+          "sha256": "0cfa1f016ce5a89f910013717c3245bb3bf6e0a4bf3a1158944eb6a626c6b91f"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "aec31aa4693a94063af346f6e1f50283b28c7fa2339e4c2d2de4235e042f3f23"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        },
+        {
+          "path": "src/api/AGENTS.md",
+          "sha256": "5ae750fd850023a979573aefef9035d4698b3561c8c80d9b2b00e3608caa441c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) approximated as Codex prefix_rule pattern [\"npm:install\"]"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in codex; converted to nested instructions at src/api/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent disallowedTools (bash, edit, write) are not supported by Codex custom agents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook event 'fileSave' has no Codex hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) uses tool 'mcp:github:*', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) uses tool 'mcp:linear:list_issues', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in codex; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in codex; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/security-auditor.agent.md",
+          "sha256": "c5961f75d12d0f237e6051edf2ea616ec83fd199c8d2cb1d2053a8a45cb96508"
+        },
+        {
+          "path": ".github/agents/test-writer.agent.md",
+          "sha256": "f68e064dd8202e351f59c2083ee6a598f3f4cc7a6ff940b9f856d6f39293aaea"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "0d1e31ddc727e5f272244fbd67d1a88466cbd271e04c057bc4cef1e718258cb2"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "1bb966e78238d8dcaf50b75d263855c3cf6f91356bad1cb07a7b225c7a054e09"
+        },
+        {
+          "path": ".github/instructions/backend-api.instructions.md",
+          "sha256": "58b1fbb70da9bbb495905d6aeab5089c8ea496eee768893f5eaf6f0f52d3ac10"
+        },
+        {
+          "path": ".github/instructions/migrations.instructions.md",
+          "sha256": "8c0c3347bee889e575329b2246a1c14a2b4651285e0d4780f5e0b5b36bc44cee"
+        },
+        {
+          "path": ".github/instructions/react-components.instructions.md",
+          "sha256": "fb865a3c65c76f9747d4273d9fab1ed567584adc2e10422515781284288c28a5"
+        },
+        {
+          "path": ".github/instructions/rpc-conventions.instructions.md",
+          "sha256": "c49fb629b0f32653ec3087975e3b1c3fe0c3d15eb1fa17dbf363871183658d3b"
+        },
+        {
+          "path": ".github/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".github/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".github/skills/release-checklist/SKILL.md",
+          "sha256": "5558c5e31ec011de9485ce23a4e9387776598f241667ae4e7a21c15c42686095"
+        },
+        {
+          "path": ".github/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "f9c42dd0fd8a25ddb7c54409bbdefbe6dd5a291b1902458dd38fda5c2da28e5b"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' restricts edit/execute tools; Copilot tools approximated as ['read', 'search']"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' is manual/@-mention only in Copilot (available for manual attachment in VS Code Local; no applyTo/description)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' is description-driven; Copilot only supports on-demand instruction loading in the deprecated VS Code Local harness"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook for event 'fileSave' has no Copilot hook event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in copilot; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata (owner, version) is not supported by Copilot skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in copilot; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Cursor MCP auth.CLIENT_SECRET for server 'docs' has no Copilot portable field; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses variable ${workspaceFolder} which the Copilot portable MCP schema does not support; left as literal text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/security-auditor.md",
+          "sha256": "01d996cf7b51082ed19197ab0c8fdfc40be0cf496ed3737bc8a1f70df425d043"
+        },
+        {
+          "path": ".cursor/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "560f3f91de25cf1d80f2d35d5ac650646785030431d81f48b94b0ce49ca12b4e"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "fd4e16a74085f7d220b0d825c3735201ed7d320f57f0b5f7426b81969a4bd42e"
+        },
+        {
+          "path": ".cursor/permissions.json",
+          "sha256": "f8161a2ee915a993c0a87fe1b484bafcaa97eda6377e9e32b56ba953e3ffbd2f"
+        },
+        {
+          "path": ".cursor/rules/always.mdc",
+          "sha256": "e3312518b50d096db14ae8d4f331d6e4c5457e83ada791bb122df7440084ecd4"
+        },
+        {
+          "path": ".cursor/rules/backend-api.mdc",
+          "sha256": "5efde3f6a22bbee08783aca73c21278589fb86008f338c38732f534e587326ba"
+        },
+        {
+          "path": ".cursor/rules/migrations.mdc",
+          "sha256": "8c41823630bf49e8f687a01867b32dc040b227c9fd50b61ab46f5f4a2d352345"
+        },
+        {
+          "path": ".cursor/rules/react-components.mdc",
+          "sha256": "81371cc87c4d41cbe11b265032ebab4836fb3d97b23ec5cd23c4e5faa30c4787"
+        },
+        {
+          "path": ".cursor/rules/rpc-conventions.mdc",
+          "sha256": "ad789db7eadb6df06f59ac60f443cec8e76338695cf5b641e95f618862cc778c"
+        },
+        {
+          "path": ".cursor/skills/react-patterns/SKILL.md",
+          "sha256": "30c2c231ea3e25e616091b1ea7c534ece8f6c732b0dee9e4162ddd76104607b7"
+        },
+        {
+          "path": ".cursor/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".cursor/skills/release-checklist/SKILL.md",
+          "sha256": "7f115601be8e12c3ac09108290844952941fec6e57bfc352f54f55202277d3cf"
+        },
+        {
+          "path": ".cursor/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "124d3be867ae52f1ec0e4e7e491856ae31beb3a9249694147a87e1eb81705366"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) approximated as readonly: true for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/security-auditor.md",
+          "sha256": "bafef5055f5caaadd03628747a4a72e8aad6c1eeca86b3f4195d84bf55a6d10d"
+        },
+        {
+          "path": ".gemini/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".gemini/policies/harness-bridge.toml",
+          "sha256": "736257b8b1ccebb3ce27e94ee48e58af305e19d750749c5ffaeeb17ea1a6fb0c"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "1975ca86acb16e876e3e4023c73f295b26976617b7855663062b2bffd6068303"
+        },
+        {
+          "path": ".gemini/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".gemini/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".gemini/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".gemini/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "aec31aa4693a94063af346f6e1f50283b28c7fa2339e4c2d2de4235e042f3f23"
+        },
+        {
+          "path": "packages/web/GEMINI.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        },
+        {
+          "path": "src/api/GEMINI.md",
+          "sha256": "5ae750fd850023a979573aefef9035d4698b3561c8c80d9b2b00e3608caa441c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) approximated as Gemini CLI policy commandPrefix 'npm:install'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in gemini-cli; converted to nested instructions at src/api/GEMINI.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent disallowedTools (bash, edit, write) are not supported by Gemini CLI subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook event 'fileSave' has no Gemini CLI event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in gemini-cli; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in gemini-cli; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": ".gemini/policies/harness-bridge.toml",
+          "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/security-auditor.md",
+          "sha256": "76a8fec83cb59fc5631d440f4063f2ae0a2422341b385c22a838dbf4952d2055"
+        },
+        {
+          "path": ".grok/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "48a46a49c22a1a040954d480973d0583c2d03fd09db1e2fe5d20a983883d2705"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "c25145d3ae809cd1861522bf7123c15878132f546d5da8ab13336b99031433b0"
+        },
+        {
+          "path": ".grok/rules/always.md",
+          "sha256": "906a71b28aeb23fa0fc6af8efdee7a5ec402be98f2245b217ec8c136b5947b8b"
+        },
+        {
+          "path": ".grok/rules/backend-api.md",
+          "sha256": "6fe4562086b464b8fc65c5d9a2e277d71532c6e1a705ed3c9ccbe364ff2e1625"
+        },
+        {
+          "path": ".grok/rules/migrations.md",
+          "sha256": "8c0c3347bee889e575329b2246a1c14a2b4651285e0d4780f5e0b5b36bc44cee"
+        },
+        {
+          "path": ".grok/rules/react-components.md",
+          "sha256": "91dfaf30ba1600b32e09c9ae8d50ce63d72a46f14eafa27262411622175754bb"
+        },
+        {
+          "path": ".grok/rules/rpc-conventions.md",
+          "sha256": "3557b568e30caf45132dd128c125b651e6b25d24fea256c9906b83aa9e632054"
+        },
+        {
+          "path": ".grok/skills/react-patterns/SKILL.md",
+          "sha256": "9323bdcbe006caabdf92ff09a41e4c638cefd17f079fc1d21adc0a5efbe9bd9c"
+        },
+        {
+          "path": ".grok/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".grok/skills/release-checklist/SKILL.md",
+          "sha256": "7f115601be8e12c3ac09108290844952941fec6e57bfc352f54f55202277d3cf"
+        },
+        {
+          "path": ".grok/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "124d3be867ae52f1ec0e4e7e491856ae31beb3a9249694147a87e1eb81705366"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) approximated as readonly: true for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook for event 'fileSave' has no Grok Terminal UI hook event mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Prompt hook for event 'preToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule description 'Backend API route conventions' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses Cursor variable syntax (${workspaceFolder}/${userHome}) that Grok config.toml does not document supporting; left as literal text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses variable ${workspaceFolder} which Grok Terminal UI config.toml does not document supporting; left as literal text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/security-auditor.md",
+          "sha256": "b3230e5cd4390ed9a00b186ecf8b229644cb0f7b23fd7d04d7b71d1bfbeed500"
+        },
+        {
+          "path": ".kiro/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "c73c874a060d301f4a9755d9c348751f39f0202175c622946bf8d928616dc3a6"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "0cc4d8acc164a59a16e68d362b847d72ab9dcb2acf86556c3da0f64b167ea839"
+        },
+        {
+          "path": ".kiro/skills/react-patterns/SKILL.md",
+          "sha256": "c8d9fab36d0059708432c4c1c16a73de8f3f3be614eb6bccf209a2ae86a29cfc"
+        },
+        {
+          "path": ".kiro/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".kiro/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".kiro/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".kiro/steering/always.md",
+          "sha256": "e3cdec283d095859aa97a31952d0f916ceec6e7a9f3d3ecafa72adbff8f47d3e"
+        },
+        {
+          "path": ".kiro/steering/backend-api.md",
+          "sha256": "0cd1902d06b7a6a70e17cf35a426e2ef22f5b296f37c7ae828d8be9d6f265082"
+        },
+        {
+          "path": ".kiro/steering/migrations.md",
+          "sha256": "c1b0e0300c31ade9fa0194d70771f26dd747617f394c1e090dcb38e9c68f14ca"
+        },
+        {
+          "path": ".kiro/steering/react-components.md",
+          "sha256": "f3fa4d3986acd514ca673c0d44b07cdfb53fc7ff0431b86ea5ef52d57331ae15"
+        },
+        {
+          "path": ".kiro/steering/rpc-conventions.md",
+          "sha256": "5d71fb5b478a6ab18948371f799c94e4fff2c88a03e22a9ebcb15ea1118dc955"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "124d3be867ae52f1ec0e4e7e491856ae31beb3a9249694147a87e1eb81705366"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm:install*)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:github:*' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:linear:list_issues' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in kiro; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in kiro; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'release-checklist'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses ${env:...}/${file:...} interpolation; Kiro expands ${VAR} env placeholders"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/security-auditor.md",
+          "sha256": "ebfaaa270a150662e8335ecbaf71ddad2f2c864c2ed1fc6acd9497fc81bdb67c"
+        },
+        {
+          "path": ".opencode/agents/test-writer.md",
+          "sha256": "e70a0451a6a9fe3045a1682fac281d7672a4d107fc082e1ad7631f1855ad49f1"
+        },
+        {
+          "path": ".opencode/skills/react-patterns/SKILL.md",
+          "sha256": "c8d9fab36d0059708432c4c1c16a73de8f3f3be614eb6bccf209a2ae86a29cfc"
+        },
+        {
+          "path": ".opencode/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".opencode/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".opencode/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "aec31aa4693a94063af346f6e1f50283b28c7fa2339e4c2d2de4235e042f3f23"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "d6aab9b5a950d18147bf35c4f1f8e6863d42df733097fb72d3e1f20290c11dcc"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        },
+        {
+          "path": "src/api/AGENTS.md",
+          "sha256": "5ae750fd850023a979573aefef9035d4698b3561c8c80d9b2b00e3608caa441c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in opencode; converted to nested instructions at src/api/AGENTS.md (glob scope approximated by directory scoping)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'fileSave' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'other:beforeShellExecution' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'stop' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in opencode; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in opencode; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses ${VAR} expansion; OpenCode uses {env:VAR} (defaults like ${VAR:-x} have no equivalent)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:github:*' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:linear:list_issues' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "9064eb5ad9c8030bdcf851a505622f2618578aac020131faae0d9834f5dd0bf4"
+        },
+        {
+          "path": ".roo/rules/always.md",
+          "sha256": "906a71b28aeb23fa0fc6af8efdee7a5ec402be98f2245b217ec8c136b5947b8b"
+        },
+        {
+          "path": ".roo/rules/backend-api.md",
+          "sha256": "6fe4562086b464b8fc65c5d9a2e277d71532c6e1a705ed3c9ccbe364ff2e1625"
+        },
+        {
+          "path": ".roo/rules/migrations.md",
+          "sha256": "8c0c3347bee889e575329b2246a1c14a2b4651285e0d4780f5e0b5b36bc44cee"
+        },
+        {
+          "path": ".roo/rules/react-components.md",
+          "sha256": "91dfaf30ba1600b32e09c9ae8d50ce63d72a46f14eafa27262411622175754bb"
+        },
+        {
+          "path": ".roo/rules/rpc-conventions.md",
+          "sha256": "3557b568e30caf45132dd128c125b651e6b25d24fea256c9906b83aa9e632054"
+        },
+        {
+          "path": ".roo/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".roo/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".roo/skills/release-checklist/SKILL.md",
+          "sha256": "6082fd8782d5db53c471e39c1178ba8391b42aeb90fe49672e29a60852f65bd5"
+        },
+        {
+          "path": ".roo/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "29f91d6516cf38c0b3844fda7b801a393cfdd16d378eadb6b7d43a720d399dcc"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "b4df042dc3e477a73f08784c8695421acb1f3a4847ff7532890771bb2d0bf641"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'manual' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule activation 'model' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'fileSave' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'other:beforeShellExecution' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:linear:list_issues",
+          "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule description 'Backend API route conventions' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in roo-code; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in roo-code; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'release-checklist'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) cannot be expressed in Roo mode groups; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-web-agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/security-auditor.md",
+          "sha256": "bafef5055f5caaadd03628747a4a72e8aad6c1eeca86b3f4195d84bf55a6d10d"
+        },
+        {
+          "path": ".devin/agents/test-writer.md",
+          "sha256": "f8d6ad55c8bc057003baad4a7be08bf991686376aafa94ab20f1633848c61439"
+        },
+        {
+          "path": ".devin/config.json",
+          "sha256": "0bddd4dd6a57c6a360ea69e7122a91d3fad042e88562c9dccda61c69903e4e4d"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "fbc0a7ef41369e3ded81098407cc7d42b7e3252fc9ee28f13e77d63d2e445fff"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "5f64e74c7dd5f6ee6e7ed8b0937ea592e318f3c0b4e0b79a4b8a330b30325b4e"
+        },
+        {
+          "path": ".devin/rules/always.md",
+          "sha256": "d8a7b695ab65752bbbd525d75e8a1690bce4f5fa1df621cc4144c7cfbb0d6753"
+        },
+        {
+          "path": ".devin/rules/backend-api.md",
+          "sha256": "d419db5b0a51a53daf87bc7b6bc1b9a26d05d87783c3c1cff6ae443a55778c78"
+        },
+        {
+          "path": ".devin/rules/migrations.md",
+          "sha256": "41f0b8e809f4f662c5031c796d417f7b5faebab92455d57d6617893c10685455"
+        },
+        {
+          "path": ".devin/rules/react-components.md",
+          "sha256": "572edfcf1656cedb62f2018f076def3d92ec16c57edfb2fb0564aa90342f79ad"
+        },
+        {
+          "path": ".devin/rules/rpc-conventions.md",
+          "sha256": "062cce461ce3841395165afa9e2773259c8a74ee29e4bb07af39424b63b5f855"
+        },
+        {
+          "path": ".devin/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".devin/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".devin/skills/release-checklist/SKILL.md",
+          "sha256": "18fd923ef927fe08fd7637fc5ff897a2161d497f30f03bf2711a11025b635ad5"
+        },
+        {
+          "path": ".devin/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "124d3be867ae52f1ec0e4e7e491856ae31beb3a9249694147a87e1eb81705366"
+        },
+        {
+          "path": "packages/web/AGENTS.md",
+          "sha256": "184a71f3df08c8bf9130007659148518b1f9f9c973b3c07be98f6e08cddbedb5"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) are not representable in Devin subagents; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Hook event 'fileSave' has no Devin hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in windsurf; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'react-patterns'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in windsurf; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses ${VAR}-style interpolation; Devin uses ${env:VAR} / ${file:path}"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has multiple globs (src/api/**/*.ts, src/api/**/*.tsx); combined into brace pattern '{src/api/**/*.ts,src/api/**/*.tsx}' because Devin has a single globs string"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has multiple globs (src/components/**/*.tsx, packages/ui/**/*.tsx); combined into brace pattern '{src/components/**/*.tsx,packages/ui/**/*.tsx}' because Devin has a single globs string"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/react-patterns/SKILL.md",
+          "sha256": "bdae39d604205c2ae8291479d7a339e12a0f9f878f55f2d7fb12a91255f80bea"
+        },
+        {
+          "path": ".agents/skills/react-patterns/references/patterns.md",
+          "sha256": "d94896b37a8383aa776acdbdeaa3e72e70c5eedf44e5f6314e4a3c57eeae4335"
+        },
+        {
+          "path": ".agents/skills/release-checklist/SKILL.md",
+          "sha256": "5558c5e31ec011de9485ce23a4e9387776598f241667ae4e7a21c15c42686095"
+        },
+        {
+          "path": ".agents/skills/release-checklist/scripts/verify.sh",
+          "sha256": "e47ea2ec4bea73c723a653f3993003260bab1c831abd32a8aae1a7efc4837402"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "b6da128dc498b942f482dda4d5d4181d3eb39b4656403ee7a3e6bd30f0173bfe"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "540fd045e024d054e8b8fecfd39c63acfbd7db69d5b6a358fafb37f075961878"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "message": "Permission rule 'bash(git)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm)",
+          "message": "Permission rule 'bash(npm)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm:install*)",
+          "message": "Permission rule 'bash(npm:install*)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm:install.*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "always",
+          "message": "Rule 'always' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "backend-api",
+          "message": "Rule 'backend-api' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**/*.ts, src/api/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "react-components",
+          "message": "Rule 'react-components' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**/*.tsx, packages/ui/**/*.tsx)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "rpc-conventions",
+          "message": "Rule 'rpc-conventions' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "fileSave",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'fileSave' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'other:beforeShellExecution' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.allow_instructions",
+          "message": "Config field 'autoRun.allow_instructions' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "autoRun.block_instructions",
+          "message": "Config field 'autoRun.block_instructions' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill 'react-patterns' paths scoping (**/*.tsx, packages/ui/**/*.ts) is not representable in zed; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Skill metadata is not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-checklist",
+          "message": "Skill 'release-checklist' paths scoping (docs/**/*.md, CHANGELOG.md) is not representable in zed; paths dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Field 'is_background' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "test-writer",
+          "message": "Agent 'test-writer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse",
+          "message": "Field 'failClosed' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Field 'loop_limit' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-web-agents-md",
+          "message": "Multiple instructions (agents-md, packages-web-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'envFile' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.color' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "react-patterns",
+          "message": "Field 'frontmatter.icon' from cursor is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'composer-2.5' for agent 'security-auditor' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        }
+      ]
+    }
+  }
+}

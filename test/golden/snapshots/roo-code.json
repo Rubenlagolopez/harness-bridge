@@ -1,0 +1,3363 @@
+{
+  "version": 1,
+  "source": "roo-code",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/architecture/SKILL.md",
+          "sha256": "6c8a62bbda5914c3f740a66a45f22afe3b979348fa24e81a122ce1e65b716909"
+        },
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".agents/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "8ef1f8f8116e556f08529267f3c0a82df639677f6e4797b02ed1741616fc0d11"
+        },
+        {
+          "path": ".agents/skills/team-deploy-check/SKILL.md",
+          "sha256": "af47b08b349dd280fd2b15f51f9118282f187845ddbca71a201385a45dfebf60"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to an Agent Skill at .agents/skills/architecture/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to an Agent Skill at .agents/skills/review/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to an Agent Skill at .agents/skills/team-deploy-check/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "MCP server 'memory' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not representable in an Agent Skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Field 'file' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "a2ceae1ad95a13cb56b4745d86497f9ad1c456ed2200740f33900bea86bcde4d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "code-review",
+          "message": "Skill 'code-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Skill 'design-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Skill 'pdf-processing' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "MCP server 'memory' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "message": "Supporting files (references/FORMS.md, scripts/extract.py) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' has no Aider equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/code-auditor.md",
+          "sha256": "0d994d53f00e610a1995f97bded6970b0c95437b58a222f70c0c6cb2029da391"
+        },
+        {
+          "path": ".claude/agents/docs-writer.md",
+          "sha256": "3bbf58e61ed02ea41a4a2f95d180cd1228b9b6d4e0af86bf8d163a1cd2f4b8ad"
+        },
+        {
+          "path": ".claude/agents/mcp-helper.md",
+          "sha256": "53c8cdafbf277c16abc4adf8ec821e8e36868f01b611fe366cbcb86bc9a02f06"
+        },
+        {
+          "path": ".claude/commands/architecture.md",
+          "sha256": "2e088d2d1c6ba487deb3b472e1ed8913c2df75c4947b04aec27b8828841afcc1"
+        },
+        {
+          "path": ".claude/commands/review.md",
+          "sha256": "c90342c505b384bd99f597c3fd46ccf80149713c8ab23fc4a48d75d98df22d9d"
+        },
+        {
+          "path": ".claude/commands/team-deploy-check.md",
+          "sha256": "c242312eb21f653edffcd7cb57216924acd96708ec82bf6bebb546c67678fc9f"
+        },
+        {
+          "path": ".claude/rules/api-endpoints.md",
+          "sha256": "70b7e296a65dfa4bd890490e72a171ad381b1081f056e2e1a79de6b961fa9034"
+        },
+        {
+          "path": ".claude/rules/architect-rules.md",
+          "sha256": "7680d39a2254ceb0bfad6b2e98a656f7ea6ce3dcb887cbbabc8dd99704863d3a"
+        },
+        {
+          "path": ".claude/rules/code-style.md",
+          "sha256": "f07b59b262bb0080d08a0cd4ff492429b2d85a65cf0302f4253f6da3d7987a47"
+        },
+        {
+          "path": ".claude/rules/general-guidelines.md",
+          "sha256": "5cf4d9e8cf0710ae74149be6824a4c87255e6900658389d61c04cf58a151d4de"
+        },
+        {
+          "path": ".claude/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".claude/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".claude/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "26476ab4298c9d78abde365ce60df38bae1a4d2eb9d0c53381545bdcccd2c0c2"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Claude Code .mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent mode 'primary' has no Claude Code agent equivalent; omitted (custom agents are subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent mode 'primary' has no Claude Code agent equivalent; omitted (custom agents are subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent mode 'primary' has no Claude Code agent equivalent; omitted (custom agents are subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in claude-code; dropped"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/rules/api-endpoints.md",
+          "sha256": "70b7e296a65dfa4bd890490e72a171ad381b1081f056e2e1a79de6b961fa9034"
+        },
+        {
+          "path": ".cline/rules/architect-rules.md",
+          "sha256": "7680d39a2254ceb0bfad6b2e98a656f7ea6ce3dcb887cbbabc8dd99704863d3a"
+        },
+        {
+          "path": ".cline/rules/code-style.md",
+          "sha256": "f07b59b262bb0080d08a0cd4ff492429b2d85a65cf0302f4253f6da3d7987a47"
+        },
+        {
+          "path": ".cline/rules/general-guidelines.md",
+          "sha256": "5cf4d9e8cf0710ae74149be6824a4c87255e6900658389d61c04cf58a151d4de"
+        },
+        {
+          "path": ".cline/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".cline/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".cline/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".cline/workflows/architecture.md",
+          "sha256": "96858d3a7b196a4a9e2e5293aabef792e361dfe0b09acaf73b79e83b6cdc8e9a"
+        },
+        {
+          "path": ".cline/workflows/review.md",
+          "sha256": "b5e8e15d2c65c4c9c0fc8d7f819c18ccd5450c01b81ba36c9d2051b13145deb1"
+        },
+        {
+          "path": ".cline/workflows/team-deploy-check.md",
+          "sha256": "e6a39d3cf0a270f3f3dbd98f6c31030660c7231418530e9172639fc19571e491"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "bc56e64a4223c1458ec0416be211c64051c683adc40a99bfb58e10ccd4d315da"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Cline workflow at .cline/workflows/architecture.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cline workflow at .cline/workflows/review.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Cline workflow at .cline/workflows/team-deploy-check.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'legacy-sse' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-tools' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "memory",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'memory' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'remote-http' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has timeoutMs, which Cline MCP settings do not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command description 'Analyze architecture and propose improvements' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not representable in Cline workflows; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command description 'Comprehensive code review focusing on security and performance' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command description 'Verify the deployment checklist' is not representable in Cline workflows (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/architecture/SKILL.md",
+          "sha256": "6c8a62bbda5914c3f740a66a45f22afe3b979348fa24e81a122ce1e65b716909"
+        },
+        {
+          "path": ".agents/skills/architecture/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".agents/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "8ef1f8f8116e556f08529267f3c0a82df639677f6e4797b02ed1741616fc0d11"
+        },
+        {
+          "path": ".agents/skills/review/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/team-deploy-check/SKILL.md",
+          "sha256": "af47b08b349dd280fd2b15f51f9118282f187845ddbca71a201385a45dfebf60"
+        },
+        {
+          "path": ".agents/skills/team-deploy-check/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".codex/agents/code-auditor.toml",
+          "sha256": "1c9cd302f2b1c75355f57bf2b610c472640d4bc44de22eccc7361fcc6b9fa6e1"
+        },
+        {
+          "path": ".codex/agents/docs-writer.toml",
+          "sha256": "d254b2263c9e355c01e6e2c0b5a2204624ddb7d2cd7e036c011a76b4e21d7f20"
+        },
+        {
+          "path": ".codex/agents/mcp-helper.toml",
+          "sha256": "167a8e1c598276ccdba534d3f38fb5dd91dc2da66371a0ea463ea139fd531745"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "19ffaf5d3bf548bc95bcae4254ee7a7445bc33086b8f0a2faab33f5a7a3ce56e"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Codex skill at .agents/skills/architecture/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Codex skill at .agents/skills/review/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Codex skill at .agents/skills/team-deploy-check/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent tools (read) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent tools (read, edit, bash) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent tools (read) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "Codex supports only stdio and Streamable HTTP MCP transports; SSE server 'legacy-sse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent mode 'primary' has no Codex custom agent equivalent (custom agents are subagents); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent mode 'primary' has no Codex custom agent equivalent (custom agents are subagents); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent mode 'primary' has no Codex custom agent equivalent (custom agents are subagents); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not representable in a Codex skill; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Codex tool_timeout_sec (45s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' timeoutMs mapped to Codex tool_timeout_sec (90s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in codex; dropped"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/code-auditor.agent.md",
+          "sha256": "b4ffa4f8e64ab2b0e0c4c863ddddceb10f14992c08bf175afc2d8469710aa863"
+        },
+        {
+          "path": ".github/agents/docs-writer.agent.md",
+          "sha256": "b7adec9a5a74ea48d22ae0b7f2de5ea3d28656b2367c75538d786224eb598866"
+        },
+        {
+          "path": ".github/agents/mcp-helper.agent.md",
+          "sha256": "16dc36fbc79208ee4cd868f315d5eadfc6da3c4595eb4fbdb65e53053698609b"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        },
+        {
+          "path": ".github/skills/architecture/SKILL.md",
+          "sha256": "a2ab05e70692808de41e52f59e3ff1baf13c69d20e96060fb0d4060478653da9"
+        },
+        {
+          "path": ".github/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".github/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".github/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".github/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".github/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".github/skills/review/SKILL.md",
+          "sha256": "eed253ba4b4a0e672bf63cbcafae4e8dcb8b7f37f69c183285b34089b372a3dc"
+        },
+        {
+          "path": ".github/skills/team-deploy-check/SKILL.md",
+          "sha256": "917a19a00cf182cfd0ba6f06e6eb4b0c54e7467bf5d3184332f086d722667648"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "8fb4ce3254a7c7d75330dbb801bb605574edca66c56cea635d2b8a86d8c923b4"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Copilot agent skill at .github/skills/architecture/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Copilot agent skill at .github/skills/review/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Copilot agent skill at .github/skills/team-deploy-check/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'legacy-sse' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Copilot's workspace .mcp.json does not support; dropped (use user mcp-config.json for cwd)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Copilot MCP config does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' mode 'primary' has no Copilot custom agent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' mode 'primary' has no Copilot custom agent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' mode 'primary' has no Copilot custom agent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in copilot; dropped"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/code-auditor.md",
+          "sha256": "dc78cdb22e29c3680bade77f04587f939b929ed0d2dd22e85929e6601b4b06a1"
+        },
+        {
+          "path": ".cursor/agents/docs-writer.md",
+          "sha256": "08b2f0bf64299ebbe398f8814e2aab8e610a01b8e55560fa3019baeb2b2c2ec3"
+        },
+        {
+          "path": ".cursor/agents/mcp-helper.md",
+          "sha256": "295b6318f2ce45a493d6b1cf50d5c97e117e649cd3adb809043a074d52ec975b"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "339a9d8b228f74b5b65e5512455c4279941af9d917c1fe04120d809281f3bad6"
+        },
+        {
+          "path": ".cursor/rules/api-endpoints.mdc",
+          "sha256": "a58cbe01c738e2df3c9e372836f7ee1ce559abd841e265326ab0679dea4448e4"
+        },
+        {
+          "path": ".cursor/rules/architect-rules.mdc",
+          "sha256": "4a60ed7ab8dd6e6ce95d422985a021bc639d08f2d8685fd4d1f956773495bc20"
+        },
+        {
+          "path": ".cursor/rules/code-style.mdc",
+          "sha256": "32b97f13b171199762fb48edac613bb8ccee92d825e3b8b35182dfab6bebc095"
+        },
+        {
+          "path": ".cursor/rules/general-guidelines.mdc",
+          "sha256": "ea1f976e14d66d5e177a139474d03e7c319e122ab480a33e20b3c22d073892b0"
+        },
+        {
+          "path": ".cursor/skills/architecture/SKILL.md",
+          "sha256": "a2ab05e70692808de41e52f59e3ff1baf13c69d20e96060fb0d4060478653da9"
+        },
+        {
+          "path": ".cursor/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".cursor/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".cursor/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".cursor/skills/review/SKILL.md",
+          "sha256": "486c3cb923d2efaac58a9516c0ca082488abc5bc926be66c6190fd543e016e14"
+        },
+        {
+          "path": ".cursor/skills/team-deploy-check/SKILL.md",
+          "sha256": "917a19a00cf182cfd0ba6f06e6eb4b0c54e7467bf5d3184332f086d722667648"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Cursor subagents have no tools allowlist; agent 'code-auditor' tools (read) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Cursor subagents have no tools allowlist; agent 'mcp-helper' tools (read) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Cursor skill at .cursor/skills/architecture/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Cursor skill at .cursor/skills/team-deploy-check/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses excludeTools, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has timeoutMs, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' mode 'primary' has no Cursor subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' mode 'primary' has no Cursor subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Cursor subagents have no tools allowlist; agent 'docs-writer' tools (read, edit, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' mode 'primary' has no Cursor subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in cursor; dropped"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/code-auditor.md",
+          "sha256": "6864880fa7e6a0ff3a4381409164ca478d2304dd0ed5efe60de0b6e35b952866"
+        },
+        {
+          "path": ".gemini/agents/docs-writer.md",
+          "sha256": "8da2ba43ca45904814391495b61203e694577c82c27883f504e698c8139c8edd"
+        },
+        {
+          "path": ".gemini/agents/mcp-helper.md",
+          "sha256": "b5af9132eb3c786e827d9c4b7c2bd4dcf3247dba956f27cfa00bec6f4fdecfe0"
+        },
+        {
+          "path": ".gemini/commands/architecture.toml",
+          "sha256": "59c3b356b14b59e3800380fc246308238876011ef61a7b5a32d75e40196b3f04"
+        },
+        {
+          "path": ".gemini/commands/review.toml",
+          "sha256": "a8c9fb31bc16dbc4f76d5a6d86da923b79781cbbb2739011eaf89020e9d93362"
+        },
+        {
+          "path": ".gemini/commands/team-deploy-check.toml",
+          "sha256": "0152b14477a1c945cee7e9efee608817fb00031e5fd5e0fb706c7c37c9a00974"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "8092f63ac2ad2d85234f7d022395042985ee7aa8d714b0612ba74336b6c4ef23"
+        },
+        {
+          "path": ".gemini/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".gemini/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".gemini/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent mode 'primary' has no Gemini CLI subagent equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent mode 'primary' has no Gemini CLI subagent equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent mode 'primary' has no Gemini CLI subagent equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not supported in Gemini command TOML; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in gemini-cli; dropped"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/code-auditor.md",
+          "sha256": "dc78cdb22e29c3680bade77f04587f939b929ed0d2dd22e85929e6601b4b06a1"
+        },
+        {
+          "path": ".grok/agents/docs-writer.md",
+          "sha256": "08b2f0bf64299ebbe398f8814e2aab8e610a01b8e55560fa3019baeb2b2c2ec3"
+        },
+        {
+          "path": ".grok/agents/mcp-helper.md",
+          "sha256": "295b6318f2ce45a493d6b1cf50d5c97e117e649cd3adb809043a074d52ec975b"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "d7a0fa2b73bdf94e157ffc9fbb187db075b441d62b3de1433f2674e23fbd14c4"
+        },
+        {
+          "path": ".grok/rules/api-endpoints.md",
+          "sha256": "70b7e296a65dfa4bd890490e72a171ad381b1081f056e2e1a79de6b961fa9034"
+        },
+        {
+          "path": ".grok/rules/architect-rules.md",
+          "sha256": "7680d39a2254ceb0bfad6b2e98a656f7ea6ce3dcb887cbbabc8dd99704863d3a"
+        },
+        {
+          "path": ".grok/rules/code-style.md",
+          "sha256": "f07b59b262bb0080d08a0cd4ff492429b2d85a65cf0302f4253f6da3d7987a47"
+        },
+        {
+          "path": ".grok/rules/general-guidelines.md",
+          "sha256": "5cf4d9e8cf0710ae74149be6824a4c87255e6900658389d61c04cf58a151d4de"
+        },
+        {
+          "path": ".grok/skills/architecture/SKILL.md",
+          "sha256": "a2ab05e70692808de41e52f59e3ff1baf13c69d20e96060fb0d4060478653da9"
+        },
+        {
+          "path": ".grok/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".grok/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".grok/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".grok/skills/review/SKILL.md",
+          "sha256": "eed253ba4b4a0e672bf63cbcafae4e8dcb8b7f37f69c183285b34089b372a3dc"
+        },
+        {
+          "path": ".grok/skills/team-deploy-check/SKILL.md",
+          "sha256": "917a19a00cf182cfd0ba6f06e6eb4b0c54e7467bf5d3184332f086d722667648"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'code-auditor' tools (read) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'mcp-helper' tools (read) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Grok Terminal UI skill at .grok/skills/architecture/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Grok Terminal UI skill at .grok/skills/review/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Grok Terminal UI skill at .grok/skills/team-deploy-check/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Grok config.toml mcp_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' mode 'primary' has no Grok (Terminal UI) subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' mode 'primary' has no Grok (Terminal UI) subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'docs-writer' tools (read, edit, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' mode 'primary' has no Grok (Terminal UI) subagent equivalent; omitted"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' has enabled:false, which Grok config.toml cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in grok; dropped"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/code-auditor.md",
+          "sha256": "6864880fa7e6a0ff3a4381409164ca478d2304dd0ed5efe60de0b6e35b952866"
+        },
+        {
+          "path": ".kiro/agents/docs-writer.md",
+          "sha256": "0e53d044ce5d2b2ec36a2e5207e5dda02306a39988b459ce38af691a5983c86c"
+        },
+        {
+          "path": ".kiro/agents/mcp-helper.md",
+          "sha256": "b5af9132eb3c786e827d9c4b7c2bd4dcf3247dba956f27cfa00bec6f4fdecfe0"
+        },
+        {
+          "path": ".kiro/prompts/architecture.md",
+          "sha256": "96858d3a7b196a4a9e2e5293aabef792e361dfe0b09acaf73b79e83b6cdc8e9a"
+        },
+        {
+          "path": ".kiro/prompts/review.md",
+          "sha256": "b5e8e15d2c65c4c9c0fc8d7f819c18ccd5450c01b81ba36c9d2051b13145deb1"
+        },
+        {
+          "path": ".kiro/prompts/team-deploy-check.md",
+          "sha256": "e6a39d3cf0a270f3f3dbd98f6c31030660c7231418530e9172639fc19571e491"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "8666a7904685aec446c5fe49e159e0c2edfc16c8efe17c1b7e01bcdbd71adf11"
+        },
+        {
+          "path": ".kiro/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".kiro/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".kiro/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".kiro/steering/api-endpoints.md",
+          "sha256": "068189b9e18c8e667f6521ca5802bbe6da871a29c76c2eb0c120bcc2837ac931"
+        },
+        {
+          "path": ".kiro/steering/architect-rules.md",
+          "sha256": "b34d9119a36ff3a30e1b3484f9a59b49af3b8a691c1c79c75fca2669d566f273"
+        },
+        {
+          "path": ".kiro/steering/code-style.md",
+          "sha256": "9b769c616dc900e789936625eb4e5f4e76665ab1542eba43c2327c05321f4b4f"
+        },
+        {
+          "path": ".kiro/steering/general-guidelines.md",
+          "sha256": "7183d2618ca047ef9a6a4f9db405cae5bb314e403faf812b6f8f3e3d7cac9872"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Kiro mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent mode 'primary' has no Kiro agent field; custom agents can be used as slash commands and subagents"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent mode 'primary' has no Kiro agent field; custom agents can be used as slash commands and subagents"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent mode 'primary' has no Kiro agent field; custom agents can be used as slash commands and subagents"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command description 'Analyze architecture and propose improvements' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not representable in Kiro CLI prompts; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command description 'Comprehensive code review focusing on security and performance' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command description 'Verify the deployment checklist' is not representable in Kiro CLI prompts (no documented frontmatter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "MCP server 'legacy-sse' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in kiro; dropped"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/code-auditor.md",
+          "sha256": "ab94b44660523edf4160803d8fddbe7c07ca62139c381c3d4de6784f51f9a2ae"
+        },
+        {
+          "path": ".opencode/agents/docs-writer.md",
+          "sha256": "0c13e9799e3c7950bb0272ef74c2005c5682f209e0251dac0c80ede73519e418"
+        },
+        {
+          "path": ".opencode/agents/mcp-helper.md",
+          "sha256": "2e91a0bd6c0e9ccba6767d9fe6b3bbe6121e732363f0e281d0832b9b7d70902e"
+        },
+        {
+          "path": ".opencode/commands/architecture.md",
+          "sha256": "2e088d2d1c6ba487deb3b472e1ed8913c2df75c4947b04aec27b8828841afcc1"
+        },
+        {
+          "path": ".opencode/commands/review.md",
+          "sha256": "9dccfad374e212db22692dee7ec6385773dd7b25f366b96fe2f96ba3ca573eaa"
+        },
+        {
+          "path": ".opencode/commands/team-deploy-check.md",
+          "sha256": "c242312eb21f653edffcd7cb57216924acd96708ec82bf6bebb546c67678fc9f"
+        },
+        {
+          "path": ".opencode/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".opencode/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".opencode/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "bf92e2462ee9958082c842c7d415859f34320a54fe1981c190267756cbdaa5d0"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "OpenCode has no SSE MCP transport; server 'legacy-sse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' is not supported in OpenCode commands; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in opencode; dropped"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/commands/architecture.md",
+          "sha256": "22421cdcb99f824ae3474f212d517f8248775f0e71d4d125cc80e7fd34c251d8"
+        },
+        {
+          "path": ".roo/commands/review.md",
+          "sha256": "c90342c505b384bd99f597c3fd46ccf80149713c8ab23fc4a48d75d98df22d9d"
+        },
+        {
+          "path": ".roo/commands/team-deploy-check.md",
+          "sha256": "c242312eb21f653edffcd7cb57216924acd96708ec82bf6bebb546c67678fc9f"
+        },
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "9ab9435c54448c93e9cabd1ba93b13a5e0fb5bedfa84b538afb2d95a82f6e7fa"
+        },
+        {
+          "path": ".roo/rules-architect/architect-rules.md",
+          "sha256": "7680d39a2254ceb0bfad6b2e98a656f7ea6ce3dcb887cbbabc8dd99704863d3a"
+        },
+        {
+          "path": ".roo/rules-code/code-style.md",
+          "sha256": "f07b59b262bb0080d08a0cd4ff492429b2d85a65cf0302f4253f6da3d7987a47"
+        },
+        {
+          "path": ".roo/rules/api-endpoints.md",
+          "sha256": "70b7e296a65dfa4bd890490e72a171ad381b1081f056e2e1a79de6b961fa9034"
+        },
+        {
+          "path": ".roo/rules/general-guidelines.md",
+          "sha256": "5cf4d9e8cf0710ae74149be6824a4c87255e6900658389d61c04cf58a151d4de"
+        },
+        {
+          "path": ".roo/skills-architect/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".roo/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".roo/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "a36cc385c5ab41c61cce1e1f0ac6d4559c45ff7c7d3eec24d02beb23b1275445"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/code-auditor.md",
+          "sha256": "c9e4ef97a6a26a31703bb06da4d5bddfd66cec108e924746bc2bacfe6cbeeb57"
+        },
+        {
+          "path": ".devin/agents/docs-writer.md",
+          "sha256": "599c7f8e40cda1850420435dfe1bf2ee82635410ad66f5253b8f3970abcdc6cc"
+        },
+        {
+          "path": ".devin/agents/mcp-helper.md",
+          "sha256": "1fa33367cc59d2db50ec2564672ad6668480dff1ee1cf18c8b5c60f10e53262d"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "621af3b272f3d022672d97fcc5f0e41f6f0812cf6173f79bfc66b2505074f9c3"
+        },
+        {
+          "path": ".devin/rules/api-endpoints.md",
+          "sha256": "83f6fe7e23354be37f420a90786945ce4062617bb3d6db452ba8815bd2984395"
+        },
+        {
+          "path": ".devin/rules/architect-rules.md",
+          "sha256": "61c06a717bcdb3c1a30d6cae8a2d779e69a8a7f6561889a9664f964f2143160d"
+        },
+        {
+          "path": ".devin/rules/code-style.md",
+          "sha256": "6c660bc3b9f6396b241a36db0c82682154ecbfdbefc6e293bbd209df26d065d7"
+        },
+        {
+          "path": ".devin/rules/general-guidelines.md",
+          "sha256": "45385809aff8bc15ba1c3b1afc273a1269dc0b122c8d425bf23d479c2b2b2e38"
+        },
+        {
+          "path": ".devin/skills/architecture/SKILL.md",
+          "sha256": "6c8a62bbda5914c3f740a66a45f22afe3b979348fa24e81a122ce1e65b716909"
+        },
+        {
+          "path": ".devin/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".devin/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".devin/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".devin/skills/review/SKILL.md",
+          "sha256": "474087536b76b7abf0ee6ee923b31f2ad597aa2cf9e24b5a87d62aa8f8c0ca27"
+        },
+        {
+          "path": ".devin/skills/team-deploy-check/SKILL.md",
+          "sha256": "af47b08b349dd280fd2b15f51f9118282f187845ddbca71a201385a45dfebf60"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "723de55b35d8b1d3d7faa757cef2275a33fd7ea1d1d2bc4892dfd8aa63ddd0a1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' converted to a Devin skill at .devin/skills/architecture/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' converted to a Devin skill at .devin/skills/review/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' converted to a Devin skill at .devin/skills/team-deploy-check/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "MCP server 'remote-http' has timeoutMs, which Devin mcp_config.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent mode 'primary' has no direct Devin equivalent; agent 'code-auditor' written as a custom subagent profile"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent mode 'primary' has no direct Devin equivalent; agent 'docs-writer' written as a custom subagent profile"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent mode 'primary' has no direct Devin equivalent; agent 'mcp-helper' written as a custom subagent profile"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in windsurf; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in windsurf; dropped"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/architecture/SKILL.md",
+          "sha256": "a2ab05e70692808de41e52f59e3ff1baf13c69d20e96060fb0d4060478653da9"
+        },
+        {
+          "path": ".agents/skills/code-review/SKILL.md",
+          "sha256": "aebce70cf8a0667dc24bb419b3d7355b761e8bb766caa2d77a3482d922b7a822"
+        },
+        {
+          "path": ".agents/skills/design-review/SKILL.md",
+          "sha256": "8258988c9d39ce382cf80ee9d0e16332fe123f7446aef23afb157bc7490aa8cf"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/SKILL.md",
+          "sha256": "71f75617afda569cb70b8d0e02f6ebf761d77ff3c3fa25fb326fcc1931dab296"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/references/FORMS.md",
+          "sha256": "c9eeaf5ce970a9c608844b8fb1232dfdefe6a47f853666963272a18d140f6ce1"
+        },
+        {
+          "path": ".agents/skills/pdf-processing/scripts/extract.py",
+          "sha256": "3e8d1efb0515b51a61cebe92f7d325caa85ce31f47efbd0fb193ad3f9877bce1"
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha256": "486c3cb923d2efaac58a9516c0ca082488abc5bc926be66c6190fd543e016e14"
+        },
+        {
+          "path": ".agents/skills/team-deploy-check/SKILL.md",
+          "sha256": "917a19a00cf182cfd0ba6f06e6eb4b0c54e7467bf5d3184332f086d722667648"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "fe713bbd13ba9c500dc8259b5a6e0305b65326438b4d04f34fcc96e6a5469b54"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "603c7b908ae2d877b4eed151b5541801587d1b930db56ae7cfb258b3c23684bf"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Command 'architecture' has no Zed command file format; converted to a Skill at .agents/skills/architecture/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command 'review' has no Zed command file format; converted to a Skill at .agents/skills/review/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "commands",
+          "item": "team-deploy-check",
+          "message": "Command 'team-deploy-check' has no Zed command file format; converted to a Skill at .agents/skills/team-deploy-check/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to AGENTS.md; Zed loads only the first matching project instruction file (.rules, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md, GEMINI.md) — remove earlier-matching legacy files if present"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-endpoints",
+          "message": "Rule 'api-endpoints' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Rule 'architect-rules' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Rule 'code-style' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "general-guidelines",
+          "message": "Rule 'general-guidelines' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' excludeTools (dangerous) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "MCP server 'local-tools' has cwd, which Zed context_servers does not document; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Agent 'code-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "code-auditor",
+          "message": "Field 'displayName' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Agent 'docs-writer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'customInstructions' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'displayName' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'editRestrictions' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "docs-writer",
+          "message": "Field 'whenToUse' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Agent 'mcp-helper' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'displayName' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "mcp-helper",
+          "message": "Field 'otherGroups' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "architecture",
+          "message": "Field 'frontmatter.mode' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
+          "message": "Command argumentHint '<file or directory to review>' has no Zed equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "message": "Zed context_servers has no transport/type field; SSE server 'legacy-sse' written as a remote url (Zed uses MCP HTTP/Streamable HTTP)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "message": "Field 'watchPaths' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "remote-http",
+          "message": "Field 'alwaysAllow' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "architect-rules",
+          "message": "Field 'mode' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "code-style",
+          "message": "Field 'mode' from roo-code is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "design-review",
+          "message": "Field 'mode' from roo-code is not representable in zed; dropped"
+        }
+      ]
+    }
+  }
+}

@@ -21,17 +21,24 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { stringify as stringifyToml } from 'smol-toml';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  ensurePendingInstructionFile,
+  filesMapPut,
+  firstNonEmptyLine,
   hookItemName,
   isPlainObject,
   joinPath,
   kebabFromPath,
-  planRulesAsInstructionSections,
+  mergeBundleExtra,
+  type PendingInstructionFile,
   plannedFileMap,
+  planRulesAsInstructionSections,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   stripUndefinedDeep,
@@ -190,40 +197,8 @@ const CTX_EMPTY: ToolContext = {};
 // Helpers
 // ---------------------------------------------------------------------------
 
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
 function safeRelPathNoExt(rel: string): boolean {
   return safeRelFile(rel);
-}
-
-function firstNonEmptyLine(body: string): string {
-  for (const line of body.split(/\r?\n/)) {
-    const t = line.trim();
-    if (t.length > 0) return t;
-  }
-  return '';
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
-
-function mergeBundleCodexExtra(bundle: Bundle, patch: Record<string, unknown>): void {
-  bundle.extra ??= {};
-  const existing = isPlainObject(bundle.extra[ADAPTER_ID])
-    ? copyPlainObject(bundle.extra[ADAPTER_ID])
-    : {};
-  bundle.extra[ADAPTER_ID] = { ...existing, ...patch };
 }
 
 function splitShellWords(input: string): string[] {
@@ -897,7 +872,7 @@ async function readHooks(
       );
     } else {
       if (typeof hooksJson.value.description === 'string') {
-        mergeBundleCodexExtra(bundle, { hooksDescription: hooksJson.value.description });
+        mergeBundleExtra(bundle, ADAPTER_ID, { hooksDescription: hooksJson.value.description });
       }
       if (hooksJson.value.hooks !== undefined) {
         if (!isPlainObject(hooksJson.value.hooks)) {
@@ -986,7 +961,7 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
       if (meta[effect].length > 0) metaPatch[effect] = meta[effect];
     }
     if (Object.keys(metaPatch).length > 0) {
-      mergeBundleCodexExtra(bundle, { permissionRules: metaPatch });
+      mergeBundleExtra(bundle, ADAPTER_ID, { permissionRules: metaPatch });
     }
   }
   void scope;
@@ -1012,7 +987,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
     configExtra[k] = v;
   }
   if (Object.keys(configExtra).length > 0) {
-    mergeBundleCodexExtra(bundle, { config: configExtra });
+    mergeBundleExtra(bundle, ADAPTER_ID, { config: configExtra });
   }
   return bundle;
 }
@@ -1020,12 +995,6 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // ---------------------------------------------------------------------------
 // Plan
 // ---------------------------------------------------------------------------
-
-interface PendingInstructionFile {
-  instructionBodies: string[];
-  instructionNames: string[];
-  ruleSections: string[];
-}
 
 function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
@@ -1039,15 +1008,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
 
   // ---- instructions + rules fallback --------------------------------------
   const pending = new Map<string, PendingInstructionFile>();
-  const ensurePending = (rel: string): PendingInstructionFile => {
-    let p = pending.get(rel);
-    if (!p) {
-      p = { instructionBodies: [], instructionNames: [], ruleSections: [] };
-      pending.set(rel, p);
-    }
-    return p;
-  };
-
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
       reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
@@ -1061,7 +1021,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       } else {
         rel = joinPath(ins.dir, 'AGENTS.md');
       }
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.instructionBodies.push(ins.body);
       p.instructionNames.push(ins.name);
     }
@@ -1079,7 +1039,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const ruleScope: Scope = bundle.rules[0]?.scope ?? 'project';
     for (const [dir, sections] of fallback.sectionsByDir) {
       const rel = ruleScope === 'user' ? '.codex/AGENTS.md' : joinPath(dir, 'AGENTS.md');
-      const p = ensurePending(rel);
+      const p = ensurePendingInstructionFile(pending, rel);
       p.ruleSections.push(...sections);
     }
   }

@@ -20,15 +20,18 @@ import * as path from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import {
   ALL_KINDS,
+  copyPlainObject,
   createBundle,
   diag,
+  filesMapPut,
   hookItemName,
   isPlainObject,
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
-  reportSkillPathsDropped,
   reportForeignExtras,
+  reportSkillPathsDropped,
+  safeRelFile,
   setItemExtra,
   sortByName,
   stripUndefinedDeep,
@@ -132,22 +135,6 @@ registerPlaceholderCodec('roo-code', rooCodePlaceholders);
 const ADAPTER_ID = 'roo-code' as const;
 const MODE_SLUG_RE = /^[a-zA-Z0-9-]+$/;
 const ROO_RULE_IGNORED_EXT = /\.(bak|cache|log|tmp)$/i;
-
-function copyPlainObject(value: unknown): Record<string, unknown> {
-  return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
-}
-
-function safeRelFile(rel: string): boolean {
-  if (rel.length === 0 || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
-  if (/^[A-Za-z]:/.test(rel) || /[\u0000-\u001f\u007f]/.test(rel)) return false;
-  return rel.split('/').every(
-    (s) => s.length > 0 && s !== '.' && s !== '..' && Buffer.byteLength(s, 'utf8') <= 200,
-  );
-}
-
-function filesMapPut(map: Map<string, PlannedFile>, file: PlannedFile): void {
-  map.set(file.path, file);
-}
 
 function ignoredRuleFile(rel: string): boolean {
   const base = rel.split('/').pop() ?? rel;

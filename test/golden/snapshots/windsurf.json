@@ -1,0 +1,3543 @@
+{
+  "version": 1,
+  "source": "windsurf",
+  "targets": {
+    "agents-md": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-to-production/SKILL.md",
+          "sha256": "d9df15054962b46df71916ad67509c0029cf42c016d8cdebf9c2594772a3a0c6"
+        },
+        {
+          "path": ".agents/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".agents/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "3c772f6e16b436141b76a875247c2784233a5e7cd9600332715c71a6ce793be5"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Hook for event 'postToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Hook for event 'preCompact' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "MCP server 'notion' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "server-name",
+          "message": "MCP server 'server-name' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; AGENTS.md has one file per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "devin-global-rules-md",
+          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in agents-md; dropped"
+        }
+      ]
+    },
+    "aider": {
+      "files": [
+        {
+          "path": ".aider.conf.yml",
+          "sha256": "37673ba21c04b8b4924b0af643ca095ed00d84f1ada7c64f97eb9c45cda2d50e"
+        },
+        {
+          "path": "CONVENTIONS.md",
+          "sha256": "cf3849a9a5f1e71908d58f32c669a97ed61203ba00c5effee02782a4499e4c10"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "devin-global-rules-md",
+          "message": "Instruction 'devin-global-rules-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Instruction 'packages-api-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill 'deploy-to-production' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill 'release-notes' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Hook for event 'postToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Hook for event 'preCompact' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "MCP server 'notion' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "server-name",
+          "message": "MCP server 'server-name' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' has no Aider equivalent (Aider has no MCP client configuration); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field(s) allowedTools, disableModelInvocation are not representable in Aider; dropped for skill 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Supporting files (deployment-checklist.md) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field(s) disableModelInvocation are not representable in Aider; dropped for skill 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Supporting files (scripts/collect.sh) cannot be discovered or bundled by Aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "devin-global-rules-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in aider; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in aider; dropped"
+        }
+      ]
+    },
+    "claude-code": {
+      "files": [
+        {
+          "path": ".claude/agents/reviewer.md",
+          "sha256": "06428998445d826e71e3fbd09086e5c7b59da4e1e23eeef17de4a3ac3cf9ae4d"
+        },
+        {
+          "path": ".claude/agents/security-auditor.md",
+          "sha256": "724af929fd8af255e971a19457f151c87bd64aa458823c9ae4583b635df47582"
+        },
+        {
+          "path": ".claude/rules/api-design.md",
+          "sha256": "71c319a93be40af215a20668280ee3920ae96a9a2e5810334a1b86b21978df0b"
+        },
+        {
+          "path": ".claude/rules/legacy-style.md",
+          "sha256": "3e44b417dff2c57d8086bec3427b048bfc9e6983166da2ee947b2922e5c921e2"
+        },
+        {
+          "path": ".claude/rules/migrations.md",
+          "sha256": "683301844fa4c01db76029f054e64a91fc621670f1886a636753f1e465d46a48"
+        },
+        {
+          "path": ".claude/rules/release-manual.md",
+          "sha256": "d42e7fe6e8f6f22fe01f8ceb2a745d1d1000152582a1f773ca434b7920408a6e"
+        },
+        {
+          "path": ".claude/rules/testing.md",
+          "sha256": "92a4fbb24c3c3b7571ba6b12c4322975ee15590d8fd8f8482a88f0db88c8a0f3"
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha256": "d811ec9aec2c1d7b2116534302dd7526b1103cb1c5a7014443ffdff9de2b2273"
+        },
+        {
+          "path": ".claude/skills/deploy-to-production/SKILL.md",
+          "sha256": "ac5395bcf800989c2998b625e0b9dafd973f9dc22a3cc93ec495f841f67297ee"
+        },
+        {
+          "path": ".claude/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".claude/skills/release-notes/SKILL.md",
+          "sha256": "2635b796f519a2d5704085d1c8dc81f90078ca30f091628520f8c8bd4fe53d55"
+        },
+        {
+          "path": ".claude/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "95230e7d111dae61c0e6c12ee9d1f831c4ecace5e7fe7d425c602c281f721aae"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "f5e8c43f82f06bfc1ecc1a4b969f5e3e8f7acd7eefd09bae039f0ae329f0ed88"
+        },
+        {
+          "path": "packages/api/CLAUDE.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Claude Code does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'API design rules' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule description 'Database migration rules' is not supported by Claude Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "CLAUDE.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into CLAUDE.md; Claude Code has one instruction file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'model' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule activation 'manual' approximated as an always-loaded Claude Code rule"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in claude-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Claude Code"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Claude Code"
+        }
+      ]
+    },
+    "cline": {
+      "files": [
+        {
+          "path": ".cline/hooks/PostToolUse",
+          "sha256": "ea5619c29222d52eb5384464f3bb3dd1a55394d768249d5353ce750434fa595b"
+        },
+        {
+          "path": ".cline/hooks/PreToolUse",
+          "sha256": "1acacbbbfffe737433e28da76d6c9de5b9a6a70954c602c4596565c56e5172d0"
+        },
+        {
+          "path": ".cline/hooks/TaskComplete",
+          "sha256": "24b70781ea3d7af55a0e1147a21f9f2aacd80fdeb28ea00abfaf558f6197d372"
+        },
+        {
+          "path": ".cline/hooks/TaskStart",
+          "sha256": "bc712437faec720710bbbc97c37a659896fb58c8c0e8208ab1d3491ea32c4fad"
+        },
+        {
+          "path": ".cline/hooks/UserPromptSubmit",
+          "sha256": "1d976afee223ac2ee98ce749586bd14e793a6ae7d819acda395df689b3c3747f"
+        },
+        {
+          "path": ".cline/rules/api-design.md",
+          "sha256": "71c319a93be40af215a20668280ee3920ae96a9a2e5810334a1b86b21978df0b"
+        },
+        {
+          "path": ".cline/rules/legacy-style.md",
+          "sha256": "3e44b417dff2c57d8086bec3427b048bfc9e6983166da2ee947b2922e5c921e2"
+        },
+        {
+          "path": ".cline/rules/migrations.md",
+          "sha256": "683301844fa4c01db76029f054e64a91fc621670f1886a636753f1e465d46a48"
+        },
+        {
+          "path": ".cline/rules/release-manual.md",
+          "sha256": "d42e7fe6e8f6f22fe01f8ceb2a745d1d1000152582a1f773ca434b7920408a6e"
+        },
+        {
+          "path": ".cline/rules/testing.md",
+          "sha256": "92a4fbb24c3c3b7571ba6b12c4322975ee15590d8fd8f8482a88f0db88c8a0f3"
+        },
+        {
+          "path": ".cline/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".cline/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".cline/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".cline/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "3ae0d76e6eae33e81cabfe00cbe158a53e545ea24d0f68f9547bdd367292319c"
+        },
+        {
+          "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
+          "sha256": "11ac86baf7f72342669327a11d8a24f3e6cbd0987f75f185f809664b1102834b"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Hook for event 'postToolUse' converted to a Cline file hook at .cline/hooks/PostToolUse; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook for event 'stop' converted to a Cline file hook at .cline/hooks/TaskComplete; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Hook for event 'userPromptSubmit' converted to a Cline file hook at .cline/hooks/UserPromptSubmit; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-only' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'notion' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "server-name",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'server-name' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'sse-legacy' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Hook handler type 'prompt' for event 'preCompact' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook handler type 'prompt' for event 'preToolUse' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Hook matcher 'edit' for event 'postToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Hook timeout 5000ms for event 'stop' cannot be configured in Cline file hooks (host timeout applies); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-api-agents-md' (dir 'packages/api') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'API design rules' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'migrations' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule description 'Database migration rules' is not supported by Cline rules; omitted (rule body written)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'release-manual' written as always-active"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in cline; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in cline; dropped"
+        }
+      ]
+    },
+    "codex": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".agents/skills/deploy-to-production/agents/openai.yaml",
+          "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+        },
+        {
+          "path": ".agents/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".agents/skills/release-notes/agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        {
+          "path": ".agents/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".codex/agents/reviewer.toml",
+          "sha256": "9d4091c2a2013134751f6e1fe9903084cf7161adffd6c7e135298090e231761b"
+        },
+        {
+          "path": ".codex/agents/security-auditor.toml",
+          "sha256": "36ffec538b6bc5dc5b2b7702d303af5fb6bdc12eca7138d30cc97e6ba457c595"
+        },
+        {
+          "path": ".codex/config.toml",
+          "sha256": "6d1af6e12c81fb3710ffff62cb63780a2c169b5681c237b68f38900104017ec6"
+        },
+        {
+          "path": ".codex/hooks.json",
+          "sha256": "d428f84f6ea70726d11c030b8d27fb125535d8d33c98ba819535c3b3398ff433"
+        },
+        {
+          "path": ".codex/rules/harness-bridge.rules",
+          "sha256": "6fdd2c8bfd3578b2fad1c5c60840b753b0fd3518e593ace1ffe93422b83622a5"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "3c772f6e16b436141b76a875247c2784233a5e7cd9600332715c71a6ce793be5"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) approximated as Codex prefix_rule pattern [\"curl\"]"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) approximated as Codex prefix_rule pattern [\"git\",\"push\"]"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Codex prefix_rule pattern [\"npm\",\"run\"]"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent tools (read, grep, glob, bash) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent tools (read, grep, glob) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preCompact' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "Codex supports only stdio and Streamable HTTP MCP transports; SSE server 'sse-legacy' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) uses tool 'mcp:github:*', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) uses tool 'mcp:github:create_issue', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) uses tool 'write', which Codex .rules execpolicy cannot represent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Codex SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Codex reads at most one AGENTS.md per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in codex; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Codex"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Codex"
+        }
+      ]
+    },
+    "copilot": {
+      "files": [
+        {
+          "path": ".github/agents/reviewer.agent.md",
+          "sha256": "f3d1c6adc0aacfed6a563c2608ac03a881181f4f8feb5db2d25cce1cbdb2c54a"
+        },
+        {
+          "path": ".github/agents/security-auditor.agent.md",
+          "sha256": "64b1ac21a51a6ff92b3cff768a50d162eeaa85458c95f60ba193fc3b9a4fe4f1"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "sha256": "a377b8ea4d8e7231fbf97c4b9d1e62dd7fc69b192225cd786264656b7817c1de"
+        },
+        {
+          "path": ".github/hooks/hooks.json",
+          "sha256": "119c6f945a88bbe950ba22511acf928ba94018ade70cc9b4739d12f321019c2b"
+        },
+        {
+          "path": ".github/instructions/migrations.instructions.md",
+          "sha256": "d22e83db5a47c23eeec7c53cb833852e424b80c2cab13b7b66e7124d6d5dc0e3"
+        },
+        {
+          "path": ".github/instructions/release-manual.instructions.md",
+          "sha256": "d42e7fe6e8f6f22fe01f8ceb2a745d1d1000152582a1f773ca434b7920408a6e"
+        },
+        {
+          "path": ".github/instructions/testing.instructions.md",
+          "sha256": "179a7a1906c5221fe7ae15f4321de8d13ac871bf26d6f041474379e26870faf5"
+        },
+        {
+          "path": ".github/skills/deploy-to-production/SKILL.md",
+          "sha256": "b134c498102c32960dad311df2ac3ac0db45c59968062765f67a46d8adb82923"
+        },
+        {
+          "path": ".github/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".github/skills/release-notes/SKILL.md",
+          "sha256": "2635b796f519a2d5704085d1c8dc81f90078ca30f091628520f8c8bd4fe53d55"
+        },
+        {
+          "path": ".github/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".mcp.json",
+          "sha256": "65cb16cee09f37a02ce0718d42f3ef051fa4eb008460679da9ea6d52d495e1fd"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' is description-driven; Copilot only supports on-demand instruction loading in the deprecated VS Code Local harness"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' is manual/@-mention only in Copilot (available for manual attachment in VS Code Local; no applyTo/description)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preCompact' (preCompact) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'sse-legacy' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": ".github/copilot-instructions.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in copilot; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Copilot"
+        }
+      ]
+    },
+    "cursor": {
+      "files": [
+        {
+          "path": ".cursor/agents/reviewer.md",
+          "sha256": "452e29df4c32f88e49f1ad4b4ad407170f671d7428ae7266f42f3de53877ac6a"
+        },
+        {
+          "path": ".cursor/agents/security-auditor.md",
+          "sha256": "bd34c5c02a09b26e21c47da3bebab8588628a03e921206dbbbce557ba8f2871a"
+        },
+        {
+          "path": ".cursor/hooks.json",
+          "sha256": "49a7596130c1590d3a9b376a059181ccb70509c7d8834e0d8b92ccd098f34447"
+        },
+        {
+          "path": ".cursor/mcp.json",
+          "sha256": "0e55e45fc772cba7700240371e22d61abceee51242c4d80c8cdb58958a538e29"
+        },
+        {
+          "path": ".cursor/permissions.json",
+          "sha256": "7979653e217bc49e2a9ef43af392ecd3ae4ee93cf69ede8090caef22a9bfdab4"
+        },
+        {
+          "path": ".cursor/rules/api-design.mdc",
+          "sha256": "b10990d6bd84d696f1f283c2ce77a23104db8fa02ff2ddb070c9f7dc80654134"
+        },
+        {
+          "path": ".cursor/rules/legacy-style.mdc",
+          "sha256": "6533e1e378058491ff215b86e46a0c445eb2d5dbca4c5dafbe66790f5c2fb2eb"
+        },
+        {
+          "path": ".cursor/rules/migrations.mdc",
+          "sha256": "288f5d76101a87483ff32a6ae7e811edd96586db47d1d0cccbd6aeb028969b63"
+        },
+        {
+          "path": ".cursor/rules/release-manual.mdc",
+          "sha256": "9438f9dea58ce52cca4806001392e5736554281261aff06bec934238f6f9895a"
+        },
+        {
+          "path": ".cursor/rules/testing.mdc",
+          "sha256": "8eb48789bd14a16b0003ca27bcd52c3f19cef6aa96d5b04ba91ff8e3f15d2823"
+        },
+        {
+          "path": ".cursor/skills/deploy-to-production/SKILL.md",
+          "sha256": "4a2ea8eccefb025d17844044ac6dea1de52929c4a18faa353da77ebaa8a97d90"
+        },
+        {
+          "path": ".cursor/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".cursor/skills/release-notes/SKILL.md",
+          "sha256": "2635b796f519a2d5704085d1c8dc81f90078ca30f091628520f8c8bd4fe53d55"
+        },
+        {
+          "path": ".cursor/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "f5e8c43f82f06bfc1ecc1a4b969f5e3e8f7acd7eefd09bae039f0ae329f0ed88"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Cursor subagents have no tools allowlist; agent 'security-auditor' tools (read, grep, glob) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses excludeTools, which Cursor mcp.json does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in Cursor Agents Window skills; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Cursor subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Hook matcher 'edit' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in cursor; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Cursor"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Cursor"
+        }
+      ]
+    },
+    "gemini-cli": {
+      "files": [
+        {
+          "path": ".gemini/agents/reviewer.md",
+          "sha256": "3aba33818384d03d0325f6414586b579a93d73603e951ad56e307e6f8f2aa2e5"
+        },
+        {
+          "path": ".gemini/agents/security-auditor.md",
+          "sha256": "64a1c8d648a571c1b0b59b2512dafaf61db8a7325cff81f299e9af60e83f1cb5"
+        },
+        {
+          "path": ".gemini/policies/harness-bridge.toml",
+          "sha256": "91adc525ff054d5bca5bf8f7dcb4ce694b887eadaa7eb75423838c19cb0c34ab"
+        },
+        {
+          "path": ".gemini/settings.json",
+          "sha256": "bca293f23d9a86420354cacbc4119bcd98877be286bb63ce418e1f52dcab9d16"
+        },
+        {
+          "path": ".gemini/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".gemini/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".gemini/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".gemini/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "3c772f6e16b436141b76a875247c2784233a5e7cd9600332715c71a6ce793be5"
+        },
+        {
+          "path": "packages/api/GEMINI.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) approximated as Gemini CLI policy commandPrefix 'curl'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) approximated as Gemini CLI policy commandPrefix 'git push'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Gemini CLI policy commandPrefix 'npm run'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preCompact' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "GEMINI.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into GEMINI.md; Gemini CLI concatenates GEMINI.md files"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": ".gemini/policies/harness-bridge.toml",
+          "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "path": ".grok/agents/reviewer.md",
+          "sha256": "452e29df4c32f88e49f1ad4b4ad407170f671d7428ae7266f42f3de53877ac6a"
+        },
+        {
+          "path": ".grok/agents/security-auditor.md",
+          "sha256": "bd34c5c02a09b26e21c47da3bebab8588628a03e921206dbbbce557ba8f2871a"
+        },
+        {
+          "path": ".grok/config.toml",
+          "sha256": "0d85eb5e9f5681dcab0089de46b2b4aada67f1f48e6c6169184e6b668d468587"
+        },
+        {
+          "path": ".grok/hooks/hooks.json",
+          "sha256": "6038cc8c03c6faaa262880f81a19cd11c8ed2458d0c6483f1c21fff4c3a06c33"
+        },
+        {
+          "path": ".grok/rules/api-design.md",
+          "sha256": "71c319a93be40af215a20668280ee3920ae96a9a2e5810334a1b86b21978df0b"
+        },
+        {
+          "path": ".grok/rules/legacy-style.md",
+          "sha256": "3e44b417dff2c57d8086bec3427b048bfc9e6983166da2ee947b2922e5c921e2"
+        },
+        {
+          "path": ".grok/rules/migrations.md",
+          "sha256": "683301844fa4c01db76029f054e64a91fc621670f1886a636753f1e465d46a48"
+        },
+        {
+          "path": ".grok/rules/release-manual.md",
+          "sha256": "d42e7fe6e8f6f22fe01f8ceb2a745d1d1000152582a1f773ca434b7920408a6e"
+        },
+        {
+          "path": ".grok/rules/testing.md",
+          "sha256": "41a0eb6cb58a28346c44ff9d5abbff0f35dcad92f96ba057d54bddbffa61f193"
+        },
+        {
+          "path": ".grok/skills/deploy-to-production/SKILL.md",
+          "sha256": "090babe7e03724a2168c280439dd7c3f52ae2bed3807a374a175bd4d4d7b195e"
+        },
+        {
+          "path": ".grok/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".grok/skills/release-notes/SKILL.md",
+          "sha256": "2635b796f519a2d5704085d1c8dc81f90078ca30f091628520f8c8bd4fe53d55"
+        },
+        {
+          "path": ".grok/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "f5e8c43f82f06bfc1ecc1a4b969f5e3e8f7acd7eefd09bae039f0ae329f0ed88"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'security-auditor' tools (read, grep, glob) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Prompt hook for event 'preCompact' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Prompt hook for event 'preToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'API design rules' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule description 'Database migration rules' cannot be stored in Grok Terminal UI rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Grok Terminal UI has one AGENTS.md per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-only",
+          "message": "MCP server 'local-only' has enabled:false, which Grok config.toml cannot express; server will be enabled"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Grok Terminal UI has no Write permission filter token; canonical 'write(./config/**)' mapped to 'Edit'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in grok; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Grok (Terminal UI)"
+        }
+      ]
+    },
+    "kiro": {
+      "files": [
+        {
+          "path": ".kiro/agents/reviewer.md",
+          "sha256": "164724439105914dd44292c44d320f9e6fb2bda8cf49f7f87d69d79baf019d50"
+        },
+        {
+          "path": ".kiro/agents/security-auditor.md",
+          "sha256": "0bb9bbfcb7a92963a1f3dbc908bfefe00edf57b37e2b10f4f7fc86cce22f1a42"
+        },
+        {
+          "path": ".kiro/hooks/harness-bridge.json",
+          "sha256": "56b17c3be00d12c1aeab0ff2d3a7a17b8c5744e99cb318b9bee00cd5702156ab"
+        },
+        {
+          "path": ".kiro/settings/mcp.json",
+          "sha256": "76eb734980b68f2d545a2c0fd7815cd1e28e14c6f52de427de1a47708d5d54d5"
+        },
+        {
+          "path": ".kiro/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".kiro/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".kiro/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".kiro/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".kiro/steering/api-design.md",
+          "sha256": "36a3c6a72aaa9e45013dcd1e3195f9f814a02d538e141601f12079edb3e88699"
+        },
+        {
+          "path": ".kiro/steering/legacy-style.md",
+          "sha256": "73d63f5984ac770bfc2e5f95b52dca7e02a0e27429d50245836ce0fc00cc9077"
+        },
+        {
+          "path": ".kiro/steering/migrations.md",
+          "sha256": "d5ae0c6dbf5cbfd03ccf5ee3e233cac91787cc28a7fdef2a3572689f480762ff"
+        },
+        {
+          "path": ".kiro/steering/release-manual.md",
+          "sha256": "c88a21d608ef215f46afa18d8656e5f8fce43de7026acf4422958c5f2fbdffa0"
+        },
+        {
+          "path": ".kiro/steering/testing.md",
+          "sha256": "e34a704a3b296d631d43923810372275640ba8dad40b4250d0cce5b08d29ed64"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "f5e8c43f82f06bfc1ecc1a4b969f5e3e8f7acd7eefd09bae039f0ae329f0ed88"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(curl *)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm run *)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:github:*' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:github:create_issue' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(**)' (allow) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env.*)' (deny) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'write(./config/**)' (ask) was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Kiro has one AGENTS.md per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in kiro; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is a valid Kiro model ID"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is a valid Kiro model ID"
+        }
+      ]
+    },
+    "opencode": {
+      "files": [
+        {
+          "path": ".opencode/agents/reviewer.md",
+          "sha256": "20225e7c34bb5173d2c72356a0301a6e1cc1ade16d5cc784fcecd1f14191a418"
+        },
+        {
+          "path": ".opencode/agents/security-auditor.md",
+          "sha256": "7e0924d7f16b55f8c17f019b16e73dac9b7b0e6c796592141c8edaed207edbbe"
+        },
+        {
+          "path": ".opencode/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".opencode/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".opencode/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".opencode/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "3c772f6e16b436141b76a875247c2784233a5e7cd9600332715c71a6ce793be5"
+        },
+        {
+          "path": "opencode.json",
+          "sha256": "98d5a9b5e79ebcee1407475bfc2488666b850f2f57fa819c2173b4d8c5c701b5"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'postToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'stop' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "OpenCode has no SSE MCP transport; server 'sse-legacy' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in OpenCode skill frontmatter; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "AGENTS.md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:github:*' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:github:create_issue' written with pattern '*'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "permissions",
+          "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill 'deploy-to-production' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in opencode; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for OpenCode"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for OpenCode"
+        }
+      ]
+    },
+    "roo-code": {
+      "files": [
+        {
+          "path": ".roo/mcp.json",
+          "sha256": "558bdcd33025d648dc246273644ec2578aa70eb3a55ebe78b07ec70ec638fc51"
+        },
+        {
+          "path": ".roo/rules/api-design.md",
+          "sha256": "71c319a93be40af215a20668280ee3920ae96a9a2e5810334a1b86b21978df0b"
+        },
+        {
+          "path": ".roo/rules/legacy-style.md",
+          "sha256": "3e44b417dff2c57d8086bec3427b048bfc9e6983166da2ee947b2922e5c921e2"
+        },
+        {
+          "path": ".roo/rules/migrations.md",
+          "sha256": "683301844fa4c01db76029f054e64a91fc621670f1886a636753f1e465d46a48"
+        },
+        {
+          "path": ".roo/rules/release-manual.md",
+          "sha256": "d42e7fe6e8f6f22fe01f8ceb2a745d1d1000152582a1f773ca434b7920408a6e"
+        },
+        {
+          "path": ".roo/rules/testing.md",
+          "sha256": "41a0eb6cb58a28346c44ff9d5abbff0f35dcad92f96ba057d54bddbffa61f193"
+        },
+        {
+          "path": ".roo/skills/deploy-to-production/SKILL.md",
+          "sha256": "a2204ddfcbc3db41bcc619a388c23238b4df02769af20d9443be435662da5bf1"
+        },
+        {
+          "path": ".roo/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".roo/skills/release-notes/SKILL.md",
+          "sha256": "53ef8645370b09ffd2fdc07ce66bc37bcb2512dcb85b85c098b19a4569322f39"
+        },
+        {
+          "path": ".roo/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".roomodes",
+          "sha256": "fa935861ae918b708248999198334a655ae646ba779ee22e3d79779eb2dcde8c"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "3ae0d76e6eae33e81cabfe00cbe158a53e545ea24d0f68f9547bdd367292319c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule activation 'model' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule activation 'manual' is not supported by Roo Code rules; written as an always-on rule"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:*",
+          "message": "Permission rule 'mcp:github:*' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "message": "Permission rule 'mcp:github:create_issue' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule description 'API design rules' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule description 'Database migration rules' is not supported by Roo Code rules; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented as parsed by Roo Code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "devin-global-rules-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in roo-code; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "instructions",
+          "item": "roo-code",
+          "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
+        }
+      ]
+    },
+    "windsurf": {
+      "files": [
+        {
+          "path": ".devin/agents/reviewer.md",
+          "sha256": "0973b5b95f6c44da7af1fecbd12b57a4b1a4363df1555a8306945e48440ca6d7"
+        },
+        {
+          "path": ".devin/agents/security-auditor.md",
+          "sha256": "fc49b68c760d2555c01bbe730f54aed675a466496e89e487ce6aaed6b4b29711"
+        },
+        {
+          "path": ".devin/config.json",
+          "sha256": "4884e6a2ac710f49b1dc3da2707bb25c7d106e2adfaee546148b282430f2b5b8"
+        },
+        {
+          "path": ".devin/global_rules.md",
+          "sha256": "e1c3f094f467bd64304625ddba37f31234e51616bbaa6fb08f08f12a5ea23741"
+        },
+        {
+          "path": ".devin/hooks.v1.json",
+          "sha256": "10d7d303d732d39a0e4ef159df93ca9233e868370b2bacff08a8d8e37bbcf8c1"
+        },
+        {
+          "path": ".devin/mcp_config.json",
+          "sha256": "eae55186b70eee7d0cf4df8d0632fcb76f8d0aebd91b5a5c0de868aaa7f501e3"
+        },
+        {
+          "path": ".devin/rules/api-design.md",
+          "sha256": "b0dc111c0290eb31dbc5b8436391d98a6642bb1431a2f898b268fac99c4a404c"
+        },
+        {
+          "path": ".devin/rules/legacy-style.md",
+          "sha256": "cab11f2378ef337fcf55c9e2c67662af359619136d952255e06ce3dafa03548e"
+        },
+        {
+          "path": ".devin/rules/migrations.md",
+          "sha256": "4b66b7614bb1e1abcc305f0d1da411b3fedd83da621859d4ba1756bc0b10c773"
+        },
+        {
+          "path": ".devin/rules/release-manual.md",
+          "sha256": "51b80c9ed95228949288962448a09e1968cb66b20b6383dc16657c07c1bfd0f9"
+        },
+        {
+          "path": ".devin/rules/testing.md",
+          "sha256": "328bcbd8dc24f3a209c31266e5e1d00dbb36ce942bafcf3714d221e67a041f56"
+        },
+        {
+          "path": ".devin/skills/deploy-to-production/SKILL.md",
+          "sha256": "fe9620e124ef84d639bd20b61844c20f8bdf3d8b2da5e5b4b44b877d0e919097"
+        },
+        {
+          "path": ".devin/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".devin/skills/release-notes/SKILL.md",
+          "sha256": "1b4bd37c9df983f708ed37fcd7768eb30b51d13f4ba4b1e2b79a25978d2d1d0e"
+        },
+        {
+          "path": ".devin/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "6d0e9614257141de636985a278314e8498e6b5cc29cf2cd7ecdf4cd63e355a13"
+        },
+        {
+          "path": "packages/api/AGENTS.md",
+          "sha256": "4543e0b0ff8cc16df64788a37a1d913111ead09e434e3cebd623901023694a81"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "instructions",
+          "item": "windsurf-layout",
+          "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Devin"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Devin"
+        }
+      ]
+    },
+    "zed": {
+      "files": [
+        {
+          "path": ".agents/skills/deploy-to-production/SKILL.md",
+          "sha256": "4a2ea8eccefb025d17844044ac6dea1de52929c4a18faa353da77ebaa8a97d90"
+        },
+        {
+          "path": ".agents/skills/deploy-to-production/deployment-checklist.md",
+          "sha256": "25bc5d65df7be16687006a2514d411e3532de92dd802a3c5402ea29df966590d"
+        },
+        {
+          "path": ".agents/skills/release-notes/SKILL.md",
+          "sha256": "2635b796f519a2d5704085d1c8dc81f90078ca30f091628520f8c8bd4fe53d55"
+        },
+        {
+          "path": ".agents/skills/release-notes/scripts/collect.sh",
+          "sha256": "520a86578bcc62af578acbdbfa41dc9e9d16370671c2f8352213927a9b529160"
+        },
+        {
+          "path": ".zed/settings.json",
+          "sha256": "58119bd444b331960d946ad48a6001f6fa79aa5b6e3b7a232677fb8b4ebdcf4b"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "66c26f0a4f304b84bca96736f49e967bceaf943354d5508f25a1ca9f2fa5e81d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(curl *)",
+          "message": "Permission rule 'bash(curl *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^curl .*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "message": "Permission rule 'bash(git push *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^git push .*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run .*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "message": "Permission rule 'write(./config/**)' (ask) approximated as Zed tool_permissions.tools['write_file'].always_confirm regex '^\\./config/.*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "api-design",
+          "message": "Rule 'api-design' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "legacy-style",
+          "message": "Rule 'legacy-style' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "migrations",
+          "message": "Rule 'migrations' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: model)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "release-manual",
+          "message": "Rule 'release-manual' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: manual)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "rules",
+          "item": "testing",
+          "message": "Rule 'testing' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "postToolUse:edit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preCompact",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "sessionStart",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "stop",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "userPromptSubmit",
+          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "MCP server 'sse-legacy' excludeTools (dangerous_tool, drop_database) are not supported by Zed context_servers; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(**)",
+          "message": "Permission rule 'read(**)' (allow) has no Zed tool_permissions key equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "message": "Permission rule 'read(./.env)' (deny) has no Zed tool_permissions key equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Zed tool_permissions key equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Zed skills today; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Agent 'reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Agent 'security-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "devin-global-rules-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "packages-api-agents-md",
+          "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "notion",
+          "message": "Field 'oauthClientId' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "message": "Zed context_servers has no transport/type field; SSE server 'sse-legacy' written as a remote url (Zed uses MCP HTTP/Streamable HTTP)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "message": "Field 'triggers' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "message": "Field 'triggers' from windsurf is not representable in zed; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "reviewer",
+          "message": "Model 'sonnet' for agent 'reviewer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "model",
+          "kind": "agents",
+          "item": "security-auditor",
+          "message": "Model 'opus' for agent 'security-auditor' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        }
+      ]
+    }
+  }
+}
