@@ -34,10 +34,10 @@ Run from the repo root:
 ```sh
 sh sandbox/sandbox.sh build       # build dist/bin binary if missing, then hb-sandbox:latest
 sh sandbox/sandbox.sh versions    # print every installed tool version + harness-bridge --version
-sh sandbox/sandbox.sh shell       # interactive bash, repo mounted at /workspace
-sh sandbox/sandbox.sh run -- <cmd> [...]   # one command (repo at /workspace)
+sh sandbox/sandbox.sh shell       # interactive bash, repo mounted READ-ONLY at /workspace
+sh sandbox/sandbox.sh run -- <cmd> [...]   # one command (repo mounted READ-ONLY at /workspace)
 sh sandbox/sandbox.sh doctor      # host key-file presence, image, live NaN status/model id
-sh sandbox/sandbox.sh test [args] # delegates to sandbox/run-tests.sh when present
+sh sandbox/sandbox.sh test [args] # host launcher: RO repo, writable report mount, isolated live children
 ```
 
 Examples:
@@ -90,18 +90,31 @@ HTTP status) to confirm the Claude Code wiring path. It never prints the key.
   `providers.json` and Claude's gateway/local auth are the only places a key
   (or local gateway token) is materialized, and only inside the throwaway
   container filesystem, mode `0600`.
-- **Container isolation:** every `docker run` is `--rm`, `--init`, runs as a
-  non-root user (host UID/GID when non-root, otherwise the image's `sandbox`
-  user uid 1001), has **no** `--privileged`, **no** Docker socket, and only the
-  bind mount of the repo at `/workspace` (plus the read-only key mount when
-  present). No persistent volumes.
+- **Container isolation:** every interactive/command container (`shell`, `run`,
+  `doctor`) is `--rm`, `--init`, runs as a non-root user (host UID/GID when
+  non-root, otherwise the image's `sandbox` user uid 1001), has **no**
+  `--privileged`, **no** Docker socket, and mounts the repo **READ-ONLY** at
+  `/workspace` (plus the read-only key mount when present). No persistent
+  volumes. Write attempts to `/workspace` fail (`EROFS`); the runner's safety
+  check verifies this on every `test` run.
+- **Test-runner isolation (`sandbox.sh test`):** the host launcher mounts the
+  repo read-only at `/workspace`, a dedicated writable report directory at
+  `/reports` (`sandbox/reports/<UTC timestamp>` on the host), and a fresh
+  container-local work directory at `/work`. The orchestrator container has
+  the Docker CLI + socket only to launch a **fresh child container per live
+  check attempt and per negative control**; child containers contain only that
+  check's converted project at `/project` (plus the read-only `mcp-stub` for
+  live checks), an ephemeral rendered `$HOME`, and no `/workspace`, source
+  fixture, other targets' trees, reports, or Docker socket. The runner copies
+  the binary, fixtures and MCP stub into `/work` first; nothing is written into
+  the repo. See `tests/README.md`.
 - **Key in argv:** never passed on the command line. The doctor/entrypoint
   probes feed curl headers through stdin (`curl -K -`) rather than argv.
 - **Logs/reports:** output of live prompts may contain model text; scrub any
   `sk-` strings before saving logs outside the container.
 - **Non-root user:** uid/gid 1001 matches the typical host `docker` user, so
-  files written into `/workspace` stay owned by that user; if launched with a
-  different UID, `entrypoint.sh` falls back to an ephemeral
+  files in the writable report/work mounts stay owned by that user; if launched
+  with a different UID, `entrypoint.sh` falls back to an ephemeral
   `/tmp/hb-home-<uid>`.
 
 ## Tool coverage
@@ -131,7 +144,9 @@ See [`TOOLS.md`](./TOOLS.md) for exact commands, config wiring, and sources.
 ## Verification results
 
 See the end of [`TOOLS.md`](./TOOLS.md) for pinned versions, install failures,
-offline command results, and the live matrix produced by the last build.
+offline command results, the live matrix produced by the last build, and the
+per-tool live isolation / transcript-parsing / tool-restriction contract
+(T-1/T-3).
 Summary of the verified build (`hb-sandbox:latest`, ~7.68 GB):
 `harness-bridge --version` = `0.1.1`; no installer failures; live smoke
 (`Reply with exactly: HB-SANDBOX-OK` with `qwen4-35b-a3b`, reasoning effort

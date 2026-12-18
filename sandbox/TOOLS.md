@@ -29,9 +29,54 @@ inside the container).
   key is present (for tools that use the OpenAI env vars).
 - `CI=1`, `NO_COLOR=1`, telemetry/auto-update disabled for every tool.
 - Working directory in `sandbox.sh run/shell`: `/workspace` (repo root bind
-  mounted at `/workspace`). Fixtures live at `/workspace/sandbox/fixtures`.
+  mounted **read-only** at `/workspace`). Fixtures live at
+  `/workspace/sandbox/fixtures` on the host, but the test runner copies them
+  into container-local temp; live child containers never see `/workspace`.
 - Without `NAN_API_KEY`, entrypoint prints a notice to stderr and still renders
   configs and runs offline commands.
+- **Live check isolation (T-1/T-3):** `sandbox.sh test` launches the runner
+  inside an orchestrator container with the repo read-only and a dedicated
+  writable report mount (`/reports`). Every live attempt and every negative
+  control runs in a **fresh child container** with only that check's converted
+  project mounted at `/project` (and the MCP stub mounted read-only at
+  `/opt/hb-fixtures` for live checks), an ephemeral rendered `$HOME`, and no
+  `/workspace`, source fixture, other targets' project trees, reports, or
+  Docker socket. `entrypoint.sh` supports `HB_TRUST_PROJECT=/project` to trust
+  the throwaway project for tools that need it (Claude `~/.claude.json`
+  `projects["/project"].hasTrustDialogAccepted`, Codex
+  `[projects."/project"] trust_level = "trusted"`, Copilot `trustedFolders`);
+  Grok uses `--trust`, Cline uses `CLINE_TRUST_WORKSPACE=1`.
+- **Transcript validation:** the runner extracts the *final answer text* from
+  each tool's JSON/JSONL output (never from tool outputs or reasoning) and
+  parses its tool calls. If a passing answer for an instructions/rules/agents/
+  skills check was preceded by a read/grep/shell call whose arguments touch the
+  artifact file (any converted file containing that sentinel) or contain the
+  sentinel/`HB-` prefix, the status is **`pass-via-file-read`** (warning, not
+  pass). Negative controls run the same prompt in an empty project: any
+  sentinel in the output fails the control and invalidates the live check.
+  Suffix-only token matches (missing leading `HB-`, T-5) are accepted but
+  reported as a **quality note**.
+
+### Per-tool live contract for isolation / parsing / restrictions
+
+| Tool | Live output format parsed | Answer extraction | Tool restriction used by the runner | Trust / config notes |
+|---|---|---|---|---|
+| Claude Code | `--output-format stream-json --verbose` (JSONL; also handles `json`) | `result.result` (fallback: assistant text blocks) | `--disallowedTools` per check: instructions/rules.always/skills/commands/mcp deny `Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,Task,Agent,ToolSearch,ListAgents` + cron/worktree/messaging tools; rules.glob and skills.notes keep `Read` (need src/app.py / notes.md) and deny shell/search/edit/agent tools; agents keeps Task/Agent and denies file/shell tools; hooks unrestricted (needs Bash) | `~/.claude.json` trust via `HB_TRUST_PROJECT`; gateway per child container |
+| OpenCode | `opencode run --format json` (JSONL events) | `text` event `part.text` | V1 permission denies via `HB_OPENCODE_DENY_TOOLS` (entrypoint writes `permission` and exports `OPENCODE_CONFIG` loaded last): instructions/rules.always/skills/commands/mcp/agents deny `read,bash,edit,webfetch,glob,grep`; rules.glob/skills.notes deny `bash,edit,webfetch,glob,grep` (keep read); hooks unrestricted | V1 config default (`--opencode-config v1` when converter supports it, omitted otherwise); no trust flag; live.commands uses `--command hb-echo` with message `live-arg` (OpenCode 1.19.6 `run` does not expand positional `/hb-echo live-arg`) |
+| OpenAI Codex CLI | `codex exec --json` (JSONL) | `item.completed` `item.type=agent_message` `text` | No per-invocation tool restriction in codex-cli 0.178 (shell tool cannot be disabled without breaking rules.glob/read); transcript `command_execution.command` (and `mcp_tool_call`) is parsed and file reads are flagged `pass-via-file-read` | `[projects."/project"] trust_level = "trusted"` via entrypoint; `--dangerously-bypass-hook-trust` for hook check |
+| GitHub Copilot CLI | `--output-format json` (JSONL) | `assistant.message` non-empty `data.content` | `--excluded-tools bash view glob grep edit write` for instructions/rules.always/skills/agents; rules.glob/skills.notes exclude `bash glob grep edit write` and keep `view`; commands/mcp/hooks unrestricted | `trustedFolders += /project` via entrypoint; `--allow-all-tools`; BYOK |
+| Cline CLI | `--json` (JSONL `agent_event`/`run_result`) | `run_result.text` / `agent_event done.text` | No tool-selection restriction flag in cline 3.0.77; `content_start/content_end` tool events (`read_files`, execute/search tools) are parsed, `submit_and_exit` excluded as the answer channel; file reads flagged `pass-via-file-read` | `CLINE_TRUST_WORKSPACE=1`; provider rendered in ephemeral HOME |
+| Grok Build | `--output-format stream-json` (JSONL) | assistant text blocks (fallback `result.result`) | `--disallowed-tools` per check: instructions/rules.always/skills/agents deny `read,bash,grep,glob,edit,write`; rules.glob/skills.notes keep `read` and deny the rest; commands/mcp/hooks unrestricted | `--trust` per invocation; `[model.qwen4]` chat_completions |
+| Aider | text stdout + `.aider.chat.history.md` | section after `► **ANSWER**` (never `► **THINKING**`) | No tool-call protocol in headless `--message`; Aider auto-adds `CONVENTIONS.md` itself | no trust step |
+
+Negative control checks (`type=control`, `kind=control`, ids `control.<base>`)
+run with the same prompt/argv/env/restrictions in an empty `/project` with no
+MCP stub; status is `pass` if no sentinel token appears in the output, `fail`
+if any sentinel appears (all live checks for that base are then invalidated and
+marked `fail`). Controls run with up to 3 concurrent child containers per tool
+(`HB_CONTROL_CONCURRENCY` override) and a 90 s cap per prompt, enforced inside
+the container with GNU `timeout -s KILL` (the Node kill is a backup); a timeout
+with no sentinel is recorded as pass with the timeout in the detail.
 
 ## Coverage matrix
 
@@ -68,6 +113,8 @@ build log; the image still builds.
     --output-format json \
     --dangerously-skip-permissions
   ```
+  The e2e runner uses `--output-format stream-json --verbose` so tool calls are
+  visible in the transcript (see the isolation/restriction table above).
   (`--dangerously-skip-permissions` is safe here: throwaway container, non-root
   user, no docker socket, repo mount only.) `--permission-mode bypassPermissions`
   is equivalent. `--output-format text` also works.
@@ -120,6 +167,9 @@ build log; the image still builds.
   ```sh
   opencode run -m nan/qwen4-35b-a3b "Reply with exactly: HB-SANDBOX-OK"
   ```
+  The e2e runner adds `--format json` to parse text/tool_use events and may set
+  `HB_OPENCODE_DENY_TOOLS` (rendered into the ephemeral V1 user config and
+  loaded via `OPENCODE_CONFIG`) for restricted live checks.
   (`opencode` 1.19.6 is the **V1** CLI: it does **not** accept the V2
   `--standalone` flag on `run` and prints usage if given it. The image's
   `opencode` wrapper silently drops `--standalone` so both templates work;
@@ -182,8 +232,9 @@ build log; the image still builds.
     --dangerously-bypass-approvals-and-sandbox \
     -m qwen4-35b-a3b "Reply with exactly: HB-SANDBOX-OK"
   ```
-  (Also `--json` for JSONL events; `-c model_reasoning_effort=high` overrides
-  config.)
+  (Also `--json` for JSONL events; the e2e runner always passes `--json` and
+  parses `agent_message` / `command_execution` items; `-c
+  model_reasoning_effort=high` overrides config.)
 - **Offline commands (verified: `codex mcp list` exit 0; `codex login status`
   exits 1 with `Not logged in`, expected without OpenAI auth):**
   ```sh
@@ -230,6 +281,8 @@ build log; the image still builds.
   copilot -p "Reply with exactly: HB-SANDBOX-OK" -s \
     --model nan/qwen4-35b-a3b --allow-all-tools --no-auto-update
   ```
+  The e2e runner uses `--output-format json` and adds `--excluded-tools` for
+  restricted live checks (see table above).
 - **Offline commands (all verified, exit 0 without GitHub auth thanks to
   `COPILOT_OFFLINE=true`):**
   ```sh
@@ -337,6 +390,8 @@ build log; the image still builds.
   grok --no-auto-update -p "Reply with exactly: HB-SANDBOX-OK" \
     -m qwen4 --output-format json --always-approve
   ```
+  The e2e runner uses `--output-format stream-json` and `--disallowed-tools`
+  for restricted live checks (see table above).
   (`--output-format plain|json|streaming-json`; config default model `qwen4`
   maps to NaN model id `qwen4-35b-a3b`.)
 - **Offline commands (verified, exit 0):**

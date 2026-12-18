@@ -136,6 +136,80 @@ render_configs() {
   fi
 }
 
+# Trust a single project directory inside this throwaway container. Live checks
+# run in a fresh container with the converted project mounted at /project, so
+# the normal interactive trust prompt cannot be answered; this does the
+# equivalent trust step for the tools that require it (see tests/TOOLS notes).
+apply_project_trust() {
+  trust_dir="${HB_TRUST_PROJECT:-}"
+  [ -n "$trust_dir" ] || return 0
+
+  # Claude Code: ~/.claude.json projects["<dir>"].hasTrustDialogAccepted
+  if [ -f "$HOME/.claude.json" ]; then
+    if jq --arg dir "$trust_dir" \
+      '.projects = ((.projects // {}) + {($dir): (((.projects // {})[$dir] // {}) + {hasTrustDialogAccepted: true})})' \
+      "$HOME/.claude.json" >"$HOME/.claude.json.tmp" 2>/dev/null; then
+      chmod 600 "$HOME/.claude.json.tmp" 2>/dev/null || true
+      mv "$HOME/.claude.json.tmp" "$HOME/.claude.json"
+    else
+      rm -f "$HOME/.claude.json.tmp"
+    fi
+  fi
+
+  # Codex CLI: [projects."<dir>"] trust_level = "trusted"
+  if [ -f "$HOME/.codex/config.toml" ]; then
+    if ! grep -Fq "[projects.\"$trust_dir\"]" "$HOME/.codex/config.toml"; then
+      printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$trust_dir" >>"$HOME/.codex/config.toml"
+    fi
+  fi
+
+  # GitHub Copilot CLI: ~/.copilot/config.json trustedFolders
+  mkdir -p "$HOME/.copilot"
+  copilot_cfg="$HOME/.copilot/config.json"
+  if [ -f "$copilot_cfg" ]; then
+    if jq --arg dir "$trust_dir" \
+      '.trustedFolders = (((.trustedFolders // []) + [$dir]) | unique)' \
+      "$copilot_cfg" >"$copilot_cfg.tmp" 2>/dev/null; then
+      chmod 600 "$copilot_cfg.tmp" 2>/dev/null || true
+      mv "$copilot_cfg.tmp" "$copilot_cfg"
+    else
+      rm -f "$copilot_cfg.tmp"
+    fi
+  else
+    printf '{"trustedFolders":["%s"]}\n' "$trust_dir" >"$copilot_cfg"
+    chmod 600 "$copilot_cfg" 2>/dev/null || true
+  fi
+}
+
+# Optional per-check tool restriction for OpenCode V1. The runner sets
+# HB_OPENCODE_DENY_TOOLS (comma-separated V1 permission keys) for live checks
+# where loading should be automatic and file/shell tools must not be used.
+# Rendered into the ephemeral user config and exported via OPENCODE_CONFIG so
+# it is applied after project config.
+apply_opencode_restrictions() {
+  deny="${HB_OPENCODE_DENY_TOOLS:-}"
+  [ -n "$deny" ] || return 0
+  cfg="$HOME/.config/opencode/opencode.json"
+  [ -f "$cfg" ] || return 0
+  out="$cfg.hb-restricted"
+  cp "$cfg" "$out"
+  for tool in $(printf '%s' "$deny" | tr ',' ' '); do
+    case "$tool" in
+      read|bash|edit|webfetch|glob|grep) ;;
+      *) continue ;;
+    esac
+    if jq --arg t "$tool" '.permission = ((.permission // {}) + {($t): "deny"})' "$out" >"$out.tmp" 2>/dev/null; then
+      mv "$out.tmp" "$out"
+    else
+      rm -f "$out.tmp"
+    fi
+  done
+  mv "$out" "$cfg"
+  restricted="$HOME/.config/hb-sandbox/opencode-restricted.json"
+  cp "$cfg" "$restricted"
+  export OPENCODE_CONFIG="$restricted"
+}
+
 # Decide whether Claude Code can talk directly to NaN /v1/messages with
 # qwen4-35b-a3b (docs say only Claude models are served there), or needs the
 # local LiteLLM gateway. Writes the decision to $HOME/.cache/hb-sandbox/claude-mode.
@@ -179,6 +253,8 @@ ensure_home
 load_key_from_secret_file
 export_common_env
 render_configs
+apply_project_trust
+apply_opencode_restrictions
 probe_claude_direct
 export_claude_env
 

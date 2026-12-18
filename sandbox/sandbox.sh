@@ -29,11 +29,11 @@ hb-sandbox host wrapper
 Usage: sh sandbox/sandbox.sh <command> [args]
 
   build                 Build dist/bin binary if missing, then hb-sandbox:latest
-  shell                 Interactive bash inside the sandbox (repo at /workspace)
+  shell                 Interactive bash inside the sandbox (repo at /workspace, read-only)
   versions              Print every installed harness CLI version
-  run -- <cmd> [...]    Run one command in the sandbox (repo mounted at /workspace)
+  run -- <cmd> [...]    Run one command in the sandbox (repo mounted read-only at /workspace)
   doctor                Check key file (presence only), image, live NaN GET /models
-  test [args...]        Run sandbox/run-tests.sh if present
+  test [args...]        Run sandbox/run-tests.sh on the host (RO repo + writable report mount)
   help                  Show this help
 
 Environment overrides:
@@ -50,7 +50,7 @@ die() {
 
 # Common security posture for every container run:
 #   --rm, non-root, no --privileged, no docker socket, --init (reap gateway),
-#   key file only if [ -f "$KEY_FILE" ].
+#   repo bind-mounted READ-ONLY at /workspace, key file only if [ -f "$KEY_FILE" ].
 run_user_args() {
   if [ "$(id -u)" = "0" ]; then
     printf '%s\n' "sandbox"
@@ -82,7 +82,7 @@ cmd_shell() {
       exec "$DOCKER" run --rm --init -it \
         --user "$uid_args" \
         --workdir /workspace \
-        --mount "type=bind,source=$ROOT,target=/workspace" \
+        --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
         --env-file "$KEY_FILE" \
         --mount "type=bind,source=$KEY_FILE,target=/run/secrets/nan.env,readonly" \
         "$IMAGE" bash
@@ -90,7 +90,7 @@ cmd_shell() {
       exec "$DOCKER" run --rm --init \
         --user "$uid_args" \
         --workdir /workspace \
-        --mount "type=bind,source=$ROOT,target=/workspace" \
+        --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
         --env-file "$KEY_FILE" \
         --mount "type=bind,source=$KEY_FILE,target=/run/secrets/nan.env,readonly" \
         "$IMAGE" bash
@@ -100,13 +100,13 @@ cmd_shell() {
       exec "$DOCKER" run --rm --init -it \
         --user "$uid_args" \
         --workdir /workspace \
-        --mount "type=bind,source=$ROOT,target=/workspace" \
+        --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
         "$IMAGE" bash
     else
       exec "$DOCKER" run --rm --init \
         --user "$uid_args" \
         --workdir /workspace \
-        --mount "type=bind,source=$ROOT,target=/workspace" \
+        --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
         "$IMAGE" bash
     fi
   fi
@@ -123,7 +123,7 @@ cmd_run() {
     exec "$DOCKER" run --rm --init \
       --user "$uid_args" \
       --workdir /workspace \
-      --mount "type=bind,source=$ROOT,target=/workspace" \
+      --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
       --env-file "$KEY_FILE" \
       --mount "type=bind,source=$KEY_FILE,target=/run/secrets/nan.env,readonly" \
       "$IMAGE" "$@"
@@ -131,7 +131,7 @@ cmd_run() {
     exec "$DOCKER" run --rm --init \
       --user "$uid_args" \
       --workdir /workspace \
-      --mount "type=bind,source=$ROOT,target=/workspace" \
+      --mount "type=bind,source=$ROOT,target=/workspace,readonly" \
       "$IMAGE" "$@"
   fi
 }
@@ -255,9 +255,10 @@ cmd_test() {
     echo "sandbox.sh: sandbox/run-tests.sh is not present yet (owned by the test-runner developer)" >&2
     exit 2
   fi
-  # sandbox/run-tests.sh is designed to run inside the container (repo mounted
-  # at /workspace); invoke it through the same run path.
-  cmd_run -- bash /workspace/sandbox/run-tests.sh "$@"
+  # run-tests.sh is the host launcher: it mounts the repo READ-ONLY and the
+  # per-run report directory writable, and runs runner.mjs in an orchestrator
+  # container which spawns a fresh isolated child container per live check.
+  exec sh "$SANDBOX_DIR/run-tests.sh" "$@"
 }
 
 case "${1:-help}" in

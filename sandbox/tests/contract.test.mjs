@@ -104,7 +104,40 @@ for (const tool of cfg.tools) {
     check(`tool ${tool.id} offline ${o.id} kind valid`, ['instructions','rules','skills','commands','agents','mcp','hooks','permissions'].includes(o.kind));
     check(`tool ${tool.id} offline ${o.id} item defined`, typeof o.item === 'string' && o.item.length > 0);
   }
+  if (tool.extraConvertArgs !== undefined) {
+    check(`tool ${tool.id} extraConvertArgs is string array`, Array.isArray(tool.extraConvertArgs) && tool.extraConvertArgs.every((a) => typeof a === 'string'));
+  }
+  const extraArgMap = tool.live?.extraArgs ?? {};
+  for (const key of Object.keys(extraArgMap)) {
+    check(`tool ${tool.id} live.extraArgs[${key}] is array of args`, Array.isArray(extraArgMap[key]) && extraArgMap[key].length > 0);
+  }
+  const envMap = tool.live?.envByBase ?? {};
+  for (const key of Object.keys(envMap)) {
+    check(`tool ${tool.id} live.envByBase[${key}] is object`, envMap[key] && typeof envMap[key] === 'object' && !Array.isArray(envMap[key]));
+  }
 }
+const opencode = cfg.tools.find((t) => t.id === 'opencode');
+check(
+  'opencode convert args default to --opencode-config v1',
+  Array.isArray(opencode?.extraConvertArgs) &&
+    opencode.extraConvertArgs.includes('--opencode-config') &&
+    opencode.extraConvertArgs[opencode.extraConvertArgs.indexOf('--opencode-config') + 1] === 'v1',
+);
+
+// 4b. T-3 safety invariants in the host wrappers / runner (static checks)
+const sandboxSh = fs.readFileSync(path.join(SANDBOX, 'sandbox.sh'), 'utf8');
+const runTestsSh = fs.readFileSync(path.join(SANDBOX, 'run-tests.sh'), 'utf8');
+const runnerMjs = fs.readFileSync(path.join(HERE, 'runner.mjs'), 'utf8');
+for (const [name, text] of [['sandbox.sh', sandboxSh], ['run-tests.sh', runTestsSh]]) {
+  const mounts = [...text.matchAll(/source=\$\{?[A-Za-z_]+\}?,target=\/workspace(?:,([A-Za-z]+))?"/g)];
+  check(`${name} mounts repo at /workspace`, mounts.length > 0);
+  check(`${name} mounts /workspace read-only`, mounts.length > 0 && mounts.every((m) => m[1] === 'readonly'), JSON.stringify(mounts.map((m) => m[1])));
+  check(`${name} has no read-write /workspace mount`, !/source=\$\{?[A-Za-z_]+\}?,target=\/workspace"/.test(text));
+}
+check('run-tests.sh mounts a writable /reports directory', /target=\/reports"/.test(runTestsSh));
+check('runner copies harness-bridge binary to temp', /copyFileSync\(cmd, dest\)/.test(runnerMjs) && /TMP_ROOT, 'bin'/.test(runnerMjs));
+check('runner mounts only /project in isolated live child containers', /target=\/project/.test(runnerMjs) && /HB_TRUST_PROJECT=\/project/.test(runnerMjs));
+check('runner supports pass-via-file-read / unexpected-pass / control', runnerMjs.includes("pass-via-file-read") && runnerMjs.includes("unexpected-pass") && runnerMjs.includes("type: 'control'"));
 const liveIds = cfg.tools.filter((t) => t.liveSupported).map((t) => t.id);
 for (const id of ['claude-code', 'opencode', 'codex', 'copilot', 'cline', 'grok', 'aider']) {
   check(`live-capable tool ${id} configured`, liveIds.includes(id));

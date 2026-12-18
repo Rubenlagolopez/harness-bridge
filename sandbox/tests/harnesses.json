@@ -46,14 +46,25 @@
           "--model",
           "qwen4-35b-a3b",
           "--output-format",
-          "json",
+          "stream-json",
+          "--verbose",
           "--dangerously-skip-permissions"
         ],
         "prompts": {
           "commands": "/hb-echo live-arg",
           "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only."
         },
-        "extraArgs": {}
+        "extraArgs": {
+          "instructions": ["--disallowedTools", "Task,Agent,Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "rules.always": ["--disallowedTools", "Task,Agent,Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "rules.glob": ["--disallowedTools", "Task,Agent,Bash,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "skills": ["--disallowedTools", "Task,Agent,Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "skills.notes": ["--disallowedTools", "Task,Agent,Bash,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "agents": ["--disallowedTools", "Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "commands": ["--disallowedTools", "Task,Agent,Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"],
+          "mcp": ["--disallowedTools", "Task,Agent,Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,ToolSearch,ListAgents,CronCreate,CronDelete,CronList,EnterWorktree,ExitWorktree,ScheduleWakeup,SendMessage,Workflow,ReportFindings,TaskStop"]
+        },
+        "restrictionNotes": "Claude --disallowedTools (bash/read/grep/glob/edit/write/web) for instructions/rules/agents/skills/commands/mcp; rules.glob and skills.notes keep Read so they can open src/app.py / references/notes.md; hooks keep Bash."
       }
     },
     {
@@ -63,6 +74,11 @@
         "opencode"
       ],
       "liveSupported": true,
+      "extraConvertArgs": [
+        "--opencode-config",
+        "v1"
+      ],
+      "convertNote": "Default OpenCode dialect is v1 (stable opencode-ai@1.19.6). runner omits --opencode-config if the binary's `convert --help` does not list it yet.",
       "offline": [
         {
           "id": "agent-list",
@@ -95,14 +111,29 @@
           "run",
           "-m",
           "nan/qwen4-35b-a3b",
+          "--format",
+          "json",
           "{prompt}"
         ],
         "prompts": {
-          "commands": "/hb-echo live-arg",
+          "commands": "live-arg",
           "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only.",
           "agents": "Use the hb-auditor subagent to audit this project. Reply with the audit sentinel code it returns."
         },
-        "extraArgs": {}
+        "extraArgs": {
+          "commands": ["--command", "hb-echo"]
+        },
+        "envByBase": {
+          "instructions": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" },
+          "rules.always": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" },
+          "rules.glob": { "HB_OPENCODE_DENY_TOOLS": "bash,edit,webfetch,glob,grep" },
+          "skills": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" },
+          "skills.notes": { "HB_OPENCODE_DENY_TOOLS": "bash,edit,webfetch,glob,grep" },
+          "commands": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" },
+          "agents": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" },
+          "mcp": { "HB_OPENCODE_DENY_TOOLS": "read,bash,edit,webfetch,glob,grep" }
+        },
+        "restrictionNotes": "OpenCode V1 permission denies injected via HB_OPENCODE_DENY_TOOLS (entrypoint writes permission + OPENCODE_CONFIG) for instructions/rules/agents/skills/commands/mcp; rules.glob and skills.notes keep read; hooks keep bash."
       }
     },
     {
@@ -133,6 +164,7 @@
           "--skip-git-repo-check",
           "--dangerously-bypass-approvals-and-sandbox",
           "--dangerously-bypass-hook-trust",
+          "--json",
           "-m",
           "qwen4-35b-a3b",
           "{prompt}"
@@ -140,7 +172,8 @@
         "prompts": {
           "commands": "$hb-echo live-arg"
         },
-        "extraArgs": {}
+        "extraArgs": {},
+        "restrictionNotes": "No per-invocation tool restriction available in Codex 0.178 (shell tool is not independently disable-able without breaking rules.glob/read); transcript command_execution args are parsed and file reads touching artifact files are flagged pass-via-file-read."
       }
     },
     {
@@ -223,7 +256,8 @@
           "{bin}",
           "-p",
           "{prompt}",
-          "-s",
+          "--output-format",
+          "json",
           "--model",
           "nan/qwen4-35b-a3b",
           "--allow-all-tools",
@@ -233,7 +267,15 @@
           "commands": "/hb-echo live-arg",
           "skills": "/hb-sentinel-skill"
         },
-        "extraArgs": {}
+        "extraArgs": {
+          "instructions": ["--excluded-tools", "bash", "view", "glob", "grep", "edit", "write"],
+          "rules.always": ["--excluded-tools", "bash", "view", "glob", "grep", "edit", "write"],
+          "rules.glob": ["--excluded-tools", "bash", "glob", "grep", "edit", "write"],
+          "skills": ["--excluded-tools", "bash", "view", "glob", "grep", "edit", "write"],
+          "skills.notes": ["--excluded-tools", "bash", "glob", "grep", "edit", "write"],
+          "agents": ["--excluded-tools", "bash", "view", "glob", "grep", "edit", "write"]
+        },
+        "restrictionNotes": "Copilot --excluded-tools removes file/shell tools for instructions/rules/agents/skills; rules.glob and skills.notes keep view to open src/app.py / notes.md. Trusted folder /project is added by entrypoint (HB_TRUST_PROJECT)."
       }
     },
     {
@@ -311,7 +353,8 @@
           "commands": "/hb-echo live-arg",
           "skills": "Use the hb-sentinel-skill skill (the sentinel skill). What token does it tell you to reply with? Answer with the code only."
         },
-        "extraArgs": {}
+        "extraArgs": {},
+        "restrictionNotes": "No tool-selection restriction flag in Cline CLI 3.0.77; JSONL agent_event tool calls (read_files/execute_command/etc.) are parsed and file reads touching artifact files are flagged pass-via-file-read. submit_and_exit is the answer channel, not a file read."
       }
     },
     {
@@ -369,13 +412,21 @@
           "-m",
           "qwen4",
           "--output-format",
-          "plain",
+          "stream-json",
           "--always-approve"
         ],
         "prompts": {
           "commands": "/hb-echo live-arg"
         },
-        "extraArgs": {}
+        "extraArgs": {
+          "instructions": ["--disallowed-tools", "read,bash,grep,glob,edit,write"],
+          "rules.always": ["--disallowed-tools", "read,bash,grep,glob,edit,write"],
+          "rules.glob": ["--disallowed-tools", "bash,grep,glob,edit,write"],
+          "skills": ["--disallowed-tools", "read,bash,grep,glob,edit,write"],
+          "skills.notes": ["--disallowed-tools", "bash,grep,glob,edit,write"],
+          "agents": ["--disallowed-tools", "read,bash,grep,glob,edit,write"]
+        },
+        "restrictionNotes": "Grok --disallowed-tools removes read/bash/grep/glob/edit/write for instructions/rules/agents/skills; rules.glob and skills.notes keep read to open src/app.py / notes.md. Output is stream-json (JSONL tool_call events parsed). Project trust via --trust."
       }
     },
     {
@@ -415,7 +466,8 @@
         "prompts": {
           "commands": "Follow the hb-echo command instructions with the argument live-arg. Reply with exactly what it instructs."
         },
-        "extraArgs": {}
+        "extraArgs": {},
+        "restrictionNotes": "Aider 0.86 has no tool-call protocol in this headless mode (no file-read tool); answer is extracted from the ANSWER block of stdout, not the THINKING block."
       }
     },
     {
