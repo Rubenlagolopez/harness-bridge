@@ -6,6 +6,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-18
+
+### Changed
+
+- Repository history now credits the maintainer: every commit carries a
+  `Co-authored-by: Rubenlagolopez` trailer (GitHub no-reply address). Commit
+  contents are unchanged; commit hashes changed, and the `v0.2.0`/`v0.2.1`
+  tags were moved to the rewritten commits.
+- Released from the rewritten history so the build provenance attestations
+  reference commits that exist on `main`. Binaries are functionally identical
+  to 0.2.1.
+
 ## [0.2.1] - 2026-12-18
 
 ### Added
