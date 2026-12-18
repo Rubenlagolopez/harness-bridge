@@ -4,7 +4,9 @@
       "type": "stdio",
       "command": "node",
       "args": ["/opt/hb-fixtures/mcp-stub/server.mjs"],
-      "env": {}
+      "env": {
+        "HB_MCP_LAUNCH_TOKEN": "a3f9c2e17b6d4e80"
+      }
     }
   }
 }

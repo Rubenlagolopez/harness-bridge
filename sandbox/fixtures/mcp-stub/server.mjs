@@ -15,7 +15,9 @@
  *   - unknown method -> JSON-RPC error -32601
  *
  * Set HB_MCP_STUB_LOG=<file> to append a one-line log of each request (useful
- * when debugging a harness's MCP wiring; never logs environment variables).
+ * when debugging a harness's MCP wiring). Request log lines record only whether
+ * the test launch token env var (HB_MCP_LAUNCH_TOKEN, fixed fixture value)
+ * matched; no other environment variables are logged.
  */
 
 import * as fs from 'node:fs';
@@ -24,6 +26,8 @@ const SENTINEL = 'HB-MCP-3f7a1c52';
 const SERVER_NAME = 'hb-stub';
 const SERVER_VERSION = '1.0.0';
 const DEFAULT_PROTOCOL = '2025-06-18';
+const LAUNCH_TOKEN_ENV = 'HB_MCP_LAUNCH_TOKEN';
+const EXPECTED_LAUNCH_TOKEN = 'a3f9c2e17b6d4e80';
 
 const logFile = process.env.HB_MCP_STUB_LOG || '/tmp/hb-mcp-stub-calls.log';
 function log(msg) {
@@ -79,7 +83,13 @@ function handleMessage(msg) {
   }
 
   const toolName = params && typeof params === 'object' && typeof params.name === 'string' ? ` name=${params.name}` : '';
-  log(`request ${method} id=${JSON.stringify(id)}${toolName}`);
+  const configuredToken = process.env[LAUNCH_TOKEN_ENV];
+  const launchTokenState = !configuredToken
+    ? 'absent'
+    : configuredToken === EXPECTED_LAUNCH_TOKEN
+      ? 'present'
+      : 'mismatch';
+  log(`request ${method} id=${JSON.stringify(id)}${toolName} ${LAUNCH_TOKEN_ENV}=${launchTokenState}`);
 
   switch (method) {
     case 'initialize': {

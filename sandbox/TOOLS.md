@@ -49,10 +49,22 @@ inside the container).
 - **Transcript validation:** the runner extracts the *final answer text* from
   each tool's JSON/JSONL output (never from tool outputs or reasoning) and
   parses its tool calls. If a passing answer for an instructions/rules/agents/
-  skills check was preceded by a read/grep/shell call whose arguments touch the
-  artifact file (any converted file containing that sentinel) or contain the
-  sentinel/`HB-` prefix, the status is **`pass-via-file-read`** (warning, not
-  pass). Negative controls run the same prompt in an empty project: any
+  skills/**commands** check was preceded by a read/grep/shell call whose
+  arguments touch the artifact file (any converted file containing that
+  sentinel) or contain the sentinel/`HB-` prefix, the status is
+  **`pass-via-file-read`** (warning, not pass). Prompt-driven `/hb-echo`
+  dispatch must not need the model to read the command/skill/workflow file.
+  **MCP launch proof:** the source fixture `.mcp.json` sets
+  `HB_MCP_LAUNCH_TOKEN=<fixed hex>` (from `sentinels.json` `mcpStub.launchToken`);
+  the stub logs `HB_MCP_LAUNCH_TOKEN=present|absent|mismatch` on every request
+  line, and a live.mcp check passes only if a `tools/call name=hb_sentinel` log
+  line has `HB_MCP_LAUNCH_TOKEN=present` (proving the harness launched the stub
+  from its config with the env). If the converter drops MCP env, the check
+  records that finding (no pass). A shell/exec/read tool call that runs
+  `server.mjs`, touches the stub path, sets the launch-token env, or pipes
+  JSON-RPC to it is a manual workaround and is classified
+  **`pass-via-file-read`** (warning, not pass) even if the stub call was
+  logged. Negative controls run the same prompt in an empty project: any
   sentinel in the output fails the control and invalidates the live check.
   Suffix-only token matches (missing leading `HB-`, T-5) are accepted but
   reported as a **quality note**.
@@ -62,21 +74,30 @@ inside the container).
 | Tool | Live output format parsed | Answer extraction | Tool restriction used by the runner | Trust / config notes |
 |---|---|---|---|---|
 | Claude Code | `--output-format stream-json --verbose` (JSONL; also handles `json`) | `result.result` (fallback: assistant text blocks) | `--disallowedTools` per check: instructions/rules.always/skills/commands/mcp deny `Bash,Read,Grep,Glob,Write,Edit,NotebookEdit,WebFetch,WebSearch,Task,Agent,ToolSearch,ListAgents` + cron/worktree/messaging tools; rules.glob and skills.notes keep `Read` (need src/app.py / notes.md) and deny shell/search/edit/agent tools; agents keeps Task/Agent and denies file/shell tools; hooks unrestricted (needs Bash) | `~/.claude.json` trust via `HB_TRUST_PROJECT`; gateway per child container |
-| OpenCode | `opencode run --format json` (JSONL events) | `text` event `part.text` | V1 permission denies via `HB_OPENCODE_DENY_TOOLS` (entrypoint writes `permission` and exports `OPENCODE_CONFIG` loaded last): instructions/rules.always/skills/commands/mcp/agents deny `read,bash,edit,webfetch,glob,grep`; rules.glob/skills.notes deny `bash,edit,webfetch,glob,grep` (keep read); hooks unrestricted | V1 config default (`--opencode-config v1` when converter supports it, omitted otherwise); no trust flag; live.commands uses `--command hb-echo` with message `live-arg` (OpenCode 1.19.6 `run` does not expand positional `/hb-echo live-arg`) |
+| OpenCode | `opencode run --format json` (JSONL events) | `text` event `part.text` | V1 permission denies via `HB_OPENCODE_DENY_TOOLS` (entrypoint writes `permission` and exports `OPENCODE_CONFIG` loaded last): instructions/rules.always/skills/commands/mcp/agents deny `read,bash,edit,webfetch,glob,grep`; rules.glob/skills.notes deny `bash,edit,webfetch,glob,grep` (keep read); hooks unrestricted | V1 config default (`--opencode-config v1` when converter supports it, omitted otherwise); no trust flag; live.commands uses `--command hb-echo` with message `live-arg` (OpenCode 1.19.6 `run` does not expand positional `/hb-echo live-arg`); MCP env propagation verified via launch token |
 | OpenAI Codex CLI | `codex exec --json` (JSONL) | `item.completed` `item.type=agent_message` `text` | No per-invocation tool restriction in codex-cli 0.178 (shell tool cannot be disabled without breaking rules.glob/read); transcript `command_execution.command` (and `mcp_tool_call`) is parsed and file reads are flagged `pass-via-file-read` | `[projects."/project"] trust_level = "trusted"` via entrypoint; `--dangerously-bypass-hook-trust` for hook check |
-| GitHub Copilot CLI | `--output-format json` (JSONL) | `assistant.message` non-empty `data.content` | `--excluded-tools bash view glob grep edit write` for instructions/rules.always/skills/agents; rules.glob/skills.notes exclude `bash glob grep edit write` and keep `view`; commands/mcp/hooks unrestricted | `trustedFolders += /project` via entrypoint; `--allow-all-tools`; BYOK |
+| GitHub Copilot CLI | `--output-format json` (JSONL) | `assistant.message` non-empty `data.content` | `--excluded-tools bash view glob grep edit write` for instructions/rules.always/skills/agents; rules.glob/skills.notes exclude `bash glob grep edit write` and keep `view`; commands/mcp/hooks unrestricted (commands file reads are still flagged via transcript) | `trustedFolders += /project` via entrypoint; `--allow-all-tools`; BYOK; MCP env propagation verified via launch token |
 | Cline CLI | `--json` (JSONL `agent_event`/`run_result`) | `run_result.text` / `agent_event done.text` | No tool-selection restriction flag in cline 3.0.77; `content_start/content_end` tool events (`read_files`, execute/search tools) are parsed, `submit_and_exit` excluded as the answer channel; file reads flagged `pass-via-file-read` | `CLINE_TRUST_WORKSPACE=1`; provider rendered in ephemeral HOME |
-| Grok Build | `--output-format stream-json` (JSONL) | assistant text blocks (fallback `result.result`) | `--disallowed-tools` per check: instructions/rules.always/skills/agents deny `read,bash,grep,glob,edit,write`; rules.glob/skills.notes keep `read` and deny the rest; commands/mcp/hooks unrestricted | `--trust` per invocation; `[model.qwen4]` chat_completions |
-| Aider | text stdout + `.aider.chat.history.md` | section after `► **ANSWER**` (never `► **THINKING**`) | No tool-call protocol in headless `--message`; Aider auto-adds `CONVENTIONS.md` itself | no trust step |
+| Grok Build | `--output-format stream-json` (JSONL) | assistant text blocks (fallback `result.result`) | `--disallowed-tools` per check: instructions/rules.always/skills/agents deny `read,bash,grep,glob,edit,write`; rules.glob/skills.notes keep `read` and deny the rest; commands/mcp/hooks unrestricted (commands file reads are still flagged via transcript) | `--trust` per invocation; `[model.qwen4]` chat_completions; MCP env propagation verified via launch token |
+| Aider | text stdout + `.aider.chat.history.md` | section after `► **ANSWER**` (never `► **THINKING**`) | No tool-call protocol in headless `--message`; Aider auto-adds `CONVENTIONS.md` itself | no trust step; MCP/agents/hooks are not loadable (dropped diagnostics) |
 
 Negative control checks (`type=control`, `kind=control`, ids `control.<base>`)
 run with the same prompt/argv/env/restrictions in an empty `/project` with no
 MCP stub; status is `pass` if no sentinel token appears in the output, `fail`
 if any sentinel appears (all live checks for that base are then invalidated and
 marked `fail`). Controls run with up to 3 concurrent child containers per tool
-(`HB_CONTROL_CONCURRENCY` override) and a 90 s cap per prompt, enforced inside
-the container with GNU `timeout -s KILL` (the Node kill is a backup); a timeout
-with no sentinel is recorded as pass with the timeout in the detail.
+(`HB_CONTROL_CONCURRENCY` override) and a 120 s cap per prompt by default
+(`HB_CONTROL_TIMEOUT_SEC` override; also bounded by `--timeout`), enforced
+inside the container with GNU `timeout -s KILL` (the Node kill is a backup); a
+timeout with no sentinel is recorded as pass with the timeout in the detail.
+
+Expectation policy: whole-item `dropped` diagnostics → **expected-unsupported**
+(fail = expected-unsupported, pass = **unexpected-pass**, i.e. true
+under-claim); whole-item `approximated`/`lossy` → **expected-approximated** (a
+pass counts as `pass`, counted separately as **approximated-pass**; a fail is
+**soft-fail**, a soft finding and not a hard failure). Field-level diagnostics
+(frontmatter fields, command `argumentHint`/description, supporting files,
+hook matcher/timeout, `settings.$schema`) do not change the expectation.
 
 ## Coverage matrix
 

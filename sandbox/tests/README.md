@@ -64,7 +64,8 @@ For each tool the runner:
    and **live** non-interactive prompts with `qwen4-35b-a3b` (reasoning high)
    for instructions, rules (always + glob after reading `src/app.py`), skill
    (+ supporting file), command with argument, custom agent, MCP tool call
-   (must also be logged by the MCP stub), and PreToolUse hook log creation;
+   (must be logged by the MCP stub with `HB_MCP_LAUNCH_TOKEN=present` from the
+   `.mcp.json` env), and PreToolUse hook log creation;
 5. converts the pristine forward output back to `claude-code` and repeats a
    mini-suite (static all kinds + offline + live instructions/rules/skills/
    commands/MCP) verified with Claude Code.
@@ -102,12 +103,24 @@ Grok `--disallowed-tools`); Codex/Cline/Aider have no usable per-check
 restriction and rely on transcript inspection. Details and exact lists are in
 `../TOOLS.md` ("Per-tool live contract").
 
-If a passing answer for `instructions`, `rules`, `agents` or `skills` was
-preceded by a read/grep/shell/subagent tool call whose arguments touch an
-artifact file (any converted file containing that sentinel) or contain the
-sentinel/`HB-` prefix, the status is **`pass-via-file-read`** — a warning, NOT
-a pass. `skills.notes` legitimately reads the supporting `notes.md` (so it is
-commonly flagged `pass-via-file-read`; the detail names the tool/path).
+If a passing answer for `instructions`, `rules`, `agents`, `skills` or
+`commands` was preceded by a read/grep/shell/subagent tool call whose arguments
+touch an artifact file (any converted file containing that sentinel) or
+contain the sentinel/`HB-` prefix, the status is **`pass-via-file-read`** — a
+warning, NOT a pass. Prompt-driven `/hb-echo` dispatch must not need the model
+to read the converted command/skill/workflow file. `skills.notes` legitimately
+reads the supporting `notes.md` (so it is commonly flagged
+`pass-via-file-read`; the detail names the tool/path).
+
+MCP proof: `fixtures/source-claude-code/.mcp.json` sets
+`HB_MCP_LAUNCH_TOKEN=<fixed hex>` (`sentinels.json` `mcpStub.launchToken`); the
+stub logs `HB_MCP_LAUNCH_TOKEN=present|absent|mismatch` on each request line.
+A live.mcp check passes only if a `tools/call name=hb_sentinel` line was logged
+with `HB_MCP_LAUNCH_TOKEN=present`; if the converter drops the MCP env the
+check fails with an explicit env-not-propagated note (legitimate finding). A
+shell/exec/read call that runs `server.mjs`, touches the stub path, sets the
+launch token env, or pipes JSON-RPC to the stub is a manual workaround and is
+classified **`pass-via-file-read`** (warning, not pass).
 
 ### Negative controls
 
@@ -117,23 +130,42 @@ a `control` check (`id: control.<base>`, `kind/type: control`). Any known
 sentinel token (or unique suffix) in the output is a control **fail**; all live
 checks for that tool/base become `fail` with "invalid check" (a control
 failure means the check is invalid). Controls run up to 3 concurrently per
-tool (`HB_CONTROL_CONCURRENCY` override), are capped at 90s (enforced inside
-the child container via GNU `timeout -s KILL`), and a timeout with no sentinel
-is a pass (with timeout noted in the detail).
+tool (`HB_CONTROL_CONCURRENCY` override), are capped at 120s by default
+(`HB_CONTROL_TIMEOUT_SEC` override; also bounded by `--timeout`; enforced
+inside the child container via GNU `timeout -s KILL`), and a timeout with no
+sentinel is a pass (with timeout noted in the detail). When only a subset of
+tools is selected with `--tool`, the verifier controls for Claude Code (used by
+the reverse live mini-suite) are run once and reported under Verifier controls.
 
-## Statuses
+## Expectations and statuses
 
-- `pass` — expected pass and observed pass.
-- `expected-unsupported` — did not pass; converter diagnostics declared the
-  item dropped/approximated/lossy, or the tool has no NaN live wiring / Kiro
-  needs login.
-- `unexpected-pass` — converter/expectation said expected-unsupported, but the
-  check was observed as passing. Not a failure; flags a test leak or converter
-  under-claim; shown distinctly in matrix and summary counts.
+Expectation derivation from converter diagnostics (`convert --json`):
+
+- whole-item `dropped` → **expected-unsupported** (tool limitations / no NaN
+  live wiring / Kiro auth are also expected-unsupported);
+- whole-item `approximated` or `lossy` → **expected-approximated**; a pass
+  counts as `pass` and is counted separately as **approximated-pass**; a fail
+  is **soft-fail** (soft finding, not a hard failure, exit code unaffected);
+- field-level diagnostics (`frontmatter.*`, command `argumentHint` /
+  description, supporting files, hook matcher/timeout, `settings.$schema`) do
+  not change the expectation;
+- with this split, `unexpected-pass` only remains for whole-item
+  dropped/expected-unsupported checks observed passing (true under-claim).
+
+- `pass` — observed pass.
+- `approximated-pass` — subset of `pass` whose expectation was
+  expected-approximated (informational count, do not add to totals).
+- `expected-unsupported` — did not pass; whole item was dropped by converter
+  diagnostics (or tool limitation).
+- `unexpected-pass` — expected-unsupported but observed pass; not a failure,
+  flags true converter under-claim; listed in Warnings.
+- `soft-fail` — expected-approximated check did not pass; soft finding listed
+  separately, NOT a hard fail.
 - `pass-via-file-read` — answer matched, but preceded by an artifact file read
-  for instructions/rules/agents/skills. Warning, not pass, not failure.
-- `fail` — expected pass but did not pass, or a negative control failed /
-  invalidated the check.
+  for instructions/rules/agents/skills/commands, or a manual MCP stub/JSON-RPC
+  shell workaround. Warning, not pass, not failure.
+- `fail` — hard failure: expected-pass/native check failed, negative control
+  failed/invalidated the check, or safety check failed.
 - `skipped-no-key`, `tool-missing` — environment skips.
 - Control results are counted separately (`control-pass` / `control-fail`) and
   shown in the matrix Control column and per-tool tables.
@@ -142,7 +174,8 @@ is a pass (with timeout noted in the detail).
   `summary.md` and on the check (`qualityNotes`, `suffixMatched`).
 
 Every check maps to an artifact kind and item; `summary.md` includes check
-counts per direction, safety checks, fail/warning/quality-note sections.
+counts per direction, safety checks, fail/soft-finding/warning/quality-note
+sections.
 
 ## Host-runnable unit checks
 

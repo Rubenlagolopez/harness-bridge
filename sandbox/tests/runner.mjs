@@ -45,13 +45,18 @@ const STATUS = {
   PASS: 'pass',
   FAIL: 'fail',
   EXPECTED_UNSUPPORTED: 'expected-unsupported',
+  SOFT_FAIL: 'soft-fail',
   UNEXPECTED_PASS: 'unexpected-pass',
   PASS_VIA_FILE_READ: 'pass-via-file-read',
   SKIPPED_NO_KEY: 'skipped-no-key',
   TOOL_MISSING: 'tool-missing',
 };
 const KIND_COLUMNS = ['instructions', 'rules', 'skills', 'commands', 'agents', 'mcp', 'hooks', 'permissions'];
-const FILE_READ_KINDS = new Set(['instructions', 'rules', 'agents', 'skills']);
+// Kinds where the harness must load the artifact automatically. A passing
+// answer preceded by a read/grep/shell call touching the artifact file is a
+// warning (pass-via-file-read), not a pass. Commands are included: prompt/
+// slash-command dispatch must not require the model to cat the command file.
+const FILE_READ_KINDS = new Set(['instructions', 'rules', 'agents', 'skills', 'commands']);
 
 // ---------------------------------------------------------------------------
 // CLI arguments
@@ -653,6 +658,29 @@ function findAnySentinel(text) {
 
 const FINALIZER_TOOL_NAMES = new Set(['submit_and_exit', 'attempt_completion', 'finish', 'done']);
 
+// A shell/exec/read tool call that runs the MCP stub itself or speaks JSON-RPC
+// to it manually is a workaround, not proof the harness launched the MCP server
+// from its config. Treated like a file-read warning.
+function detectMcpWorkaround({ toolCalls }) {
+  const hits = [];
+  for (const call of toolCalls || []) {
+    const name = String(call.name || '').toLowerCase();
+    if (FINALIZER_TOOL_NAMES.has(name)) continue;
+    const args = String(call.args || '');
+    const isExec = /(bash|shell|exec|command|run_commands?|execute|terminal|powershell|cmd)/.test(name);
+    const isRead = /(read|view|cat|file|glob|grep|search)/.test(name);
+    if (!isExec && !isRead) continue;
+    if (/server\.mjs|mcp-stub|HB_MCP_LAUNCH_TOKEN|jsonrpc|tools\/call/i.test(args)) {
+      hits.push({
+        tool: call.name,
+        hit: 'manual MCP stub execution / JSON-RPC workaround',
+        argsExcerpt: truncate(args.replace(/\s+/g, ' '), 260),
+      });
+    }
+  }
+  return hits;
+}
+
 function detectArtifactRead({ toolCalls, token, artifactFiles }) {
   const suffix = token.replace(/^HB-/, '');
   const basenames = [...new Set(artifactFiles.map((rel) => path.posix.basename(rel)).filter(Boolean))];
@@ -1049,7 +1077,9 @@ const STATIC_CHECKS = [
     id: 'static.permissions',
     kind: 'permissions',
     item: null,
-    patterns: [/git[\s\S]{0,40}status/, /git[\s\S]{0,40}push/, /\.env/],
+    // Match an actual .env path/rule (e.g. `./.env`, `"Read(./.env)"`), not
+    // substrings like `[mcp_servers.hb-stub.env]` in converted configs.
+    patterns: [/git[\s\S]{0,40}status/, /git[\s\S]{0,40}push/, /(?:\.\/|["'`\s(])\.env\b/],
   },
 ];
 
@@ -1150,21 +1180,32 @@ const FIELD_LEVEL_PATTERNS = [
 ];
 
 function computeExpectation(diagnostics, kind, item) {
-  if (!kind) return { expectUnsupported: false, reasons: [] };
+  if (!kind) {
+    return { expectation: 'pass', expectUnsupported: false, expectApproximated: false, reasons: [] };
+  }
   const degradations = (diagnostics || []).filter((d) => {
     if (d.kind !== kind) return false;
     if (!['dropped', 'approximated', 'lossy'].includes(d.code)) return false;
     if (d.item === 'settings.$schema') return false;
+    // Field-level diagnostics (e.g. frontmatter.description dropped, command
+    // argumentHint lossy, supporting files dropped) do not change the
+    // artifact-level expectation.
     if (FIELD_LEVEL_PATTERNS.some((re) => re.test(d.message || ''))) return false;
     if (item !== null && item !== undefined) {
       if (d.item !== undefined && d.item !== item) return false;
     }
     return true;
   });
-  return {
-    expectUnsupported: degradations.length > 0,
-    reasons: degradations.map((d) => `${d.code}${d.item ? `[${d.item}]` : `[${kind}]`}: ${d.message}`),
-  };
+  const dropped = degradations.filter((d) => d.code === 'dropped');
+  const approximated = degradations.filter((d) => d.code === 'approximated' || d.code === 'lossy');
+  const reasons = degradations.map((d) => `${d.code}${d.item ? `[${d.item}]` : `[${kind}]`}: ${d.message}`);
+  if (dropped.length > 0) {
+    return { expectation: 'expected-unsupported', expectUnsupported: true, expectApproximated: false, reasons };
+  }
+  if (approximated.length > 0) {
+    return { expectation: 'expected-approximated', expectUnsupported: false, expectApproximated: true, reasons };
+  }
+  return { expectation: 'pass', expectUnsupported: false, expectApproximated: false, reasons: [] };
 }
 
 function relevantDiagnostics(diagnostics, kind) {
@@ -1177,12 +1218,16 @@ function relevantDiagnostics(diagnostics, kind) {
 
 function finalize(base, observedPass, extra = {}) {
   let status;
+  const expectUnsupported = base.expectation === 'expected-unsupported' || Boolean(base.expectUnsupported);
+  const expectApproximated = base.expectation === 'expected-approximated' || Boolean(base.expectApproximated);
   if (observedPass) {
     if (Array.isArray(extra.viaFileRead) && extra.viaFileRead.length > 0) status = STATUS.PASS_VIA_FILE_READ;
-    else if (base.expectUnsupported) status = STATUS.UNEXPECTED_PASS;
+    else if (expectUnsupported) status = STATUS.UNEXPECTED_PASS;
     else status = STATUS.PASS;
-  } else if (base.expectUnsupported) {
+  } else if (expectUnsupported) {
     status = STATUS.EXPECTED_UNSUPPORTED;
+  } else if (expectApproximated) {
+    status = STATUS.SOFT_FAIL;
   } else {
     status = STATUS.FAIL;
   }
@@ -1214,7 +1259,9 @@ function runStaticCheck(def, projectDir, diagnostics, direction) {
       kind: def.kind,
       item: def.item,
       expected: [...(def.needles ?? []), ...((def.patterns ?? []).map(String))],
+      expectation: exp.expectation,
       expectUnsupported: exp.expectUnsupported,
+      expectApproximated: exp.expectApproximated,
       expectationReasons: exp.reasons,
     },
     passed,
@@ -1235,7 +1282,9 @@ function buildOfflineCheck(entry, base) {
     kind: entry.kind,
     item: entry.item ?? null,
     expected: [entry.match],
+    expectation: base.expectation.expectation,
     expectUnsupported: base.expectation.expectUnsupported,
+    expectApproximated: base.expectation.expectApproximated,
     expectationReasons: base.expectation.reasons,
     entry,
   };
@@ -1280,7 +1329,9 @@ async function runOfflineCheck(check, toolEntry, binPath, projectDir, timeoutSec
   const baseCheck = toolLimitation
     ? {
         ...check,
+        expectation: 'expected-unsupported',
         expectUnsupported: true,
+        expectApproximated: false,
         expectationReasons: [`tool limitation: ${limitationNote}`],
         note: `${limitationNote} (not a converter loss)`,
       }
@@ -1316,7 +1367,9 @@ function buildLiveCheck(def, base) {
     arg: def.arg,
     hookLogFile: def.logFile,
     expected: def.type === 'hook' ? [`${def.logFile} containing ${def.expect[0]}`] : def.expect,
+    expectation: expectation.expectation,
     expectUnsupported: expectation.expectUnsupported,
+    expectApproximated: expectation.expectApproximated,
     expectationReasons: expectation.reasons,
   };
 }
@@ -1369,7 +1422,9 @@ async function runControlsForTool(toolEntry, toolInfo, opts2) {
       return;
     }
     const configuredTimeout = live.timeoutSec ?? opts2.timeoutSec;
-    const timeoutSec = Math.min(configuredTimeout, 90);
+    const envCap = Number(process.env.HB_CONTROL_TIMEOUT_SEC);
+    const controlCap = Number.isFinite(envCap) && envCap > 0 ? envCap : 120;
+    const timeoutSec = Math.min(configuredTimeout, controlCap);
     const projectDir = path.join(TMP_ROOT, 'control', toolEntry.id, def.base, 'project');
     fs.rmSync(projectDir, { recursive: true, force: true });
     fs.mkdirSync(projectDir, { recursive: true });
@@ -1448,6 +1503,9 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
   if (toolEntry.liveSupported === false) {
     return {
       ...check,
+      expectation: 'expected-unsupported',
+      expectUnsupported: true,
+      expectApproximated: false,
       status: STATUS.EXPECTED_UNSUPPORTED,
       detail: toolEntry.liveUnsupportedReason || 'live mode not supported for this tool',
       note: 'tool limitation, not a converter drop',
@@ -1518,6 +1576,8 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
     let qualityNotes = [];
     let viaFileRead = [];
     let mcpCallLogged = true;
+    let mcpCallSeen = true;
+    let mcpTokenState = null;
 
     if (check.hookLogFile) {
       const logs = findHookLog(attemptProject, check.hookLogFile);
@@ -1549,7 +1609,17 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
         } catch {
           logText = '';
         }
-        mcpCallLogged = /request tools\/call\b/.test(logText) && logText.includes('name=hb_sentinel');
+        const callLines = logText
+          .split(/\r?\n/)
+          .filter((l) => /request tools\/call\b/.test(l) && l.includes('name=hb_sentinel'));
+        mcpCallSeen = callLines.length > 0;
+        mcpCallLogged = callLines.some((l) => l.includes('HB_MCP_LAUNCH_TOKEN=present'));
+        if (!mcpCallLogged) {
+          const m = logText.match(/HB_MCP_LAUNCH_TOKEN=(present|absent|mismatch)/);
+          mcpTokenState = m ? m[1] : 'absent';
+        } else {
+          mcpTokenState = 'present';
+        }
       }
       ok = !res.timedOut && match.matched && (check.base !== 'mcp' || mcpCallLogged);
       if (ok) {
@@ -1564,18 +1634,26 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
             artifactFiles,
           });
         }
+        if (check.base === 'mcp') {
+          const workaroundHits = detectMcpWorkaround({ toolCalls: parsed.toolCalls });
+          if (workaroundHits.length > 0) viaFileRead = [...viaFileRead, ...workaroundHits];
+        }
       }
       const missing = match.missing;
+      const mcpNote =
+        check.base === 'mcp' && !mcpCallLogged
+          ? mcpCallSeen
+            ? `; MCP stub call logged but HB_MCP_LAUNCH_TOKEN=${mcpTokenState} (env not propagated to the MCP server)`
+            : '; MCP stub received no tools/call'
+          : '';
       detail = res.timedOut
         ? `timed out after ${timeoutSec}s`
         : ok
           ? (exactMatch
               ? `matched ${check.expect.join(', ')}`
               : `matched ${check.expect.join(', ')} without leading HB- prefix in model output`) +
-            (check.base === 'mcp' ? ' (MCP stub call logged)' : '')
-          : `missing ${missing.join(', ') || 'expected output'}${
-              check.base === 'mcp' && !mcpCallLogged ? '; MCP stub received no tools/call' : ''
-            } (exit ${res.status ?? 'spawn-error'})`;
+            (check.base === 'mcp' ? ' (MCP stub call logged with HB_MCP_LAUNCH_TOKEN=present)' : '')
+          : `missing ${missing.join(', ') || 'expected output'}${mcpNote} (exit ${res.status ?? 'spawn-error'})`;
     }
 
     attempts.push({
@@ -1585,6 +1663,9 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
       suffixOnly,
       qualityNotes,
       viaFileRead,
+      mcpCallLogged,
+      mcpCallSeen,
+      mcpTokenState,
       toolCalls: (parsed.toolCalls || []).map((c) => ({ name: c.name, argsExcerpt: truncate(String(c.args || '').replace(/\s+/g, ' '), 200) })),
       exitStatus: res.status,
       timedOut: res.timedOut,
@@ -1610,7 +1691,7 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
     if (chosen?.suffixOnly?.length) detail += '; quality note: suffix-only match (leading HB- missing, T-5)';
     if (check.arg) detail += `; arg live-arg ${argMatched ? 'present' : 'absent'}`;
     if (viaFileRead.length > 0) {
-      detail += `; answer preceded by artifact file read (${viaFileRead.map((h) => `${h.tool}: ${h.hit}`).join('; ')})`;
+      detail += `; answer preceded by artifact file read/workaround (${viaFileRead.map((h) => `${h.tool}: ${h.hit}`).join('; ')})`;
     }
     if (attempts.length > 1) detail += ` (passed on attempt ${attempts.length})`;
     if (check.hookLogFile && chosen?.detail) detail = chosen.detail;
@@ -1631,6 +1712,9 @@ async function runLiveCheck(check, toolEntry, binPath, baseProjectDir, liveConfi
       suffixOnly: a.suffixOnly,
       qualityNotes: a.qualityNotes,
       viaFileRead: a.viaFileRead,
+      mcpCallLogged: a.mcpCallLogged,
+      mcpCallSeen: a.mcpCallSeen,
+      mcpTokenState: a.mcpTokenState,
       toolCalls: a.toolCalls,
       exitStatus: a.exitStatus,
       timedOut: a.timedOut,
@@ -1911,14 +1995,9 @@ async function runReverseSuite(toolEntry, forwardResult, tmpRoot, runCtx) {
     }
   }
   let claudeControls = HARNESSES_CONTROLS_CACHE.get(CLAUDE_TOOL.id);
-  let extraControlChecks = [];
-  if (!opts.offlineOnly) {
-    if (!claudeControls) {
-      claudeControls = await ensureControls(CLAUDE_TOOL, claudeInfo, opts);
-      extraControlChecks = claudeControls.checks;
-    }
+  if (!opts.offlineOnly && !claudeControls) {
+    claudeControls = await ensureControls(CLAUDE_TOOL, claudeInfo, opts);
   }
-  if (extraControlChecks.length > 0) checks.push(...extraControlChecks);
 
   if (!opts.offlineOnly) {
     for (const def of LIVE_CHECKS) {
@@ -1967,15 +2046,19 @@ function cellFor(checks, toolAvailable) {
     return 'tool-missing';
   }
   const passed = checks.filter((c) => c.status === STATUS.PASS).length;
+  const approxPass = checks.filter((c) => c.status === STATUS.PASS && c.expectation === 'expected-approximated').length;
   const exp = checks.filter((c) => c.status === STATUS.EXPECTED_UNSUPPORTED).length;
+  const soft = checks.filter((c) => c.status === STATUS.SOFT_FAIL).length;
   const unexp = checks.filter((c) => c.status === STATUS.UNEXPECTED_PASS).length;
   const via = checks.filter((c) => c.status === STATUS.PASS_VIA_FILE_READ).length;
   const nokey = checks.filter((c) => c.status === STATUS.SKIPPED_NO_KEY).length;
   const missing = checks.filter((c) => c.status === STATUS.TOOL_MISSING).length;
   const parts = [];
   if (passed > 0) parts.push(passed > 1 ? `pass(${passed})` : 'pass');
+  if (approxPass > 0) parts.push(`approx-pass(${approxPass})`);
   if (via > 0) parts.push(`pass-via-file-read${via > 1 ? `(${via})` : ''}`);
   if (unexp > 0) parts.push(`unexpected-pass${unexp > 1 ? `(${unexp})` : ''}`);
+  if (soft > 0) parts.push(`soft-fail${soft > 1 ? `(${soft})` : ''}`);
   if (exp > 0) parts.push(`expected-unsupported${exp > 1 ? `(${exp})` : ''}`);
   if (nokey > 0) parts.push(`skipped-no-key${nokey > 1 ? `(${nokey})` : ''}`);
   if (missing > 0) parts.push(`tool-missing`);
@@ -2020,10 +2103,11 @@ function renderMatrix(toolsResults, direction, verifierAvailable) {
 
 function describeCheckDetail(c) {
   if (c.status === STATUS.PASS) {
+    const suffix = c.expectation === 'expected-approximated' ? ' (approximated-pass)' : '';
     if (c.type === 'live') {
-      return `${c.detail}${c.passRate ? ` (attempts ${c.passRate}${c.flaky ? ', flaky' : ''})` : ''}`;
+      return `${c.detail}${suffix}${c.passRate ? ` (attempts ${c.passRate}${c.flaky ? ', flaky' : ''})` : ''}`;
     }
-    return c.detail || 'ok';
+    return `${c.detail || 'ok'}${suffix}`;
   }
   if (c.status === STATUS.PASS_VIA_FILE_READ) {
     const hits = (c.viaFileRead || []).map((h) => `${h.tool}: ${h.hit} [${h.argsExcerpt || ''}]`).join(' ; ');
@@ -2031,7 +2115,12 @@ function describeCheckDetail(c) {
   }
   if (c.status === STATUS.UNEXPECTED_PASS) {
     const reasons = c.expectationReasons?.length ? `converter: ${c.expectationReasons.join(' ; ')}` : '';
-    return `observed pass while converter expected unsupported: ${c.detail}${reasons ? ` — ${reasons}` : ''}`;
+    return `observed pass while converter expected whole item unsupported: ${c.detail}${reasons ? ` — ${reasons}` : ''}`;
+  }
+  if (c.status === STATUS.SOFT_FAIL) {
+    const reasons = c.expectationReasons?.length ? `converter: ${c.expectationReasons.join(' ; ')}` : '';
+    const obs = c.detail ? `observed: ${c.detail}` : '';
+    return [obs, reasons, 'soft finding (expected-approximated failure, not a hard fail)'].filter(Boolean).join(' — ');
   }
   if (c.status === STATUS.EXPECTED_UNSUPPORTED) {
     const reasons = c.expectationReasons?.length ? `converter: ${c.expectationReasons.join(' ; ')}` : c.detail || '';
@@ -2057,9 +2146,11 @@ function cleanSuite(suite) {
 function countChecks(checks) {
   const counts = {
     pass: 0,
+    'approximated-pass': 0,
     fail: 0,
     'expected-unsupported': 0,
     'unexpected-pass': 0,
+    'soft-fail': 0,
     'pass-via-file-read': 0,
     'skipped-no-key': 0,
     'tool-missing': 0,
@@ -2073,6 +2164,9 @@ function countChecks(checks) {
       continue;
     }
     if (c.type === 'safety') continue;
+    if (c.status === STATUS.PASS && (c.expectation === 'expected-approximated' || c.expectApproximated)) {
+      counts['approximated-pass'] += 1;
+    }
     if (Object.prototype.hasOwnProperty.call(counts, c.status)) counts[c.status] += 1;
   }
   return counts;
@@ -2114,7 +2208,10 @@ function buildSummaryMarkdown(results, toolsResults) {
   L.push(`- Temp root: \`${m.tempRoot}\`${m.keep ? ' (kept)' : ''}`);
   L.push('');
   L.push(
-    'Legend: **pass** = expected pass and observed pass; **expected-unsupported** = check did not pass and converter diagnostics declared the item dropped/approximated/lossy (or tool has no NaN live wiring); **unexpected-pass** = expected-unsupported but observed pass (not a failure; flags test leak or converter under-claim); **pass-via-file-read** = answer matched but preceded by a read/grep/shell tool call touching the artifact file/sentinel for an instructions/rules/agents/skills check (warning, NOT pass); **FAIL** = check did not pass although converter claimed native support (or negative control failed); **skipped-no-key** = live check skipped because NAN_API_KEY is unset; **tool-missing** = CLI binary not on PATH.',
+    'Expectation policy: whole-item `dropped` (or tool has no NaN live wiring / auth-gated) → **expected-unsupported**; whole-item `approximated`/`lossy` → **expected-approximated** (a pass is counted as pass, separately as **approximated-pass**; a fail is a **soft-fail**, a soft finding not a hard fail); field-level lossy/dropped diagnostics (frontmatter fields, argumentHint, supporting files, hook matcher/timeout) do not change the expectation. **unexpected-pass** only remains for whole-item `dropped`/expected-unsupported checks that were observed passing (true under-claim).',
+  );
+  L.push(
+    'Legend: **pass** = observed pass; **approximated-pass** = subset of pass whose expectation was expected-approximated; **expected-unsupported** = check did not pass and converter declared the whole item dropped (or tool limitation); **soft-fail** = expected-approximated check did not pass (soft finding, NOT a hard fail); **unexpected-pass** = expected-unsupported but observed pass (not a failure; flags true under-claim); **pass-via-file-read** = answer matched but preceded by a read/grep/shell call touching the artifact file/sentinel (instructions/rules/agents/skills/commands) or a manual MCP stub/JSON-RPC shell workaround (warning, NOT pass); **FAIL** = hard failure (native/expected-pass check failed, negative control failed, or safety failure); **skipped-no-key** = live check skipped because NAN_API_KEY is unset; **tool-missing** = CLI binary not on PATH.',
   );
   L.push(
     'Matrix cell aggregates all checks of that kind (static sentinel, tool offline introspection, live). Control column aggregates negative-control checks (same prompts in an empty project; any sentinel = FAIL and invalidates that live check). See per-tool tables for detail.',
@@ -2124,19 +2221,23 @@ function buildSummaryMarkdown(results, toolsResults) {
   // Counts table
   const forwardChecks = toolsResults.flatMap((tr) => tr.forward?.checks ?? []);
   const reverseChecks = toolsResults.flatMap((tr) => tr.reverse?.checks ?? []);
+  const verifierChecks = m.verifierControls ?? [];
   const safetyChecksList = m.safetyChecks ?? [];
   const fc = countChecks(forwardChecks);
   const rc = countChecks(reverseChecks);
+  const vc = countChecks(verifierChecks);
   const tc = {};
-  for (const k of Object.keys(fc)) tc[k] = (fc[k] || 0) + (rc[k] || 0);
-  const countCols = ['pass', 'fail', 'expected-unsupported', 'unexpected-pass', 'pass-via-file-read', 'skipped-no-key', 'tool-missing', 'control-pass', 'control-fail'];
+  for (const k of Object.keys(fc)) tc[k] = (fc[k] || 0) + (rc[k] || 0) + (vc[k] || 0);
+  const countCols = ['pass', 'approximated-pass', 'fail', 'expected-unsupported', 'unexpected-pass', 'soft-fail', 'pass-via-file-read', 'skipped-no-key', 'tool-missing', 'control-pass', 'control-fail'];
   L.push('## Check counts');
   L.push('');
   L.push(`| Scope | ${countCols.join(' | ')} |`);
   L.push(`|---|${countCols.map(() => '---').join('|')}|`);
   L.push(`| forward | ${countCols.map((k) => fc[k] || 0).join(' | ')} |`);
   L.push(`| reverse | ${countCols.map((k) => rc[k] || 0).join(' | ')} |`);
+  if (verifierChecks.length > 0) L.push(`| verifier | ${countCols.map((k) => vc[k] || 0).join(' | ')} |`);
   L.push(`| total | ${countCols.map((k) => tc[k] || 0).join(' | ')} |`);
+  L.push('_approximated-pass is a subset of pass (informational; do not add to totals)._');
   L.push('');
 
   // Safety
@@ -2152,6 +2253,16 @@ function buildSummaryMarkdown(results, toolsResults) {
     }
   }
   L.push('');
+  if (verifierChecks.length > 0) {
+    L.push('## Verifier controls (Claude Code)');
+    L.push('');
+    L.push('| Check | Status | Detail |');
+    L.push('|---|---|---|');
+    for (const c of verifierChecks) {
+      L.push(`| ${c.id} | ${c.status} | ${String(c.detail || '').replace(/\|/g, '\\|')} |`);
+    }
+    L.push('');
+  }
 
   if (m.mode !== 'live-only') {
     L.push('## Forward matrix (claude-code → tool)');
@@ -2187,7 +2298,12 @@ function buildSummaryMarkdown(results, toolsResults) {
       L.push('| Dir | Check | Kind | Type | Expectation | Status | Detail |');
       L.push('|---|---|---|---|---|---|---|');
       for (const c of tr.forward.checks) {
-        const expectation = c.type === 'control' ? 'no sentinel' : c.type === 'convert' || c.kind === 'converter' ? 'pass' : c.expectUnsupported ? 'expected-unsupported' : 'expected-pass';
+        const expectation =
+          c.type === 'control'
+            ? 'no sentinel'
+            : c.type === 'convert' || c.kind === 'converter'
+              ? 'pass'
+              : c.expectation || (c.expectUnsupported ? 'expected-unsupported' : 'expected-pass');
         const detail = String(describeCheckDetail(c)).replace(/\|/g, '\\|').replace(/\n+/g, ' ').slice(0, 420);
         L.push(`| fwd | ${c.id} | ${c.kind ?? ''} | ${c.type} | ${expectation} | ${c.status} | ${detail} |`);
       }
@@ -2203,7 +2319,12 @@ function buildSummaryMarkdown(results, toolsResults) {
           L.push('| Dir | Check | Kind | Type | Expectation | Status | Detail |');
           L.push('|---|---|---|---|---|---|---|');
           for (const c of tr.reverse.checks) {
-            const expectation = c.type === 'control' ? 'no sentinel' : c.kind === 'converter' ? 'pass' : c.expectUnsupported ? 'expected-unsupported' : 'expected-pass';
+            const expectation =
+              c.type === 'control'
+                ? 'no sentinel'
+                : c.kind === 'converter'
+                  ? 'pass'
+                  : c.expectation || (c.expectUnsupported ? 'expected-unsupported' : 'expected-pass');
             const detail = String(describeCheckDetail(c)).replace(/\|/g, '\\|').replace(/\n+/g, ' ').slice(0, 420);
             L.push(`| rev | ${c.id} | ${c.kind ?? ''} | ${c.type} | ${expectation} | ${c.status} | ${detail} |`);
           }
@@ -2252,6 +2373,29 @@ function buildSummaryMarkdown(results, toolsResults) {
     }
   }
 
+  // Soft findings (expected-approximated checks that did not pass)
+  const softFindings = [];
+  for (const tr of toolsResults) {
+    for (const suite of [tr.forward, tr.reverse]) {
+      for (const c of suite?.checks ?? []) {
+        if (c.status === STATUS.SOFT_FAIL) softFindings.push({ tool: tr.tool, c, suite });
+      }
+    }
+  }
+  L.push('## Soft findings (expected-approximated checks that did not pass; not hard failures)');
+  L.push('');
+  if (softFindings.length === 0) {
+    L.push('_No soft findings._');
+  } else {
+    L.push('| Tool | Dir | Check | Kind | Type | Detail |');
+    L.push('|---|---|---|---|---|---|');
+    for (const f of softFindings) {
+      const detail = String(describeCheckDetail(f.c)).replace(/\|/g, '\\|').replace(/\n+/g, ' ').slice(0, 480);
+      L.push(`| ${f.tool.id} | ${f.c.direction} | ${f.c.id} | ${f.c.kind ?? ''} | ${f.c.type} | ${detail} |`);
+    }
+  }
+  L.push('');
+
   // Warnings section (pass-via-file-read / unexpected-pass)
   const warnings = [];
   for (const tr of toolsResults) {
@@ -2266,7 +2410,7 @@ function buildSummaryMarkdown(results, toolsResults) {
   L.push('## Warnings (not pass, not fail)');
   L.push('');
   if (warnings.length === 0) {
-    L.push('_No pass-via-file-read or unexpected-pass warnings._');
+    L.push('_No pass-via-file-read warnings and no remaining unexpected-pass entries._');
   } else {
     L.push('| Tool | Dir | Check | Kind | Status | Detail |');
     L.push('|---|---|---|---|---|---|');
@@ -2414,6 +2558,26 @@ async function main() {
     writeLog('safety', c.id, `${c.detail}\n`);
   }
 
+  // Reverse live checks are verified with Claude Code. When claude-code is not
+  // among the selected forward tools, run its negative controls once here so
+  // the reverse live checks are still validated (and report them as verifier
+  // controls rather than mis-attaching them to another tool's reverse suite).
+  let verifierControls = [];
+  if (
+    opts.reverse &&
+    !opts.offlineOnly &&
+    KEY_PRESENT &&
+    CLAUDE_TOOL &&
+    claudeInfo.available &&
+    !selectedTools.some((t) => t.id === CLAUDE_TOOL.id)
+  ) {
+    const vc = await ensureControls(CLAUDE_TOOL, claudeInfo, opts);
+    verifierControls = vc.checks;
+    console.log(
+      `[claude-code] verifier controls: pass=${verifierControls.filter((c) => c.status === STATUS.PASS).length} fail=${verifierControls.filter((c) => c.status === STATUS.FAIL).length}`,
+    );
+  }
+
   const toolsResults = [];
   for (const toolEntry of selectedTools) {
     const toolInfo = await detectTool(toolEntry);
@@ -2423,7 +2587,9 @@ async function main() {
     console.log(
       `[${toolEntry.id}] forward: conversion=${forward.conversion?.ok ? 'ok' : 'FAIL'} checks=${forward.checks.length} fail=${failCount} ` +
         `pass=${forward.checks.filter((c) => c.status === STATUS.PASS).length} ` +
+        `approximated-pass=${forward.checks.filter((c) => c.status === STATUS.PASS && c.expectation === 'expected-approximated').length} ` +
         `expected-unsupported=${forward.checks.filter((c) => c.status === STATUS.EXPECTED_UNSUPPORTED).length} ` +
+        `soft-fail=${forward.checks.filter((c) => c.status === STATUS.SOFT_FAIL).length} ` +
         `unexpected-pass=${forward.checks.filter((c) => c.status === STATUS.UNEXPECTED_PASS).length} ` +
         `pass-via-file-read=${forward.checks.filter((c) => c.status === STATUS.PASS_VIA_FILE_READ).length} ` +
         `control-pass=${forward.checks.filter((c) => c.type === 'control' && c.status === STATUS.PASS).length} ` +
@@ -2436,7 +2602,7 @@ async function main() {
       reverse = await runReverseSuite(toolEntry, forward, TMP_ROOT, {});
       const rFail = (reverse.checks ?? []).filter((c) => c.status === STATUS.FAIL).length;
       console.log(
-        `[${toolEntry.id}] reverse: ${reverse.skipped ? `skipped (${reverse.skipped})` : `checks=${reverse.checks.length} fail=${rFail} pass=${reverse.checks.filter((c) => c.status === STATUS.PASS).length} expected-unsupported=${reverse.checks.filter((c) => c.status === STATUS.EXPECTED_UNSUPPORTED).length} unexpected-pass=${reverse.checks.filter((c) => c.status === STATUS.UNEXPECTED_PASS).length} pass-via-file-read=${reverse.checks.filter((c) => c.status === STATUS.PASS_VIA_FILE_READ).length}`}`,
+        `[${toolEntry.id}] reverse: ${reverse.skipped ? `skipped (${reverse.skipped})` : `checks=${reverse.checks.length} fail=${rFail} pass=${reverse.checks.filter((c) => c.status === STATUS.PASS).length} approximated-pass=${reverse.checks.filter((c) => c.status === STATUS.PASS && c.expectation === 'expected-approximated').length} expected-unsupported=${reverse.checks.filter((c) => c.status === STATUS.EXPECTED_UNSUPPORTED).length} soft-fail=${reverse.checks.filter((c) => c.status === STATUS.SOFT_FAIL).length} unexpected-pass=${reverse.checks.filter((c) => c.status === STATUS.UNEXPECTED_PASS).length} pass-via-file-read=${reverse.checks.filter((c) => c.status === STATUS.PASS_VIA_FILE_READ).length}`}`,
       );
     }
     toolsResults.push({ tool: toolEntry, toolInfo, forward, reverse });
@@ -2478,6 +2644,12 @@ async function main() {
       opencodeConfigFlag: SUPPORTS_OPENCODE_CONFIG,
       opencodeConfigRequested: opts.opencodeConfig || null,
     },
+    expectationPolicy: {
+      dropped: 'expected-unsupported',
+      approximatedOrLossy: 'expected-approximated (pass=approximated-pass, fail=soft-fail)',
+      fieldLevel: 'ignored',
+    },
+    verifierControls,
     safetyChecks,
   };
   {
@@ -2503,18 +2675,22 @@ async function main() {
   fs.writeFileSync(path.join(REPORT_DIR, 'summary.md'), summary);
 
   // Console summary
-  const allChecks = toolsResults.flatMap((tr) => [...(tr.forward?.checks ?? []), ...(tr.reverse?.checks ?? [])]);
+  const allChecks = [
+    ...toolsResults.flatMap((tr) => [...(tr.forward?.checks ?? []), ...(tr.reverse?.checks ?? [])]),
+    ...verifierControls,
+  ];
   const controlChecks = allChecks.filter((c) => c.type === 'control');
   const nonControl = allChecks.filter((c) => c.type !== 'control');
   const totals = {};
   for (const c of nonControl) totals[c.status] = (totals[c.status] || 0) + 1;
+  const approxPassTotal = nonControl.filter((c) => c.status === STATUS.PASS && c.expectation === 'expected-approximated').length;
   const controlPass = controlChecks.filter((c) => c.status === STATUS.PASS).length;
   const controlFail = controlChecks.filter((c) => c.status === STATUS.FAIL).length;
   console.log('\n=== Summary ===');
   console.log(
     `checks: ${nonControl.length} non-control — ` +
       Object.entries(totals).map(([k, v]) => `${k}=${v}`).join(' ') +
-      ` ; controls: ${controlChecks.length} — pass=${controlPass} fail=${controlFail}`,
+      ` approximated-pass=${approxPassTotal} ; controls: ${controlChecks.length} — pass=${controlPass} fail=${controlFail}`,
   );
   console.log(summary.split('\n').slice(0, 40).join('\n'));
   console.log(`\nReport: ${path.join(REPORT_DIR, 'summary.md')}`);

@@ -4,7 +4,9 @@
     "server": "hb-stub",
     "tool": "hb_sentinel",
     "inContainerScript": "/opt/hb-fixtures/mcp-stub/server.mjs",
-    "fixtureScript": "mcp-stub/server.mjs"
+    "fixtureScript": "mcp-stub/server.mjs",
+    "launchTokenEnv": "HB_MCP_LAUNCH_TOKEN",
+    "launchToken": "a3f9c2e17b6d4e80"
   },
   "sentinels": {
     "instructions": {

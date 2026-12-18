@@ -69,6 +69,20 @@ check('MCP stub reference path matches sentinels.json', (() => {
   const srv = mcp.mcpServers?.['hb-stub'];
   return srv && srv.args?.[0] === doc.mcpStub.inContainerScript;
 })());
+check('MCP fixture env carries HB_MCP_LAUNCH_TOKEN matching sentinels.json', (() => {
+  const mcp = JSON.parse(fs.readFileSync(path.join(SOURCE, '.mcp.json'), 'utf8'));
+  const srv = mcp.mcpServers?.['hb-stub'];
+  return (
+    typeof doc.mcpStub.launchToken === 'string' &&
+    /^[0-9a-f]{16}$/.test(doc.mcpStub.launchToken) &&
+    doc.mcpStub.launchTokenEnv === 'HB_MCP_LAUNCH_TOKEN' &&
+    srv?.env?.[doc.mcpStub.launchTokenEnv] === doc.mcpStub.launchToken
+  );
+})());
+check('MCP stub source embeds the launch token check', (() => {
+  const stub = fs.readFileSync(path.join(FIXTURES, 'mcp-stub/server.mjs'), 'utf8');
+  return stub.includes(doc.mcpStub.launchToken) && stub.includes('HB_MCP_LAUNCH_TOKEN') && stub.includes('launchTokenState');
+})());
 
 const skillText = fs.readFileSync(path.join(SOURCE, '.claude/skills/hb-sentinel-skill/SKILL.md'), 'utf8');
 check('skill description mentions "sentinel skill"', /description:.*sentinel skill/i.test(skillText));
@@ -137,7 +151,9 @@ for (const [name, text] of [['sandbox.sh', sandboxSh], ['run-tests.sh', runTests
 check('run-tests.sh mounts a writable /reports directory', /target=\/reports"/.test(runTestsSh));
 check('runner copies harness-bridge binary to temp', /copyFileSync\(cmd, dest\)/.test(runnerMjs) && /TMP_ROOT, 'bin'/.test(runnerMjs));
 check('runner mounts only /project in isolated live child containers', /target=\/project/.test(runnerMjs) && /HB_TRUST_PROJECT=\/project/.test(runnerMjs));
-check('runner supports pass-via-file-read / unexpected-pass / control', runnerMjs.includes("pass-via-file-read") && runnerMjs.includes("unexpected-pass") && runnerMjs.includes("type: 'control'"));
+check('runner supports pass-via-file-read / unexpected-pass / soft-fail / control', runnerMjs.includes('pass-via-file-read') && runnerMjs.includes('unexpected-pass') && runnerMjs.includes('soft-fail') && runnerMjs.includes("type: 'control'"));
+check('runner extends file-read detection to commands and MCP workarounds', /FILE_READ_KINDS = new Set\(\[[^\]]*'commands'/.test(runnerMjs) && runnerMjs.includes('detectMcpWorkaround'));
+check('runner requires MCP launch token in stub tools/call log', runnerMjs.includes('HB_MCP_LAUNCH_TOKEN=present'));
 const liveIds = cfg.tools.filter((t) => t.liveSupported).map((t) => t.id);
 for (const id of ['claude-code', 'opencode', 'codex', 'copilot', 'cline', 'grok', 'aider']) {
   check(`live-capable tool ${id} configured`, liveIds.includes(id));

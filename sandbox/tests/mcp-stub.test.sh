@@ -25,11 +25,13 @@ import * as path from 'node:path';
 
 const server = process.env.HB_MCP_STUB;
 const SENTINEL = process.env.HB_MCP_SENTINEL;
+const sentinels = JSON.parse(fs.readFileSync(path.join(path.dirname(server), '..', 'sentinels.json'), 'utf8'));
+const launchToken = sentinels.mcpStub.launchToken;
 const logFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hb-mcp-stub-test-')), 'server.log');
 
 const child = spawn(process.execPath, [server], {
   stdio: ['pipe', 'pipe', 'pipe'],
-  env: { ...process.env, HB_MCP_STUB_LOG: logFile },
+  env: { ...process.env, HB_MCP_STUB_LOG: logFile, HB_MCP_LAUNCH_TOKEN: launchToken },
 });
 let stderr = '';
 child.stderr.on('data', (d) => { stderr += d.toString(); });
@@ -144,6 +146,12 @@ try {
   await new Promise((r) => setTimeout(r, 50));
   const logText = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
   check('HB_MCP_STUB_LOG recorded tools/list', logText.includes('tools/list'), logText);
+  const callLines = logText.split('\n').filter((l) => /request tools\/call\b/.test(l) && l.includes('name=hb_sentinel'));
+  check(
+    'HB_MCP_STUB_LOG tools/call records launch token present',
+    callLines.some((l) => l.includes('HB_MCP_LAUNCH_TOKEN=present')),
+    logText,
+  );
 } catch (err) {
   failures += 1;
   console.log(`not ok - exception: ${err.message}`);

@@ -108,6 +108,24 @@ HTTP status) to confirm the Claude Code wiring path. It never prints the key.
   fixture, other targets' trees, reports, or Docker socket. The runner copies
   the binary, fixtures and MCP stub into `/work` first; nothing is written into
   the repo. See `tests/README.md`.
+- **Orchestrator Docker socket mount (`sandbox.sh test` only):** `run-tests.sh`
+  bind-mounts the host Docker CLI and `/var/run/docker.sock` into the
+  orchestrator container **only** so `runner.mjs` can start and stop the fresh
+  child container for each live check attempt and negative control. **What
+  runs there:** only the Node test runner, converter/static/offline
+  introspection commands and the safety probe — **no model/agent ever runs in
+  the orchestrator**. All live model invocations execute in the isolated child
+  containers, which do **not** receive the Docker CLI or socket. **Risk:** the
+  Docker socket is root-equivalent access to the host Docker daemon; whoever
+  controls the orchestrator process (or a malicious edit to the runner scripts
+  / a compromised CLI during offline introspection) can control Docker on the
+  host, the same trust level as the host `docker` user. Mitigations: the repo
+  is read-only, only `/reports` and the per-run `/work` temp dir are writable,
+  the key is a read-only secret mount, no untrusted model output is executed in
+  the orchestrator, and the interactive `shell` / `run` / `doctor` containers
+  never receive the socket. Run only the repo's reviewed sandbox runner with
+  the socket, and treat changes to `sandbox/tests/**` or `sandbox/*.sh` as
+  security-sensitive.
 - **Key in argv:** never passed on the command line. The doctor/entrypoint
   probes feed curl headers through stdin (`curl -K -`) rather than argv.
 - **Logs/reports:** output of live prompts may contain model text; scrub any
