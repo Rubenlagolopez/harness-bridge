@@ -35,6 +35,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -154,6 +155,7 @@ registerEventMap('windsurf', {
 
 export const windsurfPlaceholders: PlaceholderCodec = {
   id: 'windsurf',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     // Devin/Windsurf documents no workflow/skill placeholder syntax.
     return text;
@@ -1242,6 +1244,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1317,7 +1320,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (ownFm) {
         for (const k of Object.keys(ownFm)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'commands', `Workflow frontmatter field '${k}' has no Devin skill equivalent; dropped`, cmd.name),
+            diag('warn', 'lossy', 'commands', `Workflow frontmatter field '${k}' has no Devin skill equivalent; dropped`, cmd.name),
           );
         }
       }
@@ -1365,6 +1368,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       const ph = windsurfPlaceholders.fromCanonical(cmd.body);
       for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      if (files.has(target)) {
+        diagnostics.push(
+          diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a Devin skill at ${target}, which was already planned by another artifact and was not overwritten`, cmd.name),
+        );
+        continue;
+      }
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: target, content });
       diagnostics.push(

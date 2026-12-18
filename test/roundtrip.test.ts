@@ -25,8 +25,15 @@ describe('round-trip: A -> IR -> A for every implemented adapter', () => {
       const first = await adapter.read(fixtureDir(adapter.id), { scope: 'project', kinds: ALL });
       // Copilot reads legacy prompt files as commands; emit prompts again so the
       // fixture round-trips (the default now converts commands to skills, which
-      // is covered by the copilot adapter unit tests).
-      const options = adapter.id === 'copilot' ? { copilot: { legacyPrompts: true } } : undefined;
+      // is covered by the copilot adapter unit tests). OpenCode's fixture is
+      // native V2, so round-trip with the V2 dialect (the default V1 dialect is
+      // covered by opencode unit tests).
+      const options =
+        adapter.id === 'copilot'
+          ? { copilot: { legacyPrompts: true } }
+          : adapter.id === 'opencode'
+            ? { opencode: { configVersion: 2 } }
+            : undefined;
       const plan = adapter.plan(first, { kinds: ALL, options });
       const out = await makeTempDir(`hb-rt-${adapter.id}-`);
       try {

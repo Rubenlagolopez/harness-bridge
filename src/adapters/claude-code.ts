@@ -327,6 +327,8 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
 
     const disable = asBoolean(data['disable-model-invocation']);
     if (disable !== undefined) skill.disableModelInvocation = disable;
+    const paths = asStringList(data.paths, { split: 'comma' });
+    if (paths !== undefined && paths.length > 0) skill.paths = paths;
     const license = asString(data.license);
     if (license !== undefined) skill.license = license;
     const compatibility = asString(data.compatibility);
@@ -343,6 +345,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       'name',
       'description',
       'disable-model-invocation',
+      'paths',
       'license',
       'compatibility',
       'metadata',
@@ -828,6 +831,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       if (skill.description.length > 0) fm.description = skill.description;
+      if (skill.paths !== undefined && skill.paths.length > 0) fm.paths = skill.paths;
+      else delete fm.paths;
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.allowedTools !== undefined) {

@@ -134,6 +134,8 @@ export interface Skill extends Base {
   body: string;
   /** scripts/, references/, assets/, ... copied verbatim (excluding SKILL.md) */
   files: SkillFile[];
+  /** glob patterns scoping when the skill is surfaced (Claude/Cursor/Grok paths frontmatter) */
+  paths?: string[];
   /** canonical tool names */
   allowedTools?: string[];
   disableModelInvocation?: boolean;

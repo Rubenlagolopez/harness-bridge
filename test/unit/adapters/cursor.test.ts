@@ -84,15 +84,16 @@ describe('cursor adapter — read', () => {
     expect(react.description).toBe('Conventions for writing React components in this codebase.');
     expect(react.metadata).toEqual({ owner: 'ui-team', version: '1.0' });
     expect(react.files.map((f) => f.path)).toEqual(['references/patterns.md']);
+    expect(react.paths).toEqual(['**/*.tsx', 'packages/ui/**/*.ts']);
     expect(react.extra?.['cursor']?.frontmatter).toEqual({
-      paths: ['**/*.tsx', 'packages/ui/**/*.ts'],
       icon: 'code',
       color: 'blue',
     });
     const release = b.skills[1]!;
     expect(release.disableModelInvocation).toBe(true);
+    expect(release.paths).toEqual(['docs/**/*.md', 'CHANGELOG.md']);
     expect(release.files.map((f) => f.path)).toEqual(['scripts/verify.sh']);
-    expect(release.extra?.['cursor']?.frontmatter).toEqual({ paths: 'docs/**/*.md, CHANGELOG.md' });
+    expect(release.extra).toBeUndefined();
 
     expect(b.agents.map((a) => a.name)).toEqual(['security-auditor', 'test-writer']);
     const auditor = b.agents[0]!;
@@ -326,7 +327,7 @@ describe('cursor adapter — plan', () => {
         await fs.readFile(path.join(out, '.cursor/skills/release-checklist/SKILL.md'), 'utf8'),
       );
       expect(release.data['disable-model-invocation']).toBe(true);
-      expect(release.data.paths).toBe('docs/**/*.md, CHANGELOG.md');
+      expect(release.data.paths).toEqual(['docs/**/*.md', 'CHANGELOG.md']);
 
       const auditor = parseFrontmatter(
         await fs.readFile(path.join(out, '.cursor/agents/security-auditor.md'), 'utf8'),
@@ -405,8 +406,8 @@ describe('cursor adapter — plan', () => {
     expect(review.body).toContain("Review the user's arguments");
     expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'commands' && d.item === 'review')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'review')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'review' && d.message.includes('argumentHint'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'review' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'review' && d.message.includes('argumentHint'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'review' && d.message.includes('allowedTools'))).toBe(true);
 
     const agent = parseFrontmatter(
       plan.files.find((f) => f.path === '.cursor/agents/code-reviewer.md')!.content as string,
@@ -596,7 +597,7 @@ describe('cursor adapter — plan', () => {
       plan.files.find((f) => f.path === '.cursor/skills/ship/SKILL.md')!.content as string,
     );
     expect(ship.data['disable-model-invocation']).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('allowedTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'ship')).toBe(true);
 
     const reader = parseFrontmatter(plan.files.find((f) => f.path === '.cursor/agents/reader.md')!.content as string);

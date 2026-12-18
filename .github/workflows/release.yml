@@ -13,16 +13,17 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Build and publish release
+  verify:
+    name: Verify tag matches package.json
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,14 +43,52 @@ jobs:
           fi
           echo "Tag $TAG matches package.json version $PKG_VERSION"
 
-      - name: Run full CI in Docker (test, bins, test-binary, smoke)
-        run: make ci
+  ci:
+    name: CI (tests, binaries, native smoke)
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+
+  release:
+    name: Publish GitHub Release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Download binaries and archives artifact from CI
+        uses: actions/download-artifact@v4
+        with:
+          name: harness-bridge-binaries
+          path: dist/bin
 
       - name: Verify SHA256SUMS
         run: cd dist/bin && sha256sum -c SHA256SUMS
 
-      - name: Inspect release assets
-        run: ls -la dist/bin && file dist/bin/*
+      - name: Verify release archive set
+        run: |
+          for f in \
+            harness-bridge-linux-x64.tar.gz \
+            harness-bridge-linux-x64.tar.xz \
+            harness-bridge-linux-x64-baseline.tar.gz \
+            harness-bridge-linux-x64-baseline.tar.xz \
+            harness-bridge-linux-arm64.tar.gz \
+            harness-bridge-linux-arm64.tar.xz \
+            harness-bridge-darwin-arm64.tar.gz \
+            harness-bridge-darwin-arm64.tar.xz \
+            harness-bridge-darwin-x64.tar.gz \
+            harness-bridge-darwin-x64.tar.xz \
+            harness-bridge-windows-x64.zip \
+            SHA256SUMS; do
+            test -f "dist/bin/$f" || { echo "::error::missing release asset dist/bin/$f"; exit 1; }
+          done
+          ls -la dist/bin
 
       - name: Create GitHub Release
         env:
@@ -57,12 +96,17 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           gh release create "$TAG" \
-            dist/bin/harness-bridge-linux-x64 \
-            dist/bin/harness-bridge-linux-x64-baseline \
-            dist/bin/harness-bridge-linux-arm64 \
-            dist/bin/harness-bridge-darwin-arm64 \
-            dist/bin/harness-bridge-darwin-x64 \
-            dist/bin/harness-bridge-windows-x64.exe \
+            dist/bin/harness-bridge-linux-x64.tar.gz \
+            dist/bin/harness-bridge-linux-x64.tar.xz \
+            dist/bin/harness-bridge-linux-x64-baseline.tar.gz \
+            dist/bin/harness-bridge-linux-x64-baseline.tar.xz \
+            dist/bin/harness-bridge-linux-arm64.tar.gz \
+            dist/bin/harness-bridge-linux-arm64.tar.xz \
+            dist/bin/harness-bridge-darwin-arm64.tar.gz \
+            dist/bin/harness-bridge-darwin-arm64.tar.xz \
+            dist/bin/harness-bridge-darwin-x64.tar.gz \
+            dist/bin/harness-bridge-darwin-x64.tar.xz \
+            dist/bin/harness-bridge-windows-x64.zip \
             dist/bin/SHA256SUMS \
             scripts/install.sh \
             --title "harness-bridge $TAG" \

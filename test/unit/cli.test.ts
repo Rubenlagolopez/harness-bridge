@@ -102,9 +102,12 @@ describe('CLI', () => {
       for (const secret of SECRETS) expect(r.stdout).not.toContain(secret);
 
       const config = JSON.parse(await fs.readFile(path.join(out, 'opencode.json'), 'utf8'));
-      // Secrets are copied to the target config as-is.
-      expect(config.mcp.servers['local-tools'].environment.API_KEY).toBe('super-secret-env-value');
-      expect(config.mcp.servers['api-server'].headers.Authorization).toBe('Bearer super-secret-header-token');
+      // Default dialect is V1: direct mcp.<name> entries and a permission object.
+      expect(config.mcp['local-tools'].environment.API_KEY).toBe('super-secret-env-value');
+      expect(config.mcp['api-server'].headers.Authorization).toBe('Bearer super-secret-header-token');
+      expect(config.mcp.servers).toBeUndefined();
+      expect(config.permissions).toBeUndefined();
+      expect(config.permission).toBeDefined();
       expect(await fs.readFile(path.join(out, 'AGENTS.md'), 'utf8')).toContain('@AGENTS.md');
 
       // Second run without --force conflicts and changes nothing.
@@ -126,7 +129,8 @@ describe('CLI', () => {
       expect(r3.stdout).toContain('wrote opencode.json (merged)');
       const merged = JSON.parse(await fs.readFile(path.join(out, 'opencode.json'), 'utf8'));
       expect(merged.customKey).toBe('preserve-me');
-      expect(merged.permissions.length).toBeGreaterThan(0);
+      expect(Object.keys(merged.permission).length).toBeGreaterThan(0);
+      expect(merged.permissions).toBeUndefined();
     } finally {
       await removeDir(out);
     }
@@ -156,7 +160,29 @@ describe('CLI', () => {
     expect(data.targets[0].id).toBe('opencode');
     const cfgFile = data.targets[0].files.find((f: any) => f.path === 'opencode.json');
     expect(cfgFile.content).toContain('***');
-    expect(JSON.parse(cfgFile.content).mcp.servers['api-server'].headers.Authorization).toBe('***');
+    expect(JSON.parse(cfgFile.content).mcp['api-server'].headers.Authorization).toBe('***');
+  });
+
+  it('--opencode-config selects the OpenCode config dialect (v1 default, v2 opt-in)', () => {
+    const base = ['convert', '--from', 'claude-code', '--to', 'opencode', '--src', fixtureDir('claude-code'), '--dry-run', '--json'];
+    const rV1 = runCli(base);
+    expect(rV1.status).toBe(0);
+    const cfgV1 = JSON.parse(JSON.parse(rV1.stdout).targets[0].files.find((f: any) => f.path === 'opencode.json').content);
+    expect(cfgV1.permission).toBeDefined();
+    expect(cfgV1.permissions).toBeUndefined();
+    expect(cfgV1.mcp.servers).toBeUndefined();
+    expect(cfgV1.mcp['local-tools']).toBeDefined();
+
+    const rV2 = runCli([...base, '--opencode-config', 'v2']);
+    expect(rV2.status).toBe(0);
+    const cfgV2 = JSON.parse(JSON.parse(rV2.stdout).targets[0].files.find((f: any) => f.path === 'opencode.json').content);
+    expect(Array.isArray(cfgV2.permissions)).toBe(true);
+    expect(cfgV2.permission).toBeUndefined();
+    expect(cfgV2.mcp.servers['local-tools']).toBeDefined();
+
+    const rBad = runCli([...base, '--opencode-config', 'v9']);
+    expect(rBad.status).toBe(2);
+    expect(rBad.stderr + rBad.stdout).toContain("Invalid --opencode-config 'v9'");
   });
 
   it('convert --kinds limits the artifacts converted', async () => {

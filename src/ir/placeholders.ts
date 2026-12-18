@@ -26,12 +26,34 @@ export interface PlaceholderDiagnostic {
   message: string;
 }
 
+export type PlaceholderTokenType = CanonicalPlaceholder['type'];
+
+/** Which canonical placeholder token types a harness actually substitutes per artifact kind. */
+export interface PlaceholderKindSupport {
+  skills: readonly PlaceholderTokenType[];
+  commands: readonly PlaceholderTokenType[];
+}
+
 export interface PlaceholderCodec {
   id: string;
+  /**
+   * Declares the placeholder tokens each artifact kind supports.  Adapters must
+   * keep this accurate: anything not listed is rendered as a readable fallback
+   * with a `lossy` diagnostic instead of silently keeping a dead token.
+   */
+  supports: PlaceholderKindSupport;
   /** Convert harness-native placeholders to canonical tokens. */
   toCanonical(text: string): string;
   /** Convert canonical tokens to harness-native placeholders (or a readable fallback). */
   fromCanonical(text: string): { text: string; diagnostics: PlaceholderDiagnostic[] };
+}
+
+export function codecSupportsPlaceholder(
+  codec: PlaceholderCodec,
+  kind: keyof PlaceholderKindSupport,
+  tokenType: PlaceholderTokenType,
+): boolean {
+  return codec.supports[kind].includes(tokenType);
 }
 
 const CANONICAL_TOKEN_RE = /\{\{(?:ARGS|ARG:(\d+)|SHELL:([\s\S]*?)|FILE:([^}]+?)|INPUT:([^}]+?))\}\}/g;
@@ -279,6 +301,7 @@ function claudeTransformText(chunk: string): string {
 
 export const claudeCodePlaceholders: PlaceholderCodec = {
   id: 'claude-code',
+  supports: { skills: ['args', 'arg', 'shell', 'file'], commands: ['args', 'arg', 'shell', 'file'] },
   toCanonical(text: string): string {
     return mapOutsideFences(
       text,
@@ -333,6 +356,7 @@ function openCodeTransformText(chunk: string): string {
 
 export const openCodePlaceholders: PlaceholderCodec = {
   id: 'opencode',
+  supports: { skills: [], commands: ['args', 'arg', 'shell'] },
   toCanonical(text: string): string {
     return mapOutsideFences(text, (chunk) =>
       mapOutsideInlineShell(chunk, (cmd) => `{{SHELL:${cmd}}}`, openCodeTransformText),
@@ -375,8 +399,29 @@ export const openCodePlaceholders: PlaceholderCodec = {
 // agents-md codec (plain AGENTS.md / Agent Skills: no substitution syntax)
 // ---------------------------------------------------------------------------
 
+/** OpenCode skills do not expand any placeholder tokens (only commands do). */
+export const openCodeSkillPlaceholders: PlaceholderCodec = {
+  id: 'opencode-skill',
+  supports: { skills: [], commands: [] },
+  toCanonical(text: string): string {
+    return text;
+  },
+  fromCanonical(text: string): { text: string; diagnostics: PlaceholderDiagnostic[] } {
+    const diagnostics: PlaceholderDiagnostic[] = [];
+    const out = replaceCanonicalPlaceholders(text, (token) => {
+      diagnostics.push({
+        code: 'lossy',
+        message: `OpenCode skills have no placeholder substitution syntax (placeholders only expand in commands); ${token.raw} replaced with readable text`,
+      });
+      return placeholderFallback(token);
+    });
+    return { text: out, diagnostics };
+  },
+};
+
 export const agentsMdPlaceholders: PlaceholderCodec = {
   id: 'agents-md',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     return text;
   },

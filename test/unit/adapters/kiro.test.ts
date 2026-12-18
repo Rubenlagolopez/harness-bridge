@@ -390,6 +390,21 @@ describe('kiro adapter — read', () => {
   });
 });
 
+describe('kiro adapter — skill placeholders', () => {
+  it('keeps Kiro CLI tokens in skills with exactly one CLI-only lossy note', async () => {
+    const b = await readFixture('kiro');
+    const plan = kiroAdapter.plan(b, { kinds: ['skills'] });
+    const deployFile = plan.files.find((f) => f.path === '.kiro/skills/deploy-service/SKILL.md')!;
+    const deploy = parseFrontmatter(deployFile.content as string);
+    expect(deploy.body).toContain('Deploy $ARGUMENTS to the ${1} environment.');
+    const diags = plan.diagnostics.filter((d) => d.kind === 'skills' && d.item === 'deploy-service');
+    expect(diags.filter((d) => d.code === 'lossy')).toHaveLength(1);
+    expect(diags[0]!.message).toMatch(/Kiro CLI-only/);
+    const reviewDiags = plan.diagnostics.filter((d) => d.kind === 'skills' && d.item === 'pr-review');
+    expect(reviewDiags).toEqual([]);
+  });
+});
+
 describe('kiro adapter — plan', () => {
   it('writes .kiro steering, skills, prompts, agents, mcp and hooks from the fixture', async () => {
     const b = await readFixture('kiro');
@@ -401,7 +416,11 @@ describe('kiro adapter — plan', () => {
         'api-reviewer',
         'backend-dev',
       ]);
-      expect(plan.diagnostics.some((d) => d.code === 'lossy')).toBe(false);
+      const cliOnly = plan.diagnostics.filter(
+        (d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'deploy-service',
+      );
+      expect(cliOnly).toHaveLength(1);
+      expect(cliOnly[0]!.message).toMatch(/CLI-only/);
 
       const paths = plan.files.map((f) => f.path).sort();
       expect(paths).toEqual(
@@ -574,7 +593,7 @@ describe('kiro adapter — plan', () => {
     expect(nested.data.description).toBeUndefined();
     expect(
       plan.diagnostics.some(
-        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'dropped' && d.message.includes('frontmatter.description'),
+        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'lossy' && d.message.includes('frontmatter.description'),
       ),
     ).toBe(true);
     const style = parseFrontmatter(plan.files.find((f) => f.path === '.kiro/steering/style.md')!.content as string);
@@ -603,7 +622,7 @@ describe('kiro adapter — plan', () => {
     expect(reviewPrompt).toContain('the contents of `src/index.ts`');
     for (const part of ['description', 'argumentHint', 'allowedTools']) {
       expect(
-        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'dropped' && d.message.includes(part)),
+        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'lossy' && d.message.includes(part)),
       ).toBe(true);
     }
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'model')).toBe(true);
@@ -621,12 +640,12 @@ describe('kiro adapter — plan', () => {
     });
     expect(reviewer.body).toContain('You are a code reviewer');
     expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'model')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'dropped' && d.message.includes('permissionMode'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'lossy' && d.message.includes('permissionMode'))).toBe(true);
     const auditor = parseFrontmatter(
       plan.files.find((f) => f.path === '.kiro/agents/security-auditor.md')!.content as string,
     );
     expect(auditor.data.tools).toEqual(['read_file', 'grep_search']);
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'security-auditor' && d.code === 'dropped' && d.message.includes('memory'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'security-auditor' && d.code === 'lossy' && d.message.includes('memory'))).toBe(true);
 
     // MCP mapping + loss diagnostics, secrets preserved
     const mcp = JSON.parse(plan.files.find((f) => f.path === '.kiro/settings/mcp.json')!.content as string) as {
@@ -642,7 +661,7 @@ describe('kiro adapter — plan', () => {
     expect(mcp.mcpServers['sse-server']).toMatchObject({ url: 'https://sse.example.com/mcp' });
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'lossy' && d.message.includes('timeoutMs'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'sse-server' && d.code === 'lossy' && d.message.includes('SSE'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'dropped' && d.message.includes('alwaysLoad'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'lossy' && d.message.includes('alwaysLoad'))).toBe(true);
 
     // hooks rewrite into v1 JSON; http dropped
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.kiro/hooks/harness-bridge.json')!.content as string) as {
@@ -669,7 +688,7 @@ describe('kiro adapter — plan', () => {
       action: { type: 'agent', prompt: 'Classify the request: $ARGUMENTS' },
     });
     expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes('sessionStart'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes("'if'"))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'lossy' && d.message.includes("'if'"))).toBe(true);
 
     // permissions dropped per rule + foreign bundle extras
     for (const effect of ['allow', 'ask', 'deny'] as const) {
@@ -838,7 +857,7 @@ describe('kiro adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'Ship It' && d.code === 'model')).toBe(true);
     for (const part of ['description', 'argumentHint', 'agent', 'allowedTools']) {
       expect(
-        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'Ship It' && d.code === 'dropped' && d.message.includes(part)),
+        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'Ship It' && d.code === 'lossy' && d.message.includes(part)),
       ).toBe(true);
     }
 

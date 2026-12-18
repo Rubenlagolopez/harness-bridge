@@ -5,13 +5,21 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check out and build (defaults to the triggering ref)
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel tag builds or manual release dispatches (called by release.yml).
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' }}
 
 jobs:
   test:
@@ -21,20 +29,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Run typecheck and vitest suite in node:24 container
         run: docker buildx build -f docker/Dockerfile --target test .
 
   bins:
-    name: Build release binaries
+    name: Build release binaries and archives
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
-      - name: Cross-compile binaries with Bun in Docker
+      - name: Cross-compile binaries and package archives with Bun in Docker
         run: |
           rm -rf dist/bin
           docker buildx build -f docker/Dockerfile --target export --output type=local,dest=dist/bin .
@@ -45,7 +57,7 @@ jobs:
       - name: Inspect artifacts
         run: ls -la dist/bin && file dist/bin/*
 
-      - name: Upload binaries
+      - name: Upload binaries and archives
         uses: actions/upload-artifact@v4
         with:
           name: harness-bridge-binaries
@@ -54,27 +66,51 @@ jobs:
 
   test-binary:
     name: Vitest suite against compiled binary (Docker)
-    needs: test
+    needs: bins
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Download binaries artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: harness-bridge-binaries
+          path: dist/bin
 
       - name: Run full test suite with HB_CLI_BIN in container
-        run: docker buildx build -f docker/Dockerfile --target test-binary .
+        run: |
+          docker buildx build -f docker/Dockerfile --target test-binary \
+            --build-context "linux-bins=$PWD/dist/bin" \
+            --build-arg BINS_SOURCE=linux-bins \
+            --build-arg BINS_PREFIX=/ .
 
   smoke-linux:
     name: Smoke Linux binary without Node/Bun (Docker)
-    needs: test
+    needs: bins
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
-      - name: Smoke-test Linux binary in debian:bookworm-slim container
-        run: docker buildx build -f docker/Dockerfile --target smoke .
+      - name: Download binaries artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: harness-bridge-binaries
+          path: dist/bin
+
+      - name: Smoke-test prebuilt Linux binary in debian:bookworm-slim container
+        run: |
+          docker buildx build -f docker/Dockerfile --target smoke \
+            --build-context "linux-bins=$PWD/dist/bin" \
+            --build-arg BINS_SOURCE=linux-bins \
+            --build-arg BINS_PREFIX=/ .
 
   smoke-native:
     name: Native smoke (${{ matrix.os }} / ${{ matrix.asset }})
@@ -109,6 +145,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Download binaries artifact
         uses: actions/download-artifact@v4

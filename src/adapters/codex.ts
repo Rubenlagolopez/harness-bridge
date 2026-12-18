@@ -30,6 +30,7 @@ import {
   planRulesAsInstructionSections,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -147,6 +148,9 @@ registerEventMap('codex', {
 // commands) and for skills on write (lossy readable fallbacks).
 export const codexPromptPlaceholders: PlaceholderCodec = {
   id: 'codex',
+  // Codex renders both skills and converted commands as SKILL.md files, which
+  // have no placeholder substitution syntax.
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     return mapOutsideFences(text, (chunk) =>
       scanDollarPlaceholders(
@@ -1103,6 +1107,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? copyPlainObject(skill.extra![ADAPTER_ID]) : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1188,10 +1193,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was overwritten`,
+            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was not overwritten`,
             cmd.name,
           ),
         );
+        continue;
       }
       filesMapPut(files, { path: target, content: serializeFrontmatter(fm, ph.text.trim()) });
       filesMapPut(files, {
@@ -1200,7 +1206,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       });
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in a Codex skill; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -1210,12 +1216,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Codex skill; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in a Codex skill; dropped`, cmd.name),
         );
       }
       diagnostics.push(

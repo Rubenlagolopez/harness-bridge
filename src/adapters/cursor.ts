@@ -391,9 +391,11 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       };
       const disable = asBoolean(data['disable-model-invocation']);
       if (disable !== undefined) skill.disableModelInvocation = disable;
+      const paths = asStringList(data.paths, { split: 'comma' });
+      if (paths !== undefined && paths.length > 0) skill.paths = paths;
       const metadata = asStringRecord(data.metadata);
       if (metadata !== undefined) skill.metadata = metadata;
-      const mappedKeys = new Set(['name', 'description', 'disable-model-invocation', 'metadata']);
+      const mappedKeys = new Set(['name', 'description', 'disable-model-invocation', 'paths', 'metadata']);
       const extraFm: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(data)) {
         if (!mappedKeys.has(k)) extraFm[k] = v;
@@ -844,6 +846,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description; Cursor requires description`, skill.name),
         );
       }
+      if (skill.paths !== undefined && skill.paths.length > 0) fm.paths = skill.paths;
+      else delete fm.paths;
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.metadata !== undefined) fm.metadata = skill.metadata;
@@ -917,7 +921,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command argumentHint '${cmd.argumentHint}' is not supported in Cursor Agents Window skills; dropped`,
             cmd.name,
@@ -931,14 +935,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in a Cursor skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Cursor skill; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Cursor Agents Window skills; dropped`,
             cmd.name,
@@ -954,10 +958,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was overwritten`,
+            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was not overwritten`,
             cmd.name,
           ),
         );
+        continue;
       }
       filesMapPut(files, { path: target, content: serializeFrontmatter(fm, ph.text.trim()) });
       diagnostics.push(
@@ -1015,11 +1020,27 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no url for ${server.transport} transport; dropped`, server.name));
           continue;
         }
+        if (server.transport === 'sse') {
+          diagnostics.push(
+            diag(
+              'warn',
+              'lossy',
+              'mcp',
+              `MCP server '${server.name}' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP`,
+              server.name,
+            ),
+          );
+        }
         entry.url = tf(server.url);
         if (server.headers && Object.keys(server.headers).length > 0) {
           const mapped: Record<string, string> = {};
           for (const [k, v] of Object.entries(server.headers)) mapped[k] = tf(v);
           entry.headers = mapped;
+        }
+        if (server.env && Object.keys(server.env).length > 0) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Cursor mcp.json only supports on stdio servers; dropped`, server.name),
+          );
         }
       }
       if (server.cwd !== undefined) {
@@ -1116,7 +1137,21 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         entry.prompt = hook.prompt;
       }
       if (hook.timeoutMs !== undefined) entry.timeout = hook.timeoutMs / 1000;
-      if (hook.matcher !== undefined) entry.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      if (hook.matcher !== undefined) {
+        const mappedMatcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+        if (toCanonicalMatcher(ADAPTER_ID, mappedMatcher, ctx) !== hook.matcher) {
+          diagnostics.push(
+            diag(
+              'warn',
+              'lossy',
+              'hooks',
+              `Hook matcher '${hook.matcher}' for event '${hook.event}' approximated as '${mappedMatcher}' in Cursor hooks.json (Cursor collapses edit/write tool names)`,
+              hookItemName(hook),
+            ),
+          );
+        }
+        entry.matcher = mappedMatcher;
+      }
       const list = hooksOut[eventName] ?? [];
       list.push(entry);
       hooksOut[eventName] = list;

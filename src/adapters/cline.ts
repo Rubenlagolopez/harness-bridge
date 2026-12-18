@@ -29,6 +29,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -123,6 +124,7 @@ registerEventMap('cline', {
 
 export const clinePlaceholders: PlaceholderCodec = {
   id: 'cline',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     // Cline documents no workflow/skill/command argument placeholders.
     return text;
@@ -588,7 +590,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'instructions')) {
     const pending = new Map<string, { bodies: string[]; names: string[] }>();
     for (const ins of bundle.instructions) {
-      reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics);
+      reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
       const rel = ins.scope === 'user' ? '.agents/AGENTS.md' : 'AGENTS.md';
       if (ins.scope === 'project' && ins.dir.length > 0) {
         diagnostics.push(
@@ -639,7 +641,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const emptyPaths = rExtra.emptyPaths === true;
       if (rule.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' is not supported by Cline rules; dropped`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' is not supported by Cline rules; omitted (rule body written)`, rule.name),
         );
       }
       const fm: Record<string, unknown> = { ...extraFm };
@@ -682,6 +684,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -752,12 +755,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'commands', cmd.name, cmd.extra, diagnostics);
       if (cmd.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command description '${cmd.description}' is not representable in Cline workflows (no documented frontmatter); dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Cline workflows (no documented frontmatter); dropped`, cmd.name),
         );
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Cline workflows; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Cline workflows; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -767,12 +770,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in Cline workflows; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Cline workflows; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command allowedTools is not representable in Cline workflows; dropped for '${cmd.name}'`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Cline workflows; dropped for '${cmd.name}'`, cmd.name),
         );
       }
       const safeName = toKebab(cmd.name, 'command');
@@ -786,6 +789,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const trimmed = ph.text.trim();
       const content = trimmed.length > 0 ? trimmed + '\n' : '';
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: `.cline/workflows/${safeName}.md`, content });
+      if (bundle.source !== ADAPTER_ID) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'approximated',
+            'commands',
+            `Command '${cmd.name}' converted to a Cline workflow at .cline/workflows/${safeName}.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)`,
+            cmd.name,
+          ),
+        );
+      }
     }
   }
 

@@ -40,7 +40,7 @@ describe('adapter registry', () => {
     const plan = getAdapter('aider').plan(claude, { kinds: ['hooks'] });
     expect(plan.files).toEqual([]);
     expect(plan.diagnostics.filter((d) => d.level === 'error')).toEqual([]);
-    expect(plan.diagnostics.every((d) => d.code === 'dropped' && d.kind === 'hooks')).toBe(true);
+    expect(plan.diagnostics.every((d) => (d.code === 'dropped' || d.code === 'lossy') && d.kind === 'hooks')).toBe(true);
     expect(plan.diagnostics.length).toBeGreaterThanOrEqual(claude.hooks.length);
     for (const hook of claude.hooks) {
       expect(

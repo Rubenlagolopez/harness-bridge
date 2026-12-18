@@ -38,6 +38,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   ruleSectionText,
   setItemExtra,
@@ -220,6 +221,7 @@ registerEventMap('copilot', {
 
 export const copilotPromptPlaceholders: PlaceholderCodec = {
   id: 'copilot',
+  supports: { skills: [], commands: ['input'] },
   toCanonical(text: string): string {
     return mapOutsideFences(text, (chunk) =>
       chunk.replace(
@@ -246,7 +248,8 @@ registerPlaceholderCodec('copilot', copilotPromptPlaceholders);
 
 /** Copilot agent skills document no placeholder substitution syntax. */
 const copilotSkillPlaceholders: PlaceholderCodec = {
-  id: 'copilot',
+  id: 'copilot-skill',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     return text;
   },
@@ -1184,6 +1187,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1323,7 +1327,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Prompt-file frontmatter field '${k}' on command '${cmd.name}' is not representable in a Copilot skill; dropped`,
             cmd.name,
@@ -1340,7 +1344,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in a Copilot skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Copilot skill; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -1352,7 +1356,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command tools selection (${cmd.allowedTools.join(', ')}) is dropped when converting a prompt file to a Copilot skill`,
             cmd.name,
@@ -1490,7 +1494,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           diagnostics.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               'mcp',
               `Cursor MCP auth.${k} for server '${server.name}' has no Copilot portable field; dropped`,
               server.name,

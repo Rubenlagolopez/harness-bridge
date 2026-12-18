@@ -467,8 +467,8 @@ describe('copilot adapter — plan', () => {
       'argument-hint': '[focus]',
     });
     expect(skill.body).toContain("Review the user's arguments with focus on argument 1.");
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.message.includes('disable-model-invocation'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.message.includes('tools selection'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.message.includes('disable-model-invocation'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.message.includes('tools selection'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'review')).toBe(true);
   });
 
@@ -701,9 +701,9 @@ describe('copilot adapter — plan', () => {
     expect(shipSkill.data.agent).toBeUndefined();
     expect(shipSkill.data.model).toBeUndefined();
     expect(shipSkill.body).toContain("Ship the user's arguments to the contents of `plan.md`");
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('agent'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('agent'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'ship')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('tools selection'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('tools selection'))).toBe(true);
 
     const readonlyAgent = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/agents/readonly-agent.agent.md')!.content as string,
@@ -754,7 +754,7 @@ describe('copilot adapter — plan', () => {
     const mcp = JSON.parse(plan.files.find((f) => f.path === '.mcp.json')!.content as string);
     expect(mcp.mcpServers.docs.oauthClientId).toBe('${env:MCP_CLIENT_ID}');
     expect(mcp.mcpServers['local-tools'].env.API_KEY).toBe('${API_KEY}');
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('CLIENT_SECRET'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('CLIENT_SECRET'))).toBe(true);
     const agent = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/agents/security-auditor.agent.md')!.content as string,
     );

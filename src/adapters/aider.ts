@@ -26,6 +26,7 @@ import {
   planRulesAsInstructionSections,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -65,6 +66,7 @@ registerToolMap('aider', {
 
 export const aiderPlaceholders: PlaceholderCodec = {
   id: 'aider',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     // Aider context files document no placeholder substitution.
     return text;
@@ -357,6 +359,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of sortByName(bundle.skills)) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       diagnostics.push(
         diag(
           'warn',
@@ -408,7 +411,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command argumentHint '${cmd.argumentHint}' has no Aider equivalent; dropped`,
             cmd.name,
@@ -428,14 +431,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in Aider; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Aider; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in Aider; dropped`,
             cmd.name,

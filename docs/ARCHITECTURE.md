@@ -78,6 +78,7 @@ interface Skill extends Base {
   description: string;
   body: string;
   files: { path: string; content: Uint8Array }[]; // scripts/, references/, assets/ ... copied verbatim
+  paths?: string[];             // globs scoping when the skill is surfaced (Claude/Cursor/Grok)
   allowedTools?: string[];      // canonical tool names
   disableModelInvocation?: boolean;
   license?: string; compatibility?: string; metadata?: Record<string, string>;
@@ -122,7 +123,16 @@ interface Diagnostic {
 
 Fidelity rules:
 - Never silently drop. Every field/feature not representable in the target
-  emits a `dropped` or `lossy` diagnostic naming the item.
+  emits a `dropped`, `lossy` or `approximated` diagnostic naming the item.
+  An item that is still written in the target (even approximated) must not
+  carry a whole-item `dropped` diagnostic: if it is written approximated, emit
+  `approximated`; field losses on a written item should use `lossy` or a
+  clearly field-scoped message (never a whole-item drop). Foreign extra fields
+  reported by `reportForeignExtras` are field-level `lossy` diagnostics, and
+  command field losses use `lossy`; internal location hints (`file`,
+  `instructionsEntry`, `dirName`, `frontmatterName`, ...) are skipped.
+  `Skill.paths` emits one `dropped` diagnostic per skill naming `paths` on
+  targets that cannot express it (F-01).
 - Unknown/unmapped source fields go to `extra[sourceHarness]` and are re-emitted
   only when writing to the same harness (round-trip fidelity).
 - When a target lacks a kind, apply the documented fallback (section 6) and
@@ -140,6 +150,16 @@ Copilot prompt files `${input:name}`, Kiro CLI `${1}`/`$ARGUMENTS`/`${@}`.
 Unsupported tokens in the target: leave a readable fallback
 (e.g. "the user's arguments") and emit `lossy`. Be careful not to rewrite
 literal text inside fenced code blocks unless it's the harness's own syntax.
+
+Placeholder support is declared **per artifact kind** on each codec
+(`PlaceholderCodec.supports: { skills: TokenType[]; commands: TokenType[] }`).
+A codec must not silently emit a native token for a kind that does not
+substitute it. OpenCode skills (and skills for most other targets) support no
+placeholders and get readable fallbacks + `lossy` diagnostics; Kiro skill
+bodies keep `$ARGUMENTS`/`${n}` tokens with one `lossy` "Kiro CLI-only"
+substitution note because only the Kiro CLI expands them. The matrix test
+asserts that every canonical token in a source body survives in the target
+re-read or is covered by a diagnostic naming the item.
 
 ## 5. Tool and event maps
 
@@ -161,7 +181,7 @@ literal text inside fenced code blocks unless it's the harness's own syntax.
 | id | instructions | rules | skills | commands | agents | mcp | hooks | permissions |
 |---|---|---|---|---|---|---|---|---|
 | `claude-code` | CLAUDE.md (+nested, @imports kept as text) | .claude/rules/*.md (`paths`) | .claude/skills | .claude/commands | .claude/agents | .mcp.json | .claude/settings.json hooks | settings.json permissions |
-| `opencode` | AGENTS.md, `instructions[]` | none -> fallback | .opencode/skills | .opencode/commands | .opencode/agents | opencode.json(c) `mcp` | plugin code only -> drop | opencode.json permission |
+| `opencode` (V1 default; V2 via `opencode.configVersion: 2` / `--opencode-config v2`) | AGENTS.md, `instructions[]` | none -> fallback | .opencode/skills | .opencode/commands | .opencode/agents | opencode.json(c) `mcp` (`mcp.<name>` in V1, `mcp.servers` in V2) | plugin code only -> drop | opencode.json `permission` (V1) / `permissions` (V2) |
 | `codex` | AGENTS.md | none -> fallback | .agents/skills | deprecated prompts -> skills | .codex/agents TOML | .codex/config.toml `mcp_servers` | hooks per research-final | config.toml |
 | `gemini-cli` | GEMINI.md | none -> fallback | .gemini/skills | .gemini/commands/*.toml | .gemini/agents | .gemini/settings.json `mcpServers` | settings.json hooks | policies TOML (best effort) |
 | `copilot` | .github/copilot-instructions.md | .github/instructions/*.instructions.md (`applyTo`) | .github/skills | .github/prompts/*.prompt.md (legacy, warn) | .github/agents/*.agent.md | .mcp.json (Copilot harness) | .github/hooks/*.json | — |
@@ -198,9 +218,10 @@ interface Adapter {
   supports: Record<ArtifactKind, 'full' | 'partial' | 'none'>;
   detect(root: string): Promise<boolean>;
   read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle>;
-  plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
+  plan(bundle: Bundle, opts: { kinds: ArtifactKind[]; options?: AdapterOptions }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
 }
-interface PlannedFile { path: string; content: string | Uint8Array; merge?: 'json' | 'toml' | 'append-md'; }
+interface PlannedFile { path: string; content: string | Uint8Array; merge?: 'json' | 'toml' | 'yaml' | 'append-md'; }
+type AdapterOptions = Record<string, Record<string, unknown>>; // e.g. { opencode: { configVersion: 1 | 2 } }, { copilot: { legacyPrompts: true } }
 ```
 
 `plan` is pure (no I/O) so tests can assert on it. A shared writer applies
@@ -218,7 +239,13 @@ harness-bridge inspect --from <id> [--src dir] [--json]   # dump IR
 harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
         [--kinds instructions,rules,skills,commands,agents,mcp,hooks,permissions]
         [--scope project|user] [--dry-run] [--force] [--report report.md] [--json]
+        [--legacy-prompts] [--opencode-config v1|v2]
 ```
+
+- `--opencode-config` selects the OpenCode config dialect: `v1` (default;
+  required by stable `opencode-ai@1.19.6`) or `v2` (native V2 `permissions`
+  array, `mcp.servers`, `agents`/`commands`). Invalid values exit 2.
+  The OpenCode read path accepts both dialects.
 
 - `--src` default `.`, `--out` default `.` (same project). `--from auto` uses
   `detect`.
@@ -240,6 +267,14 @@ harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
   again -> IR deep-equal (ignoring sourcePath).
 - Matrix: for every (source, target) pair, convert fixture, assert outputs parse
   (YAML/JSON/TOML valid), target re-read succeeds, no item silently missing
-  (each source item is either present in target re-read or has a diagnostic).
+  (each source item is either present in target re-read or has a diagnostic
+  with an **exact** matching `item` — no substring matching). Additional
+  assertions: an item present in the target re-read has no whole-item
+  `dropped` diagnostic; field-level fidelity for skills
+  (`paths`/`license`/`allowedTools`/`disableModelInvocation`), MCP
+  (transport/endpoint/timeout/env+header keys) and hooks
+  (event/type/matcher), each mismatch either preserved or diagnosed; every
+  canonical placeholder token in a source body is preserved in target re-read
+  or diagnosed naming the item.
 - CLI e2e: run convert in a temp dir with `--dry-run` and real write; check
   `--force` and out-dir confinement.

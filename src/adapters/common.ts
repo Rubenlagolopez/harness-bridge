@@ -184,7 +184,7 @@ export function reportForeignExtras(
           out.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               kind,
               `Field '${key}.${sub}' from ${harness} is not representable in ${targetId}; dropped`,
               itemName,
@@ -195,7 +195,7 @@ export function reportForeignExtras(
         out.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             kind,
             `Field '${key}' from ${harness} is not representable in ${targetId}; dropped`,
             itemName,
@@ -204,6 +204,27 @@ export function reportForeignExtras(
       }
     }
   }
+}
+
+/**
+ * Report a skill's `paths` scoping when the target adapter cannot express it.
+ * One diagnostic per skill, naming the skill (F-01).
+ */
+export function reportSkillPathsDropped(
+  targetId: HarnessId,
+  skill: { name: string; paths?: string[] },
+  out: Diagnostic[],
+): void {
+  if (!skill.paths || skill.paths.length === 0) return;
+  out.push(
+    diag(
+      'warn',
+      'dropped',
+      'skills',
+      `Skill '${skill.name}' paths scoping (${skill.paths.join(', ')}) is not representable in ${targetId}; paths dropped`,
+      skill.name,
+    ),
+  );
 }
 
 /** Report bundle-level foreign config extras as dropped diagnostics. */

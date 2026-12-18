@@ -127,9 +127,10 @@ describe('idempotence: repeated conversions into the same --out directory', () =
         expect(res.errors).toEqual([]);
       }
       const config = JSON.parse(await fs.readFile(path.join(out, 'opencode.json'), 'utf8'));
-      const p = bundle.permissions!;
-      expect(config.permissions).toHaveLength(p.allow.length + p.ask.length + p.deny.length);
-      expect(Object.keys(config.mcp.servers)).toEqual(['api-server', 'local-tools', 'memory']);
+      expect(config.permissions).toBeUndefined();
+      expect(config.permission).toBeDefined();
+      expect(Object.keys(config.permission).length).toBeGreaterThan(0);
+      expect(Object.keys(config.mcp).sort()).toEqual(['api-server', 'local-tools', 'memory']);
     } finally {
       await removeDir(out);
     }

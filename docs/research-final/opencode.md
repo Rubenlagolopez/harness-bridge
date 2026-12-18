@@ -909,3 +909,152 @@ Sources: https://opencode.ai/docs/tools/ , https://opencode.ai/docs/permissions/
 - Exact handling of unknown skill frontmatter fields beyond `license`/`compatibility` not spelled out. **UNVERIFIED**.
 - Whether OpenCode supports transports beyond local stdio and remote Streamable HTTP (e.g. hidden SSE) not documented. **UNVERIFIED**.
 - OpenCode Console harness pages (`/docs/console/harnesses/*`) not fetched; concern Console running other harnesses, not OpenCode customization format.
+
+---
+
+## 13. Addendum — OpenCode V1 schema and dialect support (2026-12-18)
+
+The main body above documents OpenCode **V2**, whose docs are served at
+`https://opencode.ai/docs/`. The current **stable** npm release
+`opencode-ai@1.19.6` is a V1 CLI: it rejects the V2 top-level `permissions`
+array with `V2 permissions are not supported by OpenCode V1. Use V1
+"permission" rules or run opencode2.` Because one invalid top-level key
+invalidates the whole project config, harness-bridge writes **V1 by default**
+(`opencode.configVersion: 1`; CLI `--opencode-config v1`), while
+`--opencode-config v2` keeps the native V2 output.
+
+Sources for this addendum:
+
+- `https://opencode.ai/docs/migrate-v1/` (breaking changes, V1→V2 key mapping)
+- V1 docs: `https://opencode.ai/v1/docs/config`,
+  `/permissions`, `/agents`, `/commands`, `/mcp-servers`, `/skills`
+- The embedded V1 schema summary in the `opencode-ai@1.19.6` binary
+  (`opencode debug skill`, built-in `customize-opencode` skill).
+- Empirical probes against `opencode-ai@1.19.6` in the sandbox image
+  (`hb-sandbox:latest`) using `opencode.real debug config`,
+  `opencode.real agent list`, `opencode.real mcp list`,
+  `opencode.real debug agent <name>`, `opencode.real debug skill`.
+
+### 13.1 V1 top-level config
+
+- `$schema` is still `https://opencode.ai/config.json`.
+- `agent` (singular map) and deprecated `mode` map (entries become primary
+  agents), not `agents`.
+- `command` (singular map), not `commands`.
+- `permission` object keyed by tool, not `permissions` array.
+- `mcp.<name>` directly (not `mcp.servers`); `mcp.timeout` (object) is V2 —
+  V1 uses `experimental.mcp_timeout` (number, ms).
+- `skills` is `{paths?: string[], urls?: string[]}` in V1, not an array.
+- `plugin`, `provider`, `reference`, `snapshot`, `attachment`,
+  `autoupdate`, `compaction.{preserve_recent_tokens,reserved}` are the V1
+  spellings (V2: `plugins`, `providers`, `references`, `snapshots`, `media`,
+  `update`, `compaction.{keep,buffer}`).
+- Unknown top-level keys are rejected by the V1 schema, so V1 emission keeps
+  only V1-known keys; V2-only keys are dropped with `dropped`/`lossy`
+  diagnostics.
+- V1 CLI probes in `opencode-ai@1.19.6`: a `permissions` array → exit 1
+  (`Configuration is invalid`); `mcp.servers` is normalized to direct
+  `mcp.<name>` (with `disabled:false` → `enabled:true`), `agents` to `agent`,
+  `commands` to `command`, `skills` array to `{paths, urls}`, `snapshots`/
+  `media` to `snapshot`/`attachment`, and `compaction.{keep,buffer}` to
+  `{preserve_recent_tokens,reserved}`. `plugins` and `providers` were
+  accepted by the probe but did not appear in the resolved config (not
+  implemented as V2 shapes in 1.19.6). Because these V2 shapes are not native
+  V1 and older 1.x releases reject them, harness-bridge emits the documented
+  V1 forms.
+
+### 13.2 V1 `permission` object
+
+- Top-level value may be a shorthand string (`"permission":"allow"`) or an
+  object keyed by permission key.
+- Keys documented in V1: `read`, `edit` (covers write/edit/apply_patch),
+  `glob`, `grep`, `list`, `bash`, `task`, `todowrite`, `external_directory`,
+  `webfetch`, `websearch`, `lsp`, `skill`, `question`, `doom_loop`, plus
+  wildcard keys such as `*` and MCP tool patterns (`<server>_*`).
+- Pattern objects (`{ "*": "ask", "git status *": "allow" }`) are accepted
+  only for `read`, `edit`, `glob`, `grep`, `list`, `bash`, `task`,
+  `external_directory`, `lsp`, `skill`; the others accept only a flat
+  `allow|ask|deny` string. Probe:
+  `{"permission":{"webfetch":{"https://a.com":"allow"}}}` → exit 1
+  (`Expected PermissionActionConfig`). Pattern evaluation is last-match-wins
+  within a tool; harness-bridge emits allow→ask→deny and reports a `lossy`
+  diagnostic when distinct effects are collapsed.
+- V2 action names map to V1 keys: `shell`→`bash`, `subagent`→`task`,
+  `write`/`patch`→`edit`, `todowrite`→`todowrite`. V2-only actions
+  (`execute`, `generate_image`, `opencode_list_mcp_resources`,
+  `opencode_read_mcp_resource`) have no V1 permission key and are dropped
+  with a diagnostic.
+
+### 13.3 V1 MCP (`mcp.<name>`)
+
+- Local: `{ type: "local", command: string[], cwd?, environment?,
+  enabled?: boolean, timeout?: number }`. `command` is an array (never a
+  string); `enabled` replaces V2 `disabled`; `timeout` is a single number in
+  milliseconds (not a `{startup,catalog,execution}` object).
+- Remote: `{ type: "remote", url, headers?, enabled?, timeout?,
+  oauth?: false | { clientId?, clientSecret?, callbackPort?, redirectUri?,
+  scope? } }`. V1 OAuth fields are camelCase (V2 uses snake_case).
+- `type` is required in both dialects. SSE is not documented in V1 or V2.
+
+### 13.4 V1 agent frontmatter / JSON `agent` entries
+
+- Markdown file `.opencode/agents/<name>.md` (also legacy `agent/`):
+  frontmatter fields `name`, `model`, `variant`, `description`, `mode`
+  (`primary|subagent|all`), `hidden`, `color`, `steps`, `options`,
+  `permission` (V1 object), `tools` (deprecated boolean map), `disable`,
+  `temperature`, `top_p`; body is the prompt.
+- V2 markers `permissions`, `request`, `system`, `disabled` make a file be
+  read as V2; mixing them with V1 fields loses the V1 fields. Harness-bridge
+  V1 emission therefore translates `permissions` array → V1 `permission`
+  object, V2 `disabled` → V1 `disable`, and drops `request`/`system` with
+  diagnostics. `tools`/`disallowedTools` are approximated as
+  `permission: {"*":"deny", ...}`.
+- Model variants: V1 uses separate `model: provider/model` + `variant: high`.
+  Probe: `model: nan/qwen4-35b-a3b#high` parses `modelID` as
+  `qwen4-35b-a3b#high` (variant not separated), whereas `model` + `variant`
+  yields `modelID: qwen4-35b-a3b` and `variant: high`. V1 emission splits
+  `provider/model#variant`; V2 JSON `{providerID, model, variant}` objects are
+  flattened to V1 model + variant.
+- JSON config uses the `agent` map (and deprecated `mode` map); fields
+  `prompt`, `permission`, `tools`, `disable`, `maxSteps` are V1 spellings
+  (`system`, `permissions`, `disabled`, `steps` are V2).
+
+### 13.5 V1 commands
+
+- Markdown `.opencode/commands/**/*.md` (also legacy `command/`) and JSON
+  `command` map. Frontmatter: `description`, `agent`, `model`, `variant`,
+  `subtask` (V2 renamed it to `subagent`; `subtask` remains accepted by V2 as
+  a deprecated alias). Probe: V1 ignores `subagent: true` in command
+  frontmatter but keeps `subtask: true`. Template is the Markdown body (no
+  `template` frontmatter key).
+- Placeholders: `$ARGUMENTS`, `$1`.. positional (1-based), `` !`cmd` `` shell
+  blocks. V2 docs say `@path` is not expanded in stored templates; the V1
+  commands page documents `@file` inclusion — harness-bridge keeps its
+  conservative V2-compatible behavior and treats `{{FILE:path}}` as lossy
+  with a readable fallback for commands.
+
+### 13.6 V1 skills
+
+- `.opencode/skills/<id>/SKILL.md` (also `.opencode/skill/`). Frontmatter:
+  `name` **required** and must match the directory name (`^[a-z0-9]+(-[a-z0-9]+)*$`,
+  1–64 chars), `description` required (1–1024 chars), optional `license`,
+  `compatibility`, `metadata` (string→string map). Probe: a skill without
+  `name` was not discovered by `opencode debug skill`.
+- V1 docs state OpenCode 1 does not use `metadata` to control slash commands
+  or automatic skill selection, and `disable-model-invocation` is not a V1
+  field. V1 emission therefore writes `name: <folder>`, omits
+  `disable-model-invocation` and `metadata.opencode/autoinvoke`, and emits
+  `lossy` diagnostics for those V2-only auto-invocation controls.
+- Placeholder substitution: **none** in skills in either V1 or V2 (only
+  commands expand `$ARGUMENTS`/`$n`/shell blocks). Skills with canonical
+  placeholders get readable fallbacks + `lossy` diagnostics.
+
+### 13.7 Read path
+
+`opencode` read accepts V1 and V2 simultaneously: `mcp.servers` and direct
+`mcp.<name>` (plus V1 `enabled` and numeric `timeout`), `permissions` array
+and `permission` object, `agents` and `agent`/`mode` maps, `commands` and
+`command` maps, and file-based V1 agents/commands/skills. V1 `subtask` is
+normalized to `subagent`; `model` + `variant` is combined into
+`provider/model#variant`. When both V1 and V2 spell a permission block, the
+native V2 `permissions` array wins (matching V2 normalization precedence).

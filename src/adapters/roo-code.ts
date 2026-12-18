@@ -27,6 +27,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -105,6 +106,7 @@ registerToolMap('roo-code', {
 
 export const rooCodePlaceholders: PlaceholderCodec = {
   id: 'roo-code',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     // Roo Code documents no placeholder substitution syntax.
     return text;
@@ -983,6 +985,7 @@ function planSkills(
 ): void {
   for (const skill of bundle.skills) {
     reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
     const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
     const extraFm = copyPlainObject(sExtra.frontmatter);
     let folder = toKebab(skill.name, 'skill');
@@ -1090,12 +1093,12 @@ function planCommands(
     }
     if (cmd.agent !== undefined) {
       diagnostics.push(
-        diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not supported by Roo Code command frontmatter; dropped`, cmd.name),
+        diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported by Roo Code command frontmatter; dropped`, cmd.name),
       );
     }
     if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
       diagnostics.push(
-        diag('warn', 'dropped', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported by Roo Code commands; dropped`, cmd.name),
+        diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported by Roo Code commands; dropped`, cmd.name),
       );
     }
     const safeName = toKebab(cmd.name, 'command');

@@ -3,10 +3,14 @@ import {
   agentsMdPlaceholders,
   claudeCodePlaceholders,
   findCanonicalPlaceholders,
+  getPlaceholderCodec,
   openCodePlaceholders,
+  openCodeSkillPlaceholders,
   placeholderFallback,
   replaceCanonicalPlaceholders,
 } from '../../src/ir/placeholders.js';
+import { HARNESS_IDS } from '../../src/ir/types.js';
+import '../../src/index.js';
 
 describe('canonical placeholder helpers', () => {
   it('finds and replaces all canonical token kinds', () => {
@@ -124,5 +128,37 @@ describe('agents-md placeholders', () => {
     const r = agentsMdPlaceholders.fromCanonical('Plain body');
     expect(r.text).toBe('Plain body');
     expect(r.diagnostics).toEqual([]);
+  });
+});
+
+
+describe('placeholder kind support declarations (O-02/O-03)', () => {
+  it('every adapter codec declares which token types skills and commands support', () => {
+    for (const id of HARNESS_IDS) {
+      const codec = getPlaceholderCodec(id);
+      expect(codec, `missing placeholder codec for ${id}`).toBeDefined();
+      expect(Array.isArray(codec!.supports.skills), id).toBe(true);
+      expect(Array.isArray(codec!.supports.commands), id).toBe(true);
+    }
+  });
+
+  it('OpenCode skills support no placeholders; commands support args/arg/shell', () => {
+    expect(openCodePlaceholders.supports.skills).toEqual([]);
+    expect(openCodePlaceholders.supports.commands).toEqual(['args', 'arg', 'shell']);
+    expect(openCodeSkillPlaceholders.supports).toEqual({ skills: [], commands: [] });
+    const r = openCodeSkillPlaceholders.fromCanonical(
+      'Use {{ARGS}} {{ARG:1}} {{SHELL:ls}} {{FILE:a.md}} {{INPUT:x}}',
+    );
+    expect(r.text).toBe(
+      "Use the user's arguments argument 1 the output of `ls` the contents of `a.md` the x input",
+    );
+    expect(r.diagnostics).toHaveLength(5);
+    expect(r.diagnostics.every((d) => d.code === 'lossy')).toBe(true);
+  });
+
+  it('Kiro declares args/arg support for skills and commands', () => {
+    const kiro = getPlaceholderCodec('kiro')!;
+    expect(kiro.supports.skills).toEqual(['args', 'arg']);
+    expect(kiro.supports.commands).toEqual(['args', 'arg']);
   });
 });

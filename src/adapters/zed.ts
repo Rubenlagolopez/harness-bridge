@@ -28,6 +28,7 @@ import {
   planRulesAsInstructionSections,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -138,6 +139,7 @@ registerToolMap('zed', {
 
 export const zedPlaceholders: PlaceholderCodec = {
   id: 'zed',
+  supports: { skills: [], commands: [] },
   toCanonical(text: string): string {
     // Zed documents no argument placeholder substitution.
     return text;
@@ -1122,6 +1124,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1225,7 +1228,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       };
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' has no Zed equivalent; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' has no Zed equivalent; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -1235,14 +1238,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in Zed; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Zed; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Zed skills; dropped`,
             cmd.name,
@@ -1252,8 +1255,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a Skill at ${target}, which was already planned by another artifact and was overwritten`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a Skill at ${target}, which was already planned by another artifact and was not overwritten`, cmd.name),
         );
+        continue;
       }
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: target, content });

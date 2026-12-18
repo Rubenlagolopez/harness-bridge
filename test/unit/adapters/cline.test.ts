@@ -309,7 +309,7 @@ describe('cline adapter — plan', () => {
     expect(styleRule.data).toEqual({});
     expect(
       plan.diagnostics.some(
-        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'dropped' && d.message.includes('frontmatter.description'),
+        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'lossy' && d.message.includes('frontmatter.description'),
       ),
     ).toBe(true);
 
@@ -341,13 +341,25 @@ describe('cline adapter — plan', () => {
     expect(review).toContain('the contents of `src/index.ts`');
     for (const part of ['description', 'argumentHint', 'allowedTools']) {
       expect(
-        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'dropped' && d.message.includes(part)),
+        plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'lossy' && d.message.includes(part)),
       ).toBe(true);
     }
     expect(
-      plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'dropped' && d.message.includes('disable-model-invocation')),
+      plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'lossy' && d.message.includes('disable-model-invocation')),
     ).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'model')).toBe(true);
+
+    // T-4: approximated command conversion gets `approximated`, never a whole-item dropped code.
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'approximated'),
+    ).toBe(true);
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'review' && d.code === 'dropped'),
+    ).toBe(false);
+    // Internal location hints (Claude's `file`) must not be reported as lost fields.
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'instructions' && d.item === 'claude-md' && d.message.includes("Field 'file'")),
+    ).toBe(false);
 
     // agents dropped
     const agentDrops = plan.diagnostics.filter((d) => d.kind === 'agents' && d.code === 'dropped').map((d) => d.item);
@@ -372,7 +384,7 @@ describe('cline adapter — plan', () => {
       ).toBe(true);
     }
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'dropped' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'dropped' && d.message.includes('alwaysLoad'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'lossy' && d.message.includes('alwaysLoad'))).toBe(true);
 
     // hooks: command hooks -> executable files with 0o755; prompt/http dropped
     const post = plan.files.find((f) => f.path === '.cline/hooks/PostToolUse')!;
@@ -524,7 +536,7 @@ describe('cline adapter — plan', () => {
     const manual = parseFrontmatter(plan.files.find((f) => f.path === '.cline/rules/manual-rule.md')!.content as string);
     expect(manual.data).toEqual({});
     expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'lossy')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'dropped')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'lossy' && d.message.includes('Rule description'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'model-rule' && d.code === 'lossy')).toBe(true);
 
     // skill truncation, fallbacks and unsafe file

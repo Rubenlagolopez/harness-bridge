@@ -45,6 +45,8 @@ function existingContentFor(file: PlannedFile, targetId: HarnessId): string | Ui
             ...(mcp.servers as Record<string, unknown>),
             __existing_server__: { type: 'local', command: ['existing-server'] },
           };
+        } else {
+          mcp.__existing_server__ = { type: 'local', command: ['existing-server'] };
         }
       }
       if (base.agent && typeof base.agent === 'object') {
@@ -161,7 +163,8 @@ describe('merge safety: pre-existing unrelated keys survive shared config merges
               expect(Object.keys(servers).length).toBeGreaterThan(1);
             }
             if (file.path === 'opencode.json') {
-              const servers = ((value.mcp as Record<string, unknown>).servers ?? {}) as Record<string, unknown>;
+              const mcp = value.mcp as Record<string, unknown>;
+              const servers = (mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp) as Record<string, unknown>;
               expect(servers.__existing_server__, `${target.id} ${file.path}`).toBeDefined();
               expect(servers['local-tools'], `${target.id} ${file.path}`).toBeDefined();
             }

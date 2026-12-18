@@ -74,6 +74,13 @@ function parseTargets(raw: string): HarnessId[] {
   return parts as HarnessId[];
 }
 
+function parseOpencodeConfig(raw: string | undefined): 1 | 2 | undefined {
+  if (raw === undefined) return undefined;
+  if (raw === 'v1') return 1;
+  if (raw === 'v2') return 2;
+  throw new UsageError(`Invalid --opencode-config '${raw}'. Expected 'v1' or 'v2'`);
+}
+
 function parseFrom(raw: string): HarnessId | 'auto' {
   if (raw === 'auto') return 'auto';
   if (!isHarnessId(raw)) {
@@ -287,10 +294,16 @@ async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
   const out = rawOpts.out !== undefined ? String(rawOpts.out) : '.';
   const dryRun = rawOpts.dryRun === true;
   const force = rawOpts.force === true;
-  const options: AdapterOptions | undefined = rawOpts.legacyPrompts === true ? { copilot: { legacyPrompts: true } } : undefined;
+  const opencodeConfig = parseOpencodeConfig(
+    rawOpts.opencodeConfig !== undefined ? String(rawOpts.opencodeConfig) : undefined,
+  );
+  const options: AdapterOptions = {};
+  if (rawOpts.legacyPrompts === true) options.copilot = { legacyPrompts: true };
+  if (opencodeConfig !== undefined) options.opencode = { configVersion: opencodeConfig };
+  const adapterOptions: AdapterOptions | undefined = Object.keys(options).length > 0 ? options : undefined;
 
-  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun, options });
-  const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force, options };
+  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun, options: adapterOptions });
+  const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force, options: adapterOptions };
 
   let hasErrors = false;
   for (const target of result.targets) {
@@ -422,6 +435,7 @@ function buildProgram(): Command {
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
     .option('--force', 'overwrite existing non-merge files')
     .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
+    .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
     .option('--report <file>', 'write a markdown loss report')
     .option('--json', 'print machine-readable JSON (MCP secrets masked)')
     .exitOverride()

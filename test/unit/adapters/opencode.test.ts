@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { opencodeAdapter, parseFrontmatter, parseJsonc } from '../../../src/index.js';
-import { ALL, fixtureDir, makeTempDir, readFixture, removeDir, writePlan } from '../../helpers.js';
+import { ALL, fixtureDir, makeTempDir, readFixture, removeDir, stripForCompare, writePlan } from '../../helpers.js';
 
 describe('opencode adapter — read', () => {
   it('reads AGENTS.md root/nested, per-directory CLAUDE.md fallback and config instructions', async () => {
@@ -197,7 +197,7 @@ describe('opencode adapter — plan', () => {
     const b = await readFixture('opencode');
     const out = await makeTempDir();
     try {
-      const plan = opencodeAdapter.plan(b, { kinds: ALL });
+      const plan = opencodeAdapter.plan(b, { kinds: ALL, options: { opencode: { configVersion: 2 } } });
       await writePlan(out, plan.files);
       const paths = plan.files.map((f) => f.path).sort();
       expect(paths).toContain('AGENTS.md');
@@ -268,7 +268,7 @@ describe('opencode adapter — plan', () => {
 
   it('drops hooks, SSE MCP servers and reports field losses with diagnostics while converting from Claude', async () => {
     const claude = await readFixture('claude-code');
-    const plan = opencodeAdapter.plan(claude, { kinds: ALL });
+    const plan = opencodeAdapter.plan(claude, { kinds: ALL, options: { opencode: { configVersion: 2 } } });
     expect(plan.diagnostics.some((d) => d.level === 'error')).toBe(false);
     const hookDiags = plan.diagnostics.filter(
       (d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes('no declarative hook'),
@@ -306,15 +306,348 @@ describe('opencode adapter — plan', () => {
 
   it('reports drop diagnostics for skills disableModelInvocation unsupported? (opencode supports it) and foreign skill fields', async () => {
     const claude = await readFixture('claude-code');
-    const plan = opencodeAdapter.plan(claude, { kinds: ['skills'] });
+    const plan = opencodeAdapter.plan(claude, { kinds: ['skills'], options: { opencode: { configVersion: 2 } } });
     const deploy = parseFrontmatter(plan.files.find((f) => f.path === '.opencode/skills/deploy/SKILL.md')!.content as string);
     expect(deploy.data['disable-model-invocation']).toBe(true);
     expect(deploy.data.metadata).toEqual({ owner: 'platform-team', version: '1.2' });
     expect(deploy.data.description).toContain('Deploy the service');
-    expect(deploy.body).toContain('Deploy $ARGUMENTS to the requested environment.');
-    expect(deploy.body).toContain('$1');
-    expect(deploy.body).toContain('!`git status --short`');
+    // OpenCode skills do not expand placeholders; readable fallbacks + lossy diagnostics.
+    expect(deploy.body).toContain("Deploy the user's arguments to the requested environment.");
+    expect(deploy.body).toContain('argument 1');
+    expect(deploy.body).toContain('the output of `git status --short`');
     expect(deploy.body).toContain('the contents of `references/runbook.md`');
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes('{{SHELL:git status --short}}')),
+    ).toBe(true);
     expect(plan.files.some((f) => f.path === '.opencode/skills/changelog/SKILL.md')).toBe(true);
+  });
+});
+
+
+describe('opencode adapter — V1/V2 dialects', () => {
+  it('defaults to V1 (stable opencode-ai 1.x) and emits no V2-only keys', async () => {
+    const b = await readFixture('opencode');
+    const plan = opencodeAdapter.plan(b, { kinds: ALL });
+    expect(plan.diagnostics.some((d) => d.level === 'error')).toBe(false);
+    const cfgRaw = plan.files.find((f) => f.path === 'opencode.json')!.content as string;
+    const cfg = JSON.parse(cfgRaw) as any;
+    expect(cfg.$schema).toBe('https://opencode.ai/config.json');
+    expect(cfg.model).toBe('anthropic/claude-sonnet-5-5');
+    expect(cfg.default_agent).toBe('build');
+    expect(cfg.skills).toEqual({ paths: ['./team-skills'] });
+    expect(cfg.policies).toBeUndefined();
+    expect(cfg.permissions).toBeUndefined();
+    expect(cfg.agents).toBeUndefined();
+    expect(cfg.commands).toBeUndefined();
+    expect(cfg.mcp.servers).toBeUndefined();
+    expect(cfg.mcp.timeout).toBeUndefined();
+    expect(cfg.experimental).toEqual({ mcp_timeout: 25000 });
+
+    expect(cfg.mcp.context7).toMatchObject({
+      type: 'remote',
+      url: 'https://mcp.context7.com/mcp',
+      oauth: false,
+      headers: { CONTEXT7_API_KEY: '{env:CONTEXT7_API_KEY}' },
+      timeout: 60000,
+    });
+    expect(cfg.mcp.context7.codemode).toBeUndefined();
+    expect(cfg.mcp['local-tools']).toMatchObject({
+      type: 'local',
+      command: ['node', 'scripts/mcp-server.js', '--verbose'],
+      cwd: '.',
+      environment: { API_KEY: 'opencode-super-secret', CACHE_DIR: '/tmp/cache' },
+      enabled: true,
+    });
+    expect(cfg.mcp['local-tools'].disabled).toBeUndefined();
+    expect(cfg.mcp['local-tools'].pool).toBeUndefined();
+    expect(cfg.mcp.playwright.command).toEqual(['bunx', '@playwright/mcp']);
+
+    expect(cfg.permission['*']).toBe('allow');
+    expect(cfg.permission.read).toEqual({ '*.env': 'ask' });
+    expect(cfg.permission.edit).toEqual({ '*.env': 'deny' });
+    expect(cfg.permission.bash).toEqual({
+      'git status *': 'allow',
+      'git diff *': 'allow',
+      'git push *': 'deny',
+    });
+    expect(cfg.permission.external_directory).toBe('ask');
+
+    // No V2-only top-level / nested config keys anywhere.
+    const cfgLower = cfgRaw;
+    for (const key of ['"permissions"', '"mcp": {\n    "servers"', '"policies"', '"agents"', '"commands"', '"timeout": {']) {
+      expect(cfgLower).not.toContain(key);
+    }
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'context7' && /timeout/i.test(d.message))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.message.includes('codemode'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.message.includes('pool'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.message.includes("policies"))).toBe(true);
+
+    // Agent frontmatter is V1: permission object, model + variant, no V2 markers.
+    const planner = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/agents/planner.md')!.content as string,
+    );
+    expect(planner.data.model).toBe('anthropic/claude-sonnet-5-5');
+    expect(planner.data.variant).toBe('high');
+    expect(planner.data.permission).toEqual({ edit: 'deny' });
+    expect(planner.data.permissions).toBeUndefined();
+    expect(planner.data.accept).toBeUndefined();
+    expect(planner.data.system).toBeUndefined();
+    expect(planner.data.steps).toBe(8);
+    const reviewer = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/agents/reviewer.md')!.content as string,
+    );
+    expect(reviewer.data.permission).toEqual({ edit: 'deny', bash: 'deny' });
+    expect(reviewer.data.permissions).toBeUndefined();
+    expect(reviewer.data.model).toBe('anthropic/claude-sonnet-5-5');
+    expect(reviewer.data.variant).toBe('high');
+
+    // Command frontmatter is V1: subtask instead of subagent, model + variant.
+    const audit = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/commands/audit.md')!.content as string,
+    );
+    expect(audit.data.subagent).toBeUndefined();
+    expect(audit.data.subtask).toBe(true);
+    expect(audit.data.model).toBe('anthropic/claude-sonnet-5-5');
+    expect(audit.data.variant).toBe('high');
+    const compare = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/commands/compare.md')!.content as string,
+    );
+    expect(compare.data.model).toBe('anthropic/claude-sonnet-5-5');
+    expect(compare.data.variant).toBe('high');
+    expect(compare.body).toContain('Compare $1 with $2');
+
+    // Generic V1 frontmatter check: no V2-only keys in any planned file.
+    for (const f of plan.files) {
+      if (typeof f.content !== 'string') continue;
+      if (/^\.opencode\/agents\/.*\.md$/.test(f.path)) {
+        const fm = parseFrontmatter(f.content);
+        for (const key of ['permissions', 'system', 'disabled', 'request']) {
+          expect(fm.data[key], `${f.path} has V2-only agent key ${key}`).toBeUndefined();
+        }
+      } else if (/^\.opencode\/commands\/.*\.md$/.test(f.path)) {
+        const fm = parseFrontmatter(f.content);
+        expect(fm.data.subagent, `${f.path} has V2-only command key subagent`).toBeUndefined();
+        expect(fm.data.template, `${f.path} has invalid command frontmatter template`).toBeUndefined();
+      } else if (/^\.opencode\/skills\/.*\/SKILL\.md$/.test(f.path)) {
+        const fm = parseFrontmatter(f.content);
+        expect(fm.data['disable-model-invocation'], `${f.path} has V2-only skill key`).toBeUndefined();
+        expect(fm.data.name, `${f.path} missing V1 required skill name`).toBeDefined();
+      }
+    }
+
+    // Skills: V1 requires name == folder and has no autoinvoke control.
+    const review = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/skills/code-review/SKILL.md')!.content as string,
+    );
+    expect(review.data.name).toBe('code-review');
+    expect(review.data.metadata).toEqual({ owner: 'quality-team' });
+    expect(review.data['disable-model-invocation']).toBeUndefined();
+    const gitRelease = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/skills/git-release/SKILL.md')!.content as string,
+    );
+    expect(gitRelease.data.name).toBe('git-release');
+    const notes = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/skills/release-notes/SKILL.md')!.content as string,
+    );
+    expect(notes.data.name).toBe('release-notes');
+    expect(notes.data['disable-model-invocation']).toBeUndefined();
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'release-notes' && /disableModelInvocation|disable-model-invocation/.test(d.message)),
+    ).toBe(true);
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'code-review' && /autoinvoke/.test(d.message)),
+    ).toBe(true);
+    expect(
+      plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'git-release' && /display name/i.test(d.message)),
+    ).toBe(true);
+  });
+
+  it('keeps native V2 output available via configVersion: 2', async () => {
+    const b = await readFixture('opencode');
+    const plan = opencodeAdapter.plan(b, { kinds: ALL, options: { opencode: { configVersion: 2 } } });
+    const cfg = JSON.parse(plan.files.find((f) => f.path === 'opencode.json')!.content as string) as any;
+    expect(cfg.permission).toBeUndefined();
+    expect(cfg.permissions).toHaveLength(7);
+    expect(cfg.mcp.servers.context7.timeout).toEqual({ startup: 15000, execution: 60000 });
+    expect(cfg.mcp.timeout).toEqual({ startup: 20000, catalog: 25000 });
+    expect(cfg.policies).toEqual([{ action: 'provider.use', resource: 'openai', effect: 'deny' }]);
+    expect(cfg.skills).toEqual(['./team-skills']);
+
+    const planner = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/agents/planner.md')!.content as string,
+    );
+    expect(planner.data.model).toEqual({ providerID: 'anthropic', model: 'claude-sonnet-5-5', variant: 'high' });
+    expect(planner.data.permissions).toEqual([{ action: 'edit', resource: '*', effect: 'deny' }]);
+    const review = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/skills/code-review/SKILL.md')!.content as string,
+    );
+    expect(review.data.metadata).toEqual({ 'opencode/autoinvoke': false, owner: 'quality-team' });
+    const audit = parseFrontmatter(
+      plan.files.find((f) => f.path === '.opencode/commands/audit.md')!.content as string,
+    );
+    expect(audit.data.subagent).toBe(true);
+    expect(audit.data.model).toBe('anthropic/claude-sonnet-5-5#high');
+  });
+
+  it('reads V1 config, agents and commands, and round-trips V1 output', async () => {
+    const dir = await makeTempDir('hb-open-code-v1-');
+    try {
+      await fs.mkdir(path.join(dir, '.opencode', 'agents'), { recursive: true });
+      await fs.mkdir(path.join(dir, '.opencode', 'commands'), { recursive: true });
+      await fs.mkdir(path.join(dir, '.opencode', 'skills', 'v1-skill'), { recursive: true });
+      await fs.writeFile(
+        path.join(dir, 'opencode.json'),
+        JSON.stringify(
+          {
+            $schema: 'https://opencode.ai/config.json',
+            model: 'nan/qwen4-35b-a3b',
+            permission: {
+              read: { '*': 'allow', '*.env': 'ask' },
+              edit: 'deny',
+              bash: { '*': 'ask', 'git status *': 'allow' },
+              webfetch: 'ask',
+              skill: 'allow',
+            },
+            mcp: {
+              local: {
+                type: 'local',
+                command: ['node', 'srv.js'],
+                environment: { A: '1' },
+                enabled: false,
+                timeout: 1234,
+              },
+              remote: {
+                type: 'remote',
+                url: 'https://example.com/mcp',
+                headers: { X: 'y' },
+                enabled: true,
+                timeout: 5000,
+              },
+            },
+            agent: {
+              helper: {
+                description: 'Helps',
+                mode: 'subagent',
+                model: 'nan/qwen4-35b-a3b',
+                variant: 'high',
+                prompt: 'You help.',
+                permission: { edit: 'deny' },
+                disable: false,
+              },
+            },
+            command: {
+              hello: {
+                template: 'Say $ARGUMENTS and $1',
+                description: 'Say hello',
+                agent: 'build',
+                model: 'nan/qwen4-35b-a3b',
+                variant: 'high',
+                subtask: true,
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      );
+      await fs.writeFile(
+        path.join(dir, '.opencode', 'agents', 'v1-agent.md'),
+        '---\ndescription: V1 agent\nmode: subagent\nmodel: nan/qwen4-35b-a3b\nvariant: high\npermission:\n  edit: deny\ntools:\n  bash: true\ntemperature: 0.2\n---\nAgent body.\n',
+      );
+      await fs.writeFile(
+        path.join(dir, '.opencode', 'commands', 'v1-cmd.md'),
+        '---\ndescription: V1 command\nmodel: nan/qwen4-35b-a3b\nvariant: high\nsubtask: true\n---\nDo $1 for $ARGUMENTS.\n',
+      );
+      await fs.writeFile(
+        path.join(dir, '.opencode', 'skills', 'v1-skill', 'SKILL.md'),
+        '---\nname: v1-skill\ndescription: V1 skill\nlicense: MIT\n---\nSkill body with $ARGUMENTS.\n',
+      );
+
+      const bundle = await opencodeAdapter.read(dir, { scope: 'project', kinds: ALL });
+      expect(bundle.diagnostics.filter((d) => d.level === 'error' || d.code === 'parse-error')).toEqual([]);
+      expect(bundle.permissions).toEqual({
+        allow: ['read(*)', 'bash(git status *)', 'skill(*)'],
+        ask: ['read(*.env)', 'bash(*)', 'webfetch(*)'],
+        deny: ['edit(*)'],
+      });
+      expect(bundle.mcpServers.map((s) => s.name)).toEqual(['local', 'remote']);
+      const local = bundle.mcpServers[0]!;
+      expect(local).toMatchObject({
+        transport: 'stdio',
+        command: 'node',
+        args: ['srv.js'],
+        env: { A: '1' },
+        enabled: false,
+        timeoutMs: 1234,
+      });
+      const remote = bundle.mcpServers[1]!;
+      expect(remote).toMatchObject({
+        transport: 'http',
+        url: 'https://example.com/mcp',
+        headers: { X: 'y' },
+        enabled: true,
+        timeoutMs: 5000,
+      });
+      expect(bundle.agents.map((a) => a.name)).toEqual(['helper', 'v1-agent']);
+      const helper = bundle.agents[0]!;
+      expect(helper).toMatchObject({
+        description: 'Helps',
+        mode: 'subagent',
+        model: 'nan/qwen4-35b-a3b#high',
+        body: 'You help.',
+      });
+      expect(helper.extra?.['opencode']?.frontmatter).toMatchObject({
+        permission: { edit: 'deny' },
+        disable: false,
+      });
+      const v1Agent = bundle.agents[1]!;
+      expect(v1Agent.model).toBe('nan/qwen4-35b-a3b#high');
+      expect(v1Agent.extra?.['opencode']?.frontmatter).toMatchObject({
+        permission: { edit: 'deny' },
+        tools: { bash: true },
+        temperature: 0.2,
+      });
+      expect(bundle.commands.map((c) => c.name)).toEqual(['hello', 'v1-cmd']);
+      expect(bundle.commands[0]).toMatchObject({
+        description: 'Say hello',
+        agent: 'build',
+        model: 'nan/qwen4-35b-a3b#high',
+        body: 'Say {{ARGS}} and {{ARG:1}}',
+      });
+      expect(bundle.commands[0]!.extra?.['opencode']?.frontmatter).toEqual({ subagent: true });
+      expect(bundle.commands[1]).toMatchObject({ model: 'nan/qwen4-35b-a3b#high' });
+      expect(bundle.commands[1]!.extra?.['opencode']?.frontmatter).toEqual({ subagent: true });
+      expect(bundle.skills[0]).toMatchObject({ name: 'v1-skill', license: 'MIT' });
+      expect(bundle.skills[0]!.body).toBe('Skill body with $ARGUMENTS.');
+
+      const plan = opencodeAdapter.plan(bundle, { kinds: ALL });
+      const cfg = JSON.parse(plan.files.find((f) => f.path === 'opencode.json')!.content as string) as any;
+      expect(cfg.permission).toBeDefined();
+      expect(cfg.permissions).toBeUndefined();
+      expect(cfg.mcp.local).toMatchObject({ type: 'local', command: ['node', 'srv.js'], enabled: false, timeout: 1234 });
+      expect(cfg.mcp.remote).toMatchObject({ type: 'remote', url: 'https://example.com/mcp', enabled: true, timeout: 5000 });
+      const out = await makeTempDir('hb-open-code-v1-rt-');
+      try {
+        await writePlan(out, plan.files);
+        const second = await opencodeAdapter.read(out, { scope: 'project', kinds: ALL });
+        expect(second.diagnostics.filter((d) => d.level === 'error' || d.code === 'parse-error')).toEqual([]);
+        expect(stripForCompare(second)).toEqual(stripForCompare(bundle));
+      } finally {
+        await removeDir(out);
+      }
+    } finally {
+      await removeDir(dir);
+    }
+  });
+
+  it('reports V1-specific field losses for V2-only constructs', async () => {
+    const b = await readFixture('opencode');
+    const plan = opencodeAdapter.plan(b, { kinds: ALL });
+    const messages = plan.diagnostics.map((d) => d.message).join('\n');
+    expect(messages).toMatch(/V2-only|OpenCode V1|V1/);
+    expect(plan.diagnostics.some((d) => d.item === 'config.policies')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.message.includes('codemode'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.message.includes('pool'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.item === 'context7' && /timeout/i.test(d.message))).toBe(true);
   });
 });

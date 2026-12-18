@@ -524,6 +524,8 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       };
       const disable = asBoolean(data['disable-model-invocation']);
       if (disable !== undefined) skill.disableModelInvocation = disable;
+      const paths = asStringList(data.paths, { split: 'comma' });
+      if (paths !== undefined && paths.length > 0) skill.paths = paths;
       const metadata = asStringRecord(data.metadata);
       if (metadata !== undefined) skill.metadata = metadata;
       const license = asString(data.license);
@@ -538,6 +540,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
         'name',
         'description',
         'disable-model-invocation',
+        'paths',
         'metadata',
         'license',
         'compatibility',
@@ -1015,6 +1018,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description`, skill.name),
         );
       }
+      if (skill.paths !== undefined && skill.paths.length > 0) fm.paths = skill.paths;
+      else delete fm.paths;
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.metadata !== undefined) fm.metadata = skill.metadata;
@@ -1106,14 +1111,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in a Grok skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Grok skill; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'commands',
             `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported on converted Grok skills; dropped`,
             cmd.name,
@@ -1129,10 +1134,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was overwritten`,
+            `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was not overwritten`,
             cmd.name,
           ),
         );
+        continue;
       }
       filesMapPut(files, { path: target, content: serializeFrontmatter(fm, ph.text.trim()) });
       diagnostics.push(
@@ -1188,11 +1194,27 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no url for ${server.transport} transport; dropped`, server.name));
           continue;
         }
+        if (server.transport === 'sse') {
+          diagnostics.push(
+            diag(
+              'warn',
+              'lossy',
+              'mcp',
+              `MCP server '${server.name}' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP`,
+              server.name,
+            ),
+          );
+        }
         entry.url = tf(server.url);
         if (server.headers && Object.keys(server.headers).length > 0) {
           const mapped: Record<string, string> = {};
           for (const [k, v] of Object.entries(server.headers)) mapped[k] = tf(v);
           entry.headers = mapped;
+        }
+        if (server.env && Object.keys(server.env).length > 0) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Grok config.toml mcp_servers only supports on stdio servers; dropped`, server.name),
+          );
         }
       }
       if (server.timeoutMs !== undefined) entry.tool_timeout_sec = server.timeoutMs / 1000;

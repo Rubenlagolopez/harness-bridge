@@ -325,7 +325,7 @@ describe('claude-code adapter — plan', () => {
     const ocBundle = await readFixture('opencode');
     const plan = claudeCodeAdapter.plan(ocBundle, { kinds: ALL });
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('policies'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('instructionsEntry'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.message.includes('instructionsEntry'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'agents')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode') && d.item === 'reviewer')).toBe(false);
@@ -442,6 +442,44 @@ describe('claude-code adapter — plan', () => {
       expect(detail.bundle.permissions?.allow).toEqual(['read']);
     } finally {
       await removeDir(home);
+    }
+  });
+});
+
+
+describe('skill paths scoping (F-01)', () => {
+  it('reads and writes paths in Claude Code, and other adapters diagnose paths once per skill', async () => {
+    const dir = await makeTempDir('hb-claude-paths-');
+    try {
+      await fs.mkdir(path.join(dir, '.claude', 'skills', 'scoped'), { recursive: true });
+      await fs.writeFile(
+        path.join(dir, '.claude', 'skills', 'scoped', 'SKILL.md'),
+        '---\nname: scoped\ndescription: Scoped skill\npaths: "src/**/*.ts, packages/*/index.ts"\n---\nBody.\n',
+      );
+      const b = await claudeCodeAdapter.read(dir, { scope: 'project', kinds: ALL });
+      expect(b.skills[0]!.paths).toEqual(['src/**/*.ts', 'packages/*/index.ts']);
+      expect(b.skills[0]!.extra?.['claude-code']?.frontmatter ?? {}).not.toHaveProperty('paths');
+      const own = claudeCodeAdapter.plan(b, { kinds: ['skills'] });
+      const ownFile = parseFrontmatter(own.files.find((f) => f.path === '.claude/skills/scoped/SKILL.md')!.content as string);
+      expect(ownFile.data.paths).toEqual(['src/**/*.ts', 'packages/*/index.ts']);
+
+      for (const targetId of ['opencode', 'cline', 'agents-md', 'gemini-cli', 'codex']) {
+        const plan = getAdapter(targetId).plan(b, { kinds: ['skills'] });
+        const pathDiags = plan.diagnostics.filter(
+          (d) => d.kind === 'skills' && d.item === 'scoped' && /paths/i.test(d.message),
+        );
+        expect(pathDiags, targetId).toHaveLength(1);
+        expect(pathDiags[0]!.code, targetId).toBe('dropped');
+      }
+      for (const targetId of ['cursor', 'grok']) {
+        const plan = getAdapter(targetId).plan(b, { kinds: ['skills'] });
+        expect(plan.diagnostics.some((d) => /paths/i.test(d.message)), targetId).toBe(false);
+        const rel = targetId === 'cursor' ? '.cursor/skills/scoped/SKILL.md' : '.grok/skills/scoped/SKILL.md';
+        const fm = parseFrontmatter(plan.files.find((f) => f.path === rel)!.content as string);
+        expect(fm.data.paths, targetId).toEqual(['src/**/*.ts', 'packages/*/index.ts']);
+      }
+    } finally {
+      await removeDir(dir);
     }
   });
 });

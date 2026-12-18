@@ -34,6 +34,7 @@ import {
   planRulesAsInstructionSections,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -214,6 +215,8 @@ function geminiToCanonicalText(text: string): string {
 
 export const geminiCliPlaceholders: PlaceholderCodec = {
   id: 'gemini-cli',
+  // Commands are TOML prompt templates; skills are plain SKILL.md files.
+  supports: { skills: [], commands: ['args', 'shell', 'file'] },
   toCanonical(text: string): string {
     // Gemini CLI substitutes templates (including !{...}/@{...}/{{args}}) even
     // inside Markdown code fences, so unlike the other codecs we transform the
@@ -1206,6 +1209,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? copyPlainObject(skill.extra![ADAPTER_ID]) : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1289,7 +1293,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       });
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in Gemini command TOML; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -1299,12 +1303,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported in Gemini command TOML; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Gemini command TOML; dropped`, cmd.name),
         );
       }
     }

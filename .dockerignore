@@ -16,7 +16,6 @@ coverage
 
 # Host-side orchestration files (not needed in the images)
 Makefile
-docker-compose.yml
 
 # Large planning/research docs not referenced by tests or binaries.
 # Keep test/fixtures, src/, test/, scripts/, package*.json, bun.lock,

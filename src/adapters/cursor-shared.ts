@@ -64,6 +64,7 @@ export function firstNonEmptyLine(body: string): string {
 export function plainPlaceholderCodec(id: SurfaceId, label: string): PlaceholderCodec {
   return {
     id,
+    supports: { skills: [], commands: [] },
     toCanonical(text: string): string {
       return text;
     },

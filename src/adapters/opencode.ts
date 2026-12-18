@@ -23,6 +23,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -34,7 +35,7 @@ import {
   hookItemName,
   planRulesAsInstructionSections,
 } from './common.js';
-import { openCodePlaceholders } from '../ir/placeholders.js';
+import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
   formatRuleString,
   parseRuleString,
@@ -156,6 +157,246 @@ const OPENCODE_OPAQUE_ACTIONS = new Set([
   'opencode_list_mcp_resources',
   'opencode_read_mcp_resource',
 ]);
+
+// V1 permission keys (docs/research-final/opencode.md + /v1/docs/permissions).
+// Pattern objects are only accepted for the granular keys below; the rest
+// accept a flat allow|ask|deny shorthand.
+const OPENCODE_V1_FLAT_ONLY_KEYS = new Set([
+  'webfetch',
+  'websearch',
+  'todowrite',
+  'question',
+  'doom_loop',
+]);
+
+const OPENCODE_V1_TO_CANONICAL: Record<string, string> = {
+  read: 'read',
+  edit: 'edit',
+  write: 'edit',
+  patch: 'edit',
+  glob: 'glob',
+  grep: 'grep',
+  list: 'list',
+  bash: 'bash',
+  shell: 'bash',
+  task: 'task',
+  subagent: 'task',
+  todowrite: 'todo',
+  skill: 'skill',
+  webfetch: 'webfetch',
+  websearch: 'websearch',
+};
+
+const OPENCODE_V1_OPAQUE_KEYS = new Set([
+  '*',
+  'question',
+  'external_directory',
+  'lsp',
+  'doom_loop',
+]);
+
+function opencodeV1KeyToCanonical(
+  key: string,
+  ctx: ToolContext,
+  diagnostics: Diagnostic[],
+  item: string,
+  kind: ArtifactKind = 'permissions',
+): string {
+  const direct = OPENCODE_V1_TO_CANONICAL[key];
+  if (direct) return direct;
+  if (OPENCODE_V1_OPAQUE_KEYS.has(key)) return key;
+  const conv = toCanonicalTool(ADAPTER_ID, key, ctx);
+  if (conv.known && conv.name.startsWith('mcp:')) return conv.name;
+  diagnostics.push(
+    diag('warn', 'lossy', kind, conv.notes[0] ?? `Unknown OpenCode V1 permission key '${key}' passed through`, item),
+  );
+  return key;
+}
+
+function opencodeV1KeyFromCanonical(
+  tool: string,
+  ctx: ToolContext,
+  diagnostics: Diagnostic[],
+  item: string,
+  kind: ArtifactKind = 'permissions',
+): string | undefined {
+  const direct: Record<string, string> = {
+    read: 'read',
+    edit: 'edit',
+    write: 'edit',
+    bash: 'bash',
+    grep: 'grep',
+    glob: 'glob',
+    list: 'list',
+    webfetch: 'webfetch',
+    websearch: 'websearch',
+    task: 'task',
+    todo: 'todowrite',
+    skill: 'skill',
+    'external_directory': 'external_directory',
+    question: 'question',
+    lsp: 'lsp',
+    doom_loop: 'doom_loop',
+    '*': '*',
+  };
+  if (tool === 'write') {
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        kind,
+        `Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)`,
+        item,
+      ),
+    );
+    return 'edit';
+  }
+  const mapped = direct[tool];
+  if (mapped) return mapped;
+  if (tool.startsWith('mcp:')) {
+    const parts = splitMcpCanonical(tool);
+    if (parts) return `${normalizeMcpName(parts.server)}_${parts.tool}`;
+  }
+  if (tool === 'execute' || tool === 'generate_image' || tool === 'opencode_list_mcp_resources' || tool === 'opencode_read_mcp_resource') {
+    diagnostics.push(
+      diag(
+        'warn',
+        'dropped',
+        kind,
+        `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; dropped`,
+        item,
+      ),
+    );
+    return undefined;
+  }
+  diagnostics.push(
+    diag('warn', 'lossy', kind, `No OpenCode V1 permission key for canonical tool '${tool}'; passed through verbatim`, item),
+  );
+  void ctx;
+  return tool;
+}
+
+/** Map a V2 action name (shell/subagent/...) to its V1 permission key. */
+function opencodeV2ActionToV1Key(
+  action: string,
+  diagnostics: Diagnostic[],
+  item: string,
+  kind: ArtifactKind = 'permissions',
+): string | undefined {
+  const direct: Record<string, string> = {
+    read: 'read',
+    edit: 'edit',
+    write: 'edit',
+    patch: 'edit',
+    shell: 'bash',
+    bash: 'bash',
+    subagent: 'task',
+    task: 'task',
+    skill: 'skill',
+    webfetch: 'webfetch',
+    websearch: 'websearch',
+    glob: 'glob',
+    grep: 'grep',
+    list: 'list',
+    todowrite: 'todowrite',
+    question: 'question',
+    external_directory: 'external_directory',
+    lsp: 'lsp',
+    'doom_loop': 'doom_loop',
+    '*': '*',
+  };
+  if (action === 'write' || action === 'patch') {
+    diagnostics.push(
+      diag('warn', 'lossy', kind, `OpenCode V2 action '${action}' maps to V1 permission 'edit' (edit/write/apply_patch share it)`, item),
+    );
+    return 'edit';
+  }
+  const mapped = direct[action];
+  if (mapped) return mapped;
+  if (action === 'generate_image' || action === 'execute' || action === 'opencode_list_mcp_resources' || action === 'opencode_read_mcp_resource') {
+    diagnostics.push(
+      diag('warn', 'dropped', kind, `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; dropped`, item),
+    );
+    return undefined;
+  }
+  // Custom / MCP tool action names use the same normalized prefix in V1.
+  return action;
+}
+
+interface V1PermissionEntry {
+  patterns: Map<string, Effect>;
+}
+
+function addV1PermissionRule(
+  entries: Map<string, V1PermissionEntry>,
+  key: string,
+  pattern: string,
+  effect: Effect,
+  diagnostics: Diagnostic[],
+  item: string,
+  kind: ArtifactKind = 'permissions',
+): void {
+  if (OPENCODE_V1_FLAT_ONLY_KEYS.has(key)) {
+    if (pattern !== '*') {
+      diagnostics.push(
+        diag(
+          'warn',
+          'dropped',
+          kind,
+          `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' dropped`,
+          item,
+        ),
+      );
+      return;
+    }
+    const existing = entries.get(key);
+    if (existing) {
+      const prev = existing.patterns.get('*');
+      if (prev !== undefined && prev !== effect) {
+        diagnostics.push(
+          diag('warn', 'lossy', kind, `OpenCode V1 permission '${key}' cannot hold both '${prev}' and '${effect}'; later effect wins`, item),
+        );
+      }
+      existing.patterns.delete('*');
+      existing.patterns.set('*', effect);
+      return;
+    }
+    entries.set(key, { patterns: new Map([['*', effect]]) });
+    return;
+  }
+  let entry = entries.get(key);
+  if (!entry) {
+    entry = { patterns: new Map() };
+    entries.set(key, entry);
+  }
+  if (entry.patterns.has(pattern)) {
+    entry.patterns.delete(pattern);
+  }
+  entry.patterns.set(pattern, effect);
+}
+
+function v1PermissionObjectFromEntries(entries: Map<string, V1PermissionEntry>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of entries) {
+    if (entry.patterns.size === 0) continue;
+    if (entry.patterns.size === 1 && entry.patterns.has('*')) {
+      out[key] = entry.patterns.get('*');
+    } else {
+      const obj: Record<string, Effect> = {};
+      for (const [pattern, effect] of entry.patterns) obj[pattern] = effect;
+      out[key] = obj;
+    }
+  }
+  return out;
+}
+
+function splitModelVariant(model: string): { model: string; variant?: string } {
+  const idx = model.lastIndexOf('#');
+  if (idx > 0 && idx < model.length - 1) {
+    return { model: model.slice(0, idx), variant: model.slice(idx + 1) };
+  }
+  return { model };
+}
 
 function copyPlainObject(value: unknown): Record<string, unknown> {
   return isPlainObject(value) ? (stripUndefinedDeep(value) as Record<string, unknown>) : {};
@@ -492,7 +733,8 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
         scope,
         sourcePath,
         description: asString(data.description) ?? '',
-        body: openCodePlaceholders.toCanonical(rawBody),
+        // OpenCode skills do not expand placeholder tokens (only commands do).
+        body: openCodeSkillPlaceholders.toCanonical(rawBody),
         files: [],
       };
       const metadata = asStringRecord(data.metadata);
@@ -580,9 +822,15 @@ async function readCommands(root: string, scope: Scope, config: Record<string, u
       const agent = asString(data.agent);
       if (agent !== undefined) cmd.agent = agent;
       const model = asString(data.model);
-      if (model !== undefined) cmd.model = model;
-      const mappedKeys = new Set(['description', 'agent', 'model']);
+      const variant = asString(data.variant);
+      if (model !== undefined) {
+        cmd.model = model.includes('#') || variant === undefined ? model : `${model}#${variant}`;
+      }
+      const mappedKeys = new Set(['description', 'agent', 'model', 'variant', 'subtask', 'subagent']);
       const extraFm: Record<string, unknown> = {};
+      if (data.subagent !== undefined) extraFm.subagent = data.subagent;
+      else if (data.subtask !== undefined) extraFm.subagent = data.subtask;
+      if (model === undefined && variant !== undefined) extraFm.variant = variant;
       for (const [k, v] of Object.entries(data)) {
         if (!mappedKeys.has(k)) extraFm[k] = v;
       }
@@ -591,43 +839,55 @@ async function readCommands(root: string, scope: Scope, config: Record<string, u
     }
   }
 
-  // JSON/JSONC `commands` object.
-  if (config.commands !== undefined) {
-    if (!isPlainObject(config.commands)) {
+  // JSON/JSONC `commands` (V2) and `command` (V1) objects.
+  for (const [configKey, sourceLabel] of [
+    ['command', 'opencode.json#command'],
+    ['commands', 'opencode.json#commands'],
+  ] as const) {
+    const mapRaw = config[configKey];
+    if (mapRaw === undefined) continue;
+    if (!isPlainObject(mapRaw)) {
       bundle.diagnostics.push(
-        diag('warn', 'parse-error', 'commands', 'opencode config "commands" is not an object; skipped', 'commands'),
+        diag('warn', 'parse-error', 'commands', `opencode config "${configKey}" is not an object; skipped`, configKey),
       );
-    } else {
-      for (const [id, entryRaw] of Object.entries(config.commands)) {
-        if (!isPlainObject(entryRaw)) continue;
-        const template = asString(entryRaw.template);
-        if (template === undefined) {
-          bundle.diagnostics.push(
-            diag('warn', 'parse-error', 'commands', `OpenCode JSON command '${id}' has no template; skipped`, id),
-          );
-          continue;
-        }
-        const name = toKebab(id, 'command');
-        const cmd: Command = {
-          name,
-          scope,
-          sourcePath: 'opencode.json#commands',
-          body: openCodePlaceholders.toCanonical(trimBody(template)),
-        };
-        const description = asString(entryRaw.description);
-        if (description !== undefined) cmd.description = description;
-        const agent = asString(entryRaw.agent);
-        if (agent !== undefined) cmd.agent = agent;
-        const model = asString(entryRaw.model);
-        if (model !== undefined) cmd.model = model;
-        const mappedKeys = new Set(['template', 'description', 'agent', 'model']);
-        const extraFm: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(entryRaw)) {
-          if (!mappedKeys.has(k)) extraFm[k] = v;
-        }
-        setItemExtra(cmd, ADAPTER_ID, { frontmatter: extraFm });
-        byName.set(name, cmd);
+      continue;
+    }
+    for (const [id, entryRaw] of Object.entries(mapRaw)) {
+      if (!isPlainObject(entryRaw)) continue;
+      const template = asString(entryRaw.template);
+      if (template === undefined) {
+        bundle.diagnostics.push(
+          diag('warn', 'parse-error', 'commands', `OpenCode JSON command '${id}' has no template; skipped`, id),
+        );
+        continue;
       }
+      const name = toKebab(id, 'command');
+      const cmd: Command = {
+        name,
+        scope,
+        sourcePath: sourceLabel,
+        body: openCodePlaceholders.toCanonical(trimBody(template)),
+      };
+      const description = asString(entryRaw.description);
+      if (description !== undefined) cmd.description = description;
+      const agent = asString(entryRaw.agent);
+      if (agent !== undefined) cmd.agent = agent;
+      const model = asString(entryRaw.model);
+      const variant = asString(entryRaw.variant);
+      if (model !== undefined) {
+        cmd.model = model.includes('#') || variant === undefined ? model : `${model}#${variant}`;
+      }
+      const mappedKeys = new Set(['template', 'description', 'agent', 'model', 'variant', 'subtask', 'subagent']);
+      const extraFm: Record<string, unknown> = {};
+      if (entryRaw.subagent !== undefined) extraFm.subagent = entryRaw.subagent;
+      else if (entryRaw.subtask !== undefined) extraFm.subagent = entryRaw.subtask;
+      if (model === undefined && variant !== undefined) extraFm.variant = variant;
+      for (const [k, v] of Object.entries(entryRaw)) {
+        if (mappedKeys.has(k)) continue;
+        extraFm[k] = v;
+      }
+      setItemExtra(cmd, ADAPTER_ID, { frontmatter: extraFm });
+      byName.set(name, cmd);
     }
   }
   bundle.commands.push(...sortByName([...byName.values()]));
@@ -683,7 +943,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
         body: trimBody(parsed.body),
       };
       const mode = asString(data.mode);
-      const mappedKeys = new Set(['name', 'description', 'mode', 'model']);
+      const mappedKeys = new Set(['name', 'description', 'mode', 'model', 'variant']);
       const extraFm: Record<string, unknown> = {};
       if (mode === 'primary' || mode === 'subagent' || mode === 'all') {
         agent.mode = mode;
@@ -694,12 +954,13 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
         extraFm.mode = data.mode;
       }
       const modelParsed = parseOpencodeModel(data.model);
-      if (modelParsed.model !== undefined) agent.model = modelParsed.model;
-      if (modelParsed.modelObject !== undefined) {
-        extraFm.modelObject = modelParsed.modelObject;
-        // modelObject is stored separately below
-        delete extraFm.modelObject;
+      const variant = asString(data.variant);
+      let modelValue = modelParsed.model;
+      if (modelValue !== undefined && variant !== undefined && !modelValue.includes('#') && modelParsed.modelObject === undefined) {
+        modelValue = `${modelValue}#${variant}`;
       }
+      if (modelValue !== undefined) agent.model = modelValue;
+      if (modelValue === undefined && variant !== undefined) extraFm.variant = variant;
       for (const [k, v] of Object.entries(data)) {
         if (mappedKeys.has(k)) continue;
         extraFm[k] = v;
@@ -711,6 +972,79 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
     }
   }
 
+  const applyConfigAgent = (id: string, entryRaw: Record<string, unknown>, sourceLabel: string, forcePrimary: boolean): void => {
+    const name = toKebab(id, 'agent');
+    const existing = byName.get(name);
+    const agent: Agent = existing ?? {
+      name,
+      scope,
+      sourcePath: sourceLabel,
+      description: '',
+      body: '',
+    };
+    if (asString(entryRaw.name) !== undefined) {
+      bundle.diagnostics.push(
+        diag('warn', 'lossy', 'agents', `JSON agent '${name}' has an ignored 'name' field (the config key is the agent ID); dropped`, name),
+      );
+    }
+    const description = asString(entryRaw.description);
+    if (description !== undefined) agent.description = description;
+    const bodyText = asString(entryRaw.system) ?? asString(entryRaw.prompt);
+    if (bodyText !== undefined) agent.body = trimBody(bodyText);
+    const mode = asString(entryRaw.mode);
+    if (mode === 'primary' || mode === 'subagent' || mode === 'all') {
+      agent.mode = mode;
+    } else if (entryRaw.mode !== undefined) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'agents', `JSON agent '${name}' has invalid mode '${mode ?? ''}'; ignored`, name),
+      );
+    } else if (forcePrimary) {
+      agent.mode = 'primary';
+    }
+    const modelParsed = parseOpencodeModel(entryRaw.model);
+    const variant = asString(entryRaw.variant);
+    let modelValue = modelParsed.model;
+    if (modelValue !== undefined && variant !== undefined && !modelValue.includes('#') && modelParsed.modelObject === undefined) {
+      modelValue = `${modelValue}#${variant}`;
+    }
+    if (modelValue !== undefined) agent.model = modelValue;
+    const extra = isPlainObject(existing?.extra?.[ADAPTER_ID]) ? copyPlainObject(existing!.extra![ADAPTER_ID]) : {};
+    const extraFm = isPlainObject(extra.frontmatter) ? copyPlainObject(extra.frontmatter) : {};
+    if (modelParsed.modelObject !== undefined) extra.modelObject = modelParsed.modelObject;
+    if (modelValue === undefined && variant !== undefined) extraFm.variant = variant;
+    const mappedKeys = new Set(['name', 'description', 'mode', 'model', 'system', 'prompt', 'variant']);
+    for (const [k, v] of Object.entries(entryRaw)) {
+      if (mappedKeys.has(k)) continue;
+      if (isPlainObject(v) && isPlainObject(extraFm[k])) {
+        extraFm[k] = { ...(extraFm[k] as Record<string, unknown>), ...v };
+      } else {
+        extraFm[k] = v;
+      }
+    }
+    extra.frontmatter = extraFm;
+    setItemExtra(agent, ADAPTER_ID, extra);
+    byName.set(name, agent);
+  };
+
+  // V1 config maps: deprecated `mode` map (primary agents) and `agent` map.
+  for (const [configKey, sourceLabel, forcePrimary] of [
+    ['mode', 'opencode.json#mode', true],
+    ['agent', 'opencode.json#agent', false],
+  ] as const) {
+    const mapRaw = config[configKey];
+    if (mapRaw === undefined) continue;
+    if (!isPlainObject(mapRaw)) {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'agents', `opencode config "${configKey}" is not an object; skipped`, configKey),
+      );
+      continue;
+    }
+    for (const [id, entryRaw] of Object.entries(mapRaw)) {
+      if (!isPlainObject(entryRaw)) continue;
+      applyConfigAgent(id, entryRaw, sourceLabel, forcePrimary);
+    }
+  }
+  // V2 `agents` map.
   if (config.agents !== undefined) {
     if (!isPlainObject(config.agents)) {
       bundle.diagnostics.push(
@@ -719,49 +1053,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
     } else {
       for (const [id, entryRaw] of Object.entries(config.agents)) {
         if (!isPlainObject(entryRaw)) continue;
-        const name = toKebab(id, 'agent');
-        const existing = byName.get(name);
-        const agent: Agent = existing ?? {
-          name,
-          scope,
-          sourcePath: 'opencode.json#agents',
-          description: '',
-          body: '',
-        };
-        if (asString(entryRaw.name) !== undefined) {
-          bundle.diagnostics.push(
-            diag('warn', 'lossy', 'agents', `JSON agent '${name}' has a V1 'name' field, which OpenCode V2 ignores; dropped`, name),
-          );
-        }
-        const description = asString(entryRaw.description);
-        if (description !== undefined) agent.description = description;
-        const system = asString(entryRaw.system);
-        if (system !== undefined) agent.body = trimBody(system);
-        const mode = asString(entryRaw.mode);
-        if (mode === 'primary' || mode === 'subagent' || mode === 'all') {
-          agent.mode = mode;
-        } else if (entryRaw.mode !== undefined) {
-          bundle.diagnostics.push(
-            diag('warn', 'parse-error', 'agents', `JSON agent '${name}' has invalid mode '${mode ?? ''}'; ignored`, name),
-          );
-        }
-        const modelParsed = parseOpencodeModel(entryRaw.model);
-        if (modelParsed.model !== undefined) agent.model = modelParsed.model;
-        const extra = isPlainObject(existing?.extra?.[ADAPTER_ID]) ? copyPlainObject(existing!.extra![ADAPTER_ID]) : {};
-        const extraFm = isPlainObject(extra.frontmatter) ? copyPlainObject(extra.frontmatter) : {};
-        if (modelParsed.modelObject !== undefined) extra.modelObject = modelParsed.modelObject;
-        const mappedKeys = new Set(['name', 'description', 'mode', 'model', 'system']);
-        for (const [k, v] of Object.entries(entryRaw)) {
-          if (mappedKeys.has(k)) continue;
-          if (isPlainObject(v) && isPlainObject(extraFm[k])) {
-            extraFm[k] = { ...(extraFm[k] as Record<string, unknown>), ...v };
-          } else {
-            extraFm[k] = v;
-          }
-        }
-        extra.frontmatter = extraFm;
-        setItemExtra(agent, ADAPTER_ID, extra);
-        byName.set(name, agent);
+        applyConfigAgent(id, entryRaw, 'opencode.json#agents', false);
       }
     }
   }
@@ -809,7 +1101,7 @@ async function readMcp(
     const typeRaw = asString(entry.type);
     if (typeRaw === undefined) {
       bundle.diagnostics.push(
-        diag('warn', 'dropped', 'mcp', `MCP server '${name}' has no type; OpenCode V2 ignores entries without type; dropped`, name),
+        diag('warn', 'dropped', 'mcp', `MCP server '${name}' has no type; OpenCode requires type local|remote; dropped`, name),
       );
       continue;
     }
@@ -832,6 +1124,7 @@ async function readMcp(
       mappedKeys.add('cwd');
       mappedKeys.add('environment');
       mappedKeys.add('disabled');
+      mappedKeys.add('enabled');
       mappedKeys.add('timeout');
       const commandRaw = entry.command;
       if (Array.isArray(commandRaw) && commandRaw.length > 0 && commandRaw.every((c) => typeof c === 'string')) {
@@ -852,6 +1145,7 @@ async function readMcp(
       mappedKeys.add('url');
       mappedKeys.add('headers');
       mappedKeys.add('disabled');
+      mappedKeys.add('enabled');
       mappedKeys.add('timeout');
       const url = asString(entry.url);
       if (url === undefined) {
@@ -864,9 +1158,13 @@ async function readMcp(
       const headers = asStringRecord(entry.headers);
       if (headers !== undefined && Object.keys(headers).length > 0) server.headers = headers;
     }
-    if (typeof entry.disabled === 'boolean') server.enabled = !entry.disabled;
+    // V1 uses `enabled`; V2 uses `disabled`.
+    if (typeof entry.enabled === 'boolean') server.enabled = entry.enabled;
+    else if (typeof entry.disabled === 'boolean') server.enabled = !entry.disabled;
     if (entry.timeout !== undefined) {
-      if (isPlainObject(entry.timeout)) {
+      if (typeof entry.timeout === 'number' && Number.isFinite(entry.timeout) && entry.timeout >= 0) {
+        server.timeoutMs = entry.timeout; // V1 single timeout (ms)
+      } else if (isPlainObject(entry.timeout)) {
         const candidate =
           typeof entry.timeout.execution === 'number'
             ? entry.timeout.execution
@@ -890,35 +1188,106 @@ async function readMcp(
   bundle.mcpServers.push(...sortByName(servers));
 }
 
+function isValidEffect(v: unknown): v is Effect {
+  return v === 'allow' || v === 'ask' || v === 'deny';
+}
+
 function readPermissions(config: Record<string, unknown>, bundle: Bundle): void {
-  if (config.permissions === undefined) return;
-  if (!Array.isArray(config.permissions)) {
-    bundle.diagnostics.push(
-      diag('warn', 'parse-error', 'permissions', 'opencode config "permissions" is not an array (V2 expects ordered rules); skipped', 'permissions'),
-    );
-    return;
-  }
   const ctx: ToolContext = { mcpServers: bundle.mcpServers.map((s) => s.name) };
   const permissions: Record<Effect, string[]> = { allow: [], ask: [], deny: [] };
   const effectsSeen = new Set<Effect>();
-  for (const ruleRaw of config.permissions) {
-    if (!isPlainObject(ruleRaw)) {
-      bundle.diagnostics.push(diag('warn', 'parse-error', 'permissions', 'OpenCode permission rule is not an object; skipped', 'permissions'));
-      continue;
-    }
-    const action = asString(ruleRaw.action);
-    const resource = asString(ruleRaw.resource);
-    const effect = asString(ruleRaw.effect);
-    if (action === undefined || resource === undefined || (effect !== 'allow' && effect !== 'ask' && effect !== 'deny')) {
+
+  // V2 native ordered `permissions` array.
+  if (config.permissions !== undefined) {
+    if (!Array.isArray(config.permissions)) {
       bundle.diagnostics.push(
-        diag('warn', 'parse-error', 'permissions', 'OpenCode permission rule needs string action, resource and effect allow|ask|deny; skipped', 'permissions'),
+        diag('warn', 'parse-error', 'permissions', 'opencode config "permissions" is not an array (V2 expects ordered rules); skipped', 'permissions'),
       );
+    } else {
+      for (const ruleRaw of config.permissions) {
+        if (!isPlainObject(ruleRaw)) {
+          bundle.diagnostics.push(diag('warn', 'parse-error', 'permissions', 'OpenCode permission rule is not an object; skipped', 'permissions'));
+          continue;
+        }
+        const action = asString(ruleRaw.action);
+        const resource = asString(ruleRaw.resource);
+        const effect = ruleRaw.effect;
+        if (action === undefined || resource === undefined || !isValidEffect(effect)) {
+          bundle.diagnostics.push(
+            diag('warn', 'parse-error', 'permissions', 'OpenCode permission rule needs string action, resource and effect allow|ask|deny; skipped', 'permissions'),
+          );
+          continue;
+        }
+        const item = `${action}(${resource})`;
+        const canonicalAction = opencodeActionToCanonical(action, ctx, bundle.diagnostics, item);
+        permissions[effect].push(formatRuleString(canonicalAction, resource));
+        effectsSeen.add(effect);
+      }
+    }
+    if (effectsSeen.size > 1) {
+      bundle.diagnostics.push(
+        diag(
+          'warn',
+          'lossy',
+          'permissions',
+          'OpenCode ordered permission rules (last match wins) lose cross-effect ordering when grouped into canonical allow/ask/deny lists',
+          'permissions',
+        ),
+      );
+    }
+    bundle.permissions = permissions;
+    return;
+  }
+
+  // V1 `permission`: string shorthand or tool -> action|pattern-object map.
+  if (config.permission === undefined) return;
+  const v1 = config.permission;
+  if (typeof v1 === 'string') {
+    if (isValidEffect(v1)) {
+      permissions[v1].push('*(*)');
+      bundle.permissions = permissions;
+    } else {
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'permissions', `opencode config "permission" has invalid action '${v1}'; skipped`, 'permission'),
+      );
+    }
+    return;
+  }
+  if (!isPlainObject(v1)) {
+    bundle.diagnostics.push(
+      diag('warn', 'parse-error', 'permissions', 'opencode config "permission" is not an object or allow|ask|deny string; skipped', 'permission'),
+    );
+    return;
+  }
+  for (const [key, valueRaw] of Object.entries(v1)) {
+    const canonicalKey = opencodeV1KeyToCanonical(key, ctx, bundle.diagnostics, key);
+    if (typeof valueRaw === 'string') {
+      if (!isValidEffect(valueRaw)) {
+        bundle.diagnostics.push(
+          diag('warn', 'parse-error', 'permissions', `OpenCode V1 permission '${key}' has invalid action '${valueRaw}'; skipped`, key),
+        );
+        continue;
+      }
+      permissions[valueRaw].push(formatRuleString(canonicalKey, '*'));
+      effectsSeen.add(valueRaw);
       continue;
     }
-    const item = `${action}(${resource})`;
-    const canonicalAction = opencodeActionToCanonical(action, ctx, bundle.diagnostics, item);
-    permissions[effect].push(formatRuleString(canonicalAction, resource));
-    effectsSeen.add(effect);
+    if (isPlainObject(valueRaw)) {
+      for (const [pattern, effectRaw] of Object.entries(valueRaw)) {
+        if (!isValidEffect(effectRaw)) {
+          bundle.diagnostics.push(
+            diag('warn', 'parse-error', 'permissions', `OpenCode V1 permission '${key}' pattern '${pattern}' has invalid action; skipped`, `${key}(${pattern})`),
+          );
+          continue;
+        }
+        permissions[effectRaw].push(formatRuleString(canonicalKey, pattern));
+        effectsSeen.add(effectRaw);
+      }
+      continue;
+    }
+    bundle.diagnostics.push(
+      diag('warn', 'parse-error', 'permissions', `OpenCode V1 permission '${key}' value is not an action string or pattern map; skipped`, key),
+    );
   }
   if (effectsSeen.size > 1) {
     bundle.diagnostics.push(
@@ -926,7 +1295,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
         'warn',
         'lossy',
         'permissions',
-        'OpenCode ordered permission rules (last match wins) lose cross-effect ordering when grouped into canonical allow/ask/deny lists',
+        'OpenCode V1 per-tool permission rules (last match wins) lose cross-effect ordering when grouped into canonical allow/ask/deny lists',
         'permissions',
       ),
     );
@@ -949,7 +1318,17 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
   // hooks: OpenCode has no declarative hook config to read (plugins are runtime code).
 
   // Preserve unconsumed top-level config keys for round-trip fidelity.
-  const consumed = new Set(['instructions', 'commands', 'agents', 'mcp', 'permissions']);
+  const consumed = new Set([
+    'instructions',
+    'commands',
+    'command',
+    'agents',
+    'agent',
+    'mode',
+    'mcp',
+    'permissions',
+    'permission',
+  ]);
   const configExtra: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(config)) {
     if (consumed.has(k)) continue;
@@ -968,17 +1347,237 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
+const V1_TOP_LEVEL_KEYS = new Set([
+  '$schema',
+  'username',
+  'model',
+  'small_model',
+  'default_agent',
+  'shell',
+  'logLevel',
+  'share',
+  'autoupdate',
+  'snapshot',
+  'instructions',
+  'skills',
+  'references',
+  'reference',
+  'agent',
+  'mode',
+  'command',
+  'provider',
+  'disabled_providers',
+  'enabled_providers',
+  'mcp',
+  'plugin',
+  'permission',
+  'tools',
+  'formatter',
+  'lsp',
+  'experimental',
+  'tool_output',
+  'compaction',
+  'watcher',
+  'attachment',
+  'server',
+  'keybinds',
+  'theme',
+  'tui',
+  'subagent_depth',
+]);
+
+const V2_ONLY_TOP_LEVEL_KEYS = new Set([
+  'permissions',
+  'agents',
+  'commands',
+  'plugins',
+  'providers',
+  'policies',
+  'snapshots',
+  'media',
+  'update',
+]);
+
+function sanitizeConfigExtraForV1(
+  configExtra: Record<string, unknown>,
+  diagnostics: Diagnostic[],
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(configExtra)) {
+    if (k === 'skills') {
+      if (Array.isArray(v)) {
+        const paths: string[] = [];
+        const urls: string[] = [];
+        let dropped = 0;
+        for (const entry of v) {
+          if (typeof entry !== 'string') {
+            dropped += 1;
+            continue;
+          }
+          if (/^https?:\/\//i.test(entry)) urls.push(entry);
+          else paths.push(entry);
+        }
+        const converted: Record<string, unknown> = {};
+        if (paths.length > 0) converted.paths = paths;
+        if (urls.length > 0) converted.urls = urls;
+        out.skills = converted;
+        if (dropped > 0) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'permissions', `Config field 'skills' has ${dropped} non-string entr${dropped === 1 ? 'y' : 'ies'} that cannot be converted to OpenCode V1 skills {paths, urls}; dropped`, 'config.skills'),
+          );
+        }
+      } else if (isPlainObject(v)) {
+        out.skills = v;
+      } else {
+        diagnostics.push(
+          diag('warn', 'dropped', 'permissions', `Config field 'skills' has an unsupported shape for OpenCode V1; dropped`, 'config.skills'),
+        );
+      }
+      continue;
+    }
+    if (k === 'snapshots' && typeof v === 'boolean') {
+      out.snapshot = v;
+      continue;
+    }
+    if (k === 'media' && isPlainObject(v)) {
+      out.attachment = v;
+      continue;
+    }
+    if (k === 'update') {
+      out.autoupdate = v === 'disable' ? false : v === 'notify' ? 'notify' : true;
+      continue;
+    }
+    if (k === 'compaction' && isPlainObject(v) && ('keep' in v || 'buffer' in v)) {
+      const converted: Record<string, unknown> = {};
+      if (v.auto !== undefined) converted.auto = v.auto;
+      if (isPlainObject(v.keep)) {
+        if (typeof v.keep.tokens === 'number') converted.preserve_recent_tokens = v.keep.tokens;
+        const extraKeep = Object.keys(v.keep).filter((x) => x !== 'tokens');
+        if (extraKeep.length > 0) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'permissions', `Config field 'compaction.keep.${extraKeep.join('/')}' is V2-only and cannot be expressed in OpenCode V1; dropped`, 'config.compaction'),
+          );
+        }
+      }
+      if (typeof v.buffer === 'number') converted.reserved = v.buffer;
+      else if (v.buffer !== undefined) {
+        diagnostics.push(
+          diag('warn', 'lossy', 'permissions', `Config field 'compaction.buffer' value cannot be expressed in OpenCode V1; dropped`, 'config.compaction'),
+        );
+      }
+      out.compaction = converted;
+      continue;
+    }
+    if (V2_ONLY_TOP_LEVEL_KEYS.has(k)) {
+      diagnostics.push(
+        diag('warn', 'dropped', 'permissions', `Config field '${k}' is a V2-only OpenCode construct that cannot be expressed in OpenCode V1; dropped`, `config.${k}`),
+      );
+      continue;
+    }
+    if (!V1_TOP_LEVEL_KEYS.has(k)) {
+      diagnostics.push(
+        diag('warn', 'dropped', 'permissions', `Config field '${k}' is not recognized by OpenCode V1; dropped`, `config.${k}`),
+      );
+      continue;
+    }
+    out[k] = v;
+  }
+  return out;
+}
+
+const V1_MCP_KEYS: Record<'local' | 'remote', Set<string>> = {
+  local: new Set(['type', 'command', 'cwd', 'environment', 'enabled', 'timeout']),
+  remote: new Set(['type', 'url', 'enabled', 'headers', 'oauth', 'timeout']),
+};
+
+const V1_OAUTH_KEYS: Record<string, string> = {
+  clientId: 'clientId',
+  clientSecret: 'clientSecret',
+  callbackPort: 'callbackPort',
+  redirectUri: 'redirectUri',
+  scope: 'scope',
+  client_id: 'clientId',
+  client_secret: 'clientSecret',
+  callback_port: 'callbackPort',
+  redirect_uri: 'redirectUri',
+};
+
+function convertOAuthForV1(value: unknown, serverName: string, diagnostics: Diagnostic[]): unknown {
+  if (value === false) return false;
+  if (!isPlainObject(value)) {
+    diagnostics.push(
+      diag('warn', 'dropped', 'mcp', `Remote MCP server '${serverName}' oauth value is not false/object and cannot be expressed in OpenCode V1; dropped`, serverName),
+    );
+    return undefined;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    const mapped = V1_OAUTH_KEYS[k];
+    if (!mapped) {
+      diagnostics.push(
+        diag('warn', 'dropped', 'mcp', `Remote MCP server '${serverName}' oauth field '${k}' is V2-only and cannot be expressed in OpenCode V1; dropped`, serverName),
+      );
+      continue;
+    }
+    out[mapped] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function convertV2AgentPermissionsToV1(
+  rules: unknown,
+  _ctx: ToolContext,
+  diagnostics: Diagnostic[],
+  agentName: string,
+): Record<string, unknown> | undefined {
+  if (!Array.isArray(rules)) return undefined;
+  const entries = new Map<string, V1PermissionEntry>();
+  for (const ruleRaw of rules) {
+    if (!isPlainObject(ruleRaw)) continue;
+    const action = asString(ruleRaw.action);
+    const resource = asString(ruleRaw.resource) ?? '*';
+    const effect = ruleRaw.effect;
+    if (action === undefined || !isValidEffect(effect)) continue;
+    const key = opencodeV2ActionToV1Key(action, diagnostics, agentName, 'agents');
+    if (!key) continue;
+    addV1PermissionRule(entries, key, resource, effect, diagnostics, agentName, 'agents');
+  }
+  return v1PermissionObjectFromEntries(entries);
+}
+
+function splitModelForV1(
+  agentModel: string | undefined,
+  modelObject: unknown,
+): { model?: string; variant?: string } {
+  if (isPlainObject(modelObject)) {
+    const providerID = asString(modelObject.providerID);
+    const model = asString(modelObject.model);
+    if (providerID && model) {
+      const variant = asString(modelObject.variant);
+      return variant !== undefined ? { model: `${providerID}/${model}`, variant } : { model: `${providerID}/${model}` };
+    }
+  }
+  if (agentModel !== undefined) return splitModelVariant(agentModel);
+  return {};
+}
+
 interface PendingInstructionFile {
   instructionBodies: string[];
   instructionNames: string[];
   ruleSections: string[];
 }
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(
+  bundle: Bundle,
+  opts: { kinds: ArtifactKind[]; options?: Record<string, Record<string, unknown>> },
+): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
   const ctx: ToolContext = { mcpServers: bundle.mcpServers.map((s) => s.name) };
+  const rawConfigVersion = opts.options?.opencode?.configVersion;
+  const configVersion: 1 | 2 =
+    rawConfigVersion === 2 || rawConfigVersion === '2' || rawConfigVersion === 'v2' ? 2 : 1;
 
   const allItems = [
     ...bundle.instructions,
@@ -1004,7 +1603,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     reportForeignBundleExtras(ADAPTER_ID, bundle, diagnostics);
   }
 
-  const configOut: Record<string, unknown> = { ...configExtra };
+  const configOut: Record<string, unknown> =
+    configVersion === 1 ? sanitizeConfigExtraForV1(configExtra, diagnostics) : { ...configExtra };
   const configInstructions: string[] = [];
 
   // ---- instructions -------------------------------------------------------
@@ -1088,6 +1688,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1100,22 +1701,65 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       const fm: Record<string, unknown> = { ...extraFm };
       const displayName = asString(sExtra.name);
-      if (displayName !== undefined) fm.name = displayName;
-      if (skill.description.length > 0) fm.description = skill.description;
-      else delete fm.description;
-      if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
-        const md: Record<string, unknown> = { ...skill.metadata };
-        if (md['opencode/autoinvoke'] === 'false') md['opencode/autoinvoke'] = false;
-        else if (md['opencode/autoinvoke'] === 'true') md['opencode/autoinvoke'] = true;
-        fm.metadata = md;
-      } else {
-        delete fm.metadata;
-      }
-      const hasAuto = skill.metadata !== undefined && Object.prototype.hasOwnProperty.call(skill.metadata, 'opencode/autoinvoke');
-      if (!hasAuto && skill.disableModelInvocation !== undefined) {
-        fm['disable-model-invocation'] = skill.disableModelInvocation;
-      } else {
+      if (configVersion === 1) {
+        // V1 requires name == directory and a non-empty description (<=1024).
+        fm.name = folder;
+        if (displayName !== undefined && displayName !== folder) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'skills', `Skill display name '${displayName}' cannot be expressed in OpenCode V1 (name must match the skill directory '${folder}'); using '${folder}'`, skill.name),
+          );
+        }
+        let desc = skill.description;
+        if (desc.trim().length === 0) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; OpenCode V1 requires a non-empty description (using skill name)`, skill.name),
+          );
+          desc = skill.name;
+        }
+        if (desc.length > 1024) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to OpenCode V1's 1024-char limit`, skill.name),
+          );
+          desc = desc.slice(0, 1024);
+        }
+        fm.description = desc;
+        if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
+          const md: Record<string, unknown> = { ...skill.metadata };
+          if (Object.prototype.hasOwnProperty.call(md, 'opencode/autoinvoke')) {
+            diagnostics.push(
+              diag('warn', 'lossy', 'skills', `Skill '${skill.name}' metadata.opencode/autoinvoke is V2-only and has no effect in OpenCode V1; dropped`, skill.name),
+            );
+            delete md['opencode/autoinvoke'];
+          }
+          if (Object.keys(md).length > 0) fm.metadata = md;
+          else delete fm.metadata;
+        } else {
+          delete fm.metadata;
+        }
+        if (skill.disableModelInvocation !== undefined) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped`, skill.name),
+          );
+        }
         delete fm['disable-model-invocation'];
+      } else {
+        if (displayName !== undefined) fm.name = displayName;
+        if (skill.description.length > 0) fm.description = skill.description;
+        else delete fm.description;
+        if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
+          const md: Record<string, unknown> = { ...skill.metadata };
+          if (md['opencode/autoinvoke'] === 'false') md['opencode/autoinvoke'] = false;
+          else if (md['opencode/autoinvoke'] === 'true') md['opencode/autoinvoke'] = true;
+          fm.metadata = md;
+        } else {
+          delete fm.metadata;
+        }
+        const hasAuto = skill.metadata !== undefined && Object.prototype.hasOwnProperty.call(skill.metadata, 'opencode/autoinvoke');
+        if (!hasAuto && skill.disableModelInvocation !== undefined) {
+          fm['disable-model-invocation'] = skill.disableModelInvocation;
+        } else {
+          delete fm['disable-model-invocation'];
+        }
       }
       if (skill.license !== undefined) fm.license = skill.license;
       if (skill.compatibility !== undefined) fm.compatibility = skill.compatibility;
@@ -1131,7 +1775,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         delete fm['allowed-tools'];
       }
-      const ph = openCodePlaceholders.fromCanonical(skill.body);
+      const ph = openCodeSkillPlaceholders.fromCanonical(skill.body);
       for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
       const base = projectPrefix(skill.scope, 'skills');
       const content = serializeFrontmatter(fm, ph.text.trim());
@@ -1157,8 +1801,37 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       else delete fm.description;
       if (cmd.agent !== undefined) fm.agent = cmd.agent;
       else delete fm.agent;
+      if (configVersion === 1) {
+        if (fm.subagent !== undefined) {
+          const subagent = fm.subagent;
+          delete fm.subagent;
+          if (fm.subtask === undefined) fm.subtask = subagent;
+          diagnostics.push(
+            diag(
+              'warn',
+              'lossy',
+              'commands',
+              `Command '${cmd.name}' V2 'subagent' frontmatter mapped to OpenCode V1 'subtask' (V2 always-background subagent semantics differ slightly in V1)`,
+              cmd.name,
+            ),
+          );
+        }
+        if (fm.template !== undefined) {
+          delete fm.template;
+          diagnostics.push(
+            diag('warn', 'lossy', 'commands', `Command '${cmd.name}' frontmatter 'template' is invalid in OpenCode V1 markdown commands (the body is the template); dropped`, cmd.name),
+          );
+        }
+      }
       if (cmd.model !== undefined) {
-        fm.model = cmd.model;
+        if (configVersion === 1) {
+          const split = splitModelVariant(cmd.model);
+          fm.model = split.model;
+          if (split.variant !== undefined) fm.variant = split.variant;
+          else delete fm.variant;
+        } else {
+          fm.model = cmd.model;
+        }
         diagnostics.push(
           diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for OpenCode`, cmd.name),
         );
@@ -1167,12 +1840,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in OpenCode commands; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in OpenCode commands; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in OpenCode commands; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in OpenCode commands; dropped`, cmd.name),
         );
       }
       const safeName = toKebab(cmd.name, 'command');
@@ -1211,19 +1884,83 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         delete fm.mode;
       }
       const modelObject = aExtra.modelObject;
-      if (isPlainObject(modelObject)) {
-        fm.model = modelObject;
-      } else if (agent.model !== undefined) {
-        fm.model = agent.model;
+      if (configVersion === 1) {
+        if (fm.permissions !== undefined) {
+          const converted = convertV2AgentPermissionsToV1(fm.permissions, ctx, diagnostics, agent.name);
+          delete fm.permissions;
+          if (converted !== undefined) {
+            fm.permission = isPlainObject(fm.permission) ? { ...(fm.permission as Record<string, unknown>), ...converted } : converted;
+          }
+        }
+        if (fm.request !== undefined) {
+          delete fm.request;
+          diagnostics.push(
+            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' field 'request' is V2-only and cannot be expressed in OpenCode V1; dropped`, agent.name),
+          );
+        }
+        if (fm.system !== undefined) {
+          delete fm.system;
+          diagnostics.push(
+            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' frontmatter 'system' is V2-only (the Markdown body is the V1 prompt); dropped`, agent.name),
+          );
+        }
+        if (fm.disabled !== undefined) {
+          const disabled = fm.disabled;
+          delete fm.disabled;
+          if (fm.disable === undefined) fm.disable = disabled;
+        }
+        const split = splitModelForV1(agent.model, modelObject);
+        if (split.model !== undefined) {
+          fm.model = split.model;
+          if (split.variant !== undefined) fm.variant = split.variant;
+          else delete fm.variant;
+        } else {
+          delete fm.model;
+        }
       } else {
-        delete fm.model;
+        if (isPlainObject(modelObject)) {
+          fm.model = modelObject;
+        } else if (agent.model !== undefined) {
+          fm.model = agent.model;
+        } else {
+          delete fm.model;
+        }
       }
       if (agent.model !== undefined) {
         diagnostics.push(
           diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for OpenCode`, agent.name),
         );
       }
-      if (fm.permissions === undefined) {
+      if (configVersion === 1) {
+        if (fm.permission === undefined) {
+          const toolsPresent = agent.tools !== undefined;
+          const disallowed = agent.disallowedTools ?? [];
+          if (toolsPresent || disallowed.length > 0) {
+            const entries = new Map<string, V1PermissionEntry>();
+            if (agent.tools !== undefined) {
+              addV1PermissionRule(entries, '*', '*', 'deny', diagnostics, agent.name, 'agents');
+              for (const tool of agent.tools) {
+                const key = opencodeV1KeyFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
+                if (key !== undefined) addV1PermissionRule(entries, key, '*', 'allow', diagnostics, agent.name, 'agents');
+              }
+            }
+            for (const tool of disallowed) {
+              const key = opencodeV1KeyFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
+              if (key !== undefined) addV1PermissionRule(entries, key, '*', 'deny', diagnostics, agent.name, 'agents');
+            }
+            fm.permission = v1PermissionObjectFromEntries(entries);
+            diagnostics.push(
+              diag(
+                'warn',
+                'approximated',
+                'agents',
+                `Agent '${agent.name}' tools/disallowedTools approximated as OpenCode V1 permission rules`,
+                agent.name,
+              ),
+            );
+          }
+        }
+      } else if (fm.permissions === undefined) {
         const toolsPresent = agent.tools !== undefined;
         const disallowed = agent.disallowedTools ?? [];
         if (toolsPresent || disallowed.length > 0) {
@@ -1270,38 +2007,129 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         continue;
       }
-      const entry: Record<string, unknown> = { ...sExtra };
-      const timeoutObject = entry.timeoutObject;
-      delete entry.timeoutObject;
+      const timeoutObject = sExtra.timeoutObject;
       if (server.transport === 'stdio') {
         if (!server.command) {
           diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no command for stdio transport; dropped`, server.name));
           continue;
         }
-        entry.type = 'local';
-        entry.command = [server.command, ...(server.args ?? [])];
-        if (server.cwd !== undefined) entry.cwd = server.cwd;
-        if (server.env && Object.keys(server.env).length > 0) entry.environment = server.env;
       } else {
         if (!server.url) {
           diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has no url for http transport; dropped`, server.name));
           continue;
         }
-        entry.type = 'remote';
-        entry.url = server.url;
-        if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
-        if (server.cwd !== undefined) {
-          diagnostics.push(diag('warn', 'dropped', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; dropped`, server.name));
-        }
       }
-      if (server.enabled !== undefined) entry.disabled = !server.enabled;
-      if (timeoutObject !== undefined) {
-        entry.timeout = timeoutObject;
-      } else if (server.timeoutMs !== undefined) {
-        entry.timeout = { execution: server.timeoutMs };
-        diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name),
-        );
+      let entry: Record<string, unknown>;
+      if (configVersion === 1) {
+        // Native V1 entry: servers directly under `mcp.<name>`, `enabled`
+        // instead of `disabled`, single numeric `timeout`, camelCase OAuth.
+        entry = {};
+        const allowedKeys = V1_MCP_KEYS[server.transport === 'stdio' ? 'local' : 'remote'];
+        for (const [k, v] of Object.entries(sExtra)) {
+          if (
+            k === 'timeoutObject' ||
+            k === 'enabled' ||
+            k === 'disabled' ||
+            k === 'timeout' ||
+            k === 'type' ||
+            k === 'command' ||
+            k === 'cwd' ||
+            k === 'environment' ||
+            k === 'url' ||
+            k === 'headers'
+          ) {
+            continue;
+          }
+          if (k === 'oauth') {
+            if (server.transport !== 'stdio') {
+              const oauth = convertOAuthForV1(v, server.name, diagnostics);
+              if (oauth !== undefined) entry.oauth = oauth;
+            } else {
+              diagnostics.push(
+                diag('warn', 'lossy', 'mcp', `Local MCP server '${server.name}' has oauth, which OpenCode V1 only supports on remote servers; dropped`, server.name),
+              );
+            }
+            continue;
+          }
+          if (!allowedKeys.has(k)) {
+            diagnostics.push(
+              diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' field '${k}' is not representable in OpenCode V1; dropped`, server.name),
+            );
+            continue;
+          }
+          entry[k] = v;
+        }
+        if (server.transport === 'stdio') {
+          entry.type = 'local';
+          entry.command = [server.command, ...(server.args ?? [])];
+          if (server.cwd !== undefined) entry.cwd = server.cwd;
+          if (server.env && Object.keys(server.env).length > 0) entry.environment = server.env;
+        } else {
+          entry.type = 'remote';
+          entry.url = server.url;
+          if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
+          if (server.cwd !== undefined) {
+            diagnostics.push(
+              diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; dropped`, server.name),
+            );
+          }
+        }
+        if (server.enabled !== undefined) entry.enabled = server.enabled;
+        if (timeoutObject !== undefined && isPlainObject(timeoutObject)) {
+          const nums = ['startup', 'catalog', 'execution']
+            .map((k) => timeoutObject[k])
+            .filter((v): v is number => typeof v === 'number');
+          const chosen =
+            typeof timeoutObject.execution === 'number'
+              ? timeoutObject.execution
+              : typeof timeoutObject.catalog === 'number'
+                ? timeoutObject.catalog
+                : typeof timeoutObject.startup === 'number'
+                  ? timeoutObject.startup
+                  : undefined;
+          if (chosen !== undefined) {
+            entry.timeout = chosen;
+            const extraKeys = Object.keys(timeoutObject).filter((k) => !['startup', 'catalog', 'execution'].includes(k));
+            if (new Set(nums).size > 1 || extraKeys.length > 0) {
+              diagnostics.push(
+                diag(
+                  'warn',
+                  'lossy',
+                  'mcp',
+                  `MCP server '${server.name}' V2 timeout object collapsed to OpenCode V1 single timeout ${chosen}ms; per-purpose timeouts are lost`,
+                  server.name,
+                ),
+              );
+            }
+          }
+        } else if (server.timeoutMs !== undefined) {
+          entry.timeout = server.timeoutMs;
+        }
+      } else {
+        entry = { ...sExtra };
+        delete entry.timeoutObject;
+        if (server.transport === 'stdio') {
+          entry.type = 'local';
+          entry.command = [server.command, ...(server.args ?? [])];
+          if (server.cwd !== undefined) entry.cwd = server.cwd;
+          if (server.env && Object.keys(server.env).length > 0) entry.environment = server.env;
+        } else {
+          entry.type = 'remote';
+          entry.url = server.url;
+          if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
+          if (server.cwd !== undefined) {
+            diagnostics.push(diag('warn', 'dropped', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; dropped`, server.name));
+          }
+        }
+        if (server.enabled !== undefined) entry.disabled = !server.enabled;
+        if (timeoutObject !== undefined) {
+          entry.timeout = timeoutObject;
+        } else if (server.timeoutMs !== undefined) {
+          entry.timeout = { execution: server.timeoutMs };
+          diagnostics.push(
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name),
+          );
+        }
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
         diagnostics.push(
@@ -1318,11 +2146,50 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       mcpAny = true;
     }
   }
-  if (wantKind(kinds, 'mcp') && (mcpAny || mcpTimeout !== undefined)) {
-    const mcp: Record<string, unknown> = {};
-    if (Object.keys(mcpOut).length > 0) mcp.servers = mcpOut;
-    if (mcpTimeout !== undefined) mcp.timeout = mcpTimeout;
-    configOut.mcp = mcp;
+  if (wantKind(kinds, 'mcp')) {
+    if (configVersion === 1) {
+      if (mcpAny) configOut.mcp = mcpOut;
+      if (mcpTimeout !== undefined) {
+        let timeoutNum: number | undefined;
+        if (typeof mcpTimeout === 'number') {
+          timeoutNum = mcpTimeout;
+        } else if (isPlainObject(mcpTimeout)) {
+          const nums = ['startup', 'catalog', 'execution']
+            .map((k) => mcpTimeout[k])
+            .filter((v): v is number => typeof v === 'number');
+          timeoutNum =
+            typeof mcpTimeout.execution === 'number'
+              ? mcpTimeout.execution
+              : typeof mcpTimeout.catalog === 'number'
+                ? mcpTimeout.catalog
+                : typeof mcpTimeout.startup === 'number'
+                  ? mcpTimeout.startup
+                  : undefined;
+          const extraKeys = Object.keys(mcpTimeout).filter((k) => !['startup', 'catalog', 'execution'].includes(k));
+          if (timeoutNum !== undefined && (new Set(nums).size > 1 || extraKeys.length > 0)) {
+            diagnostics.push(
+              diag(
+                'warn',
+                'lossy',
+                'mcp',
+                `Global mcp.timeout object collapsed to OpenCode V1 experimental.mcp_timeout ${timeoutNum}ms; other timeout purposes are lost`,
+                'mcp.timeout',
+              ),
+            );
+          }
+        }
+        if (timeoutNum !== undefined) {
+          const experimental = isPlainObject(configOut.experimental) ? { ...(configOut.experimental as Record<string, unknown>) } : {};
+          experimental.mcp_timeout = timeoutNum;
+          configOut.experimental = experimental;
+        }
+      }
+    } else if (mcpAny || mcpTimeout !== undefined) {
+      const mcp: Record<string, unknown> = {};
+      if (Object.keys(mcpOut).length > 0) mcp.servers = mcpOut;
+      if (mcpTimeout !== undefined) mcp.timeout = mcpTimeout;
+      configOut.mcp = mcp;
+    }
   }
 
   // ---- hooks (unsupported -> dropped) --------------------------------------
@@ -1334,7 +2201,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           'warn',
           'dropped',
           'hooks',
-          `OpenCode has no declarative hook configuration; hook for event '${hook.event}' (${hook.type} handler) cannot be converted and was dropped (reimplement as a V2 plugin hook)`,
+          configVersion === 1
+            ? `OpenCode has no declarative hook configuration; hook for event '${hook.event}' (${hook.type} handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)`
+            : `OpenCode has no declarative hook configuration; hook for event '${hook.event}' (${hook.type} handler) cannot be converted and was dropped (reimplement as a V2 plugin hook)`,
           hookItemName(hook),
         ),
       );
@@ -1344,39 +2213,75 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   // ---- permissions --------------------------------------------------------
   if (wantKind(kinds, 'permissions') && bundle.permissions !== undefined) {
     const perms = bundle.permissions;
-    const rulesOut: { action: string; resource: string; effect: Effect }[] = [];
     let distinctEffects = 0;
-    for (const effect of ['allow', 'ask', 'deny'] as const) {
-      if (perms[effect].length > 0) distinctEffects += 1;
-      for (const rule of perms[effect]) {
-        const parsed = parseRuleString(rule);
-        const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, rule);
-        if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
-          diagnostics.push(
-            diag(
-              'warn',
-              'lossy',
-              'permissions',
-              `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with resource '*'`,
-              rule,
-            ),
-          );
+    if (configVersion === 1) {
+      const entries = new Map<string, V1PermissionEntry>();
+      for (const effect of ['allow', 'ask', 'deny'] as const) {
+        if (perms[effect].length > 0) distinctEffects += 1;
+        for (const rule of perms[effect]) {
+          const parsed = parseRuleString(rule);
+          const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, rule);
+          if (key === undefined) continue;
+          if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
+            diagnostics.push(
+              diag(
+                'warn',
+                'lossy',
+                'permissions',
+                `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with pattern '*'`,
+                rule,
+              ),
+            );
+          }
+          addV1PermissionRule(entries, key, parsed.specifier ?? '*', effect, diagnostics, rule);
         }
-        rulesOut.push({ action, resource: parsed.specifier ?? '*', effect });
       }
+      if (distinctEffects > 1) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'permissions',
+            'OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence',
+            'permissions',
+          ),
+        );
+      }
+      configOut.permission = v1PermissionObjectFromEntries(entries);
+    } else {
+      const rulesOut: { action: string; resource: string; effect: Effect }[] = [];
+      for (const effect of ['allow', 'ask', 'deny'] as const) {
+        if (perms[effect].length > 0) distinctEffects += 1;
+        for (const rule of perms[effect]) {
+          const parsed = parseRuleString(rule);
+          const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, rule);
+          if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
+            diagnostics.push(
+              diag(
+                'warn',
+                'lossy',
+                'permissions',
+                `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with resource '*'`,
+                rule,
+              ),
+            );
+          }
+          rulesOut.push({ action, resource: parsed.specifier ?? '*', effect });
+        }
+      }
+      if (distinctEffects > 1) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'permissions',
+            'OpenCode permissions are ordered last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence',
+            'permissions',
+          ),
+        );
+      }
+      configOut.permissions = rulesOut;
     }
-    if (distinctEffects > 1) {
-      diagnostics.push(
-        diag(
-          'warn',
-          'lossy',
-          'permissions',
-          'OpenCode permissions are ordered last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence',
-          'permissions',
-        ),
-      );
-    }
-    configOut.permissions = rulesOut;
   }
 
   if (Object.keys(configOut).length > 0) {

@@ -24,6 +24,7 @@ import {
   planRulesAsInstructionSections,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -349,6 +350,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       if (skill.scope === 'user') {
         diagnostics.push(
           diag('warn', 'unverified', 'skills', `Agent Skills defines no standard user-global path; skill '${skill.name}' written to .agents/skills under --out`, skill.name),
@@ -426,7 +428,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in an Agent Skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in an Agent Skill; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -436,7 +438,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in an Agent Skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in an Agent Skill; dropped`, cmd.name),
         );
       }
       const ph = agentsMdPlaceholders.fromCanonical(cmd.body);
@@ -444,8 +446,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was overwritten`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a skill at ${target}, which was already planned by another artifact and was not overwritten`, cmd.name),
         );
+        continue;
       }
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: target, content });

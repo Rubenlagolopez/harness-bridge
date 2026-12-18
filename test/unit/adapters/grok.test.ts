@@ -66,9 +66,9 @@ describe('grok adapter — read', () => {
     expect(review.license).toBe('MIT');
     expect(review.compatibility).toBe('Requires git');
     expect(review.files.map((f) => f.path)).toEqual(['references/checklist.md', 'scripts/run.sh']);
+    expect(review.paths).toEqual(['src/**/*.ts', 'src/**/*.tsx']);
     expect(review.extra?.['grok']?.frontmatter).toEqual({
       'when-to-use': 'When the user asks for a code review or before committing.',
-      paths: 'src/**/*.ts, src/**/*.tsx',
     });
     const notes = b.skills[1]!;
     expect(notes.disableModelInvocation).toBe(true);
@@ -289,7 +289,7 @@ describe('grok adapter — plan', () => {
         compatibility: 'Requires git',
         metadata: { owner: 'quality-team' },
         'when-to-use': 'When the user asks for a code review or before committing.',
-        paths: 'src/**/*.ts, src/**/*.tsx',
+        paths: ['src/**/*.ts', 'src/**/*.tsx'],
       });
       const explorer = parseFrontmatter(await fs.readFile(path.join(out, '.grok/agents/explorer.md'), 'utf8'));
       expect(explorer.data).toMatchObject({
@@ -379,7 +379,7 @@ describe('grok adapter — plan', () => {
     expect(review.body).toContain("Review the user's arguments");
     expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'commands' && d.item === 'review')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'review')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'review' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'review' && d.message.includes('allowedTools'))).toBe(true);
 
     const agent = parseFrontmatter(
       plan.files.find((f) => f.path === '.grok/agents/code-reviewer.md')!.content as string,
@@ -557,8 +557,8 @@ describe('grok adapter — plan', () => {
       'argument-hint': '[env]',
     });
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands' && d.item === 'ship')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('agent'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('agent'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.item === 'ship' && d.message.includes('allowedTools'))).toBe(true);
 
     const reader = parseFrontmatter(plan.files.find((f) => f.path === '.grok/agents/reader.md')!.content as string);
     expect(reader.data.readonly).toBe(true);
@@ -620,7 +620,7 @@ describe('grok adapter — plan', () => {
       'Bash(npm)',
       'Bash(npm:install*)',
     ]);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.item === 'docs' && d.message.includes('auth'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.item === 'docs' && d.message.includes('auth'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('workspaceFolder'))).toBe(true);
   });
 });

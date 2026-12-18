@@ -406,7 +406,7 @@ describe('zed adapter — plan', () => {
     });
     expect(skill.body.trim()).toBe("Run checks for the user's arguments");
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.item === 'run-checks' && d.code === 'lossy')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'dropped' && d.message.includes('allowedTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'dropped' && d.message.includes('agent'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'lossy' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'lossy' && d.message.includes('agent'))).toBe(true);
   });
 });

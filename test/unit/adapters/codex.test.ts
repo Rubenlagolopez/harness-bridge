@@ -425,7 +425,7 @@ describe('codex adapter — plan', () => {
     expect(byPath.get('.agents/skills/review/agents/openai.yaml')).toContain('allow_implicit_invocation: false');
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'approximated' && d.item === 'review')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'lossy' && d.item === 'review')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'dropped' && d.item === 'review' && d.message.includes('argumentHint'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'lossy' && d.item === 'review' && d.message.includes('argumentHint'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'commands' && d.code === 'model' && d.item === 'review')).toBe(true);
 
     // Agents: tools/disallowedTools dropped, model diagnostic

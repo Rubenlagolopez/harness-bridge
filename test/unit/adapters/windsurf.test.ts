@@ -403,7 +403,7 @@ describe('windsurf adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'api' && d.code === 'lossy')).toBe(true);
     expect(
       plan.diagnostics.some(
-        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'dropped' && d.message.includes('frontmatter.description'),
+        (d) => d.kind === 'rules' && d.item === 'nested-security' && d.code === 'lossy' && d.message.includes('frontmatter.description'),
       ),
     ).toBe(true);
 
@@ -459,7 +459,7 @@ describe('windsurf adapter — plan', () => {
     expect((mcp.mcpServers['local-tools']?.env as Record<string, string>).API_KEY).toBe('super-secret-env-value');
     expect((mcp.mcpServers['api-server']?.headers as Record<string, string>).Authorization).toBe('Bearer super-secret-header-token');
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'dropped' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'dropped' && d.message.includes('alwaysLoad'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'lossy' && d.message.includes('alwaysLoad'))).toBe(true);
 
     // hooks: command/prompt mapped; http dropped; matcher timeout ok
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.devin/hooks.v1.json')!.content as string) as Record<
@@ -475,7 +475,7 @@ describe('windsurf adapter — plan', () => {
     expect(hooks.PreToolUse?.[0]?.hooks[0]).toMatchObject({ type: 'command', command: '.claude/hooks/block-rm.sh' });
     expect(hooks.UserPromptSubmit?.[0]?.hooks[0]).toMatchObject({ type: 'prompt', prompt: 'Classify the request: $ARGUMENTS' });
     expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes('sessionStart'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes('if'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'lossy' && d.message.includes('if'))).toBe(true);
 
     // permissions mapped + foreign bundle extras dropped
     const config = JSON.parse(plan.files.find((f) => f.path === '.devin/config.json')!.content as string) as {

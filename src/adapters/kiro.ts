@@ -27,6 +27,7 @@ import {
   kebabFromPath,
   plannedFileMap,
   reportForeignBundleExtras,
+  reportSkillPathsDropped,
   reportForeignExtras,
   setItemExtra,
   sortByName,
@@ -37,6 +38,7 @@ import {
   wantKind,
 } from './common.js';
 import {
+  findCanonicalPlaceholders,
   mapOutsideFences,
   placeholderFallback,
   registerPlaceholderCodec,
@@ -217,6 +219,9 @@ function kiroPlaceholderToCanonicalText(chunk: string): string {
 
 export const kiroPlaceholders: PlaceholderCodec = {
   id: 'kiro',
+  // Kiro CLI substitutes $ARGUMENTS/${N}; skill-body substitution is CLI-only
+  // (IDE surfaces receive the literal tokens), so planning emits a CLI-only note.
+  supports: { skills: ['args', 'arg'], commands: ['args', 'arg'] },
   toCanonical(text: string): string {
     return mapOutsideFences(text, kiroPlaceholderToCanonicalText);
   },
@@ -1015,6 +1020,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
       reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName', 'frontmatterName']);
+      reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       const extraFm = copyPlainObject(sExtra.frontmatter);
       let folder = toKebab(skill.name, 'skill');
@@ -1071,6 +1077,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       const ph = kiroPlaceholders.fromCanonical(skill.body);
       for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      if (findCanonicalPlaceholders(skill.body).some((m) => m.token.type === 'args' || m.token.type === 'arg')) {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            'skills',
+            `Skill '${skill.name}' keeps Kiro CLI placeholder tokens ($ARGUMENTS/\${n}); substitution into skill bodies is Kiro CLI-only — IDE and other surfaces receive the literal tokens`,
+            skill.name,
+          ),
+        );
+      }
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.kiro/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
@@ -1095,12 +1112,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command description '${cmd.description}' is not representable in Kiro CLI prompts (no documented frontmatter); dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Kiro CLI prompts (no documented frontmatter); dropped`, cmd.name),
         );
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
         );
       }
       if (cmd.model !== undefined) {
@@ -1110,12 +1127,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command agent '${cmd.agent}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'commands', `Command allowedTools is not representable in Kiro CLI prompts; dropped for '${cmd.name}'`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Kiro CLI prompts; dropped for '${cmd.name}'`, cmd.name),
         );
       }
       const ph = kiroPlaceholders.fromCanonical(cmd.body);

@@ -1,11 +1,11 @@
 #!/bin/sh
 # install.sh — install the standalone harness-bridge binary from GitHub Releases.
 #
-# End-user installer. Requires only a POSIX shell plus curl (or wget) and a
-# SHA-256 tool (sha256sum / shasum / openssl). No Node.js, npm, npx or Bun is
-# involved: it downloads the prebuilt binary for the current OS/arch, verifies
-# it against the release's SHA256SUMS asset, and installs it as
-# "$INSTALL_DIR/harness-bridge".
+# End-user installer. Requires only a POSIX shell plus curl (or wget), tar with
+# gzip support, and a SHA-256 tool (sha256sum / shasum / openssl). No Node.js,
+# npm, npx or Bun is involved: it downloads the .tar.gz release archive for the
+# current OS/arch, verifies it against the release's SHA256SUMS asset, extracts
+# the binary, and installs it as "$INSTALL_DIR/harness-bridge".
 #
 # Usage:
 #   sh scripts/install.sh [--version <vX.Y.Z>] [--dir <dir>] [--dry-run] [--help]
@@ -17,16 +17,14 @@
 #
 # Environment overrides (mainly for tests):
 #   HB_INSTALL_DIR      Default install directory
-#   HB_REPO             GitHub repository slug (default: harness-bridge/harness-bridge)
+#   HB_REPO             GitHub repository slug (default: Rubenlagolopez/harness-bridge)
 #   HB_API_URL          Latest-release API endpoint
 #   HB_DOWNLOAD_BASE    Release download base URL (assets at <base>/<tag>/<asset>)
 #   HB_UNAME_S          Override `uname -s`
 #   HB_UNAME_M          Override `uname -m`
 set -eu
 
-# Placeholder org/repo: change when the repository is published to GitHub
-# (or override with HB_REPO in the environment).
-HB_REPO="${HB_REPO:-harness-bridge/harness-bridge}"
+HB_REPO="${HB_REPO:-Rubenlagolopez/harness-bridge}"
 HB_API_URL="${HB_API_URL:-https://api.github.com/repos/$HB_REPO/releases/latest}"
 HB_DOWNLOAD_BASE="${HB_DOWNLOAD_BASE:-https://github.com/$HB_REPO/releases/download}"
 HB_DOWNLOAD_BASE="${HB_DOWNLOAD_BASE%/}"
@@ -39,9 +37,10 @@ usage() {
   cat <<'EOF'
 harness-bridge installer
 
-Downloads a standalone harness-bridge binary from GitHub Releases, verifies
-its SHA-256 checksum against the release's SHA256SUMS asset, and installs it.
-No Node.js, npm, or Bun is required.
+Downloads the standalone harness-bridge release archive for this platform from
+GitHub Releases, verifies its SHA-256 checksum against the release's
+SHA256SUMS asset, extracts the binary, and installs it. No Node.js, npm, or
+Bun is required.
 
 Usage:
   sh install.sh [options]
@@ -54,21 +53,25 @@ Options:
 
 Environment:
   HB_INSTALL_DIR      Default installation directory
-  HB_REPO             GitHub repository slug (default: harness-bridge/harness-bridge)
+  HB_REPO             GitHub repository slug (default: Rubenlagolopez/harness-bridge)
   HB_API_URL          Latest-release API endpoint
   HB_DOWNLOAD_BASE    Release asset download base URL
   HB_UNAME_S          Override `uname -s` (testing)
   HB_UNAME_M          Override `uname -m` (testing)
 
-Supported platforms:
-  Linux   x86_64 (glibc)        harness-bridge-linux-x64
-  Linux   aarch64/arm64 (glibc) harness-bridge-linux-arm64
-  macOS   arm64                 harness-bridge-darwin-arm64
-  macOS   x86_64                harness-bridge-darwin-x64
-  Windows x86_64                harness-bridge-windows-x64.exe (manual download)
+Supported platforms (release archives):
+  Linux   x86_64 (glibc)        harness-bridge-linux-x64.tar.gz
+  Linux   aarch64/arm64 (glibc) harness-bridge-linux-arm64.tar.gz
+  macOS   arm64                 harness-bridge-darwin-arm64.tar.gz
+  macOS   x86_64                harness-bridge-darwin-x64.tar.gz
+  Windows x86_64                harness-bridge-windows-x64.zip (manual download)
+
+The installer uses the .tar.gz archives so it works on systems without xz.
+The same releases also include .tar.xz archives for Linux/macOS for manual
+downloads.
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/harness-bridge/harness-bridge/main/scripts/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/Rubenlagolopez/harness-bridge/main/scripts/install.sh | sh
   sh install.sh --version v0.1.0 --dir "$HOME/bin"
   sh install.sh --dry-run
 EOF
@@ -168,9 +171,9 @@ case "$UNAME_S" in
   MINGW*|MSYS*|CYGWIN*|Windows_NT)
     cat >&2 <<EOF
 harness-bridge install: error: this POSIX shell installer does not support Windows ($UNAME_S).
-Download the Windows binary manually from the release page instead:
+Download the Windows archive manually from the release page instead:
   https://github.com/$HB_REPO/releases/latest
-Asset: harness-bridge-windows-x64.exe
+Asset: harness-bridge-windows-x64.zip (contains harness-bridge.exe)
 (A PowerShell installer for Windows is planned.)
 EOF
     exit 1
@@ -181,16 +184,16 @@ if [ -z "$PLATFORM" ]; then
   cat >&2 <<EOF
 harness-bridge install: error: unsupported platform: $UNAME_S/$UNAME_M
 Supported platforms:
-  Linux   x86_64 (glibc)         harness-bridge-linux-x64
-  Linux   aarch64/arm64 (glibc)  harness-bridge-linux-arm64
-  macOS   arm64                  harness-bridge-darwin-arm64
-  macOS   x86_64                 harness-bridge-darwin-x64
-  Windows x86_64                 harness-bridge-windows-x64.exe (manual download)
+  Linux   x86_64 (glibc)         harness-bridge-linux-x64.tar.gz
+  Linux   aarch64/arm64 (glibc)  harness-bridge-linux-arm64.tar.gz
+  macOS   arm64                  harness-bridge-darwin-arm64.tar.gz
+  macOS   x86_64                 harness-bridge-darwin-x64.tar.gz
+  Windows x86_64                 harness-bridge-windows-x64.zip (manual download)
 EOF
   exit 1
 fi
 
-ASSET="harness-bridge-$PLATFORM"
+ASSET="harness-bridge-$PLATFORM.tar.gz"
 DEST="$INSTALL_DIR/$BIN_NAME"
 
 # ---------------------------------------------------------------------------
@@ -261,10 +264,12 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Download, verify, install
+# Download, verify, extract, install
 # ---------------------------------------------------------------------------
 command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 \
   || die "curl or wget is required to download release assets"
+command -v tar >/dev/null 2>&1 \
+  || die "tar is required to extract $ASSET"
 
 TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/harness-bridge-install.XXXXXX")
 cleanup() {
@@ -293,13 +298,18 @@ else
   die "no SHA-256 verification tool found (need sha256sum, shasum, or openssl)"
 fi
 
-chmod +x "$TMP_DIR/$ASSET"
+EXTRACT_DIR="$TMP_DIR/extract"
+mkdir -p "$EXTRACT_DIR"
+tar -xzf "$TMP_DIR/$ASSET" -C "$EXTRACT_DIR" || die "failed to extract $ASSET"
+EXTRACTED="$EXTRACT_DIR/$BIN_NAME"
+[ -f "$EXTRACTED" ] || die "archive $ASSET did not contain $BIN_NAME"
+chmod +x "$EXTRACTED"
 
 mkdir -p "$INSTALL_DIR" || die "failed to create install directory: $INSTALL_DIR"
 if command -v install >/dev/null 2>&1; then
-  install -m 0755 "$TMP_DIR/$ASSET" "$DEST" || die "failed to install binary to $DEST"
+  install -m 0755 "$EXTRACTED" "$DEST" || die "failed to install binary to $DEST"
 else
-  cp "$TMP_DIR/$ASSET" "$DEST" || die "failed to copy binary to $DEST"
+  cp "$EXTRACTED" "$DEST" || die "failed to copy binary to $DEST"
   chmod 0755 "$DEST" || die "failed to mark $DEST executable"
 fi
 

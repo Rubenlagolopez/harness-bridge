@@ -25,14 +25,20 @@ interface Adapter {
   supports: Record<ArtifactKind, 'full' | 'partial' | 'none'>;
   detect(root: string): Promise<boolean>;
   read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle>;
-  plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
+  plan(bundle: Bundle, opts: { kinds: ArtifactKind[]; options?: AdapterOptions }): { files: PlannedFile[]; diagnostics: Diagnostic[] };
 }
 interface PlannedFile {
   path: string;                       // POSIX relative path under --out
   content: string | Uint8Array;
-  merge?: 'json' | 'toml' | 'append-md';
+  merge?: 'json' | 'toml' | 'yaml' | 'append-md';
+  mode?: number;                      // e.g. 0o755 for executable hooks
 }
+type AdapterOptions = Record<string, Record<string, unknown>>;
 ```
+
+Adapter options are keyed by adapter id. Examples: `opencode.configVersion`
+(`1` default / `2`; CLI `--opencode-config v1|v2`) and
+`copilot.legacyPrompts` (`true`; CLI `--legacy-prompts`).
 
 Rules that every adapter must follow:
 
@@ -123,6 +129,12 @@ Notable conventions:
   `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`.
 - `Skill.files`: supporting files **excluding** `SKILL.md`, paths relative to
   the skill directory, content as `Uint8Array`.
+- `Skill.paths`: optional glob patterns scoping when the skill is surfaced.
+  Read/write it in `claude-code`, `cursor`, and `grok` (`paths` frontmatter,
+  array or comma-separated string). Every other adapter must call
+  `reportSkillPathsDropped(targetId, skill, diagnostics)` in its skills plan
+  so a skill with `paths` gets **one** `dropped` diagnostic naming the skill
+  (never a misleading generic foreign-field message).
 - `Command.body` / `Skill.body`: placeholders in canonical form
   (`{{ARGS}}`, `{{ARG:n}}` 1-based, `{{SHELL:cmd}}`, `{{FILE:path}}`,
   `{{INPUT:name}}`).
@@ -253,6 +265,9 @@ import {
 
 export const myCodec: PlaceholderCodec = {
   id: 'myslug',
+  // Required declaration: which canonical token types each artifact kind
+  // actually substitutes. Never declare a kind that leaves dead tokens.
+  supports: { skills: ['args', 'arg'], commands: ['args', 'arg', 'shell'] },
   toCanonical(text) {
     // Use mapOutsideFences(text, transform) so literal examples in fenced code
     // blocks are not rewritten. Convert native syntax to canonical tokens:
@@ -283,7 +298,16 @@ registerPlaceholderCodec('myslug', myCodec);
   "the user's arguments") and emit a `lossy` diagnostic in `plan` for each
   `fromCanonical` diagnostic.
 - Apply the codec to command bodies and skill bodies (not instructions or agent
-  system prompts).
+  system prompts), using the kind-appropriate behavior. Audit both kinds:
+  a codec that works for commands must not be reused blindly for skills if
+  the target only substitutes placeholders in one of them (OpenCode and most
+  targets substitute only in commands; Codex/agents-md substitute nowhere;
+  Kiro CLI substitutes `$ARGUMENTS`/`${N}` in skills, but it is CLI-only, so
+  keep the tokens and emit one `lossy` "Kiro CLI-only" note per skill; never
+  emit a native placeholder for a kind that does not expand it).
+- `PlaceholderCodec.supports` is tested for every registered adapter, and the
+  matrix test checks every canonical token in a source body is preserved in
+  target re-read or covered by a diagnostic naming the item.
 
 ---
 
@@ -408,9 +432,29 @@ Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
 `info | warn | error` and codes `dropped | lossy | approximated | unverified |
 parse-error | model | unsupported-kind`. CLI exit code is 1 when any diagnostic
 has level `error` or the writer reports conflicts/errors; warnings do not fail
-the run. Use `item` to name the artifact (rule/skill/command/agent/server
-name, MCP server name, hook event, permission rule string) — the matrix test
-uses it to verify no item was silently lost.
+the run. Use `item` to name the artifact exactly (rule/skill/command/agent
+name, MCP server name, hook `event:matcher`/event, permission rule string) —
+the matrix test uses **exact** `item` matching (never substring matching) to
+verify no item was silently lost.
+
+Code conventions (T-4/F-12):
+- `dropped` = the artifact item (or a whole construct) is not written at all.
+  An item present in the target re-read must not have a whole-item `dropped`
+  diagnostic; if the item is written in an approximated form, emit
+  `approximated` (plus `lossy`/`model` for individual lost fields).
+- Field-level losses on a written item should use `lossy` (e.g.
+  `reportForeignExtras` emits `lossy`; command field losses use `lossy`) and
+  name the field so the matrix field assertions can match it. Any remaining
+  `dropped` diagnostic for a written item must be field-scoped in its message
+  (e.g. `Skill allowedTools ...`, `Field '...'`, `MCP server ... has cwd`),
+  never a whole-item drop; the matrix exempts only such field-level messages.
+- F-01 `Skill.paths` emits one `dropped` diagnostic per skill naming `paths`
+  on targets that cannot express it (field-scoped wording).
+- Internal location hints in `extra` (`file`, `instructionsEntry`, `dirName`,
+  `frontmatterName`, `originalName`, `fileName`) are not user fields; skip
+  them in `reportForeignExtras` so they never show up as lost fields.
+- `reportForeignExtras` reports foreign unmapped fields as `lossy` (never a
+  whole-item drop).
 
 ### Secrets
 
@@ -489,8 +533,20 @@ frontmatter has no parse error, TOML parses), re-read the target and assert no
 `error`/`parse-error` diagnostics, and assert **no source item is silently
 lost**: every source instruction/rule/skill/command/agent/MCP server/hook/
 permission rule must either be present in the target IR or be named by a
-diagnostic (prefer `diag.item`). Name dropped/synthesized items explicitly in
-diagnostics.
+diagnostic whose `item` equals the item name (exact matching). Name
+dropped/synthesized items explicitly in diagnostics.
+
+The matrix also enforces:
+- no whole-item `dropped` diagnostic for an item present in the target
+  re-read (field-level losses must be classified as field losses / `lossy`);
+- field-level fidelity: skills `paths`/`license`/`allowedTools`/
+  `disableModelInvocation`, MCP transport/endpoint/timeout/env+header keys,
+  and hooks event/type/matcher — each field is preserved in target re-read or
+  covered by a diagnostic naming the item and field;
+- placeholder-token preservation per artifact kind (O-02/O-03): every
+  canonical token in a source skill/command body is present in target re-read
+  or covered by a diagnostic naming the item;
+- the hook matcher predicate lives in one helper (no inline duplicate).
 
 ### Unit tests: `test/unit/adapters/<slug>.test.ts`
 
@@ -531,18 +587,22 @@ npm run build
 6. [ ] Register event map (`registerEventMap`) if the harness has declarative
        hooks; map canonical -> real names; `other:` round-trips.
 7. [ ] Register placeholder codec (`registerPlaceholderCodec`) if the harness
-       supports placeholders, using `mapOutsideFences`; fallbacks + `lossy`.
-8. [ ] `read` honours `scope` and `kinds`, tolerates malformed files with
+       supports placeholders, using `mapOutsideFences`; declare
+       `supports: { skills: [...], commands: [...] }` accurately; fallbacks +
+       `lossy` for unsupported tokens/kinds.
+8. [ ] Handle `Skill.paths`: read/write if supported, otherwise
+       `reportSkillPathsDropped(...)` once per skill.
+9. [ ] `read` honours `scope` and `kinds`, tolerates malformed files with
        `parse-error` warnings, preserves unknown fields in `extra`, and sorts
        arrays deterministically.
-9. [ ] `plan` is pure, builds each path once (`plannedFileMap`), uses `merge`
-       for shared JSON/TOML configs, restores own `extra` fields, reports
-       foreign extras, implements section-6 fallbacks, emits `model`
-       diagnostics, and names every dropped/lost item in diagnostics.
-10. [ ] Secrets never appear in diagnostics; target config keeps real values.
-11. [ ] Add `test/fixtures/<slug>/` realistic fixture with edge cases.
-12. [ ] Add `test/unit/adapters/<slug>.test.ts` covering read, plan, malformed
+10. [ ] `plan` is pure, builds each path once (`plannedFileMap`), uses `merge`
+        for shared JSON/TOML configs, restores own `extra` fields, reports
+        foreign extras, implements section-6 fallbacks, emits `model`
+        diagnostics, and names every dropped/lost item in diagnostics.
+11. [ ] Secrets never appear in diagnostics; target config keeps real values.
+12. [ ] Add `test/fixtures/<slug>/` realistic fixture with edge cases.
+13. [ ] Add `test/unit/adapters/<slug>.test.ts` covering read, plan, malformed
         inputs, fallbacks and detect.
-13. [ ] `npm run typecheck && npm test` green (round-trip + matrix automatically
+14. [ ] `npm run typecheck && npm test` green (round-trip + matrix automatically
         include the new adapter).
-14. [ ] Smoke-test the CLI dry-run and real write; update README support matrix.
+15. [ ] Smoke-test the CLI dry-run and real write; update README support matrix.
