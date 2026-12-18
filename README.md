@@ -274,7 +274,7 @@ From v0.2.1 on, every release archive, `SHA256SUMS` and `install.sh` carries a
 signed [GitHub build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
 (Sigstore, SLSA provenance). It proves the file was built from this repository
 by the release workflow and has not been modified since. Verify a download with
-the GitHub CLI:
+the GitHub CLI (version 2.49 or newer):
 
 ```sh
 gh attestation verify harness-bridge-linux-x64.tar.gz --repo Rubenlagolopez/harness-bridge
