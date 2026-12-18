@@ -116,7 +116,10 @@ jobs:
     name: Native smoke (${{ matrix.os }} / ${{ matrix.asset }})
     needs: bins
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Generous timeout: it also covers queue time. GitHub's macOS arm64 hosted
+    # runners can queue for a long time under capacity constraints; the smoke
+    # test itself takes about a minute.
+    timeout-minutes: 90
     continue-on-error: ${{ !matrix.required }}
     strategy:
       fail-fast: false
