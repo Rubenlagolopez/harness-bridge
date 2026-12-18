@@ -542,7 +542,7 @@ async function readAgents(
     const name = toKebab(rawName, 'agent');
     if (name !== rawName) {
       bundle.diagnostics.push(
-        diag('warn', 'lossy', 'agents', `Agent name '${rawName}' normalized to kebab-case '${name}'`, rawName),
+        diag('warn', 'lossy', 'agents', `Agent name '${rawName}' normalized to kebab-case '${name}'`, rawName, 'name'),
       );
     }
     const agent: Agent = {
@@ -578,7 +578,7 @@ async function readAgents(
     }
 
     if (data.tools !== undefined) {
-      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'agents', name, bundle.diagnostics, ctx);
+      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'agents', name, bundle.diagnostics, ctx, 'tools');
       if (tools !== undefined) agent.tools = tools;
       else {
         bundle.diagnostics.push(
@@ -766,7 +766,7 @@ function readHooks(
       for (const k of Object.keys(groupRaw)) {
         if (k === 'matcher' || k === 'sequential' || k === 'hooks') continue;
         bundle.diagnostics.push(
-          diag('warn', 'dropped', 'hooks', `Unknown hook group field '${k}' for event '${eventRaw}' dropped`, eventRaw),
+          diag('warn', 'lossy', 'hooks', `Unknown hook group field '${k}' for event '${eventRaw}' not carried over`, eventRaw, k),
         );
       }
       const matcherRaw = asString(groupRaw.matcher);
@@ -980,7 +980,7 @@ async function readPermissions(
           const conv = toCanonicalTool(ADAPTER_ID, rawTool, ctx);
           if (!conv.known) {
             bundle.diagnostics.push(
-              diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown Gemini tool '${rawTool}' passed through`, rawTool),
+              diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown Gemini tool '${rawTool}' passed through`, rawTool, 'tool'),
             );
           }
           canonicalTool = conv.name;
@@ -1021,10 +1021,11 @@ async function readPermissions(
         bundle.diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'permissions',
-            `Policy rule fields (${ignoredFields.join(', ')}) are not representable in canonical permissions; dropped`,
+            `Policy rule fields (${ignoredFields.join(', ')}) are not representable in canonical permissions; not carried over`,
             firstRuleString ?? rawTools[0] ?? itemBase,
+            ignoredFields.join(', '),
           ),
         );
       }
@@ -1182,7 +1183,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Gemini CLI skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Gemini CLI skill directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -1194,35 +1195,35 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       } else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Gemini CLI requires a description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Gemini CLI requires a description`, skill.name, 'description'),
         );
       }
       if (skill.allowedTools !== undefined && skill.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill allowedTools (${skill.allowedTools.join(', ')}) are not documented by Gemini CLI SKILL.md; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill allowedTools (${skill.allowedTools.join(', ')}) are not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'allowedTools'),
         );
       }
       if (skill.license !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not documented by Gemini CLI SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'license'));
       }
       if (skill.compatibility !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill compatibility is not documented by Gemini CLI SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill compatibility is not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'compatibility'));
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill metadata is not documented by Gemini CLI SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill metadata is not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'metadata'));
       }
       if (skill.disableModelInvocation !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'disableModelInvocation'),
         );
       }
       const ph = geminiSkillPlaceholdersFromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.gemini/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `.gemini/skills/${folder}/${f.path}`, content: f.content });
@@ -1240,12 +1241,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let relNoExt = toKebab(cmd.name, 'command');
       if (relNoExt !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${relNoExt}' for Gemini command file`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${relNoExt}' for Gemini command file`, cmd.name, 'name'),
         );
       }
       if (fileHint && safeRelPathNoExt(fileHint)) relNoExt = fileHint;
       const ph = geminiCliPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const obj: Record<string, unknown> = {};
       if (cmd.description !== undefined) obj.description = cmd.description;
       obj.prompt = ph.text.trim();
@@ -1260,7 +1261,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       });
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in Gemini command TOML; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -1270,12 +1271,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported in Gemini command TOML; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Gemini command TOML; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Gemini command TOML; not carried over`, cmd.name, 'allowedTools'),
         );
       }
     }
@@ -1292,7 +1293,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Gemini agent file`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Gemini agent file`, agent.name, 'name'),
         );
       }
       let fileBase = safeName;
@@ -1303,7 +1304,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Gemini CLI requires description`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Gemini CLI requires description`, agent.name, 'description'),
         );
       }
       if (aExtra.kind !== undefined) {
@@ -1311,12 +1312,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         if (kind === 'local' || kind === 'remote') fm.kind = kind;
         else {
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' kind '${kind ?? ''}' is not local|remote; dropped`, agent.name),
+            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' kind '${kind ?? ''}' is not local|remote; not carried over`, agent.name, 'kind'),
           );
         }
       }
       if (agent.tools !== undefined) {
-        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx);
+        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
       }
       if (isPlainObject(aExtra.mcpServers)) fm.mcpServers = aExtra.mcpServers;
       if (agent.model !== undefined) {
@@ -1338,10 +1339,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'agents',
-            `Agent disallowedTools (${agent.disallowedTools.join(', ')}) are not supported by Gemini CLI subagents; dropped`,
+            `Agent disallowedTools (${agent.disallowedTools.join(', ')}) are not supported by Gemini CLI subagents; not carried over`,
             agent.name,
+            'disallowedTools',
           ),
         );
       }
@@ -1351,8 +1353,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'agents',
-            `Agent mode '${agent.mode}' has no Gemini CLI subagent equivalent; dropped`,
+            `Agent mode '${agent.mode}' has no Gemini CLI subagent equivalent; not carried over`,
             agent.name,
+            'mode',
           ),
         );
       }
@@ -1381,6 +1384,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server name '${server.name}' contains an underscore; Gemini CLI recommends avoiding underscores (policy FQN parser splits on '_')`,
             server.name,
+            'name',
           ),
         );
       }
@@ -1413,7 +1417,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         if (server.cwd !== undefined) entry.cwd = server.cwd;
         if (server.headers && Object.keys(server.headers).length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has headers, which Gemini CLI stdio servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has headers, which Gemini CLI stdio servers do not support; not carried over`, server.name, 'headers'),
           );
         }
       } else {
@@ -1428,17 +1432,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
         if (server.cwd !== undefined) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Gemini CLI HTTP/SSE servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Gemini CLI HTTP/SSE servers do not support; not carried over`, server.name, 'cwd'),
           );
         }
         if (server.env && Object.keys(server.env).length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has env, which Gemini CLI HTTP/SSE servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has env, which Gemini CLI HTTP/SSE servers do not support; not carried over`, server.name, 'env'),
           );
         }
         if (server.command || (server.args && server.args.length > 0)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has stdio fields (command/args), which Gemini CLI HTTP/SSE servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has stdio fields (command/args), which Gemini CLI HTTP/SSE servers do not support; not carried over`, server.name, 'command/args'),
           );
         }
       }
@@ -1450,6 +1454,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server '${server.name}' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled`,
             server.name,
+            'enabled',
           ),
         );
       }

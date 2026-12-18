@@ -9,7 +9,7 @@
 #   doctor                check key file presence, image, live NaN connectivity
 #   test [args...]        delegate to sandbox/run-tests.sh if present
 #
-# The NaN key file (default /home/docker/.config/harness-sandbox/nan.env) is
+# The NaN key file (default $HOME/.config/harness-sandbox/nan.env) is
 # never read by this script; it is passed to Docker via --env-file and mounted
 # read-only at /run/secrets/nan.env only when it exists. Never baked into image.
 set -eu
@@ -18,7 +18,7 @@ SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 ROOT=$(CDPATH= cd "$SCRIPT_DIR/.." && pwd)
 SANDBOX_DIR="$SCRIPT_DIR"
 IMAGE=${HB_SANDBOX_IMAGE:-hb-sandbox:latest}
-KEY_FILE=${HB_NAN_ENV_FILE:-/home/docker/.config/harness-sandbox/nan.env}
+KEY_FILE=${HB_NAN_ENV_FILE:-$HOME/.config/harness-sandbox/nan.env}
 DOCKER=${DOCKER:-docker}
 DIST_BIN="$ROOT/dist/bin/harness-bridge-linux-x64"
 
@@ -38,7 +38,7 @@ Usage: sh sandbox/sandbox.sh <command> [args]
 
 Environment overrides:
   HB_SANDBOX_IMAGE      Image tag (default hb-sandbox:latest)
-  HB_NAN_ENV_FILE       Key file path (default /home/docker/.config/harness-sandbox/nan.env)
+  HB_NAN_ENV_FILE       Key file path (default $HOME/.config/harness-sandbox/nan.env)
   DOCKER                Docker binary (default docker)
 EOF
 }

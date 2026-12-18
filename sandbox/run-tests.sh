@@ -36,7 +36,7 @@ fi
 # ---- host launcher --------------------------------------------------------
 ROOT=${HB_SANDBOX_ROOT:-$(CDPATH= cd -- "$HERE/.." && pwd)}
 IMAGE=${HB_SANDBOX_IMAGE:-hb-sandbox:latest}
-KEY_FILE=${HB_NAN_ENV_FILE:-/home/docker/.config/harness-sandbox/nan.env}
+KEY_FILE=${HB_NAN_ENV_FILE:-$HOME/.config/harness-sandbox/nan.env}
 DOCKER=${DOCKER:-docker}
 DOCKER_SOCKET=${HB_DOCKER_SOCKET:-/var/run/docker.sock}
 

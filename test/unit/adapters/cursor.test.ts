@@ -397,7 +397,7 @@ describe('cursor adapter — plan', () => {
     expect(deploy.data['allowed-tools']).toBeUndefined();
     expect(deploy.body).toContain("Deploy the user's arguments");
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'deploy')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.item === 'deploy')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'deploy' && d.field === 'allowedTools')).toBe(true);
 
     const review = parseFrontmatter(
       plan.files.find((f) => f.path === '.cursor/skills/review/SKILL.md')!.content as string,
@@ -419,7 +419,7 @@ describe('cursor adapter — plan', () => {
     const mcp = JSON.parse(plan.files.find((f) => f.path === '.cursor/mcp.json')!.content as string);
     expect(mcp.mcpServers['local-tools'].env.API_KEY).toBe('super-secret-env-value');
     expect(mcp.mcpServers['api-server'].headers.Authorization).toBe('Bearer super-secret-header-token');
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
 
     expect(plan.files.some((f) => f.path === '.cursor/hooks.json')).toBe(true);
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.cursor/hooks.json')!.content as string);
@@ -580,7 +580,7 @@ describe('cursor adapter — plan', () => {
       plan.files.find((f) => f.path === '.cursor/rules/manual-rule.mdc')!.content as string,
     );
     expect(manualRule.data).toEqual({ alwaysApply: false });
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'rules' && d.item === 'manual-rule')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'rules' && d.item === 'manual-rule' && d.field === 'description')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'rules' && d.item === 'glob-empty')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'rules' && d.item === 'always-rule')).toBe(true);
 
@@ -589,9 +589,9 @@ describe('cursor adapter — plan', () => {
     );
     expect(badSkill.body.trim()).toBe("Run the user's arguments");
     expect(badSkill.data.metadata).toEqual({ owner: 'team' });
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.item === 'bad-skill' && d.message.includes('allowedTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.item === 'bad-skill' && d.message.includes('license'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.item === 'bad-skill' && d.message.includes('compatibility'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'bad-skill' && d.field === 'allowedTools' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'bad-skill' && d.field === 'license' && d.message.includes('license'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'bad-skill' && d.field === 'compatibility' && d.message.includes('compatibility'))).toBe(true);
 
     const ship = parseFrontmatter(
       plan.files.find((f) => f.path === '.cursor/skills/ship/SKILL.md')!.content as string,
@@ -614,10 +614,10 @@ describe('cursor adapter — plan', () => {
       Authorization: 'Bearer cursor-secret-header',
       'X-Token': '${env:TOKEN}',
     });
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('excludeTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'enabled' && d.message.includes('enabled:false'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'excludeTools' && d.message.includes('excludeTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('tools allowlist'))).toBe(true);
 
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.cursor/hooks.json')!.content as string);
@@ -630,7 +630,7 @@ describe('cursor adapter — plan', () => {
       mcpAllowlist: ['github:*'],
       terminalAllowlist: ['git'],
     });
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'permissions' && d.item === 'bash')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash' && d.field === undefined)).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'read(./src/**)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash(git push *)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'read(./.env)')).toBe(true);

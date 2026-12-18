@@ -435,7 +435,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     const fmName = asString(data.name);
     if (fmName === undefined) {
       bundle.diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill '${rawNameGuess}' is missing the required Codex 'name' field; using directory name`, rawNameGuess),
+        diag('warn', 'lossy', 'skills', `Skill '${rawNameGuess}' is missing the required Codex 'name' field; using directory name`, rawNameGuess, 'name'),
       );
     }
     const rawName = fmName ?? folderName;
@@ -443,7 +443,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     let description = asString(data.description);
     if (description === undefined) {
       bundle.diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill '${name}' is missing the required Codex 'description' field`, name),
+        diag('warn', 'lossy', 'skills', `Skill '${name}' is missing the required Codex 'description' field`, name, 'description'),
       );
       description = '';
     }
@@ -1073,7 +1073,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Codex skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Codex skill directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -1086,22 +1086,22 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       } else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Codex SKILL.md requires a description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Codex SKILL.md requires a description`, skill.name, 'description'),
         );
       }
       if (skill.allowedTools !== undefined && skill.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported by Codex SKILL.md; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported by Codex SKILL.md; not carried over`, skill.name, 'allowedTools'),
         );
       }
       if (skill.license !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not supported by Codex SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not supported by Codex SKILL.md; not carried over`, skill.name, 'license'));
       }
       if (skill.compatibility !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill compatibility is not supported by Codex SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill compatibility is not supported by Codex SKILL.md; not carried over`, skill.name, 'compatibility'));
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Skill metadata is not supported by Codex SKILL.md; dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill metadata is not supported by Codex SKILL.md; not carried over`, skill.name, 'metadata'));
       }
 
       let openaiYaml = copyPlainObject(sExtra.openaiYaml);
@@ -1112,7 +1112,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
 
       const ph = codexPromptPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       if (Object.keys(openaiYaml).length > 0) {
@@ -1123,7 +1123,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `.agents/skills/${folder}/${f.path}`, content: f.content });
@@ -1138,14 +1138,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Codex skill directory`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Codex skill directory`, cmd.name, 'name'),
         );
       }
       const rawDesc = (cmd.description ?? firstNonEmptyLine(cmd.body)).trim();
       const description = rawDesc.length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       const fm: Record<string, unknown> = { name: safeName, description };
       const ph = codexPromptPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -1166,7 +1166,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       });
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in a Codex skill; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -1176,12 +1176,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Codex skill; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in a Codex skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in a Codex skill; not carried over`, cmd.name, 'allowedTools'),
         );
       }
       diagnostics.push(
@@ -1206,7 +1206,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Codex agent file`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Codex agent file`, agent.name, 'name'),
         );
       }
       let fileBase = safeName;
@@ -1218,7 +1218,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       else {
         obj.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Codex requires description`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Codex requires description`, agent.name, 'description'),
         );
       }
       if (agent.model !== undefined) {
@@ -1237,10 +1237,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'agents',
-            `Agent tools (${agent.tools.join(', ')}) are not supported by Codex custom agents (subagents inherit parent tools); dropped`,
+            `Agent tools (${agent.tools.join(', ')}) are not supported by Codex custom agents (subagents inherit parent tools); not carried over`,
             agent.name,
+            'tools',
           ),
         );
       }
@@ -1248,10 +1249,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'agents',
-            `Agent disallowedTools (${agent.disallowedTools.join(', ')}) are not supported by Codex custom agents; dropped`,
+            `Agent disallowedTools (${agent.disallowedTools.join(', ')}) are not supported by Codex custom agents; not carried over`,
             agent.name,
+            'disallowedTools',
           ),
         );
       }
@@ -1261,8 +1263,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'agents',
-            `Agent mode '${agent.mode}' has no Codex custom agent equivalent (custom agents are subagents); dropped`,
+            `Agent mode '${agent.mode}' has no Codex custom agent equivalent (custom agents are subagents); not carried over`,
             agent.name,
+            'mode',
           ),
         );
       }
@@ -1321,7 +1324,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         if (server.cwd !== undefined) entry.cwd = server.cwd;
         if (server.headers && Object.keys(server.headers).length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has headers, which Codex stdio MCP servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has headers, which Codex stdio MCP servers do not support; not carried over`, server.name, 'headers'),
           );
         }
       } else {
@@ -1335,17 +1338,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         if (server.headers && Object.keys(server.headers).length > 0) entry.http_headers = server.headers;
         if (server.cwd !== undefined) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Codex HTTP MCP servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Codex HTTP MCP servers do not support; not carried over`, server.name, 'cwd'),
           );
         }
         if (server.env && Object.keys(server.env).length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has env, which Codex HTTP MCP servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has env, which Codex HTTP MCP servers do not support; not carried over`, server.name, 'env'),
           );
         }
         if (server.command || (server.args && server.args.length > 0)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has stdio fields (command/args), which Codex HTTP MCP servers do not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has stdio fields (command/args), which Codex HTTP MCP servers do not support; not carried over`, server.name, 'command/args'),
           );
         }
       }
@@ -1359,6 +1362,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server '${server.name}' timeoutMs mapped to Codex tool_timeout_sec (${server.timeoutMs / 1000}s)`,
             server.name,
+            'timeoutMs',
           ),
         );
       }

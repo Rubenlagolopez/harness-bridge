@@ -447,6 +447,6 @@ describe('roo-code adapter — plan', () => {
     const file = plan.files.find((f) => f.path === '.roo/rules/manual-rule.md')!;
     expect(file.content).toContain('Do thing');
     expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'approximated')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'dropped')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.item === 'manual-rule' && d.code === 'lossy' && d.field === 'description')).toBe(true);
   });
 });

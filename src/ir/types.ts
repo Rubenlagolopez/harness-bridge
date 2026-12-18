@@ -72,6 +72,13 @@ export interface Diagnostic {
   code: DiagnosticCode;
   kind: ArtifactKind;
   item?: string;
+  /**
+   * Set only for field-level losses on an item that is still written (or a
+   * config key group): e.g. `allowedTools`, `license`, `timeoutMs`,
+   * `frontmatter.argument-hint`, `settings.$schema`.  Whole-item `dropped`
+   * diagnostics never carry a field.
+   */
+  field?: string;
   message: string;
 }
 

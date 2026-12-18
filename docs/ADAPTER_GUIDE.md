@@ -133,8 +133,8 @@ Notable conventions:
   Read/write it in `claude-code`, `cursor`, and `grok` (`paths` frontmatter,
   array or comma-separated string). Every other adapter must call
   `reportSkillPathsDropped(targetId, skill, diagnostics)` in its skills plan
-  so a skill with `paths` gets **one** `dropped` diagnostic naming the skill
-  (never a misleading generic foreign-field message).
+  so a skill with `paths` gets **one** `lossy` diagnostic with `field: 'paths'`
+  naming the skill (never a misleading generic foreign-field message).
 - `Command.body` / `Skill.body`: placeholders in canonical form
   (`{{ARGS}}`, `{{ARG:n}}` 1-based, `{{SHELL:cmd}}`, `{{FILE:path}}`,
   `{{INPUT:name}}`).
@@ -330,8 +330,8 @@ registerPlaceholderCodec('myslug', myCodec);
 | `sortHooks(hooks, { includeSourcePath? })`, `hookSortKey(hook, includeSourcePath?)` | deterministic hook ordering (`includeSourcePath` defaults to `true`; Cursor orders without it) |
 | `ensurePendingInstructionFile(pending, rel)` (`PendingInstructionFile`) | per-path accumulator for merging instruction bodies/rule sections |
 | `setItemExtra(target, harnessId, data)` | store unmapped fields on an item, pruning `undefined`/empty objects |
-| `reportForeignExtras(targetId, kind, itemName, item.extra, diagnostics, skipKeys?)` | emit `dropped` diagnostics for every foreign harness's extra fields not re-emitted by the target |
-| `reportForeignBundleExtras(targetId, bundle, diagnostics, kind?)` | same for bundle-level config/settings extras (`bundle.extra`) |
+| `reportForeignExtras(targetId, kind, itemName, item.extra, diagnostics, skipKeys?)` | emit field-level `lossy` diagnostics (with `field`) for every foreign harness's extra fields not re-emitted by the target |
+| `reportForeignBundleExtras(targetId, bundle, diagnostics, kind?)` | same for bundle-level config/settings extras (`bundle.extra`), with `item` = config key group and `field` = full key |
 | `canonicalToolList`, `harnessToolList` | tool allow/deny lists with specifier preservation + unknown-tool diagnostics |
 | `planRulesAsInstructionSections(rules, targetId, { allowNestedDirs, nestedFileName })` | shared section-6 rules fallback (returns `sectionsByDir` + `approximated` diagnostics) |
 | `simpleDirPrefix(globs)`, `ruleSectionText(rule)` | building blocks for the rules fallback |
@@ -441,28 +441,30 @@ Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
 parse-error | model | unsupported-kind`. CLI exit code is 1 when any diagnostic
 has level `error` or the writer reports conflicts/errors; warnings do not fail
 the run. Use `item` to name the artifact exactly (rule/skill/command/agent
-name, MCP server name, hook `event:matcher`/event, permission rule string) —
-the matrix test uses **exact** `item` matching (never substring matching) to
-verify no item was silently lost.
+name, MCP server name, hook `event:matcher`/event, permission rule string;
+config key group for config-level extras) — the matrix test uses **exact**
+`item` matching (never substring matching) to verify no item was silently
+lost.
 
-Code conventions (T-4/F-12):
-- `dropped` = the artifact item (or a whole construct) is not written at all.
-  An item present in the target re-read must not have a whole-item `dropped`
-  diagnostic; if the item is written in an approximated form, emit
-  `approximated` (plus `lossy`/`model` for individual lost fields).
-- Field-level losses on a written item should use `lossy` (e.g.
-  `reportForeignExtras` emits `lossy`; command field losses use `lossy`) and
-  name the field so the matrix field assertions can match it. Any remaining
-  `dropped` diagnostic for a written item must be field-scoped in its message
-  (e.g. `Skill allowedTools ...`, `Field '...'`, `MCP server ... has cwd`),
-  never a whole-item drop; the matrix exempts only such field-level messages.
-- F-01 `Skill.paths` emits one `dropped` diagnostic per skill naming `paths`
-  on targets that cannot express it (field-scoped wording).
+Code conventions (T-4/F-12/R-1):
+- `dropped` = the whole artifact item is not written at all; whole-item
+  `dropped` diagnostics never set `field`. An item present in the target
+  re-read must not have a whole-item `dropped` diagnostic (the matrix has no
+  message-based exemptions).
+- Field-level losses on a written item use `lossy` (or `approximated` when
+  mapped to something close), set `field` (for example `allowedTools`,
+  `license`, `timeoutMs`, `frontmatter.argument-hint`, `settings.$schema`),
+  keep `item` = item name (config key group for config extras), and end
+  messages with `; not carried over` rather than `; dropped`. Only
+  `lossy`/`approximated` diagnostics may carry `field`.
+- F-01 `Skill.paths` emits one `lossy` diagnostic per skill with
+  `field: 'paths'` on targets that cannot express it.
 - Internal location hints in `extra` (`file`, `instructionsEntry`, `dirName`,
   `frontmatterName`, `originalName`, `fileName`) are not user fields; skip
   them in `reportForeignExtras` so they never show up as lost fields.
-- `reportForeignExtras` reports foreign unmapped fields as `lossy` (never a
-  whole-item drop).
+- `reportForeignExtras` and `reportForeignBundleExtras` report foreign
+  unmapped fields as field-level `lossy` with `field` (never a whole-item
+  drop).
 
 ### Secrets
 
@@ -546,11 +548,12 @@ dropped/synthesized items explicitly in diagnostics.
 
 The matrix also enforces:
 - no whole-item `dropped` diagnostic for an item present in the target
-  re-read (field-level losses must be classified as field losses / `lossy`);
+  re-read (no message-based exemptions); field-level diagnostics carry
+  `field`, and only `lossy`/`approximated` diagnostics may carry it;
 - field-level fidelity: skills `paths`/`license`/`allowedTools`/
   `disableModelInvocation`, MCP transport/endpoint/timeout/env+header keys,
   and hooks event/type/matcher — each field is preserved in target re-read or
-  covered by a diagnostic naming the item and field;
+  covered by a diagnostic naming the item and expected `field`;
 - placeholder-token preservation per artifact kind (O-02/O-03): every
   canonical token in a source skill/command body is present in target re-read
   or covered by a diagnostic naming the item;

@@ -430,7 +430,7 @@ describe('codex adapter — plan', () => {
 
     // Agents: tools/disallowedTools dropped, model diagnostic
     const agentDiags = plan.diagnostics.filter((d) => d.kind === 'agents' && d.item === 'code-reviewer');
-    expect(agentDiags.some((d) => d.code === 'dropped' && d.message.includes('tools'))).toBe(true);
+    expect(agentDiags.some((d) => d.code === 'lossy' && d.field === 'tools' && d.message.includes('tools'))).toBe(true);
     expect(agentDiags.some((d) => d.code === 'model')).toBe(true);
     expect(byPath.get('.codex/agents/code-reviewer.toml')).toContain('developer_instructions');
 
@@ -466,7 +466,7 @@ describe('codex adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'read(./.env)' && d.code === 'dropped')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'mcp:api-server:*' && d.code === 'dropped')).toBe(true);
     // Claude settings extras reported as dropped config fields
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('settings'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.field?.startsWith('settings.') && d.message.includes('settings'))).toBe(true);
   });
 
   it('converts from a generic bundle and reports dropped skill/agent/command fields', async () => {

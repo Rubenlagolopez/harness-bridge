@@ -168,6 +168,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
           'skills',
           `Skill name '${fmName}' does not match directory '${dirName}' (Agent Skills requires name == parent directory)`,
           name,
+          'name',
         ),
       );
     }
@@ -187,7 +188,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       files: [],
     };
     if (data['allowed-tools'] !== undefined) {
-      const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY);
+      const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY, 'allowedTools');
       if (tools !== undefined) skill.allowedTools = tools;
     }
     const license = asString(data.license);
@@ -244,12 +245,12 @@ function planSkillFrontmatter(
   let desc = description;
   if (desc.length === 0) {
     opts.diagnostics.push(
-      diag('warn', 'lossy', opts.kind, `Skill '${name}' has no description; Agent Skills requires a non-empty description`, opts.item),
+      diag('warn', 'lossy', opts.kind, `Skill '${name}' has no description; Agent Skills requires a non-empty description`, opts.item, 'description'),
     );
   }
   if (desc.length > 1024) {
     opts.diagnostics.push(
-      diag('warn', 'lossy', opts.kind, `Description for '${name}' is ${desc.length} chars; truncated to the Agent Skills 1024-char limit`, opts.item),
+      diag('warn', 'lossy', opts.kind, `Description for '${name}' is ${desc.length} chars; truncated to the Agent Skills 1024-char limit`, opts.item, 'description'),
     );
     desc = desc.slice(0, 1024);
   }
@@ -327,7 +328,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Agent Skills directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Agent Skills directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -342,7 +343,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         let compat = skill.compatibility;
         if (compat.length > 500) {
           diagnostics.push(
-            diag('warn', 'lossy', 'skills', `Compatibility for '${skill.name}' is ${compat.length} chars; truncated to 500`, skill.name),
+            diag('warn', 'lossy', 'skills', `Compatibility for '${skill.name}' is ${compat.length} chars; truncated to 500`, skill.name, 'compatibility'),
           );
           compat = compat.slice(0, 500);
         }
@@ -351,23 +352,23 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) fm.metadata = skill.metadata;
       else delete fm.metadata;
       if (skill.allowedTools !== undefined) {
-        const mapped = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx);
+        const mapped = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools');
         fm['allowed-tools'] = mapped.join(' ');
       } else {
         delete fm['allowed-tools'];
       }
       if (skill.disableModelInvocation !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for '${skill.name}'`, skill.name, 'disableModelInvocation'),
         );
       }
       const ph = agentsMdPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `.agents/skills/${folder}/${f.path}`, content: f.content });
@@ -381,7 +382,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'commands', cmd.name, cmd.extra, diagnostics);
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
-        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Agent Skills directory`, cmd.name));
+        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Agent Skills directory`, cmd.name, 'name'));
       }
       const fm: Record<string, unknown> = { name: safeName };
       const rawDesc = cmd.description ?? firstNonEmptyLine(cmd.body) ?? '';
@@ -389,12 +390,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const desc = planSkillFrontmatter(safeName, description, { kind: 'commands', item: cmd.name, diagnostics });
       fm.description = desc.description;
       if (cmd.allowedTools !== undefined) {
-        const mapped = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx);
+        const mapped = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
         fm['allowed-tools'] = mapped.join(' ');
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in an Agent Skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in an Agent Skill; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -404,11 +405,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in an Agent Skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in an Agent Skill; not carried over`, cmd.name, 'agent'),
         );
       }
       const ph = agentsMdPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(

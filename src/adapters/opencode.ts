@@ -260,15 +260,28 @@ function opencodeV1KeyFromCanonical(
     if (parts) return `${normalizeMcpPart(parts.server)}_${parts.tool}`;
   }
   if (tool === 'execute' || tool === 'generate_image' || tool === 'opencode_list_mcp_resources' || tool === 'opencode_read_mcp_resource') {
-    diagnostics.push(
-      diag(
-        'warn',
-        'dropped',
-        kind,
-        `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; dropped`,
-        item,
-      ),
-    );
+    if (kind === 'permissions') {
+      diagnostics.push(
+        diag(
+          'warn',
+          'dropped',
+          kind,
+          `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; dropped`,
+          item,
+        ),
+      );
+    } else {
+      diagnostics.push(
+        diag(
+          'warn',
+          'lossy',
+          kind,
+          `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; not carried over`,
+          item,
+          'permissions',
+        ),
+      );
+    }
     return undefined;
   }
   diagnostics.push(
@@ -316,9 +329,15 @@ function opencodeV2ActionToV1Key(
   const mapped = direct[action];
   if (mapped) return mapped;
   if (action === 'generate_image' || action === 'execute' || action === 'opencode_list_mcp_resources' || action === 'opencode_read_mcp_resource') {
-    diagnostics.push(
-      diag('warn', 'dropped', kind, `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; dropped`, item),
-    );
+    if (kind === 'permissions') {
+      diagnostics.push(
+        diag('warn', 'dropped', kind, `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; dropped`, item),
+      );
+    } else {
+      diagnostics.push(
+        diag('warn', 'lossy', kind, `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; not carried over`, item, 'permissions'),
+      );
+    }
     return undefined;
   }
   // Custom / MCP tool action names use the same normalized prefix in V1.
@@ -340,15 +359,28 @@ function addV1PermissionRule(
 ): void {
   if (OPENCODE_V1_FLAT_ONLY_KEYS.has(key)) {
     if (pattern !== '*') {
-      diagnostics.push(
-        diag(
-          'warn',
-          'dropped',
-          kind,
-          `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' dropped`,
-          item,
-        ),
-      );
+      if (kind === 'permissions') {
+        diagnostics.push(
+          diag(
+            'warn',
+            'dropped',
+            kind,
+            `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' dropped`,
+            item,
+          ),
+        );
+      } else {
+        diagnostics.push(
+          diag(
+            'warn',
+            'lossy',
+            kind,
+            `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' not carried over`,
+            item,
+            'permissions',
+          ),
+        );
+      }
       return;
     }
     const existing = entries.get(key);
@@ -962,7 +994,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
     };
     if (asString(entryRaw.name) !== undefined) {
       bundle.diagnostics.push(
-        diag('warn', 'lossy', 'agents', `JSON agent '${name}' has an ignored 'name' field (the config key is the agent ID); dropped`, name),
+        diag('warn', 'lossy', 'agents', `JSON agent '${name}' has an ignored 'name' field (the config key is the agent ID); not carried over`, name, 'name'),
       );
     }
     const description = asString(entryRaw.description);
@@ -1210,6 +1242,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
           'permissions',
           'OpenCode ordered permission rules (last match wins) lose cross-effect ordering when grouped into canonical allow/ask/deny lists',
           'permissions',
+          'order',
         ),
       );
     }
@@ -1275,6 +1308,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
         'permissions',
         'OpenCode V1 per-tool permission rules (last match wins) lose cross-effect ordering when grouped into canonical allow/ask/deny lists',
         'permissions',
+        'order',
       ),
     );
   }
@@ -1401,14 +1435,14 @@ function sanitizeConfigExtraForV1(
         out.skills = converted;
         if (dropped > 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'permissions', `Config field 'skills' has ${dropped} non-string entr${dropped === 1 ? 'y' : 'ies'} that cannot be converted to OpenCode V1 skills {paths, urls}; dropped`, 'config.skills'),
+            diag('warn', 'lossy', 'permissions', `Config field 'skills' has ${dropped} non-string entr${dropped === 1 ? 'y' : 'ies'} that cannot be converted to OpenCode V1 skills {paths, urls}; not carried over`, 'config.skills', 'config.skills'),
           );
         }
       } else if (isPlainObject(v)) {
         out.skills = v;
       } else {
         diagnostics.push(
-          diag('warn', 'dropped', 'permissions', `Config field 'skills' has an unsupported shape for OpenCode V1; dropped`, 'config.skills'),
+          diag('warn', 'lossy', 'permissions', `Config field 'skills' has an unsupported shape for OpenCode V1; not carried over`, 'config.skills', 'config.skills'),
         );
       }
       continue;
@@ -1433,14 +1467,14 @@ function sanitizeConfigExtraForV1(
         const extraKeep = Object.keys(v.keep).filter((x) => x !== 'tokens');
         if (extraKeep.length > 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'permissions', `Config field 'compaction.keep.${extraKeep.join('/')}' is V2-only and cannot be expressed in OpenCode V1; dropped`, 'config.compaction'),
+            diag('warn', 'lossy', 'permissions', `Config field 'compaction.keep.${extraKeep.join('/')}' is V2-only and cannot be expressed in OpenCode V1; not carried over`, 'config.compaction', `config.compaction.keep.${extraKeep.join('/')}`),
           );
         }
       }
       if (typeof v.buffer === 'number') converted.reserved = v.buffer;
       else if (v.buffer !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'permissions', `Config field 'compaction.buffer' value cannot be expressed in OpenCode V1; dropped`, 'config.compaction'),
+          diag('warn', 'lossy', 'permissions', `Config field 'compaction.buffer' value cannot be expressed in OpenCode V1; not carried over`, 'config.compaction', 'config.compaction.buffer'),
         );
       }
       out.compaction = converted;
@@ -1448,13 +1482,13 @@ function sanitizeConfigExtraForV1(
     }
     if (V2_ONLY_TOP_LEVEL_KEYS.has(k)) {
       diagnostics.push(
-        diag('warn', 'dropped', 'permissions', `Config field '${k}' is a V2-only OpenCode construct that cannot be expressed in OpenCode V1; dropped`, `config.${k}`),
+        diag('warn', 'lossy', 'permissions', `Config field '${k}' is a V2-only OpenCode construct that cannot be expressed in OpenCode V1; not carried over`, `config.${k}`, `config.${k}`),
       );
       continue;
     }
     if (!V1_TOP_LEVEL_KEYS.has(k)) {
       diagnostics.push(
-        diag('warn', 'dropped', 'permissions', `Config field '${k}' is not recognized by OpenCode V1; dropped`, `config.${k}`),
+        diag('warn', 'lossy', 'permissions', `Config field '${k}' is not recognized by OpenCode V1; not carried over`, `config.${k}`, `config.${k}`),
       );
       continue;
     }
@@ -1484,7 +1518,7 @@ function convertOAuthForV1(value: unknown, serverName: string, diagnostics: Diag
   if (value === false) return false;
   if (!isPlainObject(value)) {
     diagnostics.push(
-      diag('warn', 'dropped', 'mcp', `Remote MCP server '${serverName}' oauth value is not false/object and cannot be expressed in OpenCode V1; dropped`, serverName),
+      diag('warn', 'lossy', 'mcp', `Remote MCP server '${serverName}' oauth value is not false/object and cannot be expressed in OpenCode V1; not carried over`, serverName, 'oauth'),
     );
     return undefined;
   }
@@ -1493,7 +1527,7 @@ function convertOAuthForV1(value: unknown, serverName: string, diagnostics: Diag
     const mapped = V1_OAUTH_KEYS[k];
     if (!mapped) {
       diagnostics.push(
-        diag('warn', 'dropped', 'mcp', `Remote MCP server '${serverName}' oauth field '${k}' is V2-only and cannot be expressed in OpenCode V1; dropped`, serverName),
+        diag('warn', 'lossy', 'mcp', `Remote MCP server '${serverName}' oauth field '${k}' is V2-only and cannot be expressed in OpenCode V1; not carried over`, serverName, `oauth.${k}`),
       );
       continue;
     }
@@ -1657,7 +1691,7 @@ function plan(
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for OpenCode skill ID`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for OpenCode skill ID`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -1669,19 +1703,19 @@ function plan(
         fm.name = folder;
         if (displayName !== undefined && displayName !== folder) {
           diagnostics.push(
-            diag('warn', 'lossy', 'skills', `Skill display name '${displayName}' cannot be expressed in OpenCode V1 (name must match the skill directory '${folder}'); using '${folder}'`, skill.name),
+            diag('warn', 'lossy', 'skills', `Skill display name '${displayName}' cannot be expressed in OpenCode V1 (name must match the skill directory '${folder}'); using '${folder}'`, skill.name, 'name'),
           );
         }
         let desc = skill.description;
         if (desc.trim().length === 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; OpenCode V1 requires a non-empty description (using skill name)`, skill.name),
+            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; OpenCode V1 requires a non-empty description (using skill name)`, skill.name, 'description'),
           );
           desc = skill.name;
         }
         if (desc.length > 1024) {
           diagnostics.push(
-            diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to OpenCode V1's 1024-char limit`, skill.name),
+            diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to OpenCode V1's 1024-char limit`, skill.name, 'description'),
           );
           desc = desc.slice(0, 1024);
         }
@@ -1690,7 +1724,7 @@ function plan(
           const md: Record<string, unknown> = { ...skill.metadata };
           if (Object.prototype.hasOwnProperty.call(md, 'opencode/autoinvoke')) {
             diagnostics.push(
-              diag('warn', 'lossy', 'skills', `Skill '${skill.name}' metadata.opencode/autoinvoke is V2-only and has no effect in OpenCode V1; dropped`, skill.name),
+              diag('warn', 'lossy', 'skills', `Skill '${skill.name}' metadata.opencode/autoinvoke is V2-only and has no effect in OpenCode V1; not carried over`, skill.name, 'metadata'),
             );
             delete md['opencode/autoinvoke'];
           }
@@ -1701,7 +1735,7 @@ function plan(
         }
         if (skill.disableModelInvocation !== undefined) {
           diagnostics.push(
-            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped`, skill.name),
+            diag('warn', 'lossy', 'skills', `Skill '${skill.name}' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); not carried over`, skill.name, 'disableModelInvocation'),
           );
         }
         delete fm['disable-model-invocation'];
@@ -1730,22 +1764,23 @@ function plan(
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported in OpenCode skill frontmatter; dropped`,
+            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported in OpenCode skill frontmatter; not carried over`,
             skill.name,
+            'allowedTools',
           ),
         );
         delete fm['allowed-tools'];
       }
       const ph = openCodeSkillPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const base = projectPrefix(skill.scope, 'skills');
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `${base}/${folder}/${f.path}`, content: f.content });
@@ -1776,13 +1811,14 @@ function plan(
               'commands',
               `Command '${cmd.name}' V2 'subagent' frontmatter mapped to OpenCode V1 'subtask' (V2 always-background subagent semantics differ slightly in V1)`,
               cmd.name,
+              'frontmatter.subagent',
             ),
           );
         }
         if (fm.template !== undefined) {
           delete fm.template;
           diagnostics.push(
-            diag('warn', 'lossy', 'commands', `Command '${cmd.name}' frontmatter 'template' is invalid in OpenCode V1 markdown commands (the body is the template); dropped`, cmd.name),
+            diag('warn', 'lossy', 'commands', `Command '${cmd.name}' frontmatter 'template' is invalid in OpenCode V1 markdown commands (the body is the template); not carried over`, cmd.name, 'frontmatter.template'),
           );
         }
       }
@@ -1803,20 +1839,20 @@ function plan(
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in OpenCode commands; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not supported in OpenCode commands; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in OpenCode commands; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in OpenCode commands; not carried over`, cmd.name, 'allowedTools'),
         );
       }
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
-        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for OpenCode command path`, cmd.name));
+        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for OpenCode command path`, cmd.name, 'name'));
       }
       const ph = openCodePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       const base = projectPrefix(cmd.scope, 'commands');
       filesMapPut(files, { path: `${base}/${safeName}.md`, content });
@@ -1831,7 +1867,7 @@ function plan(
       const extraFm = copyPlainObject(aExtra.frontmatter);
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for OpenCode agent path`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for OpenCode agent path`, agent.name, 'name'));
       }
       const fm: Record<string, unknown> = { ...extraFm };
       if (agent.description.length > 0) fm.description = agent.description;
@@ -1841,7 +1877,7 @@ function plan(
       } else if (bundle.source !== ADAPTER_ID) {
         fm.mode = 'subagent';
         diagnostics.push(
-          diag('warn', 'approximated', 'agents', `Agent '${agent.name}' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)`, agent.name),
+          diag('warn', 'approximated', 'agents', `Agent '${agent.name}' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)`, agent.name, 'mode'),
         );
       } else {
         delete fm.mode;
@@ -1858,13 +1894,13 @@ function plan(
         if (fm.request !== undefined) {
           delete fm.request;
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' field 'request' is V2-only and cannot be expressed in OpenCode V1; dropped`, agent.name),
+            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' field 'request' is V2-only and cannot be expressed in OpenCode V1; not carried over`, agent.name, 'request'),
           );
         }
         if (fm.system !== undefined) {
           delete fm.system;
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' frontmatter 'system' is V2-only (the Markdown body is the V1 prompt); dropped`, agent.name),
+            diag('warn', 'lossy', 'agents', `Agent '${agent.name}' frontmatter 'system' is V2-only (the Markdown body is the V1 prompt); not carried over`, agent.name, 'frontmatter.system'),
           );
         }
         if (fm.disabled !== undefined) {
@@ -1919,6 +1955,7 @@ function plan(
                 'agents',
                 `Agent '${agent.name}' tools/disallowedTools approximated as OpenCode V1 permission rules`,
                 agent.name,
+                'tools/disallowedTools',
               ),
             );
           }
@@ -1947,6 +1984,7 @@ function plan(
               'agents',
               `Agent '${agent.name}' tools/disallowedTools approximated as OpenCode agent permissions rules`,
               agent.name,
+              'tools/disallowedTools',
             ),
           );
         }
@@ -2009,14 +2047,14 @@ function plan(
               if (oauth !== undefined) entry.oauth = oauth;
             } else {
               diagnostics.push(
-                diag('warn', 'lossy', 'mcp', `Local MCP server '${server.name}' has oauth, which OpenCode V1 only supports on remote servers; dropped`, server.name),
+                diag('warn', 'lossy', 'mcp', `Local MCP server '${server.name}' has oauth, which OpenCode V1 only supports on remote servers; not carried over`, server.name, 'oauth'),
               );
             }
             continue;
           }
           if (!allowedKeys.has(k)) {
             diagnostics.push(
-              diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' field '${k}' is not representable in OpenCode V1; dropped`, server.name),
+              diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' field '${k}' is not representable in OpenCode V1; not carried over`, server.name, k),
             );
             continue;
           }
@@ -2033,7 +2071,7 @@ function plan(
           if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
           if (server.cwd !== undefined) {
             diagnostics.push(
-              diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; dropped`, server.name),
+              diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; not carried over`, server.name, 'cwd'),
             );
           }
         }
@@ -2061,6 +2099,7 @@ function plan(
                   'mcp',
                   `MCP server '${server.name}' V2 timeout object collapsed to OpenCode V1 single timeout ${chosen}ms; per-purpose timeouts are lost`,
                   server.name,
+                  'timeoutMs',
                 ),
               );
             }
@@ -2081,7 +2120,7 @@ function plan(
           entry.url = server.url;
           if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
           if (server.cwd !== undefined) {
-            diagnostics.push(diag('warn', 'dropped', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; dropped`, server.name));
+            diagnostics.push(diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which OpenCode does not support; not carried over`, server.name, 'cwd'));
           }
         }
         if (server.enabled !== undefined) entry.disabled = !server.enabled;
@@ -2090,19 +2129,19 @@ function plan(
         } else if (server.timeoutMs !== undefined) {
           entry.timeout = { execution: server.timeoutMs };
           diagnostics.push(
-            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name, 'timeoutMs'),
           );
         }
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which OpenCode does not support; dropped (use permission rules instead)`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which OpenCode does not support; not carried over (use permission rules instead)`, server.name, 'includeTools/excludeTools'),
         );
       }
       const serialized = JSON.stringify({ env: server.env, headers: server.headers, command: server.command, args: server.args, url: server.url });
       if (/\$\{[A-Za-z_]/.test(serialized)) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses \${VAR} expansion; OpenCode uses {env:VAR} (defaults like \${VAR:-x} have no equivalent)`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses \${VAR} expansion; OpenCode uses {env:VAR} (defaults like \${VAR:-x} have no equivalent)`, server.name, 'value'),
         );
       }
       mcpOut[server.name] = entry;
@@ -2136,6 +2175,7 @@ function plan(
                 'lossy',
                 'mcp',
                 `Global mcp.timeout object collapsed to OpenCode V1 experimental.mcp_timeout ${timeoutNum}ms; other timeout purposes are lost`,
+                'mcp.timeout',
                 'mcp.timeout',
               ),
             );
@@ -2193,6 +2233,7 @@ function plan(
                 'permissions',
                 `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with pattern '*'`,
                 rule,
+                'pattern',
               ),
             );
           }
@@ -2207,6 +2248,7 @@ function plan(
             'permissions',
             'OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence',
             'permissions',
+            'order',
           ),
         );
       }
@@ -2226,6 +2268,7 @@ function plan(
                 'permissions',
                 `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with resource '*'`,
                 rule,
+                'pattern',
               ),
             );
           }
@@ -2240,6 +2283,7 @@ function plan(
             'permissions',
             'OpenCode permissions are ordered last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence',
             'permissions',
+            'order',
           ),
         );
       }

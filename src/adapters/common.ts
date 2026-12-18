@@ -49,8 +49,9 @@ export function diag(
   kind: ArtifactKind,
   message: string,
   item?: string,
+  field?: string,
 ): Diagnostic {
-  return makeDiagnostic(level, code, kind, message, item);
+  return makeDiagnostic(level, code, kind, message, item, field);
 }
 
 export function wantKind(kinds: ArtifactKind[], kind: ArtifactKind): boolean {
@@ -213,8 +214,9 @@ export function reportForeignExtras(
               'warn',
               'lossy',
               kind,
-              `Field '${key}.${sub}' from ${harness} is not representable in ${targetId}; dropped`,
+              `Field '${key}.${sub}' from ${harness} is not representable in ${targetId}; not carried over`,
               itemName,
+              `${key}.${sub}`,
             ),
           );
         }
@@ -224,8 +226,9 @@ export function reportForeignExtras(
             'warn',
             'lossy',
             kind,
-            `Field '${key}' from ${harness} is not representable in ${targetId}; dropped`,
+            `Field '${key}' from ${harness} is not representable in ${targetId}; not carried over`,
             itemName,
+            key,
           ),
         );
       }
@@ -246,10 +249,11 @@ export function reportSkillPathsDropped(
   out.push(
     diag(
       'warn',
-      'dropped',
+      'lossy',
       'skills',
-      `Skill '${skill.name}' paths scoping (${skill.paths.join(', ')}) is not representable in ${targetId}; paths dropped`,
+      `Skill '${skill.name}' paths scoping (${skill.paths.join(', ')}) is not representable in ${targetId}; paths not carried over`,
       skill.name,
+      'paths',
     ),
   );
 }
@@ -271,9 +275,10 @@ export function reportForeignBundleExtras(
           out.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               kind,
-              `Config field '${key}.${sub}' from ${harness} is not representable in ${targetId}; dropped`,
+              `Config field '${key}.${sub}' from ${harness} is not representable in ${targetId}; not carried over`,
+              `${key}.${sub}`,
               `${key}.${sub}`,
             ),
           );
@@ -282,9 +287,10 @@ export function reportForeignBundleExtras(
         out.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             kind,
-            `Config field '${key}' from ${harness} is not representable in ${targetId}; dropped`,
+            `Config field '${key}' from ${harness} is not representable in ${targetId}; not carried over`,
+            key,
             key,
           ),
         );
@@ -575,6 +581,7 @@ export function canonicalToolList(
   itemName: string,
   diagnostics: Diagnostic[],
   ctx?: ToolContext,
+  field?: string,
 ): string[] | undefined {
   const raw = splitToolSpecList(value);
   if (!raw) return undefined;
@@ -583,7 +590,7 @@ export function canonicalToolList(
     const parsed = parseRuleString(token);
     const conv = toCanonicalTool(harnessId, parsed.tool, ctx);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Unknown tool '${token}' passed through`, itemName));
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Unknown tool '${token}' passed through`, itemName, field));
     }
     out.push(formatRuleString(conv.name, parsed.specifier));
   }
@@ -598,18 +605,19 @@ export function harnessToolList(
   itemName: string,
   diagnostics: Diagnostic[],
   ctx?: ToolContext,
+  field?: string,
 ): string[] {
   const out: string[] = [];
   for (const token of tools) {
     const parsed = parseRuleString(token);
     const conv = fromCanonicalTool(harnessId, parsed.tool, ctx);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, itemName));
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, itemName, field));
     }
     let spec = parsed.specifier;
     if (isMcpCanonical(parsed.tool) && spec !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', kind, `${harnessId} MCP tool names cannot carry a parenthesised specifier; '${token}' written without '(${spec})'`, itemName),
+        diag('warn', 'lossy', kind, `${harnessId} MCP tool names cannot carry a parenthesised specifier; '${token}' written without '(${spec})'`, itemName, field),
       );
       spec = undefined;
     }

@@ -19,7 +19,7 @@ commands, live prompt templates, config paths, limitations, sources) is in
 - A NaN API key, **only needed for live checks**, stored outside the repo at:
 
   ```
-  /home/docker/.config/harness-sandbox/nan.env
+  ~/.config/harness-sandbox/nan.env
   ```
 
   Mode `600`, single line: `NAN_API_KEY=sk-...`. Override the path with

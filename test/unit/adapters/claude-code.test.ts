@@ -324,7 +324,7 @@ describe('claude-code adapter — plan', () => {
   it('reports loss diagnostics when converting a foreign bundle to Claude Code', async () => {
     const ocBundle = await readFixture('opencode');
     const plan = claudeCodeAdapter.plan(ocBundle, { kinds: ALL });
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('policies'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.field === 'config.policies' && d.message.includes('policies'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.message.includes('instructionsEntry'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'agents')).toBe(true);
@@ -409,13 +409,13 @@ describe('claude-code adapter — plan', () => {
     const plan = getAdapter('claude-code').plan(generic, { kinds: ALL });
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.message.includes('INPUT:env'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.message.includes('list'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'rules' && d.message.includes('API rules'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'rules' && d.field === 'description' && d.message.includes('API rules'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.message.includes('INPUT:env'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('includeTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'includeTools/excludeTools' && d.message.includes('includeTools'))).toBe(true);
 
     const skillFile = plan.files.find((f) => f.path === '.claude/skills/my-skill/SKILL.md');
     expect(skillFile).toBeDefined();
@@ -469,7 +469,8 @@ describe('skill paths scoping (F-01)', () => {
           (d) => d.kind === 'skills' && d.item === 'scoped' && /paths/i.test(d.message),
         );
         expect(pathDiags, targetId).toHaveLength(1);
-        expect(pathDiags[0]!.code, targetId).toBe('dropped');
+        expect(pathDiags[0]!.code, targetId).toBe('lossy');
+        expect(pathDiags[0]!.field, targetId).toBe('paths');
       }
       for (const targetId of ['cursor', 'grok']) {
         const plan = getAdapter(targetId).plan(b, { kinds: ['skills'] });

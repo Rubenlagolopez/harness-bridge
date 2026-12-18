@@ -35,6 +35,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -42,6 +43,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -49,6 +51,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Agent 'explorer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
         },
         {
@@ -56,6 +59,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "planner",
+          "field": null,
           "message": "Agent 'planner' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
         },
         {
@@ -63,6 +67,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Hook for event 'other:PostToolUseFailure' has no equivalent in agents-md; dropped"
         },
         {
@@ -70,6 +75,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
         },
         {
@@ -77,6 +83,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
         },
         {
@@ -84,6 +91,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
         },
         {
@@ -91,6 +99,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "filesystem",
+          "field": null,
           "message": "MCP server 'filesystem' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -98,6 +107,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "linear",
+          "field": null,
           "message": "MCP server 'linear' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -105,6 +115,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) has no equivalent in agents-md; dropped"
         },
         {
@@ -112,20 +123,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) has no equivalent in agents-md; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in agents-md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no equivalent in agents-md; dropped"
         },
         {
@@ -133,6 +139,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) has no equivalent in agents-md; dropped"
         },
         {
@@ -140,6 +147,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no equivalent in agents-md; dropped"
         },
         {
@@ -147,77 +155,96 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no equivalent in agents-md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in agents-md; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in agents-md; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in agents-md; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in agents-md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in agents-md; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in agents-md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in agents-md; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for 'release-notes'"
         }
       ]
     },
@@ -238,6 +265,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -245,6 +273,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "packages-cli-agents-md",
+          "field": null,
           "message": "Instruction 'packages-cli-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -252,6 +281,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -259,6 +289,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -266,6 +297,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "code-review",
+          "field": null,
           "message": "Skill 'code-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -273,6 +305,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "release-notes",
+          "field": null,
           "message": "Skill 'release-notes' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -280,6 +313,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Agent 'explorer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
         },
         {
@@ -287,6 +321,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "planner",
+          "field": null,
           "message": "Agent 'planner' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
         },
         {
@@ -294,6 +329,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Hook for event 'other:PostToolUseFailure' (http handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -301,6 +337,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -308,6 +345,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -315,6 +353,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -322,6 +361,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "filesystem",
+          "field": null,
           "message": "MCP server 'filesystem' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -329,6 +369,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "linear",
+          "field": null,
           "message": "MCP server 'linear' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -336,6 +377,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -343,20 +385,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -364,6 +401,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -371,6 +409,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -378,76 +417,55 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Field(s) allowedTools, disableModelInvocation, license, compatibility, metadata are not representable in Aider; dropped for skill 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in aider; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Supporting files (references/checklist.md, scripts/run.sh) cannot be discovered or bundled by Aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Field(s) allowedTools, disableModelInvocation are not representable in Aider; dropped for skill 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in aider; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in aider; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in aider; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in aider; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in aider; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -455,6 +473,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-cli-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -462,14 +481,56 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in aider; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in aider; dropped"
+          "field": "allowedTools, disableModelInvocation, license, compatibility, metadata",
+          "message": "Field(s) allowedTools, disableModelInvocation, license, compatibility, metadata are not representable in Aider; not carried over for skill 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "files",
+          "message": "Supporting files (references/checklist.md, scripts/run.sh) cannot be discovered or bundled by Aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in aider; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools, disableModelInvocation",
+          "message": "Field(s) allowedTools, disableModelInvocation are not representable in Aider; not carried over for skill 'release-notes'"
         }
       ]
     },
@@ -527,65 +588,74 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in claude-code; dropped"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in claude-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in claude-code; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in claude-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in claude-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in claude-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in claude-code; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in claude-code; dropped"
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Claude Code"
         }
       ]
@@ -643,6 +713,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from grok — verify the wrapper script"
         },
         {
@@ -650,6 +721,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from grok — verify the wrapper script"
         },
         {
@@ -657,6 +729,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' converted to a Cline file hook at .cline/hooks/UserPromptSubmit; Cline's JSON stdin/stdout contract differs from grok — verify the wrapper script"
         },
         {
@@ -664,6 +737,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "filesystem",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'filesystem' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -671,6 +745,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "linear",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'linear' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -678,6 +753,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Agent 'explorer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
         },
         {
@@ -685,6 +761,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "planner",
+          "field": null,
           "message": "Agent 'planner' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
         },
         {
@@ -692,20 +769,15 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not representable as a Cline file hook (executable script only); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "filesystem",
-          "message": "MCP server 'filesystem' has timeoutMs, which Cline MCP settings do not support; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -713,20 +785,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in cline; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -734,6 +801,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -741,6 +809,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -748,90 +817,39 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in cline; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility 'Requires git' is not documented for Cline skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not documented for Cline skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not documented for Cline skills; dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'release-notes'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in cline; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in cline; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in cline; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": "matcher",
           "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
         },
         {
@@ -839,34 +857,39 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Hook timeout 15000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+          "field": "timeoutMs",
+          "message": "Hook timeout 15000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in cline; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in cline; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Hook timeout 30000ms for event 'userPromptSubmit' cannot be configured in Cline file hooks (host timeout applies); dropped"
+          "field": "timeoutMs",
+          "message": "Hook timeout 30000ms for event 'userPromptSubmit' cannot be configured in Cline file hooks (host timeout applies); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
         },
         {
@@ -874,6 +897,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-cli-agents-md",
+          "field": null,
           "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-cli-agents-md' (dir 'packages/cli') merged into root AGENTS.md"
         },
         {
@@ -881,14 +905,96 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in cline; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in cline; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "timeoutMs",
+          "message": "MCP server 'filesystem' has timeoutMs, which Cline MCP settings do not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in cline; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools is not documented for Cline skills; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires git' is not documented for Cline skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented for Cline skills; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in cline; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not documented for Cline skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not documented for Cline skills; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in cline; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools is not documented for Cline skills; not carried over for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented for Cline skills; not carried over for 'release-notes'"
         }
       ]
     },
@@ -953,6 +1059,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) approximated as Codex prefix_rule pattern [\"git\"]"
         },
         {
@@ -960,6 +1067,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Codex prefix_rule pattern [\"rm\",\"-rf\"]"
         },
         {
@@ -967,6 +1075,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -974,34 +1083,23 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "agents",
-          "item": "explorer",
-          "message": "Agent disallowedTools (bash, edit, write) are not supported by Codex custom agents; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Codex supports only command and mcp_tool hook handlers; 'http' hook for event 'other:PostToolUseFailure' dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in codex; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1009,6 +1107,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) uses tool 'mcp:linear:list_issues', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1016,6 +1115,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1023,111 +1123,143 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) uses tool 'webfetch', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in codex; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not supported by Codex SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility is not supported by Codex SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not supported by Codex SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not supported by Codex SKILL.md; dropped"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "field": "disallowedTools",
+          "message": "Agent disallowedTools (bash, edit, write) are not supported by Codex custom agents; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in codex; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in codex; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in codex; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in codex; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in codex; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in codex; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
+          "field": "timeoutMs",
           "message": "MCP server 'filesystem' timeoutMs mapped to Codex tool_timeout_sec (120s)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in codex; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not supported by Codex SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility is not supported by Codex SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not supported by Codex SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not supported by Codex SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in codex; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not supported by Codex SKILL.md; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Codex"
         }
       ]
@@ -1181,6 +1313,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "disallowedTools",
           "message": "Agent 'explorer' restricts edit/execute tools; Copilot tools approximated as ['read', 'search']"
         },
         {
@@ -1188,6 +1321,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
         },
         {
@@ -1195,20 +1329,15 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "filesystem",
-          "message": "MCP server 'filesystem' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1216,20 +1345,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in copilot; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1237,6 +1361,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1244,6 +1369,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1251,55 +1377,79 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in copilot; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility 'Requires git' is not supported by Copilot skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata (owner) is not supported by Copilot skills; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in copilot; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in copilot; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "timeoutMs",
+          "message": "MCP server 'filesystem' has timeoutMs, which the Copilot portable MCP schema has no field for; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in copilot; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires git' is not supported by Copilot skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata (owner) is not supported by Copilot skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in copilot; paths not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Copilot"
         }
       ]
@@ -1365,6 +1515,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "disallowedTools",
           "message": "Agent 'explorer' disallowedTools (bash, edit, write) approximated as readonly: true for Cursor"
         },
         {
@@ -1372,34 +1523,23 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "HTTP hook for event 'other:PostToolUseFailure' is not supported by Cursor hooks.json (only command/prompt handlers); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "filesystem",
-          "message": "MCP server 'filesystem' has timeoutMs, which Cursor mcp.json does not support; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in cursor; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
@@ -1407,6 +1547,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
         },
         {
@@ -1414,90 +1555,119 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not supported in Cursor Agents Window skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility 'Requires git' is not supported by Cursor Agents Window skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not supported by Cursor Agents Window skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not supported in Cursor Agents Window skills; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in cursor; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in cursor; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in cursor; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in cursor; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in cursor; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in cursor; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "timeoutMs",
+          "message": "MCP server 'filesystem' has timeoutMs, which Cursor mcp.json does not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in cursor; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not supported in Cursor Agents Window skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires git' is not supported by Cursor Agents Window skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not supported by Cursor Agents Window skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not supported in Cursor Agents Window skills; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Cursor"
         }
       ]
@@ -1551,6 +1721,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) approximated as Gemini CLI policy commandPrefix 'git'"
         },
         {
@@ -1558,6 +1729,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Gemini CLI policy commandPrefix 'rm -rf'"
         },
         {
@@ -1565,6 +1737,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
         },
         {
@@ -1572,34 +1745,23 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "agents",
-          "item": "explorer",
-          "message": "Agent disallowedTools (bash, edit, write) are not supported by Gemini CLI subagents; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'http' hook for event 'other:PostToolUseFailure' dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in gemini-cli; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
@@ -1607,6 +1769,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
@@ -1614,125 +1777,159 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in gemini-cli; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "field": "disallowedTools",
+          "message": "Agent disallowedTools (bash, edit, write) are not supported by Gemini CLI subagents; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in gemini-cli; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in gemini-cli; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in gemini-cli; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in gemini-cli; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in gemini-cli; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in gemini-cli; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
           "item": ".gemini/policies/harness-bridge.toml",
+          "field": null,
           "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in gemini-cli; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "disableModelInvocation",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in gemini-cli; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in gemini-cli; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
         }
       ]
@@ -1794,6 +1991,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "disallowedTools",
           "message": "Agent 'explorer' disallowedTools (bash, edit, write) approximated as readonly: true for Grok (Terminal UI)"
         },
         {
@@ -1801,6 +1999,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
+          "field": "allowedTools",
           "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'code-review'"
         },
         {
@@ -1808,6 +2007,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
+          "field": "compatibility",
           "message": "Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for 'code-review'"
         },
         {
@@ -1815,6 +2015,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
+          "field": "license",
           "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'code-review'"
         },
         {
@@ -1822,6 +2023,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
+          "field": "allowedTools",
           "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'release-notes'"
         },
         {
@@ -1829,6 +2031,7 @@
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
         }
       ]
@@ -1890,6 +2093,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not supported by Kiro hooks (action.type command|agent only); dropped"
         },
         {
@@ -1897,6 +2101,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git *)' (allow) was dropped"
         },
         {
@@ -1904,20 +2109,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf *)' (deny) was dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in kiro; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'edit(src/**/*.rs)' (ask) was dropped"
         },
         {
@@ -1925,6 +2125,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:linear:list_issues' (allow) was dropped"
         },
         {
@@ -1932,6 +2133,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(src/**/*.ts)' (allow) was dropped"
         },
         {
@@ -1939,104 +2141,127 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'webfetch(docs.github.com)' (allow) was dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in kiro; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in kiro; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in kiro; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in kiro; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in kiro; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in kiro; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in kiro; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
+          "field": "timeoutMs",
           "message": "MCP server 'filesystem' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in kiro; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in kiro; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in kiro; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; not carried over for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is a valid Kiro model ID"
         }
       ]
@@ -2086,6 +2311,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "mode",
           "message": "Agent 'explorer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
         },
         {
@@ -2093,6 +2319,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "tools/disallowedTools",
           "message": "Agent 'explorer' tools/disallowedTools approximated as OpenCode V1 permission rules"
         },
         {
@@ -2100,6 +2327,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "planner",
+          "field": "mode",
           "message": "Agent 'planner' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
         },
         {
@@ -2107,6 +2335,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2114,6 +2343,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2121,6 +2351,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'other:PostToolUseFailure' (http handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2128,6 +2359,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2135,6 +2367,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2142,48 +2375,23 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in opencode; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "OpenCode V1 permission 'webfetch' only accepts a flat allow/ask/deny value (no pattern 'docs.github.com'); rule 'webfetch(docs.github.com)' dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in opencode; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not supported in OpenCode skill frontmatter; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not supported in OpenCode skill frontmatter; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
         },
         {
@@ -2191,55 +2399,71 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in opencode; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in opencode; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in opencode; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in opencode; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in opencode; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in opencode; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
+          "field": "value",
           "message": "MCP server 'filesystem' uses ${VAR} expansion; OpenCode uses {env:VAR} (defaults like ${VAR:-x} have no equivalent)"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in opencode; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": "pattern",
           "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:linear:list_issues' written with pattern '*'"
         },
         {
@@ -2247,6 +2471,7 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "permissions",
+          "field": "order",
           "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
         },
         {
@@ -2254,27 +2479,55 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in opencode; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not supported in OpenCode skill frontmatter; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Skill 'code-review' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+          "field": "disableModelInvocation",
+          "message": "Skill 'code-review' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in opencode; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in opencode; paths not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not supported in OpenCode skill frontmatter; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for OpenCode"
         }
       ]
@@ -2324,6 +2577,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "explorer",
+          "field": "tools",
           "message": "Agent 'explorer' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
         },
         {
@@ -2331,6 +2585,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "planner",
+          "field": "tools",
           "message": "Agent 'planner' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled"
         },
         {
@@ -2338,6 +2593,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'other:PostToolUseFailure' (http handler) cannot be converted and was dropped"
         },
         {
@@ -2345,6 +2601,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2352,6 +2609,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2359,6 +2617,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2366,6 +2625,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -2373,20 +2633,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in roo-code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -2394,6 +2649,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:linear:list_issues",
+          "field": null,
           "message": "Permission rule 'mcp:linear:list_issues' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -2401,6 +2657,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -2408,111 +2665,63 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in roo-code; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'code-review'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "explorer",
-          "message": "Agent 'explorer' disallowedTools (bash, edit, write) cannot be expressed in Roo mode groups; dropped"
+          "field": "disallowedTools",
+          "message": "Agent 'explorer' disallowedTools (bash, edit, write) cannot be expressed in Roo mode groups; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in roo-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in roo-code; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in roo-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in roo-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in roo-code; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -2520,6 +2729,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-cli-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -2527,20 +2737,95 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in roo-code; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in roo-code; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility is not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in roo-code; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; not carried over for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
         },
         {
@@ -2548,6 +2833,7 @@
           "code": "unverified",
           "kind": "instructions",
           "item": "roo-code",
+          "field": null,
           "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
         }
       ]
@@ -2613,125 +2899,111 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "windsurf-layout",
+          "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
           "level": "warn",
           "code": "dropped",
-          "kind": "agents",
-          "item": "explorer",
-          "message": "Agent 'explorer' disallowedTools (bash, edit, write) are not representable in Devin subagents; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not supported by Devin hooks (command|prompt only); dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "filesystem",
-          "message": "MCP server 'filesystem' has timeoutMs, which Devin mcp_config.json does not support; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in windsurf; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in windsurf; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility 'Requires git' is not documented for Devin/Windsurf skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not documented for Devin/Windsurf skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'code-review'"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "explorer",
+          "field": "disallowedTools",
+          "message": "Agent 'explorer' disallowedTools (bash, edit, write) are not representable in Devin subagents; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in windsurf; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in windsurf; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in windsurf; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in windsurf; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in windsurf; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in windsurf; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
+          "field": "timeoutMs",
+          "message": "MCP server 'filesystem' has timeoutMs, which Devin mcp_config.json does not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "value",
           "message": "MCP server 'filesystem' uses ${VAR}-style interpolation; Devin uses ${env:VAR} / ${file:path}"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
           "item": "edit(src/**/*.rs)",
-          "message": "Devin has no scoped edit permission matcher; specifier in 'edit(src/**/*.rs)' dropped"
+          "field": "specifier",
+          "message": "Devin has no scoped edit permission matcher; specifier in 'edit(src/**/*.rs)' not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
+          "field": "allowedTools",
           "message": "Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for 'code-review' may behave differently"
         },
         {
@@ -2739,20 +3011,55 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git diff *)' in 'bash(git diff *)' dropped"
+          "field": "allowedTools",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(git diff *)' in 'bash(git diff *)' not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in windsurf; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires git' is not documented for Devin/Windsurf skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not documented for Devin/Windsurf skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; not carried over for 'code-review'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in windsurf; paths not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
+          "field": "allowedTools",
           "message": "Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for 'release-notes' may behave differently"
         },
         {
@@ -2760,13 +3067,15 @@
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git log *)' in 'bash(git log *)' dropped"
+          "field": "allowedTools",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(git log *)' in 'bash(git log *)' not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Devin"
         }
       ]
@@ -2804,6 +3113,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git *)",
+          "field": null,
           "message": "Permission rule 'bash(git *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git .*$'"
         },
         {
@@ -2811,6 +3121,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm -rf *)",
+          "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf .*$'"
         },
         {
@@ -2818,6 +3129,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
+          "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) approximated as Zed tool_permissions.tools['edit_file'].always_confirm regex '^src/.*/.*\\.rs$'"
         },
         {
@@ -2825,6 +3137,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
+          "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) approximated as Zed tool_permissions.tools['fetch'].always_allow regex '^docs\\.github\\.com$'"
         },
         {
@@ -2832,6 +3145,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "security",
+          "field": null,
           "message": "Rule 'security' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2839,6 +3153,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "style",
+          "field": null,
           "message": "Rule 'style' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2846,6 +3161,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'other:PostToolUseFailure' (http handler) cannot be converted and was dropped"
         },
         {
@@ -2853,6 +3169,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2860,6 +3177,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2867,118 +3185,79 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.plugins",
-          "message": "Config field 'config.plugins' from grok is not representable in zed; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "read(src/**/*.ts)",
+          "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) has no Zed tool_permissions key equivalent; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in zed; paths dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill allowedTools (bash(git diff *), read) are not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill compatibility is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill license 'MIT' is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Skill metadata is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill allowedTools (bash(git log *), read) are not supported by Zed skills today; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "explorer",
-          "message": "Agent 'explorer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+          "field": "body",
+          "message": "Agent 'explorer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "planner",
-          "message": "Agent 'planner' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+          "field": "body",
+          "message": "Agent 'planner' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "message": "Field 'file' from grok is not representable in zed; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'failClosed' from grok is not representable in zed; dropped"
+          "field": "failClosed",
+          "message": "Field 'failClosed' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Field 'file' from grok is not representable in zed; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart",
-          "message": "Field 'file' from grok is not representable in zed; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'file' from grok is not representable in zed; dropped"
+          "field": "file",
+          "message": "Field 'file' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -2986,6 +3265,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-cli-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-cli-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -2993,20 +3273,79 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in zed; dropped"
+          "field": "startup_timeout_sec",
+          "message": "Field 'startup_timeout_sec' from grok is not representable in zed; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.plugins",
+          "field": "config.plugins",
+          "message": "Config field 'config.plugins' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
-          "message": "Field 'frontmatter.when-to-use' from grok is not representable in zed; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git diff *), read) are not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "compatibility",
+          "message": "Skill compatibility is not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "frontmatter.when-to-use",
+          "message": "Field 'frontmatter.when-to-use' from grok is not representable in zed; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "license",
+          "message": "Skill license 'MIT' is not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "metadata",
+          "message": "Skill metadata is not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "paths",
+          "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in zed; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git log *), read) are not supported by Zed skills today; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "explorer",
+          "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
         }
       ]

@@ -365,10 +365,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Field(s) ${droppedFields.join(', ')} are not representable in Aider; dropped for skill '${skill.name}'`,
+            `Field(s) ${droppedFields.join(', ')} are not representable in Aider; not carried over for skill '${skill.name}'`,
             skill.name,
+            droppedFields.join(', '),
           ),
         );
       }
@@ -376,15 +377,16 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Supporting files (${skill.files.map((f) => f.path).join(', ')}) cannot be discovered or bundled by Aider; dropped`,
+            `Supporting files (${skill.files.map((f) => f.path).join(', ')}) cannot be discovered or bundled by Aider; not carried over`,
             skill.name,
+            'files',
           ),
         );
       }
       const ph = aiderPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       conventionsSections.push(renderSkillSection(skill, ph.text));
     }
   }
@@ -399,8 +401,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command argumentHint '${cmd.argumentHint}' has no Aider equivalent; dropped`,
+            `Command argumentHint '${cmd.argumentHint}' has no Aider equivalent; not carried over`,
             cmd.name,
+            'argumentHint',
           ),
         );
       }
@@ -417,7 +420,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Aider; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Aider; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
@@ -426,13 +429,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in Aider; dropped`,
+            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not representable in Aider; not carried over`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
       const ph = aiderPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       diagnostics.push(
         diag(
           'warn',

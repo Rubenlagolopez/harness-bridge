@@ -142,7 +142,8 @@ function printInspectHuman(id: HarnessId, bundle: Bundle): void {
   }
   console.log(`Diagnostics: ${bundle.diagnostics.length}`);
   for (const d of bundle.diagnostics) {
-    console.log(`  - ${d.level}/${d.code}${d.item ? ` [${d.item}]` : ''}: ${d.message}`);
+    const subject = [d.item, d.field].filter((v): v is string => v !== undefined && v.length > 0).join(' · ');
+    console.log(`  - ${d.level}/${d.code}${subject ? ` [${subject}]` : ''}: ${d.message}`);
   }
 }
 

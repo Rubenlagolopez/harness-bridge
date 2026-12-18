@@ -179,8 +179,8 @@ describe('gemini-cli adapter — read', () => {
       ask: ['bash(git)', 'bash(npm publish)'],
       deny: ['bash(rm -rf)', 'bash(rm -rf)'],
     });
-    expect(b.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'dropped' && d.item === 'bash(git)')).toBe(true);
-    expect(b.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'dropped' && d.item === 'bash(rm -rf)')).toBe(true);
+    expect(b.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'lossy' && d.field === 'priority' && d.item === 'bash(git)')).toBe(true);
+    expect(b.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'lossy' && d.field === 'denyMessage' && d.item === 'bash(rm -rf)')).toBe(true);
   });
 
   it('tolerates malformed settings, TOML, markdown and policy files with parse-error warnings', async () => {
@@ -414,7 +414,7 @@ describe('gemini-cli adapter — plan', () => {
       tools: ['read_file', 'glob', 'grep_search', 'run_shell_command'],
       model: 'sonnet',
     });
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'dropped' && d.message.includes('disallowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'lossy' && d.field === 'disallowedTools' && d.message.includes('disallowedTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'model')).toBe(true);
 
     // MCP: Claude http -> httpUrl, sse -> url, secrets preserved, extra fields dropped

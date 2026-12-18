@@ -213,9 +213,9 @@ describe('agents-md adapter — plan', () => {
     expect((parsed.data.compatibility as string).length).toBe(500);
     expect(parsed.data['disable-model-invocation']).toBeUndefined();
     expect(parsed.body.trim()).toBe("Body the user's arguments");
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('disableModelInvocation'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.field === 'disableModelInvocation' && d.message.includes('disableModelInvocation'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.message.includes('normalized'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('../escape.txt'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.field === 'files' && d.message.includes('../escape.txt'))).toBe(true);
     expect(plan.files.some((f) => f.path.includes('escape'))).toBe(false);
   });
 

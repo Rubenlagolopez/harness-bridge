@@ -528,7 +528,7 @@ describe('grok adapter — plan', () => {
     expect(paths).toContain('.grok/hooks/hooks.json');
 
     expect(plan.diagnostics.some((d) => d.code === 'unverified' && d.kind === 'instructions' && d.item === 'user')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'rules' && d.item === 'always-desc')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'rules' && d.item === 'always-desc' && d.field === 'description')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'rules' && d.item === 'glob-rule')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'rules' && d.item === 'model-rule')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'approximated' && d.kind === 'rules' && d.item === 'manual-rule')).toBe(true);
@@ -546,7 +546,7 @@ describe('grok adapter — plan', () => {
       compatibility: 'Node 24',
       metadata: { owner: 'team' },
     });
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('unsafe path'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.field === 'files' && d.message.includes('unsafe path'))).toBe(true);
 
     const ship = parseFrontmatter(
       plan.files.find((f) => f.path === '.grok/skills/ship/SKILL.md')!.content as string,
@@ -577,8 +577,8 @@ describe('grok adapter — plan', () => {
     });
     expect(config.mcp_servers.tools.startup_timeout_sec).toBeUndefined();
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('workspaceFolder'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('includeTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'includeTools/excludeTools' && d.message.includes('includeTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
     expect(config.permission).toEqual({
       allow: [
@@ -591,7 +591,7 @@ describe('grok adapter — plan', () => {
     });
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'permissions' && d.item === 'write(src/*.ts)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'glob(src/**)')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.message.includes('$schema'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'permissions' && d.field?.includes('$schema') && d.message.includes('$schema'))).toBe(true);
 
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.grok/hooks/hooks.json')!.content as string);
     expect(hooks.hooks.PreToolUse[0]).toMatchObject({ matcher: 'Bash' });

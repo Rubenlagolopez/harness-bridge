@@ -11,30 +11,45 @@ export function makeDiagnostic(
   kind: ArtifactKind,
   message: string,
   item?: string,
+  field?: string,
 ): Diagnostic {
-  return item === undefined ? { level, code, kind, message } : { level, code, kind, item, message };
+  return {
+    level,
+    code,
+    kind,
+    ...(item !== undefined ? { item } : {}),
+    ...(field !== undefined ? { field } : {}),
+    message,
+  };
 }
 
 /** Small mutable collector used by adapters while reading/planning. */
 export class DiagnosticCollector {
   readonly items: Diagnostic[] = [];
 
-  add(level: DiagnosticLevel, code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string): Diagnostic {
-    const d = makeDiagnostic(level, code, kind, message, item);
+  add(
+    level: DiagnosticLevel,
+    code: DiagnosticCode,
+    kind: ArtifactKind,
+    message: string,
+    item?: string,
+    field?: string,
+  ): Diagnostic {
+    const d = makeDiagnostic(level, code, kind, message, item, field);
     this.items.push(d);
     return d;
   }
 
-  info(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string): void {
-    this.add('info', code, kind, message, item);
+  info(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string, field?: string): void {
+    this.add('info', code, kind, message, item, field);
   }
 
-  warn(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string): void {
-    this.add('warn', code, kind, message, item);
+  warn(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string, field?: string): void {
+    this.add('warn', code, kind, message, item, field);
   }
 
-  error(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string): void {
-    this.add('error', code, kind, message, item);
+  error(code: DiagnosticCode, kind: ArtifactKind, message: string, item?: string, field?: string): void {
+    this.add('error', code, kind, message, item, field);
   }
 
   get hasErrors(): boolean {
@@ -84,7 +99,8 @@ export function formatLossReport(diagnostics: Diagnostic[]): string {
   for (const group of report.groups) {
     lines.push(`  ${group.kind}: ${group.count}`);
     for (const d of group.diagnostics) {
-      const item = d.item ? ` [${d.item}]` : '';
+      const subject = [d.item, d.field].filter((v): v is string => v !== undefined && v.length > 0).join(' · ');
+      const item = subject ? ` [${subject}]` : '';
       lines.push(`    - ${d.level}/${d.code}${item}: ${d.message}`);
     }
   }
@@ -110,7 +126,8 @@ export function formatLossReportMarkdown(diagnostics: Diagnostic[]): string {
       lines.push('_None._');
     } else {
       for (const d of group.diagnostics) {
-        const item = d.item ? ` **[${d.item}]**` : '';
+        const subject = [d.item, d.field].filter((v): v is string => v !== undefined && v.length > 0).join(' · ');
+        const item = subject ? ` **[${subject}]**` : '';
         lines.push(`- \`${d.level}/${d.code}\`${item}: ${d.message}`);
       }
     }

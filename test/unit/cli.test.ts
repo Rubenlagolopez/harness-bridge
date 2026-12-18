@@ -436,6 +436,49 @@ describe('CLI', () => {
     }
   });
 
+  it('shows diagnostic field names in human, JSON and markdown loss reports', async () => {
+    const tmp = await makeTempDir('hb-cli-field-');
+    try {
+      const base = [
+        'convert',
+        '--from',
+        'claude-code',
+        '--to',
+        'cursor',
+        '--src',
+        fixtureDir('claude-code'),
+        '--out',
+        path.join(tmp, 'out'),
+        '--kinds',
+        'skills',
+        '--dry-run',
+      ];
+      const human = runCli(base);
+      expect(human.status, human.stderr).toBe(0);
+      expect(human.stdout).toContain('warn/lossy [deploy · allowedTools]');
+      expect(human.stdout).not.toContain('warn/dropped [deploy]');
+
+      const json = runCli([...base, '--json']);
+      expect(json.status, json.stderr).toBe(0);
+      const parsed = JSON.parse(json.stdout) as {
+        targets: { diagnostics: { kind: string; item?: string; field?: string; code: string }[] }[];
+      };
+      expect(
+        parsed.targets[0]!.diagnostics.some(
+          (d) => d.kind === 'skills' && d.item === 'deploy' && d.field === 'allowedTools' && d.code === 'lossy',
+        ),
+      ).toBe(true);
+
+      const report = path.join(tmp, 'report.md');
+      const md = runCli([...base, '--report', report]);
+      expect(md.status, md.stderr).toBe(0);
+      const text = await fs.readFile(report, 'utf8');
+      expect(text).toContain('`warn/lossy` **[deploy · allowedTools]**');
+    } finally {
+      await removeDir(tmp);
+    }
+  });
+
   it('exits 1 on runtime IO errors (--out points at a file)', async () => {
     const tmp = await makeTempDir('hb-cli-ioerr-');
     try {

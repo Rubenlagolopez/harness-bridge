@@ -369,6 +369,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
           'skills',
           `Skill name '${fmName}' does not match directory '${folder}' (Roo Code requires exact match)`,
           name,
+          'name',
         ),
       );
     }
@@ -839,11 +840,11 @@ function planRule(
   const rExtra = isPlainObject(rule.extra?.[ADAPTER_ID]) ? rule.extra[ADAPTER_ID] : {};
   const safeName = toKebab(rule.name, 'rule');
   if (safeName !== rule.name) {
-    diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Roo Code rules path`, rule.name));
+    diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Roo Code rules path`, rule.name, 'name'));
   }
   if (rule.description !== undefined && rule.description.length > 0) {
     diagnostics.push(
-      diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' is not supported by Roo Code rules; dropped`, rule.name),
+      diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' is not supported by Roo Code rules; not carried over`, rule.name, 'description'),
     );
   }
   let body = rule.body.trim();
@@ -859,6 +860,7 @@ function planRule(
         'rules',
         `Rule activation '${rule.activation}' is not supported by Roo Code rules; written as an always-on rule${rule.activation === 'glob' && rule.globs?.length ? ' with glob scope stated in prose' : ''}`,
         rule.name,
+        'activation',
       ),
     );
   }
@@ -978,7 +980,7 @@ function planSkills(
     let folder = toKebab(skill.name, 'skill');
     if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
       diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Roo Code skill directory`, skill.name),
+        diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Roo Code skill directory`, skill.name, 'name'),
       );
     }
     const dirName = asString(sExtra.dirName);
@@ -986,7 +988,7 @@ function planSkills(
     if (folder.length > 64) {
       const trimmed = folder.slice(0, 64).replace(/-+$/g, '');
       diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill directory '${folder}' exceeds Roo Code's 64-character limit; truncated to '${trimmed}'`, skill.name),
+        diag('warn', 'lossy', 'skills', `Skill directory '${folder}' exceeds Roo Code's 64-character limit; truncated to '${trimmed}'`, skill.name, 'name'),
       );
       folder = trimmed;
     }
@@ -995,10 +997,11 @@ function planSkills(
       diagnostics.push(
         diag(
           'warn',
-          'dropped',
+          'lossy',
           'skills',
-          `Skill allowedTools (${skill.allowedTools.join(', ')}) are not documented as parsed by Roo Code; dropped`,
+          `Skill allowedTools (${skill.allowedTools.join(', ')}) are not documented as parsed by Roo Code; not carried over`,
           skill.name,
+          'allowedTools',
         ),
       );
     }
@@ -1006,21 +1009,22 @@ function planSkills(
       diagnostics.push(
         diag(
           'warn',
-          'dropped',
+          'lossy',
           'skills',
-          `disableModelInvocation is not documented as parsed by Roo Code skills; dropped for '${skill.name}'`,
+          `disableModelInvocation is not documented as parsed by Roo Code skills; not carried over for '${skill.name}'`,
           skill.name,
+          'disableModelInvocation',
         ),
       );
     }
     if (skill.license !== undefined) {
-      diagnostics.push(diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not documented as parsed by Roo Code; dropped`, skill.name));
+      diagnostics.push(diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not documented as parsed by Roo Code; not carried over`, skill.name, 'license'));
     }
     if (skill.compatibility !== undefined) {
-      diagnostics.push(diag('warn', 'dropped', 'skills', `Skill compatibility is not documented as parsed by Roo Code; dropped`, skill.name));
+      diagnostics.push(diag('warn', 'lossy', 'skills', `Skill compatibility is not documented as parsed by Roo Code; not carried over`, skill.name, 'compatibility'));
     }
     if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
-      diagnostics.push(diag('warn', 'dropped', 'skills', `Skill metadata is not documented as parsed by Roo Code; dropped`, skill.name));
+      diagnostics.push(diag('warn', 'lossy', 'skills', `Skill metadata is not documented as parsed by Roo Code; not carried over`, skill.name, 'metadata'));
     }
 
     const fm: Record<string, unknown> = { ...extraFm };
@@ -1028,18 +1032,18 @@ function planSkills(
     let description = skill.description.trim();
     if (description.length === 0) {
       diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Roo Code requires one`, skill.name),
+        diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Roo Code requires one`, skill.name, 'description'),
       );
     } else if (description.length > 1024) {
       diagnostics.push(
-        diag('warn', 'lossy', 'skills', `Skill '${skill.name}' description is ${description.length} chars; truncated to Roo Code's 1024-char limit`, skill.name),
+        diag('warn', 'lossy', 'skills', `Skill '${skill.name}' description is ${description.length} chars; truncated to Roo Code's 1024-char limit`, skill.name, 'description'),
       );
       description = description.slice(0, 1024);
     }
     fm.description = description;
 
     const ph = rooCodePlaceholders.fromCanonical(skill.body);
-    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
     const content = serializeFrontmatter(fm, ph.text.trim());
     const mode = asString(sExtra.mode);
     const base = mode && MODE_SLUG_RE.test(mode) ? `.roo/skills-${mode}` : '.roo/skills';
@@ -1051,7 +1055,7 @@ function planSkills(
     filesMapPut(files, { path: `${base}/${folder}/SKILL.md`, content });
     for (const f of skill.files) {
       if (!safeRelFile(f.path)) {
-        diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
         continue;
       }
       filesMapPut(files, { path: `${base}/${folder}/${f.path}`, content: f.content });
@@ -1080,20 +1084,20 @@ function planCommands(
     }
     if (cmd.agent !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported by Roo Code command frontmatter; dropped`, cmd.name),
+        diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not supported by Roo Code command frontmatter; not carried over`, cmd.name, 'agent'),
       );
     }
     if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
       diagnostics.push(
-        diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported by Roo Code commands; dropped`, cmd.name),
+        diag('warn', 'lossy', 'commands', `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported by Roo Code commands; not carried over`, cmd.name, 'allowedTools'),
       );
     }
     const safeName = toKebab(cmd.name, 'command');
     if (safeName !== cmd.name) {
-      diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Roo Code command path`, cmd.name));
+      diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Roo Code command path`, cmd.name, 'name'));
     }
     const ph = rooCodePlaceholders.fromCanonical(cmd.body);
-    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
     const content = serializeFrontmatter(fm, ph.text.trim());
     filesMapPut(files, { path: `.roo/commands/${safeName}.md`, content });
   }
@@ -1119,11 +1123,11 @@ function buildMode(
   if (!MODE_SLUG_RE.test(slug)) {
     slug = toKebab(slug, 'mode');
     diagnostics.push(
-      diag('warn', 'lossy', 'agents', `Agent name '${slugRaw}' normalized to '${slug}' for Roo mode slug`, agent.name),
+      diag('warn', 'lossy', 'agents', `Agent name '${slugRaw}' normalized to '${slug}' for Roo mode slug`, agent.name, 'name'),
     );
   } else if (aExtra.slug === undefined && slug !== agent.name) {
     diagnostics.push(
-      diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${slug}' for Roo mode slug`, agent.name),
+      diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${slug}' for Roo mode slug`, agent.name, 'name'),
     );
   }
 
@@ -1131,7 +1135,7 @@ function buildMode(
   const roleDefinition = agent.body.trim();
   if (roleDefinition.length === 0) {
     diagnostics.push(
-      diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty system prompt; Roo Code modes require a non-empty roleDefinition`, agent.name),
+      diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty system prompt; Roo Code modes require a non-empty roleDefinition`, agent.name, 'body'),
     );
   }
   const fallbackRole = roleDefinition.length > 0 ? roleDefinition : agent.description.trim().length > 0 ? agent.description.trim() : displayName;
@@ -1163,7 +1167,7 @@ function buildMode(
     if (isMcpCanonical(parsed.tool)) {
       addGroup('mcp');
       diagnostics.push(
-        diag('warn', 'approximated', 'agents', `Agent '${agent.name}' MCP tool '${tool}' approximated by enabling the whole Roo 'mcp' group`, agent.name),
+        diag('warn', 'approximated', 'agents', `Agent '${agent.name}' MCP tool '${tool}' approximated by enabling the whole Roo 'mcp' group`, agent.name, 'tools'),
       );
       continue;
     }
@@ -1172,7 +1176,7 @@ function buildMode(
       addGroup(group);
     } else {
       diagnostics.push(
-        diag('warn', 'lossy', 'agents', `Tool '${tool}' has no Roo Code mode group equivalent; dropped`, agent.name),
+        diag('warn', 'lossy', 'agents', `Tool '${tool}' has no Roo Code mode group equivalent; not carried over`, agent.name, 'tools'),
       );
     }
   }
@@ -1201,6 +1205,7 @@ function buildMode(
         'agents',
         `Agent '${agent.name}' has no explicit tool restrictions; Roo modes require groups, so the documented tool groups were enabled`,
         agent.name,
+        'tools',
       ),
     );
   }
@@ -1212,8 +1217,9 @@ function buildMode(
         'warn',
         'lossy',
         'agents',
-        `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be expressed in Roo mode groups; dropped`,
+        `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be expressed in Roo mode groups; not carried over`,
         agent.name,
+        'disallowedTools',
       ),
     );
   }
@@ -1225,6 +1231,7 @@ function buildMode(
         'agents',
         `Agent mode '${agent.mode}' cannot be represented by a Roo custom mode (modes are primary selectable modes)`,
         agent.name,
+        'mode',
       ),
     );
   }
@@ -1322,7 +1329,7 @@ function planMcp(
       if (server.env && Object.keys(server.env).length > 0) entry.env = server.env;
       if (server.cwd !== undefined) entry.cwd = server.cwd;
       if (server.url !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has a url on a stdio server; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has a url on a stdio server; not carried over`, server.name, 'url'));
       }
     } else {
       if (!server.url) {
@@ -1336,7 +1343,7 @@ function planMcp(
       if (server.headers && Object.keys(server.headers).length > 0) entry.headers = server.headers;
       if (server.cwd !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `Remote MCP server '${server.name}' has cwd, which Roo Code only documents for stdio; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which Roo Code only documents for stdio; not carried over`, server.name, 'cwd'),
         );
       }
     }
@@ -1346,17 +1353,17 @@ function planMcp(
       let seconds = Math.round(exact);
       if (seconds !== exact) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs ${server.timeoutMs} rounded to ${seconds} seconds`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs ${server.timeoutMs} rounded to ${seconds} seconds`, server.name, 'timeoutMs'),
         );
       }
       if (seconds < 1) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s clamped to Roo Code minimum 1s`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s clamped to Roo Code minimum 1s`, server.name, 'timeoutMs'),
         );
         seconds = 1;
       } else if (seconds > 3600) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s clamped to Roo Code maximum 3600s`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s clamped to Roo Code maximum 3600s`, server.name, 'timeoutMs'),
         );
         seconds = 3600;
       }
@@ -1367,10 +1374,11 @@ function planMcp(
       diagnostics.push(
         diag(
           'warn',
-          'dropped',
+          'lossy',
           'mcp',
-          `MCP server '${server.name}' includeTools (${server.includeTools.join(', ')}) are not supported by Roo Code MCP config; dropped`,
+          `MCP server '${server.name}' includeTools (${server.includeTools.join(', ')}) are not supported by Roo Code MCP config; not carried over`,
           server.name,
+          'includeTools',
         ),
       );
     }

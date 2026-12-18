@@ -328,7 +328,7 @@ describe('cline adapter — plan', () => {
     expect(plan.files.some((f) => f.path === '.cline/skills/deploy/references/runbook.md')).toBe(true);
     for (const msgPart of ['allowedTools', 'disableModelInvocation', 'license', 'compatibility', 'metadata']) {
       expect(
-        plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'dropped' && d.message.includes(msgPart)),
+        plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.field === msgPart && d.message.includes(msgPart)),
       ).toBe(true);
     }
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy')).toBe(true);
@@ -383,7 +383,7 @@ describe('cline adapter — plan', () => {
         ),
       ).toBe(true);
     }
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'dropped' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'lossy' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'lossy' && d.message.includes('alwaysLoad'))).toBe(true);
 
     // hooks: command hooks -> executable files with 0o755; prompt/http dropped
@@ -545,7 +545,7 @@ describe('cline adapter — plan', () => {
     expect((skill.data.description as string).length).toBe(1024);
     expect(skill.body.trim()).toBe("Use the user's arguments and the output of `ls`");
     expect(plan.files.some((f) => f.path.includes('escape'))).toBe(false);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('escape.txt'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'files' && d.message.includes('escape.txt'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.message.includes('truncated'))).toBe(true);
 
     // command name + placeholders + dropped metadata

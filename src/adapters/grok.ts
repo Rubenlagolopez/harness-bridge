@@ -201,6 +201,7 @@ function transformGrokValue(
         'mcp',
         `MCP server '${serverName}' uses variable \${${m[1]}} which Grok Terminal UI config.toml does not document supporting; left as literal text`,
         serverName,
+        'value',
       ),
     );
   }
@@ -325,6 +326,7 @@ function canonicalRuleToGrokCompact(rule: string, diagnostics: Diagnostic[]): st
           'permissions',
           `Grok MCPTool(...) permissions cannot carry a parenthesised specifier; '${rule}' written without '(${parsed.specifier})'`,
           rule,
+          'specifier',
         ),
       );
     }
@@ -348,6 +350,7 @@ function canonicalRuleToGrokCompact(rule: string, diagnostics: Diagnostic[]): st
         'permissions',
         `Grok Terminal UI has no Write permission filter token; canonical '${rule}' mapped to 'Edit'`,
         rule,
+        'tool',
       ),
     );
   }
@@ -417,6 +420,7 @@ async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<vo
           'rules',
           `Rule '${name}' has frontmatter (${Object.keys(parsed.data).join(', ')}); Grok Terminal UI strips rule frontmatter (no activation/glob fields)`,
           name,
+          'frontmatter',
         ),
       );
     }
@@ -473,6 +477,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
             'skills',
             `Skill name '${fmName}' does not match directory '${folderName}' (skills should match their parent folder)`,
             name,
+            'name',
           ),
         );
       }
@@ -907,7 +912,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'rules', rule.name, rule.extra, diagnostics);
       const safeName = toKebab(rule.name, 'rule');
       if (safeName !== rule.name) {
-        diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Grok rule path`, rule.name));
+        diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Grok rule path`, rule.name, 'name'));
       }
       let bodyOut = rule.body.trim();
       if (rule.activation === 'glob' && rule.globs && rule.globs.length > 0) {
@@ -920,11 +925,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'rules',
             `Rule '${rule.name}' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose`,
             rule.name,
+            'activation',
           ),
         );
         if (rule.description !== undefined && rule.description.length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; dropped`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; not carried over`, rule.name, 'description'),
           );
         }
       } else if (rule.activation === 'model') {
@@ -935,11 +941,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'rules',
             `Rule '${rule.name}' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session`,
             rule.name,
+            'activation',
           ),
         );
         if (rule.description !== undefined && rule.description.length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; dropped`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; not carried over`, rule.name, 'description'),
           );
         }
       } else if (rule.activation === 'manual') {
@@ -950,16 +957,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'rules',
             `Rule '${rule.name}' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session`,
             rule.name,
+            'activation',
           ),
         );
         if (rule.description !== undefined && rule.description.length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; dropped`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; not carried over`, rule.name, 'description'),
           );
         }
       } else if (rule.description !== undefined && rule.description.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; dropped`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' cannot be stored in Grok Terminal UI rules; not carried over`, rule.name, 'description'),
         );
       }
       const content = bodyOut.length > 0 ? bodyOut + '\n' : '';
@@ -976,7 +984,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Grok skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Grok skill directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -987,7 +995,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description`, skill.name, 'description'),
         );
       }
       if (skill.paths !== undefined && skill.paths.length > 0) fm.paths = skill.paths;
@@ -997,7 +1005,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (skill.metadata !== undefined) fm.metadata = skill.metadata;
       else delete fm.metadata;
       if (skill.allowedTools !== undefined) {
-        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx);
+        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools');
         diagnostics.push(
           diag(
             'warn',
@@ -1005,6 +1013,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'skills',
             `Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for '${skill.name}'`,
             skill.name,
+            'allowedTools',
           ),
         );
       } else {
@@ -1019,6 +1028,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'skills',
             `Grok Terminal UI accepts license but does not apply it; written as a no-op field for '${skill.name}'`,
             skill.name,
+            'license',
           ),
         );
       } else {
@@ -1033,19 +1043,20 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'skills',
             `Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for '${skill.name}'`,
             skill.name,
+            'compatibility',
           ),
         );
       } else {
         delete fm.compatibility;
       }
       const ph = grokPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.grok/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name),
+            diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'),
           );
           continue;
         }
@@ -1061,7 +1072,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Grok skill directory`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Grok skill directory`, cmd.name, 'name'),
         );
       }
       const description =
@@ -1083,7 +1094,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Grok skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Grok skill; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
@@ -1092,13 +1103,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported on converted Grok skills; dropped`,
+            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported on converted Grok skills; not carried over`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
       const ph = grokPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.grok/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -1174,6 +1186,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'mcp',
               `MCP server '${server.name}' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP`,
               server.name,
+              'transport',
             ),
           );
         }
@@ -1185,24 +1198,24 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         }
         if (server.env && Object.keys(server.env).length > 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Grok config.toml mcp_servers only supports on stdio servers; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Grok config.toml mcp_servers only supports on stdio servers; not carried over`, server.name, 'env'),
           );
         }
       }
       if (server.timeoutMs !== undefined) entry.tool_timeout_sec = server.timeoutMs / 1000;
       if (server.cwd !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Grok config.toml mcp_servers does not document; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Grok config.toml mcp_servers does not document; not carried over`, server.name, 'cwd'),
         );
       }
       if (server.enabled === false) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Grok config.toml cannot express; server will be enabled`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Grok config.toml cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Grok config.toml does not support; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Grok config.toml does not support; not carried over`, server.name, 'includeTools/excludeTools'),
         );
       }
       const allText = [
@@ -1220,6 +1233,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server '${server.name}' uses Cursor variable syntax (\${workspaceFolder}/\${userHome}) that Grok config.toml does not document supporting; left as literal text`,
             server.name,
+            'value',
           ),
         );
       }

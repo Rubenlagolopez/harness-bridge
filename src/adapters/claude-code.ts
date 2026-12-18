@@ -155,8 +155,9 @@ function canonicalToolsFromClaude(
   kind: ArtifactKind,
   itemName: string,
   diagnostics: Diagnostic[],
+  field?: string,
 ): string[] | undefined {
-  return canonicalToolList(ADAPTER_ID, value, kind, itemName, diagnostics, CTX_EMPTY);
+  return canonicalToolList(ADAPTER_ID, value, kind, itemName, diagnostics, CTX_EMPTY, field);
 }
 
 function claudeToolsFromCanonical(
@@ -165,8 +166,9 @@ function claudeToolsFromCanonical(
   itemName: string,
   diagnostics: Diagnostic[],
   ctx: ToolContext,
+  field?: string,
 ): string[] {
-  return harnessToolList(ADAPTER_ID, tools, kind, itemName, diagnostics, ctx);
+  return harnessToolList(ADAPTER_ID, tools, kind, itemName, diagnostics, ctx, field);
 }
 
 function claudeRuleFromCanonical(
@@ -200,6 +202,7 @@ function claudeRuleFromCanonical(
         'permissions',
         `Claude Code MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`,
         item,
+        'specifier',
       ),
     );
     spec = undefined;
@@ -316,7 +319,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     if (metadata !== undefined) skill.metadata = metadata;
 
     if (data['allowed-tools'] !== undefined) {
-      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'skills', name, bundle.diagnostics);
+      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'skills', name, bundle.diagnostics, 'allowedTools');
       if (tools !== undefined) skill.allowedTools = tools;
     }
 
@@ -389,7 +392,7 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
     const agent = asString(data.agent);
     if (agent !== undefined) cmd.agent = agent;
     if (data['allowed-tools'] !== undefined) {
-      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'commands', name, bundle.diagnostics);
+      const tools = canonicalToolsFromClaude(data['allowed-tools'], 'commands', name, bundle.diagnostics, 'allowedTools');
       if (tools !== undefined) cmd.allowedTools = tools;
     }
     const mappedKeys = new Set(['description', 'argument-hint', 'model', 'agent', 'allowed-tools']);
@@ -441,11 +444,11 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
     };
     if (agent.model === undefined) delete agent.model;
     if (data.tools !== undefined) {
-      const tools = canonicalToolsFromClaude(data.tools, 'agents', name, bundle.diagnostics);
+      const tools = canonicalToolsFromClaude(data.tools, 'agents', name, bundle.diagnostics, 'tools');
       if (tools !== undefined) agent.tools = tools;
     }
     if (data.disallowedTools !== undefined) {
-      const disallowed = canonicalToolsFromClaude(data.disallowedTools, 'agents', name, bundle.diagnostics);
+      const disallowed = canonicalToolsFromClaude(data.disallowedTools, 'agents', name, bundle.diagnostics, 'disallowedTools');
       if (disallowed !== undefined) agent.disallowedTools = disallowed;
     }
     const mappedKeys = new Set(['name', 'description', 'tools', 'disallowedTools', 'model']);
@@ -767,17 +770,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'rules', rule.name, rule.extra, diagnostics);
       if (rule.description !== undefined && rule.description.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'rules', `Rule description '${rule.description}' is not supported by Claude Code rules; dropped`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' is not supported by Claude Code rules; not carried over`, rule.name, 'description'),
         );
       }
       if (rule.activation === 'model' || rule.activation === 'manual') {
         diagnostics.push(
-          diag('warn', 'lossy', 'rules', `Rule activation '${rule.activation}' approximated as an always-loaded Claude Code rule`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule activation '${rule.activation}' approximated as an always-loaded Claude Code rule`, rule.name, 'activation'),
         );
       }
       const safeName = toKebab(rule.name, 'rule');
       if (safeName !== rule.name) {
-        diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name));
+        diagnostics.push(diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name, 'name'));
       }
       const extraFm = copyPlainObject(rule.extra?.[ADAPTER_ID]?.frontmatter);
       const fm: Record<string, unknown> = { ...extraFm };
@@ -795,7 +798,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const sExtra = isPlainObject(skill.extra?.[ADAPTER_ID]) ? skill.extra[ADAPTER_ID] : {};
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
-        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for directory path`, skill.name));
+        diagnostics.push(diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for directory path`, skill.name, 'name'));
       }
       if (
         typeof sExtra.dirName === 'string' &&
@@ -815,7 +818,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.allowedTools !== undefined) {
-        fm['allowed-tools'] = claudeToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx).join(' ');
+        fm['allowed-tools'] = claudeToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools').join(' ');
       } else {
         delete fm['allowed-tools'];
       }
@@ -824,13 +827,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) fm.metadata = skill.metadata;
       const ph = claudeCodePlaceholders.fromCanonical(skill.body);
       for (const d of ph.diagnostics) {
-        diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+        diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       }
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.claude/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `.claude/skills/${folder}/${f.path}`, content: f.content });
@@ -855,14 +858,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) fm.agent = cmd.agent;
       if (cmd.allowedTools !== undefined) {
-        fm['allowed-tools'] = claudeToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx).join(' ');
+        fm['allowed-tools'] = claudeToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools').join(' ');
       }
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
-        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for file path`, cmd.name));
+        diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for file path`, cmd.name, 'name'));
       }
       const ph = claudeCodePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.claude/commands/${safeName}.md`, content });
     }
@@ -876,7 +879,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const extraFm = copyPlainObject(aExtra.frontmatter);
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}'`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}'`, agent.name, 'name'));
       }
       const fmName = asString(aExtra.originalName) ?? safeName;
       const fm: Record<string, unknown> = { ...extraFm };
@@ -884,13 +887,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (agent.description.length > 0) fm.description = agent.description;
       else {
         fm.description = '';
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Claude Code requires description`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Claude Code requires description`, agent.name, 'description'));
       }
       if (agent.tools !== undefined) {
-        fm.tools = claudeToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx).join(', ');
+        fm.tools = claudeToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools').join(', ');
       }
       if (agent.disallowedTools !== undefined) {
-        fm.disallowedTools = claudeToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx).join(', ');
+        fm.disallowedTools = claudeToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx, 'disallowedTools').join(', ');
       }
       if (agent.model !== undefined) {
         fm.model = agent.model;
@@ -900,7 +903,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (agent.mode !== undefined && agent.mode !== 'subagent') {
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent mode '${agent.mode}' has no Claude Code agent equivalent; omitted (custom agents are subagents)`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent mode '${agent.mode}' has no Claude Code agent equivalent; omitted (custom agents are subagents)`, agent.name, 'mode'),
         );
       }
       const content = serializeFrontmatter(fm, agent.body.trim());
@@ -916,7 +919,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       if (server.scope === 'user') {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `Claude Code user-scope MCP servers live in ~/.claude.json; server '${server.name}' written to .mcp.json under --out`, server.name),
+          diag('warn', 'lossy', 'mcp', `Claude Code user-scope MCP servers live in ~/.claude.json; server '${server.name}' written to .mcp.json under --out`, server.name, 'scope'),
         );
       }
       const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
@@ -941,13 +944,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (server.timeoutMs !== undefined) entry.timeout = server.timeoutMs;
       if (server.cwd !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Claude Code .mcp.json does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Claude Code .mcp.json does not support; not carried over`, server.name, 'cwd'));
       }
       if (server.enabled === false) {
-        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled`, server.name, 'enabled'));
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Claude Code does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Claude Code does not support; not carried over`, server.name, 'includeTools/excludeTools'));
       }
       serversOut[server.name] = entry;
       any = true;

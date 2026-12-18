@@ -42,6 +42,7 @@ interface GoldenDiagnostic {
   code: string;
   kind: string;
   item: string | null;
+  field: string | null;
   message: string;
 }
 
@@ -72,13 +73,14 @@ function normalizeFiles(files: PlannedFile[]): GoldenFile[] {
     .sort((a, b) => cmp(a.path, b.path));
 }
 
-function normalizeDiagnostics(diagnostics: { level: string; code: string; kind: string; item?: string; message: string }[]): GoldenDiagnostic[] {
+function normalizeDiagnostics(diagnostics: { level: string; code: string; kind: string; item?: string; field?: string; message: string }[]): GoldenDiagnostic[] {
   return diagnostics
     .map((d) => ({
       level: d.level,
       code: d.code,
       kind: d.kind,
       item: d.item ?? null,
+      field: d.field ?? null,
       message: d.message,
     }))
     .sort(
@@ -87,6 +89,7 @@ function normalizeDiagnostics(diagnostics: { level: string; code: string; kind: 
         cmp(a.code, b.code) ||
         cmp(a.kind, b.kind) ||
         cmp(a.item ?? '', b.item ?? '') ||
+        cmp(a.field ?? '', b.field ?? '') ||
         cmp(a.message, b.message),
     );
 }

@@ -279,7 +279,7 @@ async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<vo
       activation = 'always';
       if (globs) {
         bundle.diagnostics.push(
-          diag('warn', 'dropped', 'rules', `Rule '${name}' has globs but alwaysApply:true (Cursor ignores globs when alwaysApply is true); globs dropped`, name),
+          diag('warn', 'lossy', 'rules', `Rule '${name}' has globs but alwaysApply:true (Cursor ignores globs when alwaysApply is true); globs not carried over`, name, 'globs'),
         );
       }
     } else if (globs) activation = 'glob';
@@ -349,6 +349,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
             'skills',
             `Skill name '${fmName}' does not match directory '${folderName}' (Cursor requires name == parent folder)`,
             name,
+            'name',
           ),
         );
       }
@@ -605,7 +606,7 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
         const idx = entry.indexOf(':');
         if (idx <= 0 || idx === entry.length - 1) {
           bundle.diagnostics.push(
-            diag('warn', 'lossy', 'permissions', `Cursor mcpAllowlist entry '${entry}' has no ':' and is ignored by Cursor; dropped`, entry),
+            diag('warn', 'dropped', 'permissions', `Cursor mcpAllowlist entry '${entry}' has no ':' and is ignored by Cursor; dropped`, entry),
           );
           continue;
         }
@@ -751,7 +752,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         fm.alwaysApply = true;
         if (rule.globs && rule.globs.length > 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' globs are ignored by Cursor when alwaysApply:true; dropped`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' globs are ignored by Cursor when alwaysApply:true; not carried over`, rule.name, 'globs'),
           );
         }
         if (rule.description !== undefined && rule.description.length > 0) fm.description = rule.description;
@@ -787,10 +788,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diagnostics.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               'rules',
-              `Rule description '${rule.description}' cannot be represented for a manual rule in Cursor; dropped`,
+              `Rule description '${rule.description}' cannot be represented for a manual rule in Cursor; not carried over`,
               rule.name,
+              'description',
             ),
           );
         }
@@ -809,7 +811,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Cursor skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Cursor skill directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -820,7 +822,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description; Cursor requires description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description; Cursor requires description`, skill.name, 'description'),
         );
       }
       if (skill.paths !== undefined && skill.paths.length > 0) fm.paths = skill.paths;
@@ -833,17 +835,18 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported in Cursor Agents Window skills; dropped`,
+            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported in Cursor Agents Window skills; not carried over`,
             skill.name,
+            'allowedTools',
           ),
         );
         delete fm['allowed-tools'];
       }
       if (skill.license !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not supported by Cursor Agents Window skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not supported by Cursor Agents Window skills; not carried over`, skill.name, 'license'),
         );
         delete fm.license;
       }
@@ -851,22 +854,23 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill compatibility '${skill.compatibility}' is not supported by Cursor Agents Window skills; dropped`,
+            `Skill compatibility '${skill.compatibility}' is not supported by Cursor Agents Window skills; not carried over`,
             skill.name,
+            'compatibility',
           ),
         );
         delete fm.compatibility;
       }
       const ph = cursorPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.cursor/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name),
+            diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'),
           );
           continue;
         }
@@ -882,7 +886,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cursor skill directory`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cursor skill directory`, cmd.name, 'name'),
         );
       }
       const description =
@@ -900,8 +904,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command argumentHint '${cmd.argumentHint}' is not supported in Cursor Agents Window skills; dropped`,
+            `Command argumentHint '${cmd.argumentHint}' is not supported in Cursor Agents Window skills; not carried over`,
             cmd.name,
+            'argumentHint',
           ),
         );
       }
@@ -912,7 +917,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Cursor skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Cursor skill; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
@@ -921,13 +926,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Cursor Agents Window skills; dropped`,
+            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Cursor Agents Window skills; not carried over`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
       const ph = cursorPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.cursor/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -1005,6 +1011,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'mcp',
               `MCP server '${server.name}' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP`,
               server.name,
+              'transport',
             ),
           );
         }
@@ -1016,28 +1023,28 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         }
         if (server.env && Object.keys(server.env).length > 0) {
           diagnostics.push(
-            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Cursor mcp.json only supports on stdio servers; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has env, which Cursor mcp.json only supports on stdio servers; not carried over`, server.name, 'env'),
           );
         }
       }
       if (server.cwd !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Cursor mcp.json does not support; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Cursor mcp.json does not support; not carried over`, server.name, 'cwd'),
         );
       }
       if (server.timeoutMs !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has timeoutMs, which Cursor mcp.json does not support; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which Cursor mcp.json does not support; not carried over`, server.name, 'timeoutMs'),
         );
       }
       if (server.enabled === false) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Cursor mcp.json cannot express; server will be enabled`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Cursor mcp.json cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if (server.excludeTools && server.excludeTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses excludeTools, which Cursor mcp.json does not support; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses excludeTools, which Cursor mcp.json does not support; not carried over`, server.name, 'excludeTools'),
         );
       }
       if (server.includeTools !== undefined) {
@@ -1046,8 +1053,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'mcp',
-            `MCP server '${server.name}' has a tools allowlist (${server.includeTools.join(', ')}), which Cursor mcp.json does not support; dropped (consider permissions.json mcpAllowlist)`,
+            `MCP server '${server.name}' has a tools allowlist (${server.includeTools.join(', ')}), which Cursor mcp.json does not support; not carried over (consider permissions.json mcpAllowlist)`,
             server.name,
+            'includeTools',
           ),
         );
       }
@@ -1124,6 +1132,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'hooks',
               `Hook matcher '${hook.matcher}' for event '${hook.event}' approximated as '${mappedMatcher}' in Cursor hooks.json (Cursor collapses edit/write tool names)`,
               hookItemName(hook),
+              'matcher',
             ),
           );
         }
@@ -1179,7 +1188,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             diagnostics.push(
               diag(
                 'warn',
-                'lossy',
+                'dropped',
                 'permissions',
                 `Cursor terminalAllowlist requires a command prefix; permission rule '${rule}' has no pattern and was dropped`,
                 rule,

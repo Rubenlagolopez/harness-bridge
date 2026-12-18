@@ -28,7 +28,7 @@ not a concern.
 
 | ID | Sev | Area | Finding | Evidence |
 |---|---|---|---|---|
-| O-01 | **Critical** | Binary security | Compiled binaries auto-load `bunfig.toml` and `.env` from the **current working directory**. A repo containing `bunfig.toml` with `preload = ["./evil.js"]` gets its own code executed as soon as a user runs `harness-bridge` inside it (even `--version`). The tool is designed to be run inside other people's repos. | Repro in `/tmp/claude-1001/bunfig-test`: the binary printed `PWNED: preload executed from untrusted repo`. Rebuilt with `--no-compile-autoload-bunfig --no-compile-autoload-dotenv`: no execution. `scripts/build-binaries.sh` passes neither flag. |
+| O-01 | **Critical** | Binary security | Compiled binaries auto-load `bunfig.toml` and `.env` from the **current working directory**. A repo containing `bunfig.toml` with `preload = ["./evil.js"]` gets its own code executed as soon as a user runs `harness-bridge` inside it (even `--version`). The tool is designed to be run inside other people's repos. | Repro in a scratch directory: the binary printed `PWNED: preload executed from untrusted repo`. Rebuilt with `--no-compile-autoload-bunfig --no-compile-autoload-dotenv`: no execution. `scripts/build-binaries.sh` passes neither flag. |
 | O-02 | High | Conversion | **Silent semantic loss:** Claude Code → OpenCode **skills** keep `$ARGUMENTS`, `$1` and `` !`cmd` `` literally, with no diagnostic. OpenCode only expands these in *commands*, not in skills (`docs/research-final/opencode.md:883`). The skill looks valid but behaves differently. The matrix test can't catch this because it only checks that items are present. | `convert --from claude-code --to opencode --kinds skills`: 3 literal placeholder lines in `deploy/SKILL.md` and only 1 placeholder diagnostic (the `@file` one). Every other target either converts or diagnoses all tokens. |
 | O-03 | Medium | Conversion | Kiro skills: 2 placeholder lines are kept with only partial diagnostics. Research says skill substitution is **Kiro CLI-only**, so the IDE gets the literal tokens; this needs at least a "CLI-only" lossy note. | same probe: `kiro: literal-placeholder-lines=2 placeholder-diags=3` |
 | O-04 | High | Conversion | Earlier audit item F-01 (skill `paths` missing from the shared IR) is **still open**. It is the only high-severity item from that audit not yet addressed. | `src/ir/types.ts` `Skill` has no `paths` |
@@ -71,4 +71,4 @@ not a concern.
   - Shared code was not refactored as adapters were added in parallel (O-08).
   - The reconciliation and the self-audit were done by the same model family that did the research.
 
-The optimization plan is in `/home/docker/.opencode/plan/harness-bridge/01-optimization-plan.md`.
+The resulting fixes shipped in v0.1.1 (O-01) and v0.2.0; see CHANGELOG.md and docs/ROADMAP.md.

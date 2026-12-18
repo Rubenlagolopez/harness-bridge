@@ -610,8 +610,8 @@ describe('kiro adapter — plan', () => {
     expect(deploy.body).toContain('Deploy $ARGUMENTS to the requested environment.');
     expect(deploy.body).toContain('the output of `git status --short`');
     expect(deploy.body).toContain('the contents of `references/runbook.md`');
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'dropped' && d.message.includes('allowedTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'dropped' && d.message.includes('disableModelInvocation'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.field === 'allowedTools' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.field === 'disableModelInvocation' && d.message.includes('disableModelInvocation'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes('SHELL'))).toBe(true);
     expect(plan.files.some((f) => f.path === '.kiro/skills/deploy/scripts/deploy.sh')).toBe(true);
 
@@ -846,9 +846,9 @@ describe('kiro adapter — plan', () => {
     expect(skill.data).toMatchObject({ license: 'MIT', compatibility: 'linux', metadata: { a: 'b' } });
     expect(skill.body).toContain('Use $ARGUMENTS and the output of `ls` and the contents of `plan.md` and the env input');
     expect(plan.files.some((f) => f.path.includes('escape'))).toBe(false);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('allowedTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('disableModelInvocation'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('escape.txt'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'allowedTools' && d.message.includes('allowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'disableModelInvocation' && d.message.includes('disableModelInvocation'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'files' && d.message.includes('escape.txt'))).toBe(true);
 
     // commands
     const cmd = plan.files.find((f) => f.path === '.kiro/prompts/ship-it.md')!.content as string;
@@ -880,8 +880,8 @@ describe('kiro adapter — plan', () => {
     };
     expect((mcp.mcpServers.srv?.env as Record<string, string>).SECRET).toBe('super-secret-env-value');
     expect(mcp.mcpServers.srv).toMatchObject({ requestTimeout: 1500 });
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'srv' && d.code === 'dropped' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'srv' && d.code === 'dropped' && d.message.includes('includeTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'srv' && d.code === 'lossy' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'srv' && d.code === 'lossy' && d.field === 'includeTools' && d.message.includes('includeTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'srv' && d.code === 'lossy' && d.message.includes('timeoutMs'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'sse-srv' && d.code === 'lossy' && d.message.includes('SSE'))).toBe(true);
 

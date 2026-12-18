@@ -35,6 +35,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -42,6 +43,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -49,6 +51,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: model)"
         },
         {
@@ -56,6 +59,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: manual)"
         },
         {
@@ -63,6 +67,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
         },
         {
@@ -70,6 +75,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Agent 'reviewer' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
         },
         {
@@ -77,6 +83,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Agent 'security-auditor' has no equivalent in agents-md (AGENTS.md and Agent Skills define no agent/subagent artifact); dropped"
         },
         {
@@ -84,6 +91,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "Hook for event 'postToolUse' has no equivalent in agents-md; dropped"
         },
         {
@@ -91,6 +99,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Hook for event 'preCompact' has no equivalent in agents-md; dropped"
         },
         {
@@ -98,6 +107,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
         },
         {
@@ -105,6 +115,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
         },
         {
@@ -112,6 +123,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' has no equivalent in agents-md; dropped"
         },
         {
@@ -119,6 +131,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "Hook for event 'stop' has no equivalent in agents-md; dropped"
         },
         {
@@ -126,6 +139,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
         },
         {
@@ -133,6 +147,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "local-only",
+          "field": null,
           "message": "MCP server 'local-only' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -140,6 +155,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "notion",
+          "field": null,
           "message": "MCP server 'notion' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -147,6 +163,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "server-name",
+          "field": null,
           "message": "MCP server 'server-name' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -154,6 +171,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "MCP server 'sse-legacy' has no equivalent in agents-md (AGENTS.md and Agent Skills define no MCP configuration); dropped"
         },
         {
@@ -161,6 +179,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) has no equivalent in agents-md; dropped"
         },
         {
@@ -168,6 +187,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) has no equivalent in agents-md; dropped"
         },
         {
@@ -175,20 +195,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) has no equivalent in agents-md; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in agents-md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) has no equivalent in agents-md; dropped"
         },
         {
@@ -196,6 +211,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) has no equivalent in agents-md; dropped"
         },
         {
@@ -203,6 +219,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no equivalent in agents-md; dropped"
         },
         {
@@ -210,6 +227,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no equivalent in agents-md; dropped"
         },
         {
@@ -217,6 +235,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no equivalent in agents-md; dropped"
         },
         {
@@ -224,34 +243,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) has no equivalent in agents-md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in agents-md; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; AGENTS.md has one file per directory"
         },
         {
@@ -259,49 +267,80 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
-          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "devin-global-rules-md",
-          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-api-agents-md",
-          "message": "Field 'file' from windsurf is not representable in agents-md; dropped"
+          "field": "file",
+          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in agents-md; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in agents-md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in agents-md; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for 'deploy-to-production'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in agents-md; dropped"
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in agents-md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in agents-md; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in agents-md; not carried over"
         }
       ]
     },
@@ -322,6 +361,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -329,6 +369,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "devin-global-rules-md",
+          "field": null,
           "message": "Instruction 'devin-global-rules-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -336,6 +377,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "packages-api-agents-md",
+          "field": null,
           "message": "Instruction 'packages-api-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -343,6 +385,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -350,6 +393,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -357,6 +401,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: model)"
         },
         {
@@ -364,6 +409,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: manual)"
         },
         {
@@ -371,6 +417,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
         },
         {
@@ -378,6 +425,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "deploy-to-production",
+          "field": null,
           "message": "Skill 'deploy-to-production' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -385,6 +433,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "release-notes",
+          "field": null,
           "message": "Skill 'release-notes' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -392,6 +441,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Agent 'reviewer' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
         },
         {
@@ -399,6 +449,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Agent 'security-auditor' has no Aider equivalent (Aider has no agent/subagent files or system-prompt field); dropped (prompt, tools/model/mode restrictions lost)"
         },
         {
@@ -406,6 +457,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "Hook for event 'postToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -413,6 +465,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Hook for event 'preCompact' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -420,6 +473,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -427,6 +481,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -434,6 +489,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -441,6 +497,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "Hook for event 'stop' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -448,6 +505,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -455,6 +513,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "local-only",
+          "field": null,
           "message": "MCP server 'local-only' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -462,6 +521,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "notion",
+          "field": null,
           "message": "MCP server 'notion' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -469,6 +529,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "server-name",
+          "field": null,
           "message": "MCP server 'server-name' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -476,6 +537,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "MCP server 'sse-legacy' has no Aider equivalent (Aider has no MCP client configuration); dropped"
         },
         {
@@ -483,6 +545,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -490,6 +553,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -497,20 +561,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -518,6 +577,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -525,6 +585,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -532,6 +593,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -539,6 +601,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
@@ -546,48 +609,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field(s) allowedTools, disableModelInvocation are not representable in Aider; dropped for skill 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Supporting files (deployment-checklist.md) cannot be discovered or bundled by Aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Field(s) disableModelInvocation are not representable in Aider; dropped for skill 'release-notes'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Supporting files (scripts/collect.sh) cannot be discovered or bundled by Aider; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in aider; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -595,6 +633,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "devin-global-rules-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -602,6 +641,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-api-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -609,28 +649,72 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in aider; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in aider; dropped"
+          "field": "allowedTools, disableModelInvocation",
+          "message": "Field(s) allowedTools, disableModelInvocation are not representable in Aider; not carried over for skill 'deploy-to-production'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in aider; dropped"
+          "field": "files",
+          "message": "Supporting files (deployment-checklist.md) cannot be discovered or bundled by Aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in aider; dropped"
+          "field": "disableModelInvocation",
+          "message": "Field(s) disableModelInvocation are not representable in Aider; not carried over for skill 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "files",
+          "message": "Supporting files (scripts/collect.sh) cannot be discovered or bundled by Aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in aider; not carried over"
         }
       ]
     },
@@ -700,44 +784,18 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "sse-legacy",
-          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Claude Code does not support; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in claude-code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "api-design",
-          "message": "Rule description 'API design rules' is not supported by Claude Code rules; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "migrations",
-          "message": "Rule description 'Database migration rules' is not supported by Claude Code rules; dropped"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in claude-code; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "CLAUDE.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into CLAUDE.md; Claude Code has one instruction file per path"
         },
         {
@@ -745,6 +803,7 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-only",
+          "field": "enabled",
           "message": "MCP server 'local-only' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
         },
         {
@@ -752,20 +811,55 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in claude-code; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "field": "includeTools/excludeTools",
+          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Claude Code does not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "field": "description",
+          "message": "Rule description 'API design rules' is not supported by Claude Code rules; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "rules",
           "item": "migrations",
+          "field": "activation",
           "message": "Rule activation 'model' approximated as an always-loaded Claude Code rule"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "rules",
+          "item": "migrations",
+          "field": "description",
+          "message": "Rule description 'Database migration rules' is not supported by Claude Code rules; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
           "item": "release-manual",
+          "field": "activation",
           "message": "Rule activation 'manual' approximated as an always-loaded Claude Code rule"
         },
         {
@@ -773,27 +867,31 @@
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in claude-code; dropped"
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in claude-code; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in claude-code; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Claude Code"
         },
         {
@@ -801,6 +899,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Claude Code"
         }
       ]
@@ -878,6 +977,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "Hook for event 'postToolUse' converted to a Cline file hook at .cline/hooks/PostToolUse; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
         },
         {
@@ -885,6 +985,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook for event 'preToolUse' converted to a Cline file hook at .cline/hooks/PreToolUse; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
         },
         {
@@ -892,6 +993,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Hook for event 'sessionStart' converted to a Cline file hook at .cline/hooks/TaskStart; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
         },
         {
@@ -899,6 +1001,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "Hook for event 'stop' converted to a Cline file hook at .cline/hooks/TaskComplete; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
         },
         {
@@ -906,6 +1009,7 @@
           "code": "approximated",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' converted to a Cline file hook at .cline/hooks/UserPromptSubmit; Cline's JSON stdin/stdout contract differs from windsurf — verify the wrapper script"
         },
         {
@@ -913,6 +1017,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "local-only",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'local-only' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -920,6 +1025,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "notion",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'notion' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -927,6 +1033,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "server-name",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'server-name' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -934,6 +1041,7 @@
           "code": "approximated",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "Cline MCP servers are global-only (~/.cline/data/settings/cline_mcp_settings.json); server 'sse-legacy' written to harness-bridge-out/cline/cline_mcp_settings.snippet.json under --out — merge it manually into the global Cline MCP settings file"
         },
         {
@@ -941,6 +1049,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Agent 'reviewer' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
         },
         {
@@ -948,6 +1057,7 @@
           "code": "dropped",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Agent 'security-auditor' has no equivalent in Cline: file-based agent profiles (.cline/agents/) have an UNVERIFIED/undocumented schema and are not auto-generated; dropped"
         },
         {
@@ -955,6 +1065,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Hook handler type 'prompt' for event 'preCompact' is not representable as a Cline file hook (executable script only); dropped"
         },
         {
@@ -962,20 +1073,15 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Hook handler type 'prompt' for event 'preToolUse' is not representable as a Cline file hook (executable script only); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "sse-legacy",
-          "message": "MCP server 'sse-legacy' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -983,6 +1089,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -990,20 +1097,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in cline; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -1011,6 +1113,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -1018,6 +1121,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -1025,6 +1129,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -1032,6 +1137,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
@@ -1039,41 +1145,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not documented for Cline skills; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cline; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": "matcher",
           "message": "Hook matcher 'edit' for event 'postToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
         },
         {
@@ -1081,6 +1169,7 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": "matcher",
           "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
         },
         {
@@ -1088,20 +1177,23 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); dropped"
+          "field": "timeoutMs",
+          "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "stop",
-          "message": "Hook timeout 5000ms for event 'stop' cannot be configured in Cline file hooks (host timeout applies); dropped"
+          "field": "timeoutMs",
+          "message": "Hook timeout 5000ms for event 'stop' cannot be configured in Cline file hooks (host timeout applies); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
         },
         {
@@ -1109,6 +1201,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-api-agents-md",
+          "field": null,
           "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-api-agents-md' (dir 'packages/api') merged into root AGENTS.md"
         },
         {
@@ -1116,13 +1209,31 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in cline; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in cline; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "field": "excludeTools",
+          "message": "MCP server 'sse-legacy' uses excludeTools, which Cline does not support (autoApprove is not a filter); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule description 'API design rules' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1130,6 +1241,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'migrations' written as always-active"
         },
         {
@@ -1137,6 +1249,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule description 'Database migration rules' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1144,6 +1257,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'release-manual' written as always-active"
         },
         {
@@ -1151,21 +1265,48 @@
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cline; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools is not documented for Cline skills; not carried over for 'deploy-to-production'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in cline; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented for Cline skills; not carried over for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cline; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in cline; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in cline; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented for Cline skills; not carried over for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in cline; not carried over"
         }
       ]
     },
@@ -1230,6 +1371,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) approximated as Codex prefix_rule pattern [\"curl\"]"
         },
         {
@@ -1237,6 +1379,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) approximated as Codex prefix_rule pattern [\"git\",\"push\"]"
         },
         {
@@ -1244,6 +1387,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) approximated as Codex prefix_rule pattern [\"npm\",\"run\"]"
         },
         {
@@ -1251,6 +1395,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1258,6 +1403,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1265,6 +1411,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: model)"
         },
         {
@@ -1272,6 +1419,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: manual)"
         },
         {
@@ -1279,27 +1427,15 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "agents",
-          "item": "reviewer",
-          "message": "Agent tools (read, grep, glob, bash) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "agents",
-          "item": "security-auditor",
-          "message": "Agent tools (read, grep, glob) are not supported by Codex custom agents (subagents inherit parent tools); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preCompact' dropped"
         },
         {
@@ -1307,6 +1443,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preToolUse' dropped"
         },
         {
@@ -1314,20 +1451,15 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "Codex supports only stdio and Streamable HTTP MCP transports; SSE server 'sse-legacy' dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in codex; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) uses tool 'mcp:github:*', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1335,6 +1467,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) uses tool 'mcp:github:create_issue', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1342,6 +1475,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1349,6 +1483,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1356,6 +1491,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
         },
         {
@@ -1363,27 +1499,39 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) uses tool 'write', which Codex .rules execpolicy cannot represent; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Codex SKILL.md; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in codex; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "field": "tools",
+          "message": "Agent tools (read, grep, glob, bash) are not supported by Codex custom agents (subagents inherit parent tools); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "agents",
+          "item": "security-auditor",
+          "field": "tools",
+          "message": "Agent tools (read, grep, glob) are not supported by Codex custom agents (subagents inherit parent tools); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Codex reads at most one AGENTS.md per directory"
         },
         {
@@ -1391,34 +1539,55 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in codex; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in codex; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Codex SKILL.md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in codex; dropped"
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in codex; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Codex"
         },
         {
@@ -1426,6 +1595,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Codex"
         }
       ]
@@ -1491,6 +1661,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
         },
         {
@@ -1498,6 +1669,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
         },
         {
@@ -1505,6 +1677,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' is description-driven; Copilot only supports on-demand instruction loading in the deprecated VS Code Local harness"
         },
         {
@@ -1512,6 +1685,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' is manual/@-mention only in Copilot (available for manual attachment in VS Code Local; no applyTo/description)"
         },
         {
@@ -1519,6 +1693,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preCompact' (preCompact) dropped"
         },
         {
@@ -1526,6 +1701,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
         },
         {
@@ -1533,6 +1709,7 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'sse-legacy' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
         },
         {
@@ -1540,6 +1717,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1547,6 +1725,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1554,20 +1733,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in copilot; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1575,6 +1749,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1582,6 +1757,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1589,6 +1765,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1596,6 +1773,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1603,6 +1781,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
@@ -1610,13 +1789,15 @@
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in copilot; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": ".github/copilot-instructions.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
         },
         {
@@ -1624,6 +1805,7 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-only",
+          "field": "enabled",
           "message": "MCP server 'local-only' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
         },
         {
@@ -1631,34 +1813,47 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in copilot; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in copilot; dropped"
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in copilot; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in copilot; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Copilot"
         },
         {
@@ -1666,6 +1861,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Copilot"
         }
       ]
@@ -1743,20 +1939,15 @@
           "code": "approximated",
           "kind": "agents",
           "item": "security-auditor",
+          "field": "tools",
           "message": "Cursor subagents have no tools allowlist; agent 'security-auditor' tools (read, grep, glob) approximated as readonly: true"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "sse-legacy",
-          "message": "MCP server 'sse-legacy' uses excludeTools, which Cursor mcp.json does not support; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
@@ -1764,20 +1955,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in cursor; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
@@ -1785,6 +1971,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
         },
         {
@@ -1792,6 +1979,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
@@ -1799,6 +1987,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
@@ -1806,34 +1995,31 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in Cursor Agents Window skills; dropped"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Cursor subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "agents",
-          "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in cursor; dropped"
+          "field": "tools",
+          "message": "Cursor subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": "matcher",
           "message": "Hook matcher 'edit' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
         },
         {
@@ -1841,6 +2027,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory"
         },
         {
@@ -1848,6 +2035,7 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-only",
+          "field": "enabled",
           "message": "MCP server 'local-only' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
         },
         {
@@ -1855,41 +2043,71 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in cursor; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": "excludeTools",
+          "message": "MCP server 'sse-legacy' uses excludeTools, which Cursor mcp.json does not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "field": "transport",
           "message": "MCP server 'sse-legacy' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
         },
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cursor; dropped"
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in cursor; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in Cursor Agents Window skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in cursor; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Cursor"
         },
         {
@@ -1897,6 +2115,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Cursor"
         }
       ]
@@ -1950,6 +2169,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) approximated as Gemini CLI policy commandPrefix 'curl'"
         },
         {
@@ -1957,6 +2177,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) approximated as Gemini CLI policy commandPrefix 'git push'"
         },
         {
@@ -1964,6 +2185,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) approximated as Gemini CLI policy commandPrefix 'npm run'"
         },
         {
@@ -1971,6 +2193,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
         },
         {
@@ -1978,6 +2201,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
         },
         {
@@ -1985,6 +2209,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: model)"
         },
         {
@@ -1992,6 +2217,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: manual)"
         },
         {
@@ -1999,6 +2225,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
         },
         {
@@ -2006,6 +2233,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preCompact' dropped"
         },
         {
@@ -2013,20 +2241,15 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preToolUse' dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in gemini-cli; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
@@ -2034,6 +2257,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
@@ -2041,6 +2265,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
@@ -2048,41 +2273,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in gemini-cli; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "GEMINI.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into GEMINI.md; Gemini CLI concatenates GEMINI.md files"
         },
         {
@@ -2090,6 +2297,7 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-only",
+          "field": "enabled",
           "message": "MCP server 'local-only' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
         },
         {
@@ -2097,41 +2305,79 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in gemini-cli; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
           "item": ".gemini/policies/harness-bridge.toml",
+          "field": null,
           "message": "Gemini CLI workspace policy files (.gemini/policies) are currently non-functional (issue #18186); policies were written to .gemini/policies/harness-bridge.toml and must be copied to ~/.gemini/policies/ to take effect"
         },
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in gemini-cli; dropped"
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "disableModelInvocation",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in gemini-cli; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; dropped"
+          "field": "disableModelInvocation",
+          "message": "Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
         },
         {
@@ -2139,6 +2385,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')"
         }
       ]
@@ -2212,6 +2459,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "security-auditor",
+          "field": "tools",
           "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'security-auditor' tools (read, grep, glob) approximated as readonly: true"
         },
         {
@@ -2219,6 +2467,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": "activation",
           "message": "Rule 'migrations' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
         },
         {
@@ -2226,6 +2475,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": "activation",
           "message": "Rule 'release-manual' is manual-only; Grok Terminal UI loads all .grok/rules/*.md every session"
         },
         {
@@ -2233,6 +2483,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": "activation",
           "message": "Rule 'testing' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
         },
         {
@@ -2240,6 +2491,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Prompt hook for event 'preCompact' is not supported by Grok Terminal UI hooks (only command/http); dropped"
         },
         {
@@ -2247,55 +2499,31 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Prompt hook for event 'preToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "sse-legacy",
-          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Grok config.toml does not support; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in grok; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "api-design",
-          "message": "Rule description 'API design rules' cannot be stored in Grok Terminal UI rules; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "migrations",
-          "message": "Rule description 'Database migration rules' cannot be stored in Grok Terminal UI rules; dropped"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in grok; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in grok; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "agents",
-          "item": "reviewer",
-          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) dropped"
+          "field": "tools",
+          "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'reviewer' tools (read, grep, glob, bash) not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Grok Terminal UI has one AGENTS.md per directory"
         },
         {
@@ -2303,6 +2531,7 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-only",
+          "field": "enabled",
           "message": "MCP server 'local-only' has enabled:false, which Grok config.toml cannot express; server will be enabled"
         },
         {
@@ -2310,55 +2539,95 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in grok; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in grok; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": "includeTools/excludeTools",
+          "message": "MCP server 'sse-legacy' uses includeTools/excludeTools, which Grok config.toml does not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "field": "transport",
           "message": "MCP server 'sse-legacy' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
           "item": "write(./config/**)",
+          "field": "tool",
           "message": "Grok Terminal UI has no Write permission filter token; canonical 'write(./config/**)' mapped to 'Edit'"
         },
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in grok; dropped"
+          "kind": "rules",
+          "item": "api-design",
+          "field": "description",
+          "message": "Rule description 'API design rules' cannot be stored in Grok Terminal UI rules; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "field": "description",
+          "message": "Rule description 'Database migration rules' cannot be stored in Grok Terminal UI rules; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in grok; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
+          "field": "allowedTools",
           "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'deploy-to-production'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in grok; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in grok; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Grok (Terminal UI)"
         },
         {
@@ -2366,6 +2635,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Grok (Terminal UI)"
         }
       ]
@@ -2439,6 +2709,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(curl *)' (deny) was dropped"
         },
         {
@@ -2446,6 +2717,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (ask) was dropped"
         },
         {
@@ -2453,20 +2725,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm run *)' (allow) was dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in kiro; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:github:*' (deny) was dropped"
         },
         {
@@ -2474,6 +2741,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'mcp:github:create_issue' (allow) was dropped"
         },
         {
@@ -2481,6 +2749,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(**)' (allow) was dropped"
         },
         {
@@ -2488,6 +2757,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env)' (deny) was dropped"
         },
         {
@@ -2495,6 +2765,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env.*)' (deny) was dropped"
         },
         {
@@ -2502,41 +2773,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'write(./config/**)' (ask) was dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not part of the documented Kiro skill schema; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in kiro; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; Kiro has one AGENTS.md per directory"
         },
         {
@@ -2544,41 +2797,79 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in kiro; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": "transport",
           "message": "MCP server 'sse-legacy' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is"
         },
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in kiro; dropped"
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in kiro; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; not carried over for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in kiro; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in kiro; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not part of the documented Kiro skill schema; not carried over for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is a valid Kiro model ID"
         },
         {
@@ -2586,6 +2877,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is a valid Kiro model ID"
         }
       ]
@@ -2635,6 +2927,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "reviewer",
+          "field": "mode",
           "message": "Agent 'reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
         },
         {
@@ -2642,6 +2935,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "reviewer",
+          "field": "tools/disallowedTools",
           "message": "Agent 'reviewer' tools/disallowedTools approximated as OpenCode V1 permission rules"
         },
         {
@@ -2649,6 +2943,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "security-auditor",
+          "field": "mode",
           "message": "Agent 'security-auditor' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
         },
         {
@@ -2656,6 +2951,7 @@
           "code": "approximated",
           "kind": "agents",
           "item": "security-auditor",
+          "field": "tools/disallowedTools",
           "message": "Agent 'security-auditor' tools/disallowedTools approximated as OpenCode V1 permission rules"
         },
         {
@@ -2663,6 +2959,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2670,6 +2967,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -2677,6 +2975,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: model)"
         },
         {
@@ -2684,6 +2983,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: manual)"
         },
         {
@@ -2691,6 +2991,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
         },
         {
@@ -2698,6 +2999,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'postToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2705,6 +3007,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2712,6 +3015,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2719,6 +3023,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2726,6 +3031,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'sessionStart' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2733,6 +3039,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'stop' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2740,6 +3047,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -2747,34 +3055,23 @@
           "code": "dropped",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": null,
           "message": "OpenCode has no SSE MCP transport; server 'sse-legacy' dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in opencode; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in OpenCode skill frontmatter; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in opencode; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
         },
         {
@@ -2782,13 +3079,23 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in opencode; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in opencode; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
           "item": "mcp:github:*",
+          "field": "pattern",
           "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:github:*' written with pattern '*'"
         },
         {
@@ -2796,6 +3103,7 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": "pattern",
           "message": "OpenCode permission rules require an explicit resource; MCP rule 'mcp:github:create_issue' written with pattern '*'"
         },
         {
@@ -2803,6 +3111,7 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "permissions",
+          "field": "order",
           "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
         },
         {
@@ -2810,6 +3119,7 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
         },
         {
@@ -2817,41 +3127,55 @@
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in opencode; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported in OpenCode skill frontmatter; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in opencode; dropped"
+          "field": "disableModelInvocation",
+          "message": "Skill 'deploy-to-production' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Skill 'deploy-to-production' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in opencode; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in opencode; dropped"
+          "field": "disableModelInvocation",
+          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Skill 'release-notes' disableModelInvocation cannot be expressed in OpenCode V1 (V1 has no skill auto-invocation control); dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for OpenCode"
         },
         {
@@ -2859,6 +3183,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for OpenCode"
         }
       ]
@@ -2920,6 +3245,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": "activation",
           "message": "Rule activation 'model' is not supported by Roo Code rules; written as an always-on rule"
         },
         {
@@ -2927,6 +3253,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": "activation",
           "message": "Rule activation 'manual' is not supported by Roo Code rules; written as an always-on rule"
         },
         {
@@ -2934,6 +3261,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": "activation",
           "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
         },
         {
@@ -2941,6 +3269,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2948,6 +3277,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped"
         },
         {
@@ -2955,6 +3285,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2962,6 +3293,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
         },
         {
@@ -2969,6 +3301,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2976,6 +3309,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2983,6 +3317,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
         },
         {
@@ -2990,6 +3325,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -2997,6 +3333,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3004,20 +3341,15 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in roo-code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
           "item": "mcp:github:*",
+          "field": null,
           "message": "Permission rule 'mcp:github:*' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3025,6 +3357,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "mcp:github:create_issue",
+          "field": null,
           "message": "Permission rule 'mcp:github:create_issue' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3032,6 +3365,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3039,6 +3373,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3046,6 +3381,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
@@ -3053,55 +3389,23 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "api-design",
-          "message": "Rule description 'API design rules' is not supported by Roo Code rules; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "rules",
-          "item": "migrations",
-          "message": "Rule description 'Database migration rules' is not supported by Roo Code rules; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'deploy-to-production'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "release-notes",
-          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; dropped for 'release-notes'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in roo-code; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -3109,6 +3413,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "devin-global-rules-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -3116,6 +3421,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-api-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -3123,34 +3429,87 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in roo-code; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "api-design",
+          "field": "description",
+          "message": "Rule description 'API design rules' is not supported by Roo Code rules; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "rules",
+          "item": "migrations",
+          "field": "description",
+          "message": "Rule description 'Database migration rules' is not supported by Roo Code rules; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in roo-code; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not documented as parsed by Roo Code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in roo-code; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; not carried over for 'deploy-to-production'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in roo-code; dropped"
+          "field": "disableModelInvocation",
+          "message": "disableModelInvocation is not documented as parsed by Roo Code skills; not carried over for 'release-notes'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
         },
         {
@@ -3158,6 +3517,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' has no .roomodes field; dropped (Roo remembers per-mode models at runtime)"
         },
         {
@@ -3165,6 +3525,7 @@
           "code": "unverified",
           "kind": "instructions",
           "item": "roo-code",
+          "field": null,
           "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
         }
       ]
@@ -3246,6 +3607,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "windsurf-layout",
+          "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
@@ -3253,6 +3615,7 @@
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' passed through verbatim; verify it is valid for Devin"
         },
         {
@@ -3260,6 +3623,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' passed through verbatim; verify it is valid for Devin"
         }
       ]
@@ -3297,6 +3661,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
+          "field": null,
           "message": "Permission rule 'bash(curl *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^curl .*$'"
         },
         {
@@ -3304,6 +3669,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git push *)",
+          "field": null,
           "message": "Permission rule 'bash(git push *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^git push .*$'"
         },
         {
@@ -3311,6 +3677,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(npm run *)",
+          "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run .*$'"
         },
         {
@@ -3318,6 +3685,7 @@
           "code": "approximated",
           "kind": "permissions",
           "item": "write(./config/**)",
+          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) approximated as Zed tool_permissions.tools['write_file'].always_confirm regex '^\\./config/.*$'"
         },
         {
@@ -3325,6 +3693,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "api-design",
+          "field": null,
           "message": "Rule 'api-design' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -3332,6 +3701,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "legacy-style",
+          "field": null,
           "message": "Rule 'legacy-style' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -3339,6 +3709,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "migrations",
+          "field": null,
           "message": "Rule 'migrations' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: model)"
         },
         {
@@ -3346,6 +3717,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "release-manual",
+          "field": null,
           "message": "Rule 'release-manual' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: manual)"
         },
         {
@@ -3353,6 +3725,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "testing",
+          "field": null,
           "message": "Rule 'testing' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (**/*.test.ts)"
         },
         {
@@ -3360,6 +3733,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:edit",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'postToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -3367,6 +3741,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preCompact",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preCompact' (prompt handler) cannot be converted and was dropped"
         },
         {
@@ -3374,6 +3749,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -3381,6 +3757,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse:bash",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
         },
         {
@@ -3388,6 +3765,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "sessionStart",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'sessionStart' (command handler) cannot be converted and was dropped"
         },
         {
@@ -3395,6 +3773,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "stop",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
         },
         {
@@ -3402,27 +3781,15 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "mcp",
-          "item": "sse-legacy",
-          "message": "MCP server 'sse-legacy' excludeTools (dangerous_tool, drop_database) are not supported by Zed context_servers; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "config.read_config_from",
-          "message": "Config field 'config.read_config_from' from windsurf is not representable in zed; dropped"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
+          "field": null,
           "message": "Permission rule 'read(**)' (allow) has no Zed tool_permissions key equivalent; dropped"
         },
         {
@@ -3430,6 +3797,7 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) has no Zed tool_permissions key equivalent; dropped"
         },
         {
@@ -3437,41 +3805,39 @@
           "code": "dropped",
           "kind": "permissions",
           "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) has no Zed tool_permissions key equivalent; dropped"
         },
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Zed skills today; dropped"
+          "code": "lossy",
+          "kind": "agents",
+          "item": "reviewer",
+          "field": "body",
+          "message": "Agent 'reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
-          "message": "Agent 'reviewer' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "agents",
-          "item": "reviewer",
-          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in zed; dropped"
+          "field": "frontmatter.max-nesting",
+          "message": "Field 'frontmatter.max-nesting' from windsurf is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "security-auditor",
-          "message": "Agent 'security-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped"
+          "field": "body",
+          "message": "Agent 'security-auditor' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -3479,6 +3845,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "devin-global-rules-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -3486,6 +3853,7 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-api-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md, packages-api-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -3493,41 +3861,71 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "message": "Field 'oauthClientId' from windsurf is not representable in zed; dropped"
+          "field": "oauthClientId",
+          "message": "Field 'oauthClientId' from windsurf is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "sse-legacy",
+          "field": "excludeTools",
+          "message": "MCP server 'sse-legacy' excludeTools (dangerous_tool, drop_database) are not supported by Zed context_servers; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "sse-legacy",
+          "field": "transport",
           "message": "Zed context_servers has no transport/type field; SSE server 'sse-legacy' written as a remote url (Zed uses MCP HTTP/Streamable HTTP)"
         },
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "skills",
-          "item": "deploy-to-production",
-          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in zed; dropped"
+          "kind": "permissions",
+          "item": "config.read_config_from",
+          "field": "config.read_config_from",
+          "message": "Config field 'config.read_config_from' from windsurf is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "deploy-to-production",
-          "message": "Field 'triggers' from windsurf is not representable in zed; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (read, bash, mcp:github:create_issue) are not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "frontmatter.argument-hint",
+          "message": "Field 'frontmatter.argument-hint' from windsurf is not representable in zed; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy-to-production",
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "release-notes",
-          "message": "Field 'triggers' from windsurf is not representable in zed; dropped"
+          "field": "triggers",
+          "message": "Field 'triggers' from windsurf is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "reviewer",
+          "field": null,
           "message": "Model 'sonnet' for agent 'reviewer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
         },
         {
@@ -3535,6 +3933,7 @@
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
+          "field": null,
           "message": "Model 'opus' for agent 'security-auditor' cannot be represented as Zed profile.default_model {provider, model}; dropped"
         }
       ]

@@ -266,8 +266,8 @@ describe('copilot adapter — read', () => {
       expect(local.cwd).toBe('${workspaceFolder}');
       const remote = b.mcpServers[1]!;
       expect(remote.headers).toEqual({ Authorization: 'Bearer ${TOKEN}' });
-      expect(b.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('inputs'))).toBe(true);
-      expect(b.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('envFile'))).toBe(true);
+      expect(b.diagnostics.some((d) => d.code === 'lossy' && d.field === 'inputs' && d.message.includes('inputs'))).toBe(true);
+      expect(b.diagnostics.some((d) => d.code === 'lossy' && d.field === 'envFile' && d.message.includes('envFile'))).toBe(true);
       expect(b.diagnostics.some((d) => d.code === 'lossy' && d.item === 'local' && d.message.includes('${input:...}'))).toBe(true);
 
       expect(b.instructions).toHaveLength(1);
@@ -685,9 +685,9 @@ describe('copilot adapter — plan', () => {
     expect(skill.body).toContain('Deploy the env input with the user\'s arguments');
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'My Skill')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.message.includes('list'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('compatibility'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('metadata'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.message.includes('unsafe path'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.field === 'compatibility' && d.message.includes('compatibility'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.field === 'metadata' && d.message.includes('metadata'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.field === 'files' && d.message.includes('unsafe path'))).toBe(true);
 
     const shipSkill = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/skills/ship/SKILL.md')!.content as string,
@@ -727,8 +727,8 @@ describe('copilot adapter — plan', () => {
     const userMcp = JSON.parse(plan.files.find((f) => f.path === '.copilot/mcp-config.json')!.content as string);
     expect(userMcp.mcpServers['user-http'].headers.Authorization).toBe('Bearer user-secret-header');
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.item === 'project-sse')).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
 
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.github/hooks/hooks.json')!.content as string);
@@ -763,6 +763,6 @@ describe('copilot adapter — plan', () => {
       plan.files.find((f) => f.path === '.github/skills/react-patterns/SKILL.md')!.content as string,
     );
     expect(skill.data.metadata).toBeUndefined();
-    expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'skills' && d.item === 'react-patterns')).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'react-patterns' && d.field === 'metadata')).toBe(true);
   });
 });

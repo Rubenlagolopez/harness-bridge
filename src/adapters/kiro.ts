@@ -313,6 +313,7 @@ function kiroToolsFromCanonical(
   itemName: string,
   diagnostics: Diagnostic[],
   ctx: ToolContext,
+  field?: string,
 ): string[] {
   const out: string[] = [];
   for (const token of tools) {
@@ -327,11 +328,11 @@ function kiroToolsFromCanonical(
     }
     const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `No Kiro equivalent for canonical tool '${token}'; passed through`, itemName));
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `No Kiro equivalent for canonical tool '${token}'; passed through`, itemName, field));
     }
     if (parsed.specifier !== undefined && conv.known) {
       diagnostics.push(
-        diag('warn', 'lossy', kind, `Kiro tool '${conv.name}' does not support a parenthesised specifier; '${token}' written without it`, itemName),
+        diag('warn', 'lossy', kind, `Kiro tool '${conv.name}' does not support a parenthesised specifier; '${token}' written without it`, itemName, field),
       );
     }
     out.push(conv.name);
@@ -475,7 +476,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       const fmName = asString(data.name);
       if (fmName !== undefined && fmName !== folderName) {
         bundle.diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${fmName}' does not match directory '${folderName}' (Kiro requires name == folder name)`, name),
+          diag('warn', 'lossy', 'skills', `Skill name '${fmName}' does not match directory '${folderName}' (Kiro requires name == folder name)`, name, 'name'),
         );
       }
       const description = asString(data.description) ?? '';
@@ -692,7 +693,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     else if (t !== undefined) {
       server.timeoutMs = t;
       bundle.diagnostics.push(
-        diag('warn', 'lossy', 'mcp', `MCP server '${name}' uses Kiro connection timeout (${t}ms); mapped to canonical timeoutMs (tool-call timeout semantics may differ)`, name),
+        diag('warn', 'lossy', 'mcp', `MCP server '${name}' uses Kiro connection timeout (${t}ms); mapped to canonical timeoutMs (tool-call timeout semantics may differ)`, name, 'timeoutMs'),
       );
     }
     const disabledTools = asStringList(entry.disabledTools, { split: 'comma' });
@@ -908,7 +909,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(rule.name, 'rule');
       if (safeName !== rule.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Kiro steering path`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for Kiro steering path`, rule.name, 'name'),
         );
       }
       const fm: Record<string, unknown> = { ...extraFm };
@@ -997,14 +998,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const dirName = asString(sExtra.dirName);
       if (folder !== skill.name && typeof dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Kiro skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Kiro skill directory`, skill.name, 'name'),
         );
       }
       if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
       if (folder.length > 64) {
         const truncated = folder.slice(0, 64).replace(/-+$/g, '');
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill directory name '${folder}' exceeds Kiro's 64-char limit; truncated to '${truncated}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill directory name '${folder}' exceeds Kiro's 64-char limit; truncated to '${truncated}'`, skill.name, 'name'),
         );
         folder = truncated;
       }
@@ -1013,12 +1014,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let desc = skill.description;
       if (desc.length === 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Kiro requires a non-empty description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Kiro requires a non-empty description`, skill.name, 'description'),
         );
       }
       if (desc.length > 1024) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to Kiro's 1024-char limit`, skill.name),
+          diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to Kiro's 1024-char limit`, skill.name, 'description'),
         );
         desc = desc.slice(0, 1024);
       }
@@ -1033,20 +1034,21 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped`,
+            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); not carried over`,
             skill.name,
+            'allowedTools',
           ),
         );
       }
       if (skill.disableModelInvocation !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `disableModelInvocation is not part of the documented Kiro skill schema; dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `disableModelInvocation is not part of the documented Kiro skill schema; not carried over for '${skill.name}'`, skill.name, 'disableModelInvocation'),
         );
       }
       const ph = kiroPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       if (findCanonicalPlaceholders(skill.body).some((m) => m.token.type === 'args' || m.token.type === 'arg')) {
         diagnostics.push(
           diag(
@@ -1055,6 +1057,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'skills',
             `Skill '${skill.name}' keeps Kiro CLI placeholder tokens ($ARGUMENTS/\${n}); substitution into skill bodies is Kiro CLI-only — IDE and other surfaces receive the literal tokens`,
             skill.name,
+            'body',
           ),
         );
       }
@@ -1062,7 +1065,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.kiro/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.kiro/skills/${folder}/${f.path}`, content: f.content });
@@ -1077,17 +1080,17 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Kiro prompt path`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Kiro prompt path`, cmd.name, 'name'),
         );
       }
       if (cmd.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Kiro CLI prompts (no documented frontmatter); dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Kiro CLI prompts (no documented frontmatter); not carried over`, cmd.name, 'description'),
         );
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Kiro CLI prompts; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -1097,16 +1100,16 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Kiro CLI prompts; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Kiro CLI prompts; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Kiro CLI prompts; dropped for '${cmd.name}'`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Kiro CLI prompts; not carried over for '${cmd.name}'`, cmd.name, 'allowedTools'),
         );
       }
       const ph = kiroPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const trimmed = ph.text.trim();
       const content = trimmed.length > 0 ? trimmed + '\n' : '';
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: `.kiro/prompts/${safeName}.md`, content });
@@ -1121,7 +1124,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const extraFm = copyPlainObject(aExtra.frontmatter);
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Kiro agent path`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Kiro agent path`, agent.name, 'name'));
       }
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(aExtra.originalName) ?? safeName;
@@ -1138,14 +1141,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (aExtra.rawTools !== undefined) {
         fm.tools = aExtra.rawTools;
       } else if (agent.tools !== undefined) {
-        fm.tools = kiroToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx);
+        fm.tools = kiroToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
       } else {
         delete fm.tools;
       }
       if (aExtra.rawExcludedTools !== undefined) {
         fm.excludedTools = aExtra.rawExcludedTools;
       } else if (agent.disallowedTools !== undefined) {
-        fm.excludedTools = kiroToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx);
+        fm.excludedTools = kiroToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx, 'disallowedTools');
       } else {
         delete fm.excludedTools;
       }
@@ -1157,6 +1160,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'agents',
             `Agent mode '${agent.mode}' has no Kiro agent field; custom agents can be used as slash commands and subagents`,
             agent.name,
+            'mode',
           ),
         );
       }
@@ -1197,6 +1201,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'mcp',
               `MCP server '${server.name}' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is`,
               server.name,
+              'transport',
             ),
           );
         }
@@ -1219,6 +1224,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'mcp',
               `MCP server '${server.name}' timeoutMs mapped to Kiro requestTimeout (per tool call, total + idle)`,
               server.name,
+              'timeoutMs',
             ),
           );
         }
@@ -1227,10 +1233,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         delete entry.timeout;
       }
       if (server.cwd !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Kiro mcp.json does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Kiro mcp.json does not support; not carried over`, server.name, 'cwd'));
       }
       if (server.includeTools && server.includeTools.length > 0) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools, which Kiro does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools, which Kiro does not support; not carried over`, server.name, 'includeTools'));
       }
       const serialized = JSON.stringify({ env: server.env, headers: server.headers, command: server.command, args: server.args, url: server.url });
       if (/\$\{(?:env|file):/.test(serialized)) {
@@ -1241,6 +1247,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server '${server.name}' uses \${env:...}/\${file:...} interpolation; Kiro expands \${VAR} env placeholders`,
             server.name,
+            'value',
           ),
         );
       }

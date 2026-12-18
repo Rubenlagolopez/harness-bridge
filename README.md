@@ -95,10 +95,10 @@ Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
-    - warn/lossy [nested-security]: Field 'frontmatter.description' from claude-code is not representable in cursor; dropped
+    - warn/lossy [nested-security · frontmatter.description]: Field 'frontmatter.description' from claude-code is not representable in cursor; not carried over
   skills: 12
-    - warn/lossy [changelog]: Cursor has no documented placeholder substitution syntax; {{SHELL:git diff HEAD}} replaced with readable text
-    - warn/dropped [deploy]: Skill allowedTools (bash(git status), bash(npm run build), read) are not supported in Cursor Agents Window skills; dropped
+    - warn/lossy [changelog · body]: Cursor has no documented placeholder substitution syntax; {{SHELL:git diff HEAD}} replaced with readable text
+    - warn/lossy [deploy · allowedTools]: Skill allowedTools (bash(git status), bash(npm run build), read) are not supported in Cursor Agents Window skills; not carried over
   ...
 ```
 
@@ -128,16 +128,22 @@ How to read the loss report:
 - The header counts diagnostics by level: `errors`, `warnings`, `info`.
   Warnings do **not** fail the conversion (exit code `0`); error-level
   diagnostics or write conflicts exit `1`.
-- Each line is `level/code [item]: message`. For example
-  `warn/dropped [deploy]: Skill allowedTools (...) are not supported in
-  Cursor ...; dropped` says the `deploy` skill is still written, but its
-  `allowedTools` field was dropped and why.
+- Each line is `level/code [item]: message`, or
+  `level/code [item · field]: message` when a field-level loss is reported
+  on an item that was still written. For example
+  `warn/lossy [deploy · allowedTools]: Skill allowedTools (...) are not
+  supported in Cursor ...; not carried over` says the `deploy` skill is still
+  written, but its `allowedTools` field was not carried over and why.
 - Diagnostics are grouped by artifact kind (`instructions`, `rules`, `skills`,
   `commands`, `agents`, `mcp`, `hooks`, `permissions`). Empty kinds are still
   listed with `0`.
-- The Markdown report written by `--report` contains the same diagnostics plus
-  the file plan; it never contains MCP `env`/`header` values.
-- `--json` emits the same diagnostics as structured JSON.
+- `dropped` always describes a whole item that was not written and never sets
+  `field`; field-level losses on written items use `lossy` or `approximated`
+  and carry `field`. The Markdown report written by `--report` contains the
+  same diagnostics plus the file plan; it never contains MCP `env`/`header`
+  values.
+- `--json` emits the same diagnostics as structured JSON, including `field`
+  when present.
 
 If the conversion looks good, review the files in `./converted` and copy them
 into your target project (or convert directly with `--out .`).
@@ -330,18 +336,22 @@ field that cannot be represented, is named in a diagnostic. Diagnostic
 
 | Code | Meaning |
 |---|---|
-| `dropped` | The item or field has no equivalent in the target and was not written (or is reported for a whole dropped item). |
-| `lossy` | The item was written, but part of its meaning was lost or replaced with a readable fallback (for example an unsupported placeholder or ordering constraint). |
-| `approximated` | The target has a related mechanism but not an exact equivalent (for example a rule appended to an instruction file as a section, or a command converted to a manual-only skill). |
+| `dropped` | The whole item has no equivalent in the target and was not written; whole-item drops never set `field`. |
+| `lossy` | The item was written, but a field or part of its meaning was lost or replaced with a readable fallback (for example a dropped `license`/`timeoutMs` field, an unsupported placeholder or ordering constraint); field-level losses carry `field`. |
+| `approximated` | The target has a related mechanism but not an exact equivalent (for example a rule appended to an instruction file as a section, or a command converted to a manual-only skill); a field mapped only approximately also carries `field`. |
 | `unverified` | The field/format could not be verified against the target (for example glob/URL instruction entries that are preserved as config entries without fetching them). |
 | `model` | A model name was passed through verbatim (verify it exists in the target) or had no equivalent and was dropped. |
 | `parse-error` | A source file was malformed and skipped or partially read; the rest of the conversion continues. |
 | `unsupported-kind` | Reserved in the IR schema for an artifact kind with no adapter behaviour; current adapters fall back or emit `dropped`/`approximated` diagnostics instead. |
 
 Item-specific diagnostics carry an `item` field (the canonical item name) so
-tooling — and the test matrix — can match them exactly. Use `--report <file>`
-for a Markdown report (file plan + diagnostics), or `--json` for structured
-output.
+tooling — and the test matrix — can match them exactly. Field-level losses on
+a written item also carry `field` (for example `allowedTools`, `license`,
+`timeoutMs`, `frontmatter.argument-hint` or config key groups such as
+`settings.$schema`), rendered in the CLI as `[item · field]`; whole-item
+`dropped` diagnostics have no `field`. Use `--report <file>` for a Markdown
+report (file plan + diagnostics), or `--json` for structured output (both
+include `field` when present).
 
 ### Scope: project vs user
 
@@ -674,11 +684,11 @@ Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
-    - warn/lossy [nested-security]: Field 'frontmatter.description' from claude-code is not representable in cursor; dropped
+    - warn/lossy [nested-security · frontmatter.description]: Field 'frontmatter.description' from claude-code is not representable in cursor; not carried over
   skills: 12
-    - warn/lossy [changelog]: Cursor has no documented placeholder substitution syntax; {{SHELL:git diff HEAD}} replaced with readable text
-    - warn/lossy [deploy]: Field 'frontmatter.argument-hint' from claude-code is not representable in cursor; dropped
-    - warn/dropped [deploy]: Skill allowedTools (bash(git status), bash(npm run build), read) are not supported in Cursor Agents Window skills; dropped
+    - warn/lossy [changelog · body]: Cursor has no documented placeholder substitution syntax; {{SHELL:git diff HEAD}} replaced with readable text
+    - warn/lossy [deploy · frontmatter.argument-hint]: Field 'frontmatter.argument-hint' from claude-code is not representable in cursor; not carried over
+    - warn/lossy [deploy · allowedTools]: Skill allowedTools (bash(git status), bash(npm run build), read) are not supported in Cursor Agents Window skills; not carried over
     ...
   commands: 11
     - warn/approximated [frontend-component]: Command 'frontend-component' converted to a Cursor skill at .cursor/skills/frontend-component/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)
@@ -721,7 +731,7 @@ Loss report: 49 diagnostic(s) — errors: 0, warnings: 49, info: 0
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory
   rules: 5
-    - warn/lossy [nested-security]: Field 'frontmatter.description' from claude-code is not representable in opencode; dropped
+    - warn/lossy [nested-security · frontmatter.description]: Field 'frontmatter.description' from claude-code is not representable in opencode; not carried over
     - warn/approximated [api]: Rule 'api' has no native rule format in opencode; converted to nested instructions at src/api/AGENTS.md (glob scope approximated by directory scoping)
     - warn/approximated [style]: Rule 'style' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)
     ...
@@ -870,19 +880,20 @@ Loss report (claude-code):
 Loss report: 15 diagnostic(s) — errors: 0, warnings: 15, info: 0
   instructions: 0
   rules: 4
-    - warn/dropped [backend-api]: Rule description 'Backend API route conventions' is not supported by Claude Code rules; dropped
-    - warn/lossy [migrations]: Rule activation 'manual' approximated as an always-loaded Claude Code rule
-    - warn/dropped [rpc-conventions]: Rule description 'RPC service conventions and patterns for the backend' is not supported by Claude Code rules; dropped
-    - warn/lossy [rpc-conventions]: Rule activation 'model' approximated as an always-loaded Claude Code rule
+    - warn/lossy [backend-api · description]: Rule description 'Backend API route conventions' is not supported by Claude Code rules; not carried over
+    - warn/lossy [migrations · activation]: Rule activation 'manual' approximated as an always-loaded Claude Code rule
+    - warn/lossy [rpc-conventions · description]: Rule description 'RPC service conventions and patterns for the backend' is not supported by Claude Code rules; not carried over
+    - warn/lossy [rpc-conventions · activation]: Rule activation 'model' approximated as an always-loaded Claude Code rule
   skills: 2
-    - warn/lossy [react-patterns]: Field 'frontmatter.icon' from cursor is not representable in claude-code; dropped
-    - warn/lossy [react-patterns]: Field 'frontmatter.color' from cursor is not representable in claude-code; dropped
+    - warn/lossy [react-patterns · frontmatter.icon]: Field 'frontmatter.icon' from cursor is not representable in claude-code; not carried over
+    - warn/lossy [react-patterns · frontmatter.color]: Field 'frontmatter.color' from cursor is not representable in claude-code; not carried over
   ...
 ```
 
 Cursor's four rule activation modes (always, globs, model, manual) map to
 Claude Code rules; manual/model-only rules become always-loaded with a `lossy`
-diagnostic, and unsupported descriptions are reported dropped.
+diagnostic, and unsupported descriptions are reported as `lossy` with
+`field: 'description'`.
 
 ### Gemini CLI → OpenCode
 
@@ -915,10 +926,10 @@ Loss report: 37 diagnostic(s) — errors: 0, warnings: 37, info: 0
   rules: 0
   skills: 0
   commands: 2
-    - warn/lossy [git-commit]: Field 'file' from gemini-cli is not representable in opencode; dropped
-    - warn/lossy [review]: OpenCode commands do not expand @path file references ({{FILE:docs/best-practices.md}} replaced with readable text)
+    - warn/lossy [git-commit · file]: Field 'file' from gemini-cli is not representable in opencode; not carried over
+    - warn/lossy [review · body]: OpenCode commands do not expand @path file references ({{FILE:docs/best-practices.md}} replaced with readable text)
   agents: 12
-    - warn/lossy [researcher]: Field 'kind' from gemini-cli is not representable in opencode; dropped
+    - warn/lossy [researcher · kind]: Field 'kind' from gemini-cli is not representable in opencode; not carried over
     ...
 ```
 

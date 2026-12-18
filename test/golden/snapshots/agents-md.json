@@ -56,6 +56,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -63,6 +64,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "packages-core-agents-md",
+          "field": null,
           "message": "Instruction 'packages-core-agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -70,6 +72,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "code-review",
+          "field": null,
           "message": "Skill 'code-review' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -77,34 +80,15 @@
           "code": "approximated",
           "kind": "skills",
           "item": "pdf-processing",
+          "field": null,
           "message": "Skill 'pdf-processing' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "code-review",
-          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Field(s) allowedTools, license, compatibility, metadata are not representable in Aider; dropped for skill 'pdf-processing'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Supporting files (assets/template.txt, references/FORMS.md, scripts/extract.py) cannot be discovered or bundled by Aider; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
@@ -112,7 +96,32 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-core-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
+          "field": "files",
+          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools, license, compatibility, metadata",
+          "message": "Field(s) allowedTools, license, compatibility, metadata are not representable in Aider; not carried over for skill 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "files",
+          "message": "Supporting files (assets/template.txt, references/FORMS.md, scripts/extract.py) cannot be discovered or bundled by Aider; not carried over"
         }
       ]
     },
@@ -187,37 +196,10 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill allowedTools is not documented for Cline skills; dropped for 'pdf-processing'"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Cline skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill metadata is not documented for Cline skills; dropped for 'pdf-processing'"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "AGENTS.md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Cline has one instruction file per scope"
         },
         {
@@ -225,7 +207,40 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-core-agents-md",
+          "field": null,
           "message": "Cline AGENTS.md is root-only (recursive discovery is UNVERIFIED/outdated); nested instruction 'packages-core-agents-md' (dir 'packages/core') merged into root AGENTS.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools",
+          "message": "Skill allowedTools is not documented for Cline skills; not carried over for 'pdf-processing'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Cline skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not documented for Cline skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "metadata",
+          "message": "Skill metadata is not documented for Cline skills; not carried over for 'pdf-processing'"
         }
       ]
     },
@@ -267,31 +282,35 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Codex SKILL.md; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Codex SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill compatibility is not supported by Codex SKILL.md; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility is not supported by Codex SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; dropped"
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not supported by Codex SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill metadata is not supported by Codex SKILL.md; dropped"
+          "field": "metadata",
+          "message": "Skill metadata is not supported by Codex SKILL.md; not carried over"
         }
       ]
     },
@@ -333,17 +352,19 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Copilot skills; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Copilot skills; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill metadata (author, version) is not supported by Copilot skills; dropped"
+          "field": "metadata",
+          "message": "Skill metadata (author, version) is not supported by Copilot skills; not carried over"
         }
       ]
     },
@@ -385,24 +406,27 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in Cursor Agents Window skills; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in Cursor Agents Window skills; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Cursor Agents Window skills; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not supported by Cursor Agents Window skills; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; dropped"
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not supported by Cursor Agents Window skills; not carried over"
         }
       ]
     },
@@ -444,31 +468,35 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented by Gemini CLI SKILL.md; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented by Gemini CLI SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; dropped"
+          "field": "compatibility",
+          "message": "Skill compatibility is not documented by Gemini CLI SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; dropped"
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not documented by Gemini CLI SKILL.md; not carried over"
         },
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; dropped"
+          "field": "metadata",
+          "message": "Skill metadata is not documented by Gemini CLI SKILL.md; not carried over"
         }
       ]
     },
@@ -513,6 +541,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
+          "field": "allowedTools",
           "message": "Grok Terminal UI accepts allowed-tools but does not grant or restrict tools; written as a no-op field for 'pdf-processing'"
         },
         {
@@ -520,6 +549,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
+          "field": "compatibility",
           "message": "Grok Terminal UI accepts compatibility but does not apply it; written as a no-op field for 'pdf-processing'"
         },
         {
@@ -527,6 +557,7 @@
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
+          "field": "license",
           "message": "Grok Terminal UI accepts license but does not apply it; written as a no-op field for 'pdf-processing'"
         }
       ]
@@ -569,10 +600,11 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not part of the documented Kiro skill schema (Agent Skills allowed-tools is UNVERIFIED for Kiro); not carried over"
         }
       ]
     },
@@ -614,10 +646,11 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
+          "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in OpenCode skill frontmatter; dropped"
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported in OpenCode skill frontmatter; not carried over"
         }
       ]
     },
@@ -655,37 +688,10 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill compatibility is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill metadata is not documented as parsed by Roo Code; dropped"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
@@ -693,13 +699,47 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-core-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "compatibility",
+          "message": "Skill compatibility is not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not documented as parsed by Roo Code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "metadata",
+          "message": "Skill metadata is not documented as parsed by Roo Code; not carried over"
         },
         {
           "level": "warn",
           "code": "unverified",
           "kind": "instructions",
           "item": "roo-code",
+          "field": null,
           "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
         }
       ]
@@ -745,34 +785,15 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "windsurf-layout",
+          "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Devin/Windsurf skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill metadata is not documented for Devin/Windsurf skills; dropped for 'pdf-processing'"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
+          "field": "allowedTools",
           "message": "Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for 'pdf-processing' may behave differently"
         },
         {
@@ -780,14 +801,40 @@
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git:*)' in 'bash(git:*)' dropped"
+          "field": "allowedTools",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(git:*)' in 'bash(git:*)' not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "pdf-processing",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(jq:*)' in 'bash(jq:*)' dropped"
+          "field": "allowedTools",
+          "message": "Devin tool lists do not support parenthesised specifiers; '(jq:*)' in 'bash(jq:*)' not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "compatibility",
+          "message": "Skill compatibility 'Requires Python 3.14+ and uv' is not documented for Devin/Windsurf skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not documented for Devin/Windsurf skills; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "metadata",
+          "message": "Skill metadata is not documented for Devin/Windsurf skills; not carried over for 'pdf-processing'"
         }
       ]
     },
@@ -825,37 +872,10 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill compatibility is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "pdf-processing",
-          "message": "Skill metadata is not supported by Zed skills today; dropped"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
@@ -863,7 +883,40 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "packages-core-agents-md",
+          "field": null,
           "message": "Multiple instructions (agents-md, packages-core-agents-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools",
+          "message": "Skill allowedTools (bash(git:*), bash(jq:*), read) are not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "compatibility",
+          "message": "Skill compatibility is not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "license",
+          "message": "Skill license 'Apache-2.0' is not supported by Zed skills today; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "metadata",
+          "message": "Skill metadata is not supported by Zed skills today; not carried over"
         }
       ]
     }

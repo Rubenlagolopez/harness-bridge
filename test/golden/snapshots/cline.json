@@ -43,6 +43,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to an Agent Skill at .agents/skills/deploy/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
         },
         {
@@ -50,6 +51,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to an Agent Skill at .agents/skills/release/SKILL.md; slash-command invocation semantics are lost (Agent Skills has no disable-model-invocation field)"
         },
         {
@@ -57,6 +59,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -64,6 +67,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -71,6 +75,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -78,6 +83,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in agents-md; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -85,6 +91,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
+          "field": null,
           "message": "Hook for event 'other:TaskResume' has no equivalent in agents-md; dropped"
         },
         {
@@ -92,6 +99,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse",
+          "field": null,
           "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
         },
         {
@@ -99,6 +107,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
         },
         {
@@ -106,21 +115,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in agents-md; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in agents-md; not carried over"
         }
       ]
     },
@@ -141,6 +153,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
         },
         {
@@ -148,6 +161,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' has no Aider command template format; appended to CONVENTIONS.md as a prompt section (placeholders replaced, no slash-command invocation)"
         },
         {
@@ -155,6 +169,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
@@ -162,6 +177,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -169,6 +185,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -176,6 +193,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -183,6 +201,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in aider; appended to CONVENTIONS.md as an always-loaded section (activation: always)"
         },
         {
@@ -190,6 +209,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "legacy-skill",
+          "field": null,
           "message": "Skill 'legacy-skill' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -197,6 +217,7 @@
           "code": "approximated",
           "kind": "skills",
           "item": "my-skill",
+          "field": null,
           "message": "Skill 'my-skill' has no Aider skill format; appended to CONVENTIONS.md as always-on context (activation logic and scripts/supporting files are lost)"
         },
         {
@@ -204,6 +225,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
+          "field": null,
           "message": "Hook for event 'other:TaskResume' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -211,6 +233,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse",
+          "field": null,
           "message": "Hook for event 'preToolUse' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
         },
         {
@@ -218,42 +241,48 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Hook for event 'userPromptSubmit' (command handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "legacy-skill",
-          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; dropped"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "skills",
-          "item": "my-skill",
-          "message": "Supporting files (docs/advanced.md, scripts/run.sh) cannot be discovered or bundled by Aider; dropped"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in aider; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in aider; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in aider; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in aider; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "legacy-skill",
+          "field": "files",
+          "message": "Supporting files (references/checklist.md) cannot be discovered or bundled by Aider; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "my-skill",
+          "field": "files",
+          "message": "Supporting files (docs/advanced.md, scripts/run.sh) cannot be discovered or bundled by Aider; not carried over"
         }
       ]
     },
@@ -318,21 +347,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in claude-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in claude-code; not carried over"
         }
       ]
     },
@@ -454,6 +486,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to a Codex skill at .agents/skills/deploy/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
         },
         {
@@ -461,6 +494,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to a Codex skill at .agents/skills/release/SKILL.md; Codex custom prompts are deprecated and skills have no argument substitution (implicit invocation disabled via agents/openai.yaml)"
         },
         {
@@ -468,6 +502,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -475,6 +510,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -482,6 +518,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in codex; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -489,6 +526,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in codex; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -496,21 +534,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in codex; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in codex; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in codex; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in codex; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in codex; not carried over"
         }
       ]
     },
@@ -567,6 +608,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to a Copilot agent skill at .github/skills/deploy/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
         },
         {
@@ -574,6 +616,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to a Copilot agent skill at .github/skills/release/SKILL.md with disable-model-invocation: true (manual skill invocation; prompt-file argument substitution and agent/model/tools selection are lost)"
         },
         {
@@ -581,6 +624,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
         },
         {
@@ -588,6 +632,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' is always-on; Copilot has no always-on .instructions.md field, so it was appended to .github/copilot-instructions.md as a section"
         },
         {
@@ -595,21 +640,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in copilot; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in copilot; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in copilot; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in copilot; not carried over"
         }
       ]
     },
@@ -674,6 +722,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to a Cursor skill at .cursor/skills/deploy/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
         },
         {
@@ -681,6 +730,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to a Cursor skill at .cursor/skills/release/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
         },
         {
@@ -688,21 +738,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in cursor; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in cursor; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in cursor; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in cursor; not carried over"
         }
       ]
     },
@@ -751,6 +804,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
         },
         {
@@ -758,6 +812,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -765,6 +820,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -772,6 +828,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
         },
         {
@@ -779,21 +836,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in gemini-cli; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in gemini-cli; not carried over"
         }
       ]
     },
@@ -858,6 +918,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to a Grok Terminal UI skill at .grok/skills/deploy/SKILL.md with disable-model-invocation: true"
         },
         {
@@ -865,6 +926,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to a Grok Terminal UI skill at .grok/skills/release/SKILL.md with disable-model-invocation: true"
         },
         {
@@ -872,6 +934,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": "activation",
           "message": "Rule 'backend' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
         },
         {
@@ -879,6 +942,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": "activation",
           "message": "Rule 'frontend-rules' has glob activation; Grok Terminal UI loads every .grok/rules/*.md every session (no globs/alwaysApply), so the glob scope is stated in prose"
         },
         {
@@ -886,21 +950,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in grok; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in grok; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in grok; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in grok; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in grok; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in grok; not carried over"
         }
       ]
     },
@@ -965,21 +1032,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in kiro; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in kiro; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in kiro; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in kiro; not carried over"
         }
       ]
     },
@@ -1024,6 +1094,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1031,6 +1102,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -1038,6 +1110,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -1045,6 +1118,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in opencode; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1052,6 +1126,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -1059,6 +1134,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -1066,6 +1142,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "OpenCode has no declarative hook configuration; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
         },
         {
@@ -1073,21 +1150,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in opencode; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in opencode; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in opencode; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in opencode; not carried over"
         }
       ]
     },
@@ -1148,6 +1228,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' flattened into AGENTS.md (Roo Code supports only root AGENTS.md/AGENT.md; nested/local instruction files have no Roo equivalent)"
         },
         {
@@ -1155,6 +1236,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": "activation",
           "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
         },
         {
@@ -1162,6 +1244,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": "activation",
           "message": "Rule activation 'glob' is not supported by Roo Code rules; written as an always-on rule with glob scope stated in prose"
         },
         {
@@ -1169,6 +1252,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1176,6 +1260,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1183,6 +1268,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1190,27 +1276,31 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in roo-code; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
           "code": "unverified",
           "kind": "instructions",
           "item": "roo-code",
+          "field": null,
           "message": "Roo Code (roo-code) was archived on 2026-05-15; generated files are legacy/best-effort and the docs snapshot is frozen"
         }
       ]
@@ -1276,6 +1366,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "windsurf-layout",
+          "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
@@ -1283,6 +1374,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' converted to a Devin skill at .devin/skills/deploy/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
         },
         {
@@ -1290,6 +1382,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' converted to a Devin skill at .devin/skills/release/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
         },
         {
@@ -1297,27 +1390,31 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in windsurf; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has multiple globs (src/api/**, src/server/**); combined into brace pattern '{src/api/**,src/server/**}' because Devin has a single globs string"
         },
         {
@@ -1325,6 +1422,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has multiple globs (src/components/**, src/hooks/**); combined into brace pattern '{src/components/**,src/hooks/**}' because Devin has a single globs string"
         }
       ]
@@ -1370,6 +1468,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "deploy",
+          "field": null,
           "message": "Command 'deploy' has no Zed command file format; converted to a Skill at .agents/skills/deploy/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
         },
         {
@@ -1377,6 +1476,7 @@
           "code": "approximated",
           "kind": "commands",
           "item": "release",
+          "field": null,
           "message": "Command 'release' has no Zed command file format; converted to a Skill at .agents/skills/release/SKILL.md with disable-model-invocation: true (manual /skill-name invocation; argument substitution is lost)"
         },
         {
@@ -1384,6 +1484,7 @@
           "code": "approximated",
           "kind": "instructions",
           "item": "agents-md",
+          "field": null,
           "message": "Instruction 'agents-md' written to AGENTS.md; Zed loads only the first matching project instruction file (.rules, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md, GEMINI.md) — remove earlier-matching legacy files if present"
         },
         {
@@ -1391,6 +1492,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "01-coding",
+          "field": null,
           "message": "Rule '01-coding' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1398,6 +1500,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "backend",
+          "field": null,
           "message": "Rule 'backend' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/api/**, src/server/**)"
         },
         {
@@ -1405,6 +1508,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "frontend-rules",
+          "field": null,
           "message": "Rule 'frontend-rules' has no native rule format in zed; appended to AGENTS.md as an always-loaded section with glob scope stated in prose (src/components/**, src/hooks/**)"
         },
         {
@@ -1412,6 +1516,7 @@
           "code": "approximated",
           "kind": "rules",
           "item": "windsurfrules",
+          "field": null,
           "message": "Rule 'windsurfrules' has no native rule format in zed; appended to AGENTS.md as an always-loaded section (activation: always)"
         },
         {
@@ -1419,6 +1524,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'other:TaskResume' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1426,6 +1532,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "preToolUse",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1433,6 +1540,7 @@
           "code": "dropped",
           "kind": "hooks",
           "item": "userPromptSubmit",
+          "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (command handler) cannot be converted and was dropped"
         },
         {
@@ -1440,21 +1548,24 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "message": "Field 'script' from cline is not representable in zed; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
-          "message": "Field 'script' from cline is not representable in zed; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in zed; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
           "item": "userPromptSubmit",
-          "message": "Field 'script' from cline is not representable in zed; dropped"
+          "field": "script",
+          "message": "Field 'script' from cline is not representable in zed; not carried over"
         }
       ]
     }

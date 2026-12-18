@@ -419,7 +419,7 @@ describe('windsurf adapter — plan', () => {
     expect(deploySkill.body).toContain('Deploy the user\'s arguments');
     expect(
       plan.diagnostics.some(
-        (d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'dropped' && d.message.includes('license'),
+        (d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.field === 'license' && d.message.includes('license'),
       ),
     ).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes('specifier'))).toBe(true);
@@ -449,7 +449,7 @@ describe('windsurf adapter — plan', () => {
       model: 'sonnet',
       'allowed-tools': ['read', 'glob', 'grep', 'exec'],
     });
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'dropped' && d.message.includes('disallowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'lossy' && d.field === 'disallowedTools' && d.message.includes('disallowedTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'code-reviewer' && d.code === 'model')).toBe(true);
 
     // MCP: timeoutMs dropped, extra fields reported dropped, secrets preserved but never in diagnostics
@@ -458,7 +458,7 @@ describe('windsurf adapter — plan', () => {
     };
     expect((mcp.mcpServers['local-tools']?.env as Record<string, string>).API_KEY).toBe('super-secret-env-value');
     expect((mcp.mcpServers['api-server']?.headers as Record<string, string>).Authorization).toBe('Bearer super-secret-header-token');
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'dropped' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'local-tools' && d.code === 'lossy' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'api-server' && d.code === 'lossy' && d.message.includes('alwaysLoad'))).toBe(true);
 
     // hooks: command/prompt mapped; http dropped; matcher timeout ok
@@ -552,15 +552,15 @@ describe('windsurf adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.level === 'error')).toBe(false);
     expect(plan.diagnostics.some((d) => d.kind === 'rules' && d.code === 'lossy' && d.message.includes('joined with commas'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.message.includes('normalized'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('license'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'license' && d.message.includes('license'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.message.includes('SHELL:ls'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.message.includes('INPUT:env'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'dropped' && d.message.includes('../escape.txt'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.code === 'dropped' && d.message.includes('disallowedTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.code === 'lossy' && d.message.includes('mode'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'dropped' && d.message.includes('cwd'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'dropped' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'dropped' && d.message.includes('includeTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.code === 'lossy' && d.field === 'files' && d.message.includes('../escape.txt'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.code === 'lossy' && d.field === 'disallowedTools' && d.message.includes('disallowedTools'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.code === 'lossy' && d.field === 'mode' && d.message.includes('mode'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'lossy' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'lossy' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.code === 'lossy' && d.field === 'includeTools' && d.message.includes('includeTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'lossy' && d.item === 'write')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.code === 'lossy' && d.item === 'edit(x)')).toBe(true);
   });

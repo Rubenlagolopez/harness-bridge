@@ -198,7 +198,7 @@ function permissionRuleToCanonical(raw: string, diagnostics: Diagnostic[], item:
     default: {
       const conv = toCanonicalTool(ADAPTER_ID, parsed.tool, CTX_EMPTY);
       if (!conv.known) {
-        diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown Devin permission tool '${parsed.tool}' passed through`, item));
+        diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown Devin permission tool '${parsed.tool}' passed through`, item, 'tool'));
       }
       tool = conv.name;
     }
@@ -215,14 +215,14 @@ function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[
   if (tool === 'write') {
     if (spec !== undefined) return formatRuleString('Write', spec);
     diagnostics.push(
-      diag('warn', 'lossy', 'permissions', `Devin has no bare 'write' permission tool; canonical rule '${canonical}' written as 'edit'`, canonical),
+      diag('warn', 'lossy', 'permissions', `Devin has no bare 'write' permission tool; canonical rule '${canonical}' written as 'edit'`, canonical, 'tool'),
     );
     return 'edit';
   }
   if (tool === 'edit') {
     if (spec !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin has no scoped edit permission matcher; specifier in '${canonical}' dropped`, canonical),
+        diag('warn', 'lossy', 'permissions', `Devin has no scoped edit permission matcher; specifier in '${canonical}' not carried over`, canonical, 'specifier'),
       );
     }
     return 'edit';
@@ -231,18 +231,18 @@ function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[
   if (tool === 'webfetch') {
     if (spec !== undefined) return formatRuleString('Fetch', spec);
     diagnostics.push(
-      diag('warn', 'lossy', 'permissions', `Devin Fetch() requires a pattern; canonical '${canonical}' written as 'Fetch(*)'`, canonical),
+      diag('warn', 'lossy', 'permissions', `Devin Fetch() requires a pattern; canonical '${canonical}' written as 'Fetch(*)'`, canonical, 'specifier'),
     );
     return 'Fetch(*)';
   }
   if (isMcpCanonical(tool)) {
     const conv = fromCanonicalTool(ADAPTER_ID, tool, CTX_EMPTY);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown canonical MCP tool '${tool}' passed through`, canonical));
+      diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown canonical MCP tool '${tool}' passed through`, canonical, 'tool'));
     }
     if (spec !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`, canonical),
+        diag('warn', 'lossy', 'permissions', `Devin MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`, canonical, 'specifier'),
       );
     }
     return conv.name;
@@ -250,18 +250,18 @@ function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[
   if (tool === 'grep' || tool === 'glob') {
     if (spec !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin has no scoped '${tool}' matcher; specifier in '${canonical}' dropped`, canonical),
+        diag('warn', 'lossy', 'permissions', `Devin has no scoped '${tool}' matcher; specifier in '${canonical}' not carried over`, canonical, 'specifier'),
       );
     }
     return tool;
   }
   const conv = fromCanonicalTool(ADAPTER_ID, tool, CTX_EMPTY);
   if (!conv.known) {
-    diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `No Devin equivalent for canonical tool '${tool}'; passed through`, canonical));
+    diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `No Devin equivalent for canonical tool '${tool}'; passed through`, canonical, 'tool'));
   }
   if (spec !== undefined && conv.known) {
     diagnostics.push(
-      diag('warn', 'lossy', 'permissions', `Devin tool '${conv.name}' does not support a parenthesised specifier; '${canonical}' written as '${conv.name}'`, canonical),
+      diag('warn', 'lossy', 'permissions', `Devin tool '${conv.name}' does not support a parenthesised specifier; '${canonical}' written as '${conv.name}'`, canonical, 'specifier'),
     );
   }
   return conv.name;
@@ -274,17 +274,18 @@ function windsurfToolsFromCanonical(
   item: string,
   diagnostics: Diagnostic[],
   ctx: ToolContext,
+  field?: string,
 ): string[] {
   const out: string[] = [];
   for (const token of tools) {
     const parsed = parseRuleString(token);
     const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, item));
+      diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, item, field));
     }
     if (parsed.specifier !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', kind, `Devin tool lists do not support parenthesised specifiers; '(${parsed.specifier})' in '${token}' dropped`, item),
+        diag('warn', 'lossy', kind, `Devin tool lists do not support parenthesised specifiers; '(${parsed.specifier})' in '${token}' not carried over`, item, field),
       );
     }
     out.push(conv.name);
@@ -534,7 +535,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
         files: [],
       };
       if (data['allowed-tools'] !== undefined) {
-        const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY);
+        const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY, 'allowedTools');
         if (tools !== undefined) skill.allowedTools = tools;
       }
       const extraData: Record<string, unknown> = {};
@@ -629,7 +630,7 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
       if (model !== undefined) agent.model = model;
       const toolsRaw = data['allowed-tools'] !== undefined ? data['allowed-tools'] : data.tools;
       if (toolsRaw !== undefined) {
-        const tools = canonicalToolList(ADAPTER_ID, toolsRaw, 'agents', name, bundle.diagnostics, CTX_EMPTY);
+        const tools = canonicalToolList(ADAPTER_ID, toolsRaw, 'agents', name, bundle.diagnostics, CTX_EMPTY, 'tools');
         if (tools !== undefined) agent.tools = tools;
       }
       const mappedKeys = new Set(['name', 'description', 'model', 'allowed-tools', 'tools']);
@@ -853,6 +854,7 @@ async function readHooks(root: string, scope: Scope, configs: LoadedConfig[], bu
               'hooks',
               `Legacy Cascade hook event '${eventRaw}' mapped to canonical event '${canonicalEvent}'`,
               eventRaw,
+              'event',
             ),
           );
           for (const entryRaw of entriesRaw) {
@@ -1162,7 +1164,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(rule.name, 'rule');
       if (safeName !== rule.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name, 'name'),
         );
       }
       const fm: Record<string, unknown> = { ...extraFm };
@@ -1182,7 +1184,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           fm.globs = combineGlobs(rule.name, rule.globs, diagnostics);
         } else if (rule.activation === 'glob') {
           diagnostics.push(
-            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' has glob activation without globs; written as trigger: glob without globs`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' has glob activation without globs; written as trigger: glob without globs`, rule.name, 'globs'),
           );
         }
       } else {
@@ -1218,7 +1220,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const dirName = asString(sExtra.dirName);
       if (folder !== skill.name && typeof dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Devin skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Devin skill directory`, skill.name, 'name'),
         );
       }
       if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
@@ -1226,7 +1228,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       fm.description = skill.description;
       if (skill.allowedTools !== undefined && skill.allowedTools.length > 0) {
-        fm['allowed-tools'] = windsurfToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx);
+        fm['allowed-tools'] = windsurfToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools');
         if (bundle.source !== ADAPTER_ID) {
           diagnostics.push(
             diag(
@@ -1235,6 +1237,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'skills',
               `Devin skill allowed-tools is an auto-approve list, not a tool restriction; allowedTools for '${skill.name}' may behave differently`,
               skill.name,
+              'allowedTools',
             ),
           );
         }
@@ -1251,27 +1254,27 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (skill.license !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not documented for Devin/Windsurf skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not documented for Devin/Windsurf skills; not carried over`, skill.name, 'license'),
         );
       }
       if (skill.compatibility !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill compatibility '${skill.compatibility}' is not documented for Devin/Windsurf skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill compatibility '${skill.compatibility}' is not documented for Devin/Windsurf skills; not carried over`, skill.name, 'compatibility'),
         );
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill metadata is not documented for Devin/Windsurf skills; dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill metadata is not documented for Devin/Windsurf skills; not carried over for '${skill.name}'`, skill.name, 'metadata'),
         );
       }
       const ph = windsurfPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const base = skill.scope === 'user' ? '.config/devin/skills' : '.devin/skills';
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, diagnostics, 'skills', skill.name, { path: `${base}/${folder}/${f.path}`, content: f.content });
@@ -1287,14 +1290,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (ownFm) {
         for (const k of Object.keys(ownFm)) {
           diagnostics.push(
-            diag('warn', 'lossy', 'commands', `Workflow frontmatter field '${k}' has no Devin skill equivalent; dropped`, cmd.name),
+            diag('warn', 'lossy', 'commands', `Workflow frontmatter field '${k}' has no Devin skill equivalent; not carried over`, cmd.name, `frontmatter.${k}`),
           );
         }
       }
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Devin skill directory`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Devin skill directory`, cmd.name, 'name'),
         );
       }
       const base = cmd.scope === 'user' ? '.config/devin/skills' : '.devin/skills';
@@ -1318,11 +1321,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'commands',
             `Command agent '${cmd.agent}' written to Devin skill 'agent' (runs the skill as a subagent profile; semantics may differ)`,
             cmd.name,
+            'agent',
           ),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
-        fm['allowed-tools'] = windsurfToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx);
+        fm['allowed-tools'] = windsurfToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
         diagnostics.push(
           diag(
             'warn',
@@ -1330,11 +1334,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'commands',
             `Command allowedTools mapped to Devin skill allowed-tools (auto-approve list, not a restriction) for '${cmd.name}'`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
       const ph = windsurfPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       if (files.has(target)) {
         diagnostics.push(
           diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a Devin skill at ${target}, which was already planned by another artifact and was not overwritten`, cmd.name),
@@ -1363,14 +1368,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const extraFm = copyPlainObject(aExtra.frontmatter);
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}'`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}'`, agent.name, 'name'));
       }
       const fm: Record<string, unknown> = { ...extraFm };
       fm.name = asString(aExtra.originalName) ?? safeName;
       if (agent.description.length > 0) fm.description = agent.description;
       else delete fm.description;
       if (agent.tools !== undefined) {
-        fm['allowed-tools'] = windsurfToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx);
+        fm['allowed-tools'] = windsurfToolsFromCanonical(agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
         delete fm.tools;
       } else {
         delete fm['allowed-tools'];
@@ -1387,10 +1392,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'agents',
-            `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) are not representable in Devin subagents; dropped`,
+            `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) are not representable in Devin subagents; not carried over`,
             agent.name,
+            'disallowedTools',
           ),
         );
       }
@@ -1402,6 +1408,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'agents',
             `Agent mode '${agent.mode}' has no direct Devin equivalent; agent '${agent.name}' written as a custom subagent profile`,
             agent.name,
+            'mode',
           ),
         );
       }
@@ -1446,15 +1453,15 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (server.excludeTools && server.excludeTools.length > 0) entry.disabledTools = server.excludeTools;
       else delete entry.disabledTools;
       if (server.cwd !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Devin mcp_config.json does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Devin mcp_config.json does not support; not carried over`, server.name, 'cwd'));
       }
       if (server.timeoutMs !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has timeoutMs, which Devin mcp_config.json does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which Devin mcp_config.json does not support; not carried over`, server.name, 'timeoutMs'));
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
         if (server.includeTools && server.includeTools.length > 0) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools, which Devin does not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools, which Devin does not support; not carried over`, server.name, 'includeTools'),
           );
         }
       }
@@ -1467,6 +1474,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'mcp',
             `MCP server '${server.name}' uses \${VAR}-style interpolation; Devin uses \${env:VAR} / \${file:path}`,
             server.name,
+            'value',
           ),
         );
       }
@@ -1502,10 +1510,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'hooks',
-            `Legacy Cascade hook field '${key}' is not representable in Devin hooks.v1.json; dropped`,
+            `Legacy Cascade hook field '${key}' is not representable in Devin hooks.v1.json; not carried over`,
             hookItemName(hook),
+            key,
           ),
         );
       }

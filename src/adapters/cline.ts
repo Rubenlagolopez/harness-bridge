@@ -246,7 +246,7 @@ async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<vo
           activation = 'manual';
           emptyPaths = true;
           bundle.diagnostics.push(
-            diag('warn', 'lossy', 'rules', `Rule '${name}' has paths: [] (never activates in Cline); mapped to canonical manual activation`, name),
+            diag('warn', 'lossy', 'rules', `Rule '${name}' has paths: [] (never activates in Cline); mapped to canonical manual activation`, name, 'activation'),
           );
         } else {
           activation = 'glob';
@@ -261,7 +261,7 @@ async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<vo
           activation = 'manual';
           emptyPaths = true;
           bundle.diagnostics.push(
-            diag('warn', 'lossy', 'rules', `Rule '${name}' has empty paths (never activates in Cline); mapped to canonical manual activation`, name),
+            diag('warn', 'lossy', 'rules', `Rule '${name}' has empty paths (never activates in Cline); mapped to canonical manual activation`, name, 'activation'),
           );
         }
       } else {
@@ -668,7 +668,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const dirName = asString(sExtra.dirName);
       if (folder !== skill.name && typeof dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Cline skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Cline skill directory`, skill.name, 'name'),
         );
       }
       if (dirName && !/[\\/\0\u0000-\u001f\u007f]/.test(dirName) && dirName !== '.' && dirName !== '..' && Buffer.byteLength(dirName, 'utf8') <= 200) folder = dirName;
@@ -677,48 +677,48 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let desc = skill.description;
       if (desc.length === 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Cline requires a non-empty description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Cline requires a non-empty description`, skill.name, 'description'),
         );
       }
       if (desc.length > 1024) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to Cline's 1024-char limit`, skill.name),
+          diag('warn', 'lossy', 'skills', `Description for '${skill.name}' is ${desc.length} chars; truncated to Cline's 1024-char limit`, skill.name, 'description'),
         );
         desc = desc.slice(0, 1024);
       }
       fm.description = desc;
       if (skill.allowedTools !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill allowedTools is not documented for Cline skills; dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill allowedTools is not documented for Cline skills; not carried over for '${skill.name}'`, skill.name, 'allowedTools'),
         );
       }
       if (skill.disableModelInvocation !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `disableModelInvocation is not documented for Cline skills; dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `disableModelInvocation is not documented for Cline skills; not carried over for '${skill.name}'`, skill.name, 'disableModelInvocation'),
         );
       }
       if (skill.license !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not documented for Cline skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not documented for Cline skills; not carried over`, skill.name, 'license'),
         );
       }
       if (skill.compatibility !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill compatibility '${skill.compatibility}' is not documented for Cline skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill compatibility '${skill.compatibility}' is not documented for Cline skills; not carried over`, skill.name, 'compatibility'),
         );
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill metadata is not documented for Cline skills; dropped for '${skill.name}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill metadata is not documented for Cline skills; not carried over for '${skill.name}'`, skill.name, 'metadata'),
         );
       }
       const ph = clinePlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.cline/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.cline/skills/${folder}/${f.path}`, content: f.content });
@@ -732,12 +732,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       reportForeignExtras(ADAPTER_ID, 'commands', cmd.name, cmd.extra, diagnostics);
       if (cmd.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Cline workflows (no documented frontmatter); dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command description '${cmd.description}' is not representable in Cline workflows (no documented frontmatter); not carried over`, cmd.name, 'description'),
         );
       }
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Cline workflows; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' is not representable in Cline workflows; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -747,22 +747,22 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Cline workflows; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Cline workflows; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Cline workflows; dropped for '${cmd.name}'`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Cline workflows; not carried over for '${cmd.name}'`, cmd.name, 'allowedTools'),
         );
       }
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cline workflow path`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cline workflow path`, cmd.name, 'name'),
         );
       }
       const ph = clinePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const trimmed = ph.text.trim();
       const content = trimmed.length > 0 ? trimmed + '\n' : '';
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: `.cline/workflows/${safeName}.md`, content });
@@ -829,16 +829,16 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (server.enabled !== undefined) entry.disabled = !server.enabled;
       if (server.cwd !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Cline MCP settings do not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Cline MCP settings do not support; not carried over`, server.name, 'cwd'));
       }
       if (server.timeoutMs !== undefined) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has timeoutMs, which Cline MCP settings do not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which Cline MCP settings do not support; not carried over`, server.name, 'timeoutMs'));
       }
       if (server.includeTools && server.includeTools.length > 0) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses includeTools, which Cline does not support; dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools, which Cline does not support; not carried over`, server.name, 'includeTools'));
       }
       if (server.excludeTools && server.excludeTools.length > 0) {
-        diagnostics.push(diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses excludeTools, which Cline does not support (autoApprove is not a filter); dropped`, server.name));
+        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses excludeTools, which Cline does not support (autoApprove is not a filter); not carried over`, server.name, 'excludeTools'));
       }
       serversOut[server.name] = entry;
       any = true;
@@ -930,6 +930,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'hooks',
             `Hook matcher '${hook.matcher}' for event '${hook.event}' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself`,
             hookItemName(hook),
+            'matcher',
           ),
         );
       }
@@ -939,8 +940,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'hooks',
-            `Hook timeout ${hook.timeoutMs}ms for event '${hook.event}' cannot be configured in Cline file hooks (host timeout applies); dropped`,
+            `Hook timeout ${hook.timeoutMs}ms for event '${hook.event}' cannot be configured in Cline file hooks (host timeout applies); not carried over`,
             hookItemName(hook),
+            'timeoutMs',
           ),
         );
       }

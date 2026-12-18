@@ -1167,8 +1167,9 @@ const REVERSE_LIVE_KEYS = new Set(['instructions', 'rules.always', 'skills', 'co
 // Expectation derivation from converter diagnostics
 // ---------------------------------------------------------------------------
 
-// Diagnostics that only report a dropped sub-field while the artifact itself is
-// still written natively (e.g. frontmatter.description dropped).
+// Field-level losses set `diagnostic.field` (e.g. frontmatter.description,
+// allowedTools, timeoutMs); they do not change the artifact-level expectation.
+// Older binaries without `field` are still handled by these message heuristics.
 const FIELD_LEVEL_PATTERNS = [
   /^Field '/,
   /^Config field '/,
@@ -1179,6 +1180,11 @@ const FIELD_LEVEL_PATTERNS = [
   /^Supporting files\b/,
 ];
 
+function isFieldLevelDiagnostic(d) {
+  if (typeof d.field === 'string' && d.field.length > 0) return true;
+  return FIELD_LEVEL_PATTERNS.some((re) => re.test(d.message || ''));
+}
+
 function computeExpectation(diagnostics, kind, item) {
   if (!kind) {
     return { expectation: 'pass', expectUnsupported: false, expectApproximated: false, reasons: [] };
@@ -1187,10 +1193,10 @@ function computeExpectation(diagnostics, kind, item) {
     if (d.kind !== kind) return false;
     if (!['dropped', 'approximated', 'lossy'].includes(d.code)) return false;
     if (d.item === 'settings.$schema') return false;
-    // Field-level diagnostics (e.g. frontmatter.description dropped, command
-    // argumentHint lossy, supporting files dropped) do not change the
-    // artifact-level expectation.
-    if (FIELD_LEVEL_PATTERNS.some((re) => re.test(d.message || ''))) return false;
+    // Field-level diagnostics (e.g. frontmatter.description, allowedTools,
+    // command argumentHint, supporting files) do not change the artifact-level
+    // expectation; `field` is authoritative, message heuristics are fallback.
+    if (isFieldLevelDiagnostic(d)) return false;
     if (item !== null && item !== undefined) {
       if (d.item !== undefined && d.item !== item) return false;
     }
@@ -2208,7 +2214,7 @@ function buildSummaryMarkdown(results, toolsResults) {
   L.push(`- Temp root: \`${m.tempRoot}\`${m.keep ? ' (kept)' : ''}`);
   L.push('');
   L.push(
-    'Expectation policy: whole-item `dropped` (or tool has no NaN live wiring / auth-gated) → **expected-unsupported**; whole-item `approximated`/`lossy` → **expected-approximated** (a pass is counted as pass, separately as **approximated-pass**; a fail is a **soft-fail**, a soft finding not a hard fail); field-level lossy/dropped diagnostics (frontmatter fields, argumentHint, supporting files, hook matcher/timeout) do not change the expectation. **unexpected-pass** only remains for whole-item `dropped`/expected-unsupported checks that were observed passing (true under-claim).',
+    'Expectation policy: whole-item `dropped` (or tool has no NaN live wiring / auth-gated) → **expected-unsupported**; whole-item `approximated`/`lossy` → **expected-approximated** (a pass is counted as pass, separately as **approximated-pass**; a fail is a **soft-fail**, a soft finding not a hard fail); field-level lossy diagnostics (a diagnostic with `field`, e.g. frontmatter fields, allowedTools, timeoutMs; legacy message heuristics as fallback for older binaries) do not change the expectation. **unexpected-pass** only remains for whole-item `dropped`/expected-unsupported checks that were observed passing (true under-claim).',
   );
   L.push(
     'Legend: **pass** = observed pass; **approximated-pass** = subset of pass whose expectation was expected-approximated; **expected-unsupported** = check did not pass and converter declared the whole item dropped (or tool limitation); **soft-fail** = expected-approximated check did not pass (soft finding, NOT a hard fail); **unexpected-pass** = expected-unsupported but observed pass (not a failure; flags true under-claim); **pass-via-file-read** = answer matched but preceded by a read/grep/shell call touching the artifact file/sentinel (instructions/rules/agents/skills/commands) or a manual MCP stub/JSON-RPC shell workaround (warning, NOT pass); **FAIL** = hard failure (native/expected-pass check failed, negative control failed, or safety failure); **skipped-no-key** = live check skipped because NAN_API_KEY is unset; **tool-missing** = CLI binary not on PATH.',
@@ -2647,7 +2653,7 @@ async function main() {
     expectationPolicy: {
       dropped: 'expected-unsupported',
       approximatedOrLossy: 'expected-approximated (pass=approximated-pass, fail=soft-fail)',
-      fieldLevel: 'ignored',
+      fieldLevel: 'ignored via diagnostic.field (message heuristics fallback for older binaries)',
     },
     verifierControls,
     safetyChecks,

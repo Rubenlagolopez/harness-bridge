@@ -77,6 +77,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   are written in an approximated form as `approximated` instead of `dropped`;
   the matrix asserts that an item present in the target re-read has no
   whole-item `dropped` diagnostic (sandbox finding T-4).
+- **Consistent field-level diagnostics (R-1).** `Diagnostic` gains an optional
+  `field`; field-level losses on written items across all 14 adapters and
+  shared helpers are `lossy`/`approximated` with `field` (for example
+  `allowedTools`, `license`, `timeoutMs`, `frontmatter.argument-hint`,
+  `settings.$schema`) and `; not carried over` wording, while whole-item
+  losses remain `dropped` without `field`. CLI loss reports render
+  `[item · field]` and `--json`/`--report` include `field`; the matrix rejects
+  any whole-item `dropped` diagnostic for a target-present item with no
+  message exemptions and requires `field` on field-level diagnostics; the
+  sandbox runner keys expectation policy on `field` (message heuristics kept
+  as fallback); READMEs, architecture/adapter docs and golden diagnostic
+  snapshots were updated (planned file hashes unchanged).
 - **Stricter matrix loss checks.** `diagCovers` uses exact `item` equality
   (no substring matching), the duplicated hook-matcher predicate is
   de-duplicated, and field-level assertions cover the highest-value

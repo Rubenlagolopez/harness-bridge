@@ -335,6 +335,7 @@ function transformCopilotValue(
         'mcp',
         `MCP server '${serverName}' uses variable \${${m[1]}} which the Copilot portable MCP schema does not support; left as literal text`,
         serverName,
+        'value',
       ),
     );
   }
@@ -463,6 +464,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
             'skills',
             `Skill name '${fmName}' does not match directory '${folderName}' (Copilot requires name == parent folder)`,
             name,
+            'name',
           ),
         );
       }
@@ -485,7 +487,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       const license = asString(data.license);
       if (license !== undefined) skill.license = license;
       if (data['allowed-tools'] !== undefined) {
-        const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY);
+        const tools = canonicalToolList(ADAPTER_ID, data['allowed-tools'], 'skills', name, bundle.diagnostics, CTX_EMPTY, 'allowedTools');
         if (tools !== undefined) skill.allowedTools = tools;
       }
       const mappedKeys = new Set(['name', 'description', 'disable-model-invocation', 'license', 'allowed-tools']);
@@ -539,8 +541,9 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
           'warn',
           'lossy',
           'commands',
-          `Prompt '${name}' uses \${input:name:placeholder} fallback text, which has no canonical IR field; placeholder text dropped`,
+          `Prompt '${name}' uses \${input:name:placeholder} fallback text, which has no canonical IR field; placeholder text not carried over`,
           name,
+          'body',
         ),
       );
     }
@@ -559,7 +562,7 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
     const model = asString(data.model);
     if (model !== undefined) cmd.model = model;
     if (data.tools !== undefined) {
-      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'commands', name, bundle.diagnostics, CTX_EMPTY);
+      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'commands', name, bundle.diagnostics, CTX_EMPTY, 'allowedTools');
       if (tools !== undefined) cmd.allowedTools = tools;
     }
     const mappedKeys = new Set(['name', 'description', 'argument-hint', 'agent', 'model', 'tools']);
@@ -606,6 +609,7 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
           'agents',
           `Agent '${name}' uses legacy .chatmode.md custom chat mode format; read as a custom agent (rename to .agent.md)`,
           name,
+          'format',
         ),
       );
     }
@@ -617,7 +621,7 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
       body: trimBody(parsed.body),
     };
     if (data.tools !== undefined) {
-      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'agents', name, bundle.diagnostics, CTX_EMPTY);
+      const tools = canonicalToolList(ADAPTER_ID, data.tools, 'agents', name, bundle.diagnostics, CTX_EMPTY, 'tools');
       if (tools !== undefined) agent.tools = tools;
     }
     const model = asString(data.model);
@@ -672,10 +676,11 @@ async function readMcpFile(root: string, bundle: Bundle, opts: McpFileOptions): 
       bundle.diagnostics.push(
         diag(
           'warn',
-          'dropped',
+          'lossy',
           'mcp',
-          `VS Code MCP 'inputs' definitions in ${opts.rel} cannot be represented in the Copilot portable MCP format; dropped`,
+          `VS Code MCP 'inputs' definitions in ${opts.rel} cannot be represented in the Copilot portable MCP format; not carried over`,
           opts.rel,
+          'inputs',
         ),
       );
     }
@@ -773,6 +778,7 @@ async function readMcpFile(root: string, bundle: Bundle, opts: McpFileOptions): 
           'mcp',
           `MCP server '${name}' references \${input:...} prompt inputs in ${opts.rel}; prompt inputs do not migrate to the portable Copilot format (rewritten as \${ENV} references)`,
           name,
+          'inputs',
         ),
       );
     }
@@ -792,10 +798,11 @@ async function readMcpFile(root: string, bundle: Bundle, opts: McpFileOptions): 
         bundle.diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'mcp',
             `MCP server '${name}' uses VS Code-only field '${k}' in ${opts.rel}; not migrated to the portable Copilot format`,
             name,
+            k,
           ),
         );
       }
@@ -1037,7 +1044,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const safeName = toKebab(rule.name, 'rule');
       if (safeName !== rule.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule name '${rule.name}' normalized to '${safeName}' for file path`, rule.name, 'name'),
         );
       }
       const fm: Record<string, unknown> = { ...extraFm };
@@ -1048,7 +1055,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           fm.applyTo = rule.globs.join(', ');
         } else {
           diagnostics.push(
-            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' has glob activation without glob patterns; written as a manual rule`, rule.name),
+            diag('warn', 'lossy', 'rules', `Rule '${rule.name}' has glob activation without glob patterns; written as a manual rule`, rule.name, 'globs'),
           );
         }
         if (rule.description !== undefined && rule.description.length > 0) fm.description = rule.description;
@@ -1062,6 +1069,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               'rules',
               `Rule '${rule.name}' has model activation without a description; synthesized description from the rule name`,
               rule.name,
+              'description',
             ),
           );
         }
@@ -1081,10 +1089,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           diagnostics.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               'rules',
-              `Rule description '${rule.description}' cannot be represented for a manual rule in Copilot .instructions.md; dropped`,
+              `Rule description '${rule.description}' cannot be represented for a manual rule in Copilot .instructions.md; not carried over`,
               rule.name,
+              'description',
             ),
           );
         }
@@ -1138,7 +1147,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Copilot skill directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Copilot skill directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -1149,13 +1158,13 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description; Copilot requires description`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has an empty description; Copilot requires description`, skill.name, 'description'),
         );
       }
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.allowedTools !== undefined) {
-        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx).join(' ');
+        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools').join(' ');
       } else {
         delete fm['allowed-tools'];
       }
@@ -1163,29 +1172,30 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       else delete fm.license;
       if (skill.compatibility !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill compatibility '${skill.compatibility}' is not supported by Copilot skills; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill compatibility '${skill.compatibility}' is not supported by Copilot skills; not carried over`, skill.name, 'compatibility'),
         );
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill metadata (${Object.keys(skill.metadata).join(', ')}) is not supported by Copilot skills; dropped`,
+            `Skill metadata (${Object.keys(skill.metadata).join(', ')}) is not supported by Copilot skills; not carried over`,
             skill.name,
+            'metadata',
           ),
         );
       }
       const ph = copilotSkillPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const base = skill.scope === 'user' ? '.copilot/skills' : '.github/skills';
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
           diagnostics.push(
-            diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name),
+            diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'),
           );
           continue;
         }
@@ -1209,6 +1219,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             'commands',
             `Command name '${cmd.name}' normalized to '${safeName}' for ${legacyPrompts ? 'prompt file' : 'skill directory'} path`,
             cmd.name,
+            'name',
           ),
         );
       }
@@ -1239,12 +1250,12 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           delete fm.model;
         }
         if (cmd.allowedTools !== undefined) {
-          fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx);
+          fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
         } else {
           delete fm.tools;
         }
         const ph = copilotPromptPlaceholders.fromCanonical(cmd.body);
-        for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+        for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
         const base = cmd.scope === 'user' ? '.copilot/prompts' : '.github/prompts';
         const rel = `${base}/${safeName}.prompt.md`;
         const content = serializeFrontmatter(fm, ph.text.trim());
@@ -1274,8 +1285,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             'warn',
             'lossy',
             'commands',
-            `Prompt-file frontmatter field '${k}' on command '${cmd.name}' is not representable in a Copilot skill; dropped`,
+            `Prompt-file frontmatter field '${k}' on command '${cmd.name}' is not representable in a Copilot skill; not carried over`,
             cmd.name,
+            `frontmatter.${k}`,
           ),
         );
       }
@@ -1289,7 +1301,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Copilot skill; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in a Copilot skill; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.model !== undefined) {
@@ -1303,13 +1315,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             'warn',
             'lossy',
             'commands',
-            `Command tools selection (${cmd.allowedTools.join(', ')}) is dropped when converting a prompt file to a Copilot skill`,
+            `Command tools selection (${cmd.allowedTools.join(', ')}) is not carried over when converting a prompt file to a Copilot skill`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
       const ph = copilotSkillPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const base = cmd.scope === 'user' ? '.copilot/skills' : '.github/skills';
       const rel = `${base}/${safeName}/SKILL.md`;
       if (files.has(rel)) {
@@ -1345,18 +1358,18 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const extraFm = copyPlainObject(aExtra.frontmatter);
       const safeName = toKebab(agent.name, 'agent');
       if (safeName !== agent.name) {
-        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Copilot agent path`, agent.name));
+        diagnostics.push(diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for Copilot agent path`, agent.name, 'name'));
       }
       const fm: Record<string, unknown> = { ...extraFm };
       if (agent.description.trim().length > 0) fm.description = agent.description;
       else {
         fm.description = '';
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Copilot requires description`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' has an empty description; Copilot requires description`, agent.name, 'description'),
         );
       }
       if (agent.tools !== undefined) {
-        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx);
+        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
       } else if (agent.disallowedTools !== undefined && agent.disallowedTools.length > 0) {
         const disallowed = new Set(agent.disallowedTools.map((t) => parseRuleString(t).tool));
         if (['bash', 'edit', 'write'].every((t) => disallowed.has(t))) {
@@ -1368,16 +1381,18 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               'agents',
               `Agent '${agent.name}' restricts edit/execute tools; Copilot tools approximated as ['read', 'search']`,
               agent.name,
+              'disallowedTools',
             ),
           );
         } else {
           diagnostics.push(
             diag(
               'warn',
-              'dropped',
+              'lossy',
               'agents',
-              `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be expressed in Copilot agent frontmatter; dropped`,
+              `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be expressed in Copilot agent frontmatter; not carried over`,
               agent.name,
+              'disallowedTools',
             ),
           );
         }
@@ -1388,10 +1403,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'agents',
-            `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be combined with a Copilot tools list; dropped`,
+            `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) cannot be combined with a Copilot tools list; not carried over`,
             agent.name,
+            'disallowedTools',
           ),
         );
       }
@@ -1411,7 +1427,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       if (agent.mode !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' mode '${agent.mode}' has no Copilot custom agent equivalent; omitted`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' mode '${agent.mode}' has no Copilot custom agent equivalent; omitted`, agent.name, 'mode'),
         );
       }
       const content = serializeFrontmatter(fm, agent.body.trim());
@@ -1441,8 +1457,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               'warn',
               'lossy',
               'mcp',
-              `Cursor MCP auth.${k} for server '${server.name}' has no Copilot portable field; dropped`,
+              `Cursor MCP auth.${k} for server '${server.name}' has no Copilot portable field; not carried over`,
               server.name,
+              `auth.${k}`,
             ),
           );
         }
@@ -1474,10 +1491,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             diagnostics.push(
               diag(
                 'warn',
-                'dropped',
+                'lossy',
                 'mcp',
-                `MCP server '${server.name}' has cwd, which Copilot's workspace .mcp.json does not support; dropped (use user mcp-config.json for cwd)`,
+                `MCP server '${server.name}' has cwd, which Copilot's workspace .mcp.json does not support; not carried over (use user mcp-config.json for cwd)`,
                 server.name,
+                'cwd',
               ),
             );
           } else {
@@ -1509,23 +1527,23 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         }
         if (server.cwd !== undefined) {
           diagnostics.push(
-            diag('warn', 'dropped', 'mcp', `Remote MCP server '${server.name}' has cwd, which Copilot does not support; dropped`, server.name),
+            diag('warn', 'lossy', 'mcp', `Remote MCP server '${server.name}' has cwd, which Copilot does not support; not carried over`, server.name, 'cwd'),
           );
         }
       }
       if (server.timeoutMs !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has timeoutMs, which the Copilot portable MCP schema has no field for; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which the Copilot portable MCP schema has no field for; not carried over`, server.name, 'timeoutMs'),
         );
       }
       if (server.enabled === false) {
         diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Copilot MCP config cannot express; server will be enabled`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Copilot MCP config cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if (server.excludeTools && server.excludeTools.length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' uses excludeTools, which Copilot MCP config does not support; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses excludeTools, which Copilot MCP config does not support; not carried over`, server.name, 'excludeTools'),
         );
       }
       entry.tools = server.includeTools !== undefined ? server.includeTools : ['*'];

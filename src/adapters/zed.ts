@@ -296,6 +296,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
           'skills',
           `Skill name '${fmName}' does not match directory '${folder}' (Zed requires valid names matching the folder)`,
           name,
+          'name',
         ),
       );
     }
@@ -547,8 +548,9 @@ function readSettingsPermissions(
                   'warn',
                   'lossy',
                   'permissions',
-                  `case_sensitive: true on Zed permission rule '${rule}' has no canonical representation; dropped`,
+                  `case_sensitive: true on Zed permission rule '${rule}' has no canonical representation; not carried over`,
                   rule,
+                  'case_sensitive',
                 ),
               );
             }
@@ -672,7 +674,7 @@ async function readSettings(
           let seconds = entryRaw.timeout;
           if (seconds > 600) {
             bundle.diagnostics.push(
-              diag('warn', 'lossy', 'mcp', `Zed context server '${name}' timeout ${seconds}s exceeds the 600s cap; clamped to 600s`, name),
+              diag('warn', 'lossy', 'mcp', `Zed context server '${name}' timeout ${seconds}s exceeds the 600s cap; clamped to 600s`, name, 'timeoutMs'),
             );
             seconds = 600;
           }
@@ -1110,7 +1112,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       let folder = toKebab(skill.name, 'skill');
       if (folder !== skill.name && typeof sExtra.dirName !== 'string') {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Zed skills directory`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill name '${skill.name}' normalized to '${folder}' for Zed skills directory`, skill.name, 'name'),
         );
       }
       const dirName = asString(sExtra.dirName);
@@ -1118,13 +1120,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         folder = dirName;
       } else if (dirName && dirName.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill directory '${dirName}' is not valid for Zed; normalized to '${folder}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill directory '${dirName}' is not valid for Zed; normalized to '${folder}'`, skill.name, 'name'),
         );
       }
       if (folder.length > 64) {
         const trimmed = folder.slice(0, 64).replace(/-+$/g, '');
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill directory '${folder}' exceeds Zed's 64-char limit; truncated to '${trimmed}'`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill directory '${folder}' exceeds Zed's 64-char limit; truncated to '${trimmed}'`, skill.name, 'name'),
         );
         folder = trimmed;
       }
@@ -1133,26 +1135,27 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'skills',
-            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported by Zed skills today; dropped`,
+            `Skill allowedTools (${skill.allowedTools.join(', ')}) are not supported by Zed skills today; not carried over`,
             skill.name,
+            'allowedTools',
           ),
         );
       }
       if (skill.license !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill license '${skill.license}' is not supported by Zed skills today; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill license '${skill.license}' is not supported by Zed skills today; not carried over`, skill.name, 'license'),
         );
       }
       if (skill.compatibility !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill compatibility is not supported by Zed skills today; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill compatibility is not supported by Zed skills today; not carried over`, skill.name, 'compatibility'),
         );
       }
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) {
         diagnostics.push(
-          diag('warn', 'dropped', 'skills', `Skill metadata is not supported by Zed skills today; dropped`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill metadata is not supported by Zed skills today; not carried over`, skill.name, 'metadata'),
         );
       }
 
@@ -1160,7 +1163,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       if (skill.description.length === 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Zed requires one`, skill.name),
+          diag('warn', 'lossy', 'skills', `Skill '${skill.name}' has no description; Zed requires one`, skill.name, 'description'),
         );
       } else if (skill.description.length > 1024) {
         diagnostics.push(
@@ -1174,12 +1177,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         delete fm['disable-model-invocation'];
       }
       const ph = zedPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
       const content = serializeFrontmatter(fm, ph.text.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
-          diagnostics.push(diag('warn', 'dropped', 'skills', `Supporting file '${f.path}' has an unsafe path and was dropped`, skill.name));
+          diagnostics.push(diag('warn', 'lossy', 'skills', `Supporting file '${f.path}' has an unsafe path and is not carried over`, skill.name, 'files'));
           continue;
         }
         filesMapPut(files, { path: `.agents/skills/${folder}/${f.path}`, content: f.content });
@@ -1194,11 +1197,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const safeName = toKebab(cmd.name, 'command');
       if (safeName !== cmd.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Zed skill directory`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Zed skill directory`, cmd.name, 'name'),
         );
       }
       const ph = zedPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name));
+      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const rawDesc = cmd.description ?? firstNonEmptyLine(ph.text);
       const description = rawDesc && rawDesc.trim().length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       const fm: Record<string, unknown> = {
@@ -1208,7 +1211,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       };
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' has no Zed equivalent; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command argumentHint '${cmd.argumentHint}' has no Zed equivalent; not carried over`, cmd.name, 'argumentHint'),
         );
       }
       if (cmd.model !== undefined) {
@@ -1218,7 +1221,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (cmd.agent !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Zed; dropped`, cmd.name),
+          diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in Zed; not carried over`, cmd.name, 'agent'),
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
@@ -1227,8 +1230,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'commands',
-            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Zed skills; dropped`,
+            `Command allowedTools (${cmd.allowedTools.join(', ')}) are not supported in Zed skills; not carried over`,
             cmd.name,
+            'allowedTools',
           ),
         );
       }
@@ -1268,7 +1272,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (id.length === 0) id = toKebab(agent.name, 'agent');
       if (fromExtraId === undefined && id !== agent.name) {
         diagnostics.push(
-          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${id}' for Zed profile key`, agent.name),
+          diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${id}' for Zed profile key`, agent.name, 'name'),
         );
       }
 
@@ -1281,8 +1285,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'warn',
             'lossy',
             'agents',
-            `Agent '${agent.name}' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); dropped`,
+            `Agent '${agent.name}' system prompt cannot be stored in a Zed Agent Profile (profiles have no prompt/persona field); not carried over`,
             agent.name,
+            'body',
           ),
         );
       }
@@ -1293,13 +1298,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, CTX_EMPTY);
         if (!conv.known) {
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', conv.notes[0] ?? `Tool '${tool}' passed through for Zed profile`, agent.name),
+            diag('warn', 'lossy', 'agents', conv.notes[0] ?? `Tool '${tool}' passed through for Zed profile`, agent.name, 'tools'),
           );
         }
         toolsMap[conv.name] = true;
         if (parsed.specifier !== undefined) {
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', `Tool specifier in '${tool}' cannot be represented in a Zed profile tool toggle; written as '${conv.name}': true`, agent.name),
+            diag('warn', 'lossy', 'agents', `Tool specifier in '${tool}' cannot be represented in a Zed profile tool toggle; written as '${conv.name}': true`, agent.name, 'tools'),
           );
         }
       }
@@ -1308,7 +1313,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, CTX_EMPTY);
         if (!conv.known) {
           diagnostics.push(
-            diag('warn', 'lossy', 'agents', conv.notes[0] ?? `Tool '${tool}' passed through for Zed profile`, agent.name),
+            diag('warn', 'lossy', 'agents', conv.notes[0] ?? `Tool '${tool}' passed through for Zed profile`, agent.name, 'disallowedTools'),
           );
         }
         toolsMap[conv.name] = false;
@@ -1348,6 +1353,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'agents',
             `Agent mode '${agent.mode}' cannot be represented by a Zed Agent Profile (profiles are primary agent modes); omitted`,
             agent.name,
+            'mode',
           ),
         );
       }
@@ -1396,6 +1402,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
               'mcp',
               `Zed context_servers has no transport/type field; SSE server '${server.name}' written as a remote url (Zed uses MCP HTTP/Streamable HTTP)`,
               server.name,
+              'transport',
             ),
           );
         }
@@ -1404,7 +1411,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (server.cwd !== undefined) {
         diagnostics.push(
-          diag('warn', 'dropped', 'mcp', `MCP server '${server.name}' has cwd, which Zed context_servers does not document; dropped`, server.name),
+          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Zed context_servers does not document; not carried over`, server.name, 'cwd'),
         );
       }
       if (server.enabled !== undefined) entry.enabled = server.enabled;
@@ -1412,7 +1419,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         const seconds = server.timeoutMs / 1000;
         if (seconds > 600) {
           diagnostics.push(
-            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s exceeds Zed's 600s cap; clamped to 600s`, server.name),
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeout ${seconds}s exceeds Zed's 600s cap; clamped to 600s`, server.name, 'timeoutMs'),
           );
           entry.timeout = 600;
         } else {
@@ -1423,10 +1430,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'mcp',
-            `MCP server '${server.name}' includeTools (${server.includeTools.join(', ')}) are not supported by Zed context_servers; dropped`,
+            `MCP server '${server.name}' includeTools (${server.includeTools.join(', ')}) are not supported by Zed context_servers; not carried over`,
             server.name,
+            'includeTools',
           ),
         );
       }
@@ -1434,10 +1442,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(
           diag(
             'warn',
-            'dropped',
+            'lossy',
             'mcp',
-            `MCP server '${server.name}' excludeTools (${server.excludeTools.join(', ')}) are not supported by Zed context_servers; dropped`,
+            `MCP server '${server.name}' excludeTools (${server.excludeTools.join(', ')}) are not supported by Zed context_servers; not carried over`,
             server.name,
+            'excludeTools',
           ),
         );
       }

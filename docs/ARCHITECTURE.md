@@ -117,22 +117,29 @@ interface Permissions { allow: string[]; ask: string[]; deny: string[]; } // can
 interface Diagnostic {
   level: 'info' | 'warn' | 'error';
   code: 'dropped' | 'lossy' | 'approximated' | 'unverified' | 'parse-error' | 'model' | 'unsupported-kind';
-  kind: ArtifactKind; item?: string; message: string;
+  kind: ArtifactKind; item?: string;
+  field?: string;                // field-level losses on written items / config key groups
+  message: string;
 }
 ```
 
 Fidelity rules:
 - Never silently drop. Every field/feature not representable in the target
-  emits a `dropped`, `lossy` or `approximated` diagnostic naming the item.
-  An item that is still written in the target (even approximated) must not
-  carry a whole-item `dropped` diagnostic: if it is written approximated, emit
-  `approximated`; field losses on a written item should use `lossy` or a
-  clearly field-scoped message (never a whole-item drop). Foreign extra fields
-  reported by `reportForeignExtras` are field-level `lossy` diagnostics, and
-  command field losses use `lossy`; internal location hints (`file`,
-  `instructionsEntry`, `dirName`, `frontmatterName`, ...) are skipped.
-  `Skill.paths` emits one `dropped` diagnostic per skill naming `paths` on
-  targets that cannot express it (F-01).
+  emits a diagnostic naming the item. `dropped` is reserved for whole items
+  that are not written and never sets `field`. An item that is still written
+  (even approximated) must not carry a whole-item `dropped` diagnostic:
+  field-level losses on a written item use `lossy` (or `approximated` when
+  mapped to something close), set `field` (e.g. `allowedTools`, `license`,
+  `timeoutMs`, `frontmatter.argument-hint`, `settings.$schema`), and end with
+  `; not carried over` rather than `; dropped`. Config-level extras use
+  field-level `lossy` with `item` = the config key group (e.g.
+  `settings.$schema`, `permissions.defaultMode`) and the matching `field`.
+  Foreign extra fields reported by `reportForeignExtras` are field-level
+  `lossy` diagnostics with `field`, and command field losses use `lossy` with
+  `field`; internal location hints (`file`, `instructionsEntry`, `dirName`,
+  `frontmatterName`, ...) are skipped. `Skill.paths` emits one `lossy`
+  diagnostic per skill with `field: 'paths'` on targets that cannot express it
+  (F-01).
 - Unknown/unmapped source fields go to `extra[sourceHarness]` and are re-emitted
   only when writing to the same harness (round-trip fidelity).
 - When a target lacks a kind, apply the documented fallback (section 6) and
@@ -270,11 +277,13 @@ harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
   (each source item is either present in target re-read or has a diagnostic
   with an **exact** matching `item` — no substring matching). Additional
   assertions: an item present in the target re-read has no whole-item
-  `dropped` diagnostic; field-level fidelity for skills
+  `dropped` diagnostic (no message-based exemptions); field-level diagnostics
+  must set `field` (and only `lossy`/`approximated` diagnostics may carry it);
+  field-level fidelity for skills
   (`paths`/`license`/`allowedTools`/`disableModelInvocation`), MCP
   (transport/endpoint/timeout/env+header keys) and hooks
-  (event/type/matcher), each mismatch either preserved or diagnosed; every
-  canonical placeholder token in a source body is preserved in target re-read
-  or diagnosed naming the item.
+  (event/type/matcher), each mismatch either preserved or diagnosed with the
+  expected `field`; every canonical placeholder token in a source body is
+  preserved in target re-read or diagnosed naming the item.
 - CLI e2e: run convert in a temp dir with `--dry-run` and real write; check
   `--force` and out-dir confinement.

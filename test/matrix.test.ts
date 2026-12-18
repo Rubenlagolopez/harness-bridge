@@ -22,6 +22,7 @@ import {
   fixtureDir,
   fixtureExists,
   makeTempDir,
+  readFixture,
   removeDir,
   stripForCompare,
   writePlan,
@@ -35,8 +36,14 @@ function diagCovers(diags: Diagnostic[], kind: ArtifactKind, item: string): bool
   return diags.some((d) => d.kind === kind && d.item === item);
 }
 
-function diagMentions(diags: Diagnostic[], kind: ArtifactKind, item: string, field: RegExp): boolean {
-  return diags.some((d) => d.kind === kind && d.item === item && field.test(d.message));
+function diagMentions(diags: Diagnostic[], kind: ArtifactKind, item: string, field: RegExp, expectedField?: string): boolean {
+  return diags.some(
+    (d) =>
+      d.kind === kind &&
+      d.item === item &&
+      field.test(d.message) &&
+      (expectedField === undefined || d.field === expectedField),
+  );
 }
 
 function isSameList(a: string[] | undefined, b: string[] | undefined): boolean {
@@ -120,8 +127,14 @@ function assertNoSilentLoss(source: Bundle, target: Bundle, planDiags: Diagnosti
     else if (actual) presentItems.push({ kind: 'mcp', item: server.name });
   }
 
+  const hookPresence = new Map<string, { total: number; present: number }>();
   for (const hook of source.hooks) {
+    const item = hookItemName(hook);
     const actual = target.hooks.some(hookMatchesFor(hook));
+    const counts = hookPresence.get(item) ?? { total: 0, present: 0 };
+    counts.total += 1;
+    if (actual) counts.present += 1;
+    hookPresence.set(item, counts);
     if (!actual) {
       // Each lost hook must be accounted for by a diagnostic naming its event
       // (or event:matcher); when several hooks share an event we require one
@@ -136,9 +149,14 @@ function assertNoSilentLoss(source: Bundle, target: Bundle, planDiags: Diagnosti
       if (allDiagsForEvent.length < missingForEvent) {
         missing.push(`hooks:${event}`);
       }
-    } else {
-      presentItems.push({ kind: 'hooks', item: hook.event });
     }
+  }
+  // Two hooks can share an item name (same event:matcher, different handler
+  // type).  Treat the item as present only when every hook with that name is
+  // present, so a dropped sibling's diagnostic is not attributed to the one
+  // that was written.
+  for (const [item, counts] of hookPresence) {
+    if (counts.present === counts.total) presentItems.push({ kind: 'hooks', item });
   }
 
   if (source.permissions) {
@@ -155,32 +173,12 @@ function assertNoSilentLoss(source: Bundle, target: Bundle, planDiags: Diagnosti
   return presentItems;
 }
 
-// Diagnostics whose code is `dropped` but which only report a lost sub-field /
-// feature of an artifact that was still written (F-01 paths, field losses).
-function isFieldLevelDropped(d: Diagnostic): boolean {
-  const m = d.message;
-  return (
-    /^Field '/.test(m) ||
-    /^Config field '/.test(m) ||
-    /^Supporting file /.test(m) ||
-    /^Skill .*(allowedTools|license|compatibility|metadata|disableModelInvocation)\b/i.test(m) ||
-    /^Skill '.+' paths scoping\b/.test(m) ||
-    /^Command (description|argumentHint|agent|allowedTools|model|tools selection)\b/.test(m) ||
-    /^(Prompt-file|Workflow) frontmatter field\b/.test(m) ||
-    /^Rule description\b/.test(m) ||
-    /^Agent (?:'[^']+' )?(?:tools|disallowedTools)\b/.test(m) ||
-    /^(?:Remote )?MCP server '.+' (?:has|uses)\b/.test(m) ||
-    /^Hook (?:matcher|timeout)\b/.test(m) ||
-    /frontmatter\.[A-Za-z0-9_-]+/.test(m) ||
-    /disableModelInvocation\b/.test(m) ||
-    /allowedTools\b/.test(m) ||
-    /argumentHint\b/.test(m) ||
-    /includeTools|excludeTools|timeoutMs\b/.test(m) ||
-    /unsafe path/.test(m)
-  );
-}
-
-/** T-4: an item present in the target re-read must not have a whole-item `dropped` diagnostic. */
+/**
+ * T-4 / R-1: an item present in the target re-read must not carry a
+ * whole-item `dropped` diagnostic (no message-based exemptions).  Field-level
+ * losses on written items use `lossy`/`approximated` and must set `field`;
+ * whole-item `dropped` diagnostics never carry `field`.
+ */
 function assertNoWholeItemDropped(presentItems: PresentItem[], planDiags: Diagnostic[]): void {
   const failures: string[] = [];
   const seen = new Set<string>();
@@ -189,9 +187,31 @@ function assertNoWholeItemDropped(presentItems: PresentItem[], planDiags: Diagno
     if (seen.has(key)) continue;
     seen.add(key);
     for (const d of planDiags) {
-      if (d.kind !== kind || d.code !== 'dropped' || d.item !== item) continue;
-      if (isFieldLevelDropped(d)) continue;
-      failures.push(`${kind}:${item} — ${d.message}`);
+      if (d.kind !== kind || d.item !== item) continue;
+      if (d.code === 'dropped') {
+        failures.push(`${kind}:${item} — whole-item dropped diagnostic for present item: ${d.message}`);
+      }
+      if (d.field !== undefined && d.code === 'dropped') {
+        failures.push(`${kind}:${item} — dropped diagnostic carries field '${d.field}': ${d.message}`);
+      }
+      if (d.field !== undefined && d.field.trim().length === 0) {
+        failures.push(`${kind}:${item} — empty field on diagnostic: ${d.message}`);
+      }
+    }
+  }
+  for (const d of planDiags) {
+    if (d.code === 'dropped' && d.field !== undefined) {
+      failures.push(`whole-item dropped diagnostic must not set field ('${d.field}'): ${d.kind}:${d.item ?? '?'} — ${d.message}`);
+    }
+    if (d.field !== undefined) {
+      if (d.field.trim().length === 0) {
+        failures.push(`field-level diagnostic has an empty field: ${d.kind}:${d.item ?? '?'} — ${d.message}`);
+      }
+      if (d.code !== 'lossy' && d.code !== 'approximated') {
+        failures.push(
+          `field-level diagnostic must use lossy/approximated, got ${d.code} (field '${d.field}'): ${d.kind}:${d.item ?? '?'} — ${d.message}`,
+        );
+      }
     }
   }
   expect(failures, `whole-item dropped diagnostics for items present in target:\n${failures.join('\n')}`).toEqual([]);
@@ -205,17 +225,17 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
     const targetSkill = target.skills.find((s) => s.name === skill.name);
     if (!targetSkill) continue;
     if (skill.paths !== undefined && skill.paths.length > 0 && !isSameList(skill.paths, targetSkill.paths)) {
-      if (!diagMentions(planDiags, 'skills', skill.name, /paths?/i)) {
+      if (!diagMentions(planDiags, 'skills', skill.name, /paths?/i, 'paths')) {
         failures.push(`skills:${skill.name} paths lost without diagnostic (source ${JSON.stringify(skill.paths)}, target ${JSON.stringify(targetSkill.paths)})`);
       }
     }
     if (skill.license !== undefined && targetSkill.license !== skill.license) {
-      if (!diagMentions(planDiags, 'skills', skill.name, /license/i)) {
+      if (!diagMentions(planDiags, 'skills', skill.name, /license/i, 'license')) {
         failures.push(`skills:${skill.name} license lost without diagnostic (source ${JSON.stringify(skill.license)}, target ${JSON.stringify(targetSkill.license)})`);
       }
     }
     if (skill.allowedTools !== undefined && skill.allowedTools.length > 0 && !isSameList(skill.allowedTools, targetSkill.allowedTools)) {
-      if (!diagMentions(planDiags, 'skills', skill.name, /allowed-?tools/i)) {
+      if (!diagMentions(planDiags, 'skills', skill.name, /allowed-?tools/i, 'allowedTools')) {
         failures.push(`skills:${skill.name} allowedTools lost without diagnostic (source ${JSON.stringify(skill.allowedTools)}, target ${JSON.stringify(targetSkill.allowedTools)})`);
       }
     }
@@ -223,7 +243,7 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
       skill.disableModelInvocation !== undefined &&
       targetSkill.disableModelInvocation !== skill.disableModelInvocation
     ) {
-      if (!diagMentions(planDiags, 'skills', skill.name, /disableModelInvocation|disable-model-invocation|autoinvoke|model[- ]invocation/i)) {
+      if (!diagMentions(planDiags, 'skills', skill.name, /disableModelInvocation|disable-model-invocation|autoinvoke|model[- ]invocation/i, 'disableModelInvocation')) {
         failures.push(`skills:${skill.name} disableModelInvocation lost without diagnostic (source ${skill.disableModelInvocation}, target ${targetSkill.disableModelInvocation})`);
       }
     }
@@ -233,7 +253,7 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
     const targetServer: McpServer | undefined = target.mcpServers.find((m) => m.name === server.name);
     if (!targetServer) continue;
     if (targetServer.transport !== server.transport) {
-      if (!diagMentions(planDiags, 'mcp', server.name, /transport|sse|streamable/i)) {
+      if (!diagMentions(planDiags, 'mcp', server.name, /transport|sse|streamable/i, 'transport')) {
         failures.push(`mcp:${server.name} transport lost without diagnostic (source ${server.transport}, target ${targetServer.transport})`);
       }
     }
@@ -249,14 +269,14 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
       }
     }
     if (server.timeoutMs !== undefined && targetServer.timeoutMs !== server.timeoutMs) {
-      if (!diagMentions(planDiags, 'mcp', server.name, /timeout/i)) {
+      if (!diagMentions(planDiags, 'mcp', server.name, /timeout/i, 'timeoutMs')) {
         failures.push(`mcp:${server.name} timeoutMs lost without diagnostic (source ${server.timeoutMs}, target ${targetServer.timeoutMs})`);
       }
     }
     if (server.env !== undefined) {
       for (const k of Object.keys(server.env)) {
         if (targetServer.env && Object.prototype.hasOwnProperty.call(targetServer.env, k)) continue;
-        if (!diagMentions(planDiags, 'mcp', server.name, /env|environment/i)) {
+        if (!diagMentions(planDiags, 'mcp', server.name, /env|environment/i, 'env')) {
           failures.push(`mcp:${server.name} env key '${k}' lost without diagnostic`);
         }
         break;
@@ -265,7 +285,7 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
     if (server.headers !== undefined) {
       for (const k of Object.keys(server.headers)) {
         if (targetServer.headers && Object.prototype.hasOwnProperty.call(targetServer.headers, k)) continue;
-        if (!diagMentions(planDiags, 'mcp', server.name, /header/i)) {
+        if (!diagMentions(planDiags, 'mcp', server.name, /header/i, 'headers')) {
           failures.push(`mcp:${server.name} header key '${k}' lost without diagnostic`);
         }
         break;
@@ -279,7 +299,7 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
     if (matched) {
       // event and type are equality-checked by hookMatchesFor.
       if (hook.matcher !== undefined && matched.matcher !== hook.matcher) {
-        if (!eventDiags.some((d) => /matcher/i.test(d.message))) {
+        if (!eventDiags.some((d) => /matcher/i.test(d.message) && d.field === 'matcher')) {
           failures.push(`hooks:${hook.event} matcher lost without diagnostic (source ${hook.matcher}, target ${matched.matcher})`);
         }
       }
@@ -405,5 +425,78 @@ describe('conversion matrix: every implemented source x every implemented target
       if (expected.has(id)) expect(getAdapter(id).supports).toBeDefined();
     }
     expect(active.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('diagnostic code policy (R-1): whole-item dropped vs field-level lossy', () => {
+  async function planFromClaude(target: HarnessId) {
+    const bundle = await readFixture('claude-code');
+    return getAdapter(target).plan(bundle, { kinds: ALL });
+  }
+
+  function fieldDiag(plan: { diagnostics: Diagnostic[] }, kind: ArtifactKind, item: string, field: string) {
+    return plan.diagnostics.find((d) => d.kind === kind && d.item === item && d.field === field);
+  }
+
+  it('reports skill/agent/MCP field losses as lossy with field and keeps whole-item drops as dropped without field', async () => {
+    const cursor = await planFromClaude('cursor');
+    const deploy = cursor.diagnostics.filter((d) => d.kind === 'skills' && d.item === 'deploy');
+    expect(deploy.every((d) => d.code !== 'dropped')).toBe(true);
+    for (const field of ['allowedTools', 'license', 'compatibility']) {
+      const d = fieldDiag(cursor, 'skills', 'deploy', field);
+      expect(d, `cursor deploy ${field}`).toBeDefined();
+      expect(d!.code).toBe('lossy');
+      expect(d!.message.endsWith('; dropped')).toBe(false);
+    }
+    const cursorHttpHook = cursor.diagnostics.find(
+      (d) => d.kind === 'hooks' && d.item === 'sessionStart:startup' && d.code === 'dropped',
+    );
+    expect(cursorHttpHook).toBeDefined();
+    expect(cursorHttpHook!.field).toBeUndefined();
+
+    const copilot = await planFromClaude('copilot');
+    expect(fieldDiag(copilot, 'skills', 'deploy', 'compatibility')?.code).toBe('lossy');
+    expect(fieldDiag(copilot, 'skills', 'deploy', 'metadata')?.code).toBe('lossy');
+    expect(fieldDiag(copilot, 'agents', 'code-reviewer', 'disallowedTools')?.code).toBe('lossy');
+    expect(fieldDiag(copilot, 'mcp', 'api-server', 'timeoutMs')?.code).toBe('lossy');
+    const copilotSse = copilot.diagnostics.find((d) => d.kind === 'mcp' && d.item === 'sse-server');
+    expect(copilotSse).toMatchObject({ code: 'dropped' });
+    expect(copilotSse!.field).toBeUndefined();
+
+    const codex = await planFromClaude('codex');
+    for (const field of ['allowedTools', 'license', 'compatibility', 'metadata']) {
+      expect(fieldDiag(codex, 'skills', 'deploy', field)?.code, `codex deploy ${field}`).toBe('lossy');
+    }
+    expect(fieldDiag(codex, 'agents', 'code-reviewer', 'tools')?.code).toBe('lossy');
+    expect(fieldDiag(codex, 'agents', 'code-reviewer', 'disallowedTools')?.code).toBe('lossy');
+    expect(codex.diagnostics.find((d) => d.kind === 'mcp' && d.item === 'sse-server')?.code).toBe('dropped');
+  });
+
+  it('reports config-level extras and OpenCode skill fields as field-level lossy without renaming items', async () => {
+    const opencode = await planFromClaude('opencode');
+    const schema = opencode.diagnostics.find((d) => d.kind === 'permissions' && d.item === 'settings.$schema');
+    expect(schema).toMatchObject({ code: 'lossy', field: 'settings.$schema', item: 'settings.$schema' });
+    const defaultMode = opencode.diagnostics.find(
+      (d) => d.kind === 'permissions' && d.item === 'permissions.defaultMode',
+    );
+    expect(defaultMode).toMatchObject({ code: 'lossy', field: 'permissions.defaultMode' });
+    const allowed = fieldDiag(opencode, 'skills', 'deploy', 'allowedTools');
+    expect(allowed?.code).toBe('lossy');
+    expect(allowed?.message.endsWith('; dropped')).toBe(false);
+    expect(opencode.diagnostics.find((d) => d.kind === 'mcp' && d.item === 'sse-server')?.code).toBe('dropped');
+    const sse = opencode.diagnostics.find((d) => d.kind === 'mcp' && d.item === 'sse-server');
+    expect(sse!.field).toBeUndefined();
+  });
+
+  it('keeps whole-item losses dropped without field (agent/MCP/hooks/permissions in Aider)', async () => {
+    const aider = await planFromClaude('aider');
+    for (const kind of ['agents', 'mcp', 'hooks', 'permissions'] as const) {
+      const dropped = aider.diagnostics.filter((d) => d.kind === kind && d.code === 'dropped');
+      expect(dropped.length, `aider ${kind}`).toBeGreaterThan(0);
+      expect(dropped.every((d) => d.field === undefined)).toBe(true);
+    }
+    const deploy = aider.diagnostics.filter((d) => d.kind === 'skills' && d.item === 'deploy');
+    expect(deploy.some((d) => d.code === 'lossy' && d.field?.includes('allowedTools'))).toBe(true);
+    expect(deploy.some((d) => d.code === 'lossy' && d.field === 'files')).toBe(true);
   });
 });

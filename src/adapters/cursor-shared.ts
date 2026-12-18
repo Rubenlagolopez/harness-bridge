@@ -184,7 +184,7 @@ export function planSurfaceAgents(
     const safeName = toKebab(agent.name, 'agent');
     if (safeName !== agent.name) {
       diagnostics.push(
-        diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for ${cfg.label}`, agent.name),
+        diag('warn', 'lossy', 'agents', `Agent name '${agent.name}' normalized to '${safeName}' for ${cfg.label}`, agent.name, 'name'),
       );
     }
     const fm: Record<string, unknown> = { ...extraFm };
@@ -212,6 +212,7 @@ export function planSurfaceAgents(
             'agents',
             `${cfg.label} subagents have no tools allowlist; agent '${agent.name}' tools (${agent.tools.join(', ')}) approximated as readonly: true`,
             agent.name,
+            'tools',
           ),
         );
       } else {
@@ -220,8 +221,9 @@ export function planSurfaceAgents(
             'warn',
             'lossy',
             'agents',
-            `${cfg.label} subagents have no tools allowlist; agent '${agent.name}' tools (${agent.tools.join(', ')}) dropped`,
+            `${cfg.label} subagents have no tools allowlist; agent '${agent.name}' tools (${agent.tools.join(', ')}) not carried over`,
             agent.name,
+            'tools',
           ),
         );
       }
@@ -237,6 +239,7 @@ export function planSurfaceAgents(
             'agents',
             `Agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) approximated as readonly: true for ${cfg.label}`,
             agent.name,
+            'disallowedTools',
           ),
         );
       } else {
@@ -245,15 +248,16 @@ export function planSurfaceAgents(
             'warn',
             'lossy',
             'agents',
-            `${cfg.label} subagents have no tools allowlist; agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) dropped`,
+            `${cfg.label} subagents have no tools allowlist; agent '${agent.name}' disallowedTools (${agent.disallowedTools.join(', ')}) not carried over`,
             agent.name,
+            'disallowedTools',
           ),
         );
       }
     }
     if (agent.mode !== undefined) {
       diagnostics.push(
-        diag('warn', 'lossy', 'agents', `Agent '${agent.name}' mode '${agent.mode}' has no ${cfg.label} subagent equivalent; omitted`, agent.name),
+        diag('warn', 'lossy', 'agents', `Agent '${agent.name}' mode '${agent.mode}' has no ${cfg.label} subagent equivalent; omitted`, agent.name, 'mode'),
       );
     }
     if (readonly === true) fm.readonly = true;
