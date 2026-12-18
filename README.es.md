@@ -1252,7 +1252,7 @@ diagnóstico/nota, así que nunca toca archivos fuera de `--out`.
   Opus 5.5 sobre el binario compilado (hallazgos O-01…O-13, incluido el agujero
   de seguridad de autocarga de `bunfig.toml`/`.env` del binario, corregido en
   v0.1.1). La mayoría de los hallazgos restantes se resolvieron en v0.2.0; lo
-  que sigue abierto (incluido O-11 hasta la primera ejecución de CI) se sigue
+  que sigue abierto se sigue
   en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Desarrollo

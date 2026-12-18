@@ -1197,7 +1197,7 @@ it never touches files outside `--out`.
   records the independent Opus 5.5 audit of the compiled binary (findings
   O-01…O-13, including the binary `bunfig.toml`/`.env` autoload security hole
   fixed in v0.1.1). Most remaining findings landed in v0.2.0; what is still
-  open (including O-11 until the first CI run) is tracked in
+  open is tracked in
   [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development

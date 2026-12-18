@@ -29,8 +29,10 @@ or the relevant adapter test is part of "done").
 >
 > **Audit-OPUS findings (O-01…O-13):** O-01 fixed in 0.1.1; O-02, O-03, O-04
 > (= F-01), O-05, O-06, O-07, O-08, O-09, O-10, O-12 (= F-12) and O-13 fixed in
-> 0.2.0. O-11 (PowerShell smoke never executed locally; the script is now part
-> of the gated Windows native CI job) remains open until the first CI run.
+> 0.2.0. O-11 closed: the PowerShell smoke script ran in the
+> `mcr.microsoft.com/powershell` image (0.1.1) and passed in the first GitHub
+> CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
+> Linux arm64/x64 smoke jobs.
 >
 > **Still open:** F-08, F-09, F-10, F-11, F-13, C-1…C-7 (F-08/F-09 were
 > originally listed for v0.2 but deferred; C-1…C-5 and C-6/C-7 move to v0.3),
@@ -375,9 +377,9 @@ and `install.sh`). BuildKit cache mounts for npm and Bun; digest-pinned base
 images. See [`docs/BUILDING.md`](BUILDING.md).
 
 *Remaining:*
-- First real CI run after pushing the repository to GitHub (no remote is
-  configured today; workflows are validated only through the local Docker
-  pipeline). O-11 (PowerShell smoke run locally) stays open until then.
+- ~~First real CI run after pushing the repository to GitHub~~ — done
+  2026-12-18: CI green on all jobs; `v0.2.0` released through the gated
+  release workflow.
 - CLI smoke on Node 24 for Ubuntu/macOS/Windows (tests currently run in the
   Linux Node 24 container; native jobs smoke the compiled binaries).
 - Coverage report threshold (e.g. lines ≥ 80% on `src/ir`, `src/util`,
