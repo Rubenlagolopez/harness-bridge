@@ -166,7 +166,7 @@ offline command results, the live matrix produced by the last build, and the
 per-tool live isolation / transcript-parsing / tool-restriction contract
 (T-1/T-3).
 Summary of the verified build (`hb-sandbox:latest`, ~7.68 GB):
-`harness-bridge --version` = `0.1.1`; no installer failures; live smoke
+the image bakes the binary present at build time (`0.1.1` in that build), while `sandbox.sh test` always copies the current `dist/bin` binary into the run (v0.2.0 in the latest report); no installer failures; live smoke
 (`Reply with exactly: HB-SANDBOX-OK` with `qwen4-35b-a3b`, reasoning effort
 high) passed for Claude Code (via gateway), OpenCode, Codex CLI, Copilot CLI,
 Cline CLI, Grok Build, and Aider. Gemini CLI, Kiro CLI and Devin CLI are

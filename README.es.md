@@ -1215,7 +1215,7 @@ diagnóstico/nota, así que nunca toca archivos fuera de `--out`.
   planificados y los diagnósticos de los 196 pares origen×destino por defecto
   más las variantes OpenCode V2 y Copilot legacy prompts (198 manifiestos de
   destino). Ejecución normal en modo Node en v0.2.0: **33 archivos de prueba,
-  807 superadas, 2 omitidas (809 pruebas)**; las 2 omitidas son las
+  811 superadas, 2 omitidas (813 pruebas)**; las 2 omitidas son las
   comprobaciones en modo binario (entorno reducido y autocarga de
   bunfig/.env) que se ejecutan cuando `HB_CLI_BIN` apunta a un binario
   compilado.
@@ -1236,6 +1236,16 @@ diagnóstico/nota, así que nunca toca archivos fuera de `--out`.
   [sandbox/README.md](sandbox/README.md) (y [sandbox/TOOLS.md](sandbox/TOOLS.md)
   para el cableado de cada herramienta y los últimos resultados verificados por
   herramienta).
+
+  Última ejecución completa (conversor v0.2.0, 18-12-2026; offline + en vivo +
+  ida y vuelta, 3 intentos por comprobación en vivo): **0 fallos, 0 aprobados
+  inesperados, 63/63 controles negativos limpios**, 316 comprobaciones
+  superadas (76 de ellas para elementos que el conversor declara aproximados),
+  58 no soportadas esperadas (elementos que el conversor declara descartados, o
+  herramientas sin conexión en vivo con NaN: Gemini CLI, Kiro CLI, Devin CLI),
+  5 hallazgos leves (la configuración MCP solo global y los scripts de hooks de
+  Cline, que el informe de pérdidas ya declara) y 12 avisos
+  `pass-via-file-read` (el modelo además leyó el archivo del artefacto).
 - **Auditorías.** [docs/AUDIT.md](docs/AUDIT.md) recoge la primera
   autoauditoría (DeepSeek V4 Flash, 13 hallazgos F-01…F-13);
   [docs/AUDIT-OPUS.md](docs/AUDIT-OPUS.md) recoge la auditoría independiente de

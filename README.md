@@ -1165,7 +1165,7 @@ it never touches files outside `--out`.
   (`test/golden/snapshots/*.json`) pin the planned file hashes and diagnostics
   for all 196 default source×target pairs plus the OpenCode V2 and Copilot
   legacy-prompt variants (198 target manifests). Normal Node-mode run at
-  v0.2.0: **33 test files, 807 passed, 2 skipped (809 tests)**; the 2 skipped
+  v0.2.0: **33 test files, 811 passed, 2 skipped (813 tests)**; the 2 skipped
   tests are the binary-mode checks (stripped environment and bunfig/.env
   autoload) that run when `HB_CLI_BIN` points at a compiled binary.
 - **Real-harness sandbox.** The disposable `hb-sandbox` Docker image contains
@@ -1183,6 +1183,15 @@ it never touches files outside `--out`.
   [sandbox/README.md](sandbox/README.md) (and
   [sandbox/TOOLS.md](sandbox/TOOLS.md) for tool wiring and the latest verified
   per-tool results).
+
+  Latest full run (v0.2.0 converter, 2026-12-18; offline + live + reverse
+  round-trip, 3 attempts per live check): **0 failures, 0 unexpected passes,
+  63/63 negative controls clean**, 316 passing checks (76 of them for items
+  the converter reports as approximated), 58 expected-unsupported (items the
+  converter reports as dropped, or tools without NaN live wiring: Gemini CLI,
+  Kiro CLI, Devin CLI), 5 soft findings (Cline's global-only MCP config and
+  hook scripts, which the loss report already declares), and 12
+  `pass-via-file-read` warnings (the model also read the artifact file).
 - **Audits.** [docs/AUDIT.md](docs/AUDIT.md) records the first self-audit
   (DeepSeek V4 Flash, 13 findings F-01…F-13); [docs/AUDIT-OPUS.md](docs/AUDIT-OPUS.md)
   records the independent Opus 5.5 audit of the compiled binary (findings
