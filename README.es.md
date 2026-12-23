@@ -405,10 +405,13 @@ cuando existe).
   `.aider.conf.yml` y `.roomodes`— se **fusionan en profundidad clave a clave**
   con el archivo existente. Las claves no relacionadas se conservan. Los arrays
   y los valores primitivos sustituyen a los existentes, salvo `read:` en
-  `.aider.conf.yml` (que es aditivo y se deduplica). El JSONC se analiza, pero
-  al fusionar se reescribe como JSON estricto, así que los comentarios de los
-  archivos JSONC no se conservan; las fusiones TOML/YAML se vuelven a
-  serializar y pueden cambiar el formato o el orden de las claves.
+  `.aider.conf.yml` (que es aditivo y se deduplica) y `customModes` en
+  `.roomodes` (que se empareja por `slug`). Los archivos JSON/JSONC y YAML se
+  editan sin reescribirlos: se conservan los comentarios, el orden de las
+  claves, la indentación, los finales de línea y las anclas YAML, y solo
+  cambian las entradas afectadas. Los comentarios TOML no se pueden conservar:
+  un archivo TOML modificado se vuelve a serializar y una línea `NOTE` lo
+  indica. Si nada cambia, el archivo queda idéntico byte a byte.
 - **Destinos existentes que no son de fusión** se informan como `CONFLICT` y se
   aborta toda la escritura de ese destino (código de salida `1`) salvo que
   pases `--force`. Los destinos de fusión se fusionan aunque no pases
@@ -508,8 +511,9 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
   V1 o array `permissions` en V2); MCP en `opencode.json` (`mcp.<name>` en V1,
   `mcp.servers` en V2; SSE se descarta); hooks descartados (no hay formato
   declarativo); permisos mapeados al objeto `permission` de V1 o al array
-  ordenado de V2 con diagnósticos de orden. Se escribe un `opencode.json`
-  nuevo aunque exista `opencode.jsonc` (el `.jsonc` se lee como entrada).
+  ordenado de V2 con diagnósticos de orden. Si ya existe
+  `opencode.jsonc`, se fusiona en él en lugar de crear un `opencode.json`; si
+  existen ambos, se usa `opencode.jsonc`.
 - **`codex`** ([referencia](docs/research-final/codex.md)) — instrucciones
   `AGENTS.md` / `AGENTS.override.md` raíz/anidado y nombres alternativos
   configurados; reglas como fallback en secciones de `AGENTS.md`; skills
@@ -1126,11 +1130,12 @@ El archivo se escribió en `/tmp/hb-user-out/.config/opencode/AGENTS.md`; tu
 - **Sin conexión y sin ejecución:** la CLI no hace peticiones de red (los
   globs/URLs de las instrucciones se conservan, no se descargan), no ejecuta
   scripts de hooks ni artefactos convertidos, y no tiene telemetría.
-- **Nota sobre escrituras parciales:** las escrituras se comprueban por destino
-  y luego se escriben de forma secuencial. Un fallo de E/S a mitad de una
-  escritura puede dejar los archivos planificados ya escritos en su sitio (se
-  sigue en la hoja de ruta, punto S-2, para escrituras atómicas); los archivos
-  no relacionados nunca se modifican.
+- **Escrituras atómicas y reversión:** las escrituras se comprueban por destino
+  y luego cada archivo se escribe en un temporal del mismo directorio y se
+  renombra a su sitio. Si uno falla, se revierten los archivos ya escritos para
+  ese destino y una línea `ROLLBACK` indica si la reversión funcionó. Los
+  destinos completados antes en el mismo comando se mantienen; los archivos no
+  relacionados nunca se modifican.
 
 ## Preguntas frecuentes (FAQ)
 
@@ -1366,8 +1371,7 @@ por defecto con la opción V2, soporte de marcadores por tipo de artefacto,
 sola vez con releases condicionadas, archivos de release con imágenes base
 fijadas por digest, el punto de entrada único `scripts/docker.sh` y el sandbox
 con harness reales. Queda pendiente la semántica de matchers por evento (F-08),
-la higiene del mapeo de permisos (F-09), fusiones que conserven el formato y
-escrituras atómicas (S-1/S-2), configuración de proyecto/check/diff/validación
+la higiene del mapeo de permisos (F-09), configuración de proyecto/check/diff/validación
 (W-1…W-3), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
 publicación en npm, firma de código/notarización y la primera ejecución real
 de CI/release tras subir el repositorio a GitHub.

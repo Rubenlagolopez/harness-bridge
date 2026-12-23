@@ -364,10 +364,17 @@ Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
 - Existing non-merge files are never overwritten without `force`; if any file
   conflicts, **nothing** is written and conflicts are returned.
 - `merge: 'json'` deep-merges planned keys into an existing JSON **or JSONC**
-  file (objects recurse, arrays/primitives replace; JSONC is re-emitted as
-  JSON); `merge: 'toml'` deep-merges TOML tables; `merge: 'append-md'` appends
-  to markdown. Malformed existing merge targets are conflicts unless `force`.
-- Planned `merge: 'json'|'toml'` content is validated before writing.
+  file (objects recurse, arrays/primitives replace) by editing it in place, so
+  comments and formatting survive; `merge: 'yaml'` does the same for YAML;
+  `merge: 'toml'` deep-merges TOML tables but re-serializes the file (reported
+  in `written[].notes`); `merge: 'append-md'` appends to markdown. Malformed
+  existing merge targets are conflicts unless `force`.
+- If the tool accepts another name for the same config file, add it to
+  `ALTERNATIVE_CONFIG_NAMES` in `src/util/merge.ts` so an existing file is
+  reused.
+- Each file is replaced atomically; the first failure rolls back the files
+  already written for that target (`WriteResult.rollback`).
+- Planned `merge: 'json'|'toml'|'yaml'` content is validated before writing.
 - Use `merge` for every shared config file (`opencode.json`, `.mcp.json`,
   `.claude/settings.json`, `config.toml`, `settings.json`, ...), so unrelated
   user keys survive conversion.

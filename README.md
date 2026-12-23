@@ -389,9 +389,12 @@ include `field` when present).
   `.roo/mcp.json`, `.aider.conf.yml` and `.roomodes` — are **deep-merged
   key-by-key** into any existing file. Unrelated keys survive. Arrays and
   primitives replace existing values, except `.aider.conf.yml` `read:` (which
-  is additive and deduplicated). JSONC is parsed, but merging rewrites the
-  file as strict JSON, so comments in JSONC files are not preserved; TOML/YAML
-  merges are re-serialized and may change formatting/key order.
+  is additive and deduplicated) and `.roomodes` `customModes` (matched by
+  `slug`). JSON/JSONC and YAML files are edited in place: comments, key order,
+  indentation, line endings and YAML anchors are kept, and only the changed
+  entries are rewritten. TOML comments cannot be kept: a changed TOML file is
+  re-serialized and a `NOTE` line says so. If nothing changes, the file stays
+  byte-identical.
 - **Existing non-merge targets** are reported as `CONFLICT` and the whole
   write for that target is aborted (exit code `1`) unless you pass `--force`.
   Merge targets are merged even without `--force`.
@@ -484,8 +487,9 @@ Authoritative format references live in `docs/research-final/`:
   (V1 `permission` map or V2 `permissions` array); MCP in `opencode.json`
   (`mcp.<name>` in V1, `mcp.servers` in V2; SSE dropped); hooks dropped (no
   declarative format); permissions mapped to V1 `permission` object or V2
-  ordered array with ordering diagnostics. A new `opencode.json` is written
-  even if `opencode.jsonc` exists (the `.jsonc` file is read as input).
+  ordered array with ordering diagnostics. An existing
+  `opencode.jsonc` is merged into instead of creating an `opencode.json`; if
+  both exist, `opencode.jsonc` is used.
 - **`codex`** ([research](docs/research-final/codex.md)) — instructions
   `AGENTS.md` / `AGENTS.override.md` root/nested and configured fallbacks;
   rules fallback into `AGENTS.md` sections; skills `.agents/skills` with
@@ -1083,10 +1087,11 @@ real `~/.config/opencode/` is untouched.
 - **Offline and non-executing:** the CLI makes no network requests (globs/URLs
   in instruction configs are preserved, not fetched), does not execute hook
   scripts or converted artifacts, and has no telemetry.
-- **Partial-write note:** writes are preflighted per target, then written
-  sequentially. An I/O failure partway through a write can leave already
-  written planned files in place (tracked as roadmap item S-2 for atomic
-  writes); unrelated files are never modified.
+- **Atomic writes and rollback:** writes are preflighted per target, then each
+  file is written to a temporary sibling and renamed into place. If one fails,
+  the files already written for that target are rolled back and a `ROLLBACK`
+  line reports whether that worked. Targets completed earlier in the same
+  command stay written; unrelated files are never modified.
 
 ## FAQ
 
@@ -1305,9 +1310,8 @@ with the V2 opt-in, per-kind placeholder support, skill `paths`, stricter
 matrix/golden tests, single-build CI with gated releases, release archives
 with digest-pinned base images, the `scripts/docker.sh` single entrypoint, and
 the real-harness sandbox. Remaining work includes matcher semantics per event
-(F-08), permission mapping hygiene (F-09), format-preserving merges and
-atomic writes (S-1/S-2), project config/check/diff/validation (W-1…W-3), new
-artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
+(F-08), permission mapping hygiene (F-09), project
+config/check/diff/validation (W-1…W-3), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
 signing/notarization, and the first real CI/release run after pushing to
 GitHub.
 

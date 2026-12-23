@@ -33,6 +33,7 @@ import {
   type Diagnostic,
   type HarnessId,
   type PlannedFile,
+  type RollbackResult,
   type Scope,
 } from './index.js';
 import { VERSION } from './version.js';
@@ -183,6 +184,14 @@ interface ConvertMeta {
   options?: AdapterOptions;
 }
 
+/** One line on what happened to the already written files after a failed write. */
+function rollbackSummary(rollback: RollbackResult): string {
+  const counts = `${rollback.restored.length} file(s) restored, ${rollback.removed.length} created file(s) removed`;
+  return rollback.ok
+    ? `complete: ${counts}; no change from this target was kept`
+    : `INCOMPLETE: ${counts}, ${rollback.problems.length} file(s) could not be undone`;
+}
+
 function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
   const targets = result.targets.map((t) => t.id).join(', ');
   console.log(
@@ -205,9 +214,16 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
       }
     }
     if (target.write) {
-      for (const w of target.write.written) console.log(`  wrote ${w.path} (${w.action})`);
+      for (const w of target.write.written) {
+        console.log(`  wrote ${w.path} (${w.action})`);
+        for (const note of w.notes ?? []) console.log(`  NOTE ${w.path}: ${note}`);
+      }
       for (const c of target.write.conflicts) console.log(`  CONFLICT ${c.path}: ${c.message}`);
       for (const e of target.write.errors) console.log(`  ERROR ${e.path}: ${e.message}`);
+      if (target.write.rollback) {
+        console.log(`  ROLLBACK ${rollbackSummary(target.write.rollback)}`);
+        for (const p of target.write.rollback.problems) console.log(`  ROLLBACK FAILED ${p.path}: ${p.message}`);
+      }
     }
     const allDiags = allDiagnosticsFor(result.source, target);
     console.log('');
@@ -271,9 +287,16 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
       if (target.write.written.length === 0 && target.write.conflicts.length === 0 && target.write.errors.length === 0) {
         lines.push('_Nothing written._');
       }
-      for (const w of target.write.written) lines.push(`- wrote \`${w.path}\` (${w.action})`);
+      for (const w of target.write.written) {
+        lines.push(`- wrote \`${w.path}\` (${w.action})`);
+        for (const note of w.notes ?? []) lines.push(`  - NOTE: ${note}`);
+      }
       for (const c of target.write.conflicts) lines.push(`- CONFLICT \`${c.path}\`: ${c.message}`);
       for (const e of target.write.errors) lines.push(`- ERROR \`${e.path}\`: ${e.message}`);
+      if (target.write.rollback) {
+        lines.push(`- ROLLBACK ${rollbackSummary(target.write.rollback)}`);
+        for (const p of target.write.rollback.problems) lines.push(`- ROLLBACK FAILED \`${p.path}\`: ${p.message}`);
+      }
       lines.push('');
     }
     lines.push(formatLossReportMarkdown(allDiagnosticsFor(result.source, target)).replace(/^# harness-bridge conversion report\n+/, ''));

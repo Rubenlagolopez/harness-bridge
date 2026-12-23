@@ -34,9 +34,9 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-08, F-09, F-10, F-11, F-13, C-1…C-7 (F-08/F-09 were
+> **Still open:** F-08, F-09, F-13, C-1…C-7 (F-08/F-09 were
 > originally listed for v0.2 but deferred; C-1…C-5 and C-6/C-7 move to v0.3),
-> W-1…W-6, S-1…S-4, X-1…X-5, R-1/R-2 remaining items, R-3…R-5.
+> W-1…W-6, S-3, S-4, X-1…X-5, R-1/R-2 remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
 > of the first audit: six cross-compiled binaries built with Bun in Docker, a
@@ -235,7 +235,12 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   a target harness. Optional: per-kind capability tables exported from adapters.
 
 ### S-1 — Format-preserving config edits  (M–L)
-*Audit:* F-10 (Low). *Files:* `src/util/fs.ts`.
+*Audit:* F-10 (Low). **Status: done (unreleased)** — merges live in
+`src/util/merge.ts`. JSON/JSONC and YAML are edited in place and an existing
+`opencode.jsonc` is reused; TOML is still re-serialized when it changes, with a
+note in the write result, CLI output and report. No `--no-format` flag was
+needed: a merge that changes nothing leaves the file byte-identical.
+*Files:* `src/util/merge.ts`, `src/util/fs.ts`, `src/cli.ts`.
 
 - JSONC: edit-by-AST (`jsonc-parser` `modify`/`applyEdits`) to preserve
   comments and formatting when merging existing `.jsonc` files and to honor the
@@ -247,7 +252,10 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   filename; existing merge-safety tests still pass.
 
 ### S-2 — Atomic writes & rollback  (S)
-*Audit:* F-11 (Low). *Files:* `src/util/fs.ts`.
+*Audit:* F-11 (Low). **Status: done (unreleased)** — temporary sibling +
+rename; the first failure rolls the target back and `WriteResult.rollback`
+reports the outcome. Rollback is per target: earlier targets of the same
+command stay written. *Files:* `src/util/fs.ts`, `src/cli.ts`.
 
 - Write each file to a temp sibling then `rename` into place; on failure in
   the loop, stop and report already-written files (or roll back via saved
