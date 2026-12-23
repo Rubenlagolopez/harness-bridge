@@ -6,8 +6,34 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Format-preserving merges (S-1).** Merging into an existing JSON/JSONC or
+  YAML config edits only the keys that change: comments, key order,
+  indentation, trailing commas, CRLF line endings, a BOM and YAML anchors are
+  kept. A merge that changes nothing leaves the file byte-identical in every
+  format. TOML has no comment-preserving writer, so a changed TOML file is
+  still re-serialized, now with a `NOTE` in the output, `--json` and `--report`.
+- **Atomic writes and rollback (S-2).** Files are written to a temporary
+  sibling and renamed into place, keeping the existing mode. If a write fails,
+  the files already written for that target are restored or removed and a
+  `ROLLBACK` line says whether that worked.
+- `WrittenFile.notes`, `WrittenFile.plannedPath` and `WriteResult.rollback`
+  (all optional) in the public API.
+
+### Changed
+
+- An existing `opencode.jsonc` is merged into instead of creating a second
+  `opencode.json`. If both exist, `opencode.jsonc` is used and a note says so.
+- Empty and comment-only JSON/YAML config files are merged into; they used to
+  be conflicts that needed `--force`. Files starting with a BOM are accepted.
+- A write now stops at the first failure instead of trying the remaining files,
+  and refuses to replace a file that was changed during the run.
+
 ### Fixed
 
+- TOML dates are no longer turned into empty tables or UTC timestamps when a
+  merge touches them.
 - **Hook matcher semantics per event (audit F-08).** Event maps now declare,
   per target and from `docs/research-final/`, which canonical events accept a
   matcher and what it is tested against. `resolveHookMatcher` drops matchers on

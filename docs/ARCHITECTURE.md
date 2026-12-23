@@ -31,7 +31,8 @@ src/
   ir/tools.ts             # canonical tool-name map per harness
   ir/events.ts            # canonical hook-event map per harness
   util/frontmatter.ts     # parse/serialize markdown + YAML frontmatter (round-trip safe)
-  util/fs.ts              # safe walk/read, write planner (no writes outside out dir)
+  util/fs.ts              # safe walk/read, atomic plan writer with rollback (no writes outside out dir)
+  util/merge.ts           # format-preserving JSONC/YAML/TOML merges (pure text -> text)
   util/diagnostics.ts     # Diagnostic type + collector
   adapters/<slug>.ts      # one adapter per harness
   adapters/registry.ts

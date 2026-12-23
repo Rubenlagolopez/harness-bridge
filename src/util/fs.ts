@@ -1,26 +1,39 @@
 /**
- * Safe filesystem helpers and the write planner (spec sections 2 & 7).
+ * Safe filesystem helpers and the plan writer (spec sections 2 & 7).
  *
  * Writing rules:
  *  - Every planned path is resolved inside `outDir`; absolute paths, `..`
  *    segments, NUL bytes and symlink escapes are refused.
  *  - Existing non-merge files are never overwritten unless `force: true`;
  *    conflicts abort the whole write before anything is written.
- *  - `merge: 'json'` (also handles JSONC input), `merge: 'toml'` and
- *    `merge: 'append-md'` update existing shared config files in place by
- *    deep-merging only the planned keys (objects recurse, arrays/primitives
- *    replace) / appending markdown.
+ *  - `merge: 'json'` (also handles JSONC input), `merge: 'toml'`,
+ *    `merge: 'yaml'` and `merge: 'append-md'` update existing shared config
+ *    files by deep-merging only the planned keys (objects recurse,
+ *    arrays/primitives replace) / appending markdown.  See `merge.ts` for how
+ *    comments and formatting are kept.
+ *  - Every file is written to a temporary sibling and renamed into place.  The
+ *    first failure stops the run and undoes the files already written by it.
  *  - Planning a write is pure; this module is the only code that touches the
  *    output tree.
  */
 
+import { randomBytes } from 'node:crypto';
 import { constants as fsConstants, type Dirent } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { parse as parseJsoncText, printParseErrorCode, type ParseError } from 'jsonc-parser';
-import { parse as parseTomlText, stringify as stringifyTomlText } from 'smol-toml';
-import { parse as parseYamlText, stringify as stringifyYamlText } from 'yaml';
+import { setTimeout as delay } from 'node:timers/promises';
+import { parse as parseTomlText } from 'smol-toml';
 import type { PlannedFile } from '../ir/types.js';
+import {
+  ALTERNATIVE_CONFIG_NAMES,
+  appendMarkdown,
+  mergeConfigText,
+  parseJsonc,
+  plannedConfigError,
+  type JsoncReadResult,
+} from './merge.js';
+
+export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
 // ---------------------------------------------------------------------------
 // Read helpers
@@ -74,28 +87,6 @@ export async function readBytesIfExists(p: string): Promise<Uint8Array | undefin
     if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') return undefined;
     throw err;
   }
-}
-
-export interface JsoncReadResult {
-  exists: boolean;
-  value?: unknown;
-  errors: string[];
-}
-
-/** Parse JSONC (comments + trailing commas allowed). Never throws. */
-export function parseJsonc(text: string): JsoncReadResult {
-  const parseErrors: ParseError[] = [];
-  const value: unknown = parseJsoncText(text, parseErrors, {
-    allowTrailingComma: true,
-    disallowComments: false,
-  });
-  return {
-    exists: true,
-    value,
-    errors: parseErrors.map(
-      (e) => `${printParseErrorCode(e.error)} at offset ${e.offset}`,
-    ),
-  };
 }
 
 export async function readJsoncIfExists(p: string): Promise<JsoncReadResult> {
@@ -258,29 +249,6 @@ async function assertNoSymlinkEscape(realOutDir: string, target: string): Promis
 }
 
 // ---------------------------------------------------------------------------
-// Deep merge
-// ---------------------------------------------------------------------------
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Uint8Array);
-}
-
-/**
- * Deep-merge `incoming` over `existing`: plain objects merge recursively,
- * arrays and primitives replace.  Inputs are not mutated.
- */
-export function deepMerge(existing: unknown, incoming: unknown): unknown {
-  if (isPlainObject(existing) && isPlainObject(incoming)) {
-    const out: Record<string, unknown> = { ...existing };
-    for (const [k, v] of Object.entries(incoming)) {
-      out[k] = k in out ? deepMerge(out[k], v) : structuredClone(v);
-    }
-    return out;
-  }
-  return structuredClone(incoming);
-}
-
-// ---------------------------------------------------------------------------
 // Writer
 // ---------------------------------------------------------------------------
 
@@ -289,8 +257,13 @@ export interface WriteOptions {
 }
 
 export interface WrittenFile {
+  /** Path actually written, relative to the output directory. */
   path: string;
   action: 'created' | 'merged' | 'appended' | 'overwritten';
+  /** Planned path, when an existing file with an equivalent name was used instead. */
+  plannedPath?: string;
+  /** Things the user should know, e.g. comments a TOML merge could not keep. */
+  notes?: string[];
 }
 
 export interface WriteProblem {
@@ -298,74 +271,231 @@ export interface WriteProblem {
   message: string;
 }
 
+/** What happened to the files already written when a later write failed. */
+export interface RollbackResult {
+  /** True when the output tree is back to its state before the run. */
+  ok: boolean;
+  /** Files put back to their original content. */
+  restored: string[];
+  /** Files created by this run and removed again. */
+  removed: string[];
+  /** Files that could not be undone; they are still listed in `written`. */
+  problems: WriteProblem[];
+}
+
 export interface WriteResult {
   written: WrittenFile[];
   conflicts: WriteProblem[];
   errors: WriteProblem[];
+  /** Only present when a write failed after the preflight passed. */
+  rollback?: RollbackResult;
 }
+
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const errorCode = (err: unknown): string | undefined => (err as NodeJS.ErrnoException).code;
 
 function contentToString(content: string | Uint8Array): string {
   return typeof content === 'string' ? content : Buffer.from(content).toString('utf8');
 }
 
-function parseMergeJson(text: string): { value?: Record<string, unknown>; error?: string } {
-  const parsed = parseJsonc(text);
-  if (parsed.errors.length > 0) return { error: parsed.errors.join('; ') };
-  if (!isPlainObject(parsed.value)) return { error: 'top-level JSON value is not an object' };
-  return { value: parsed.value };
+/** An existing file as it was before this run. */
+interface FileSnapshot {
+  bytes: Buffer;
+  mode: number;
+  uid: number;
+  gid: number;
 }
 
-function parseMergeToml(text: string): { value?: Record<string, unknown>; error?: string } {
+/** Read a file without following a symlink in its last component. */
+async function readSnapshot(target: string): Promise<FileSnapshot> {
+  // O_NOFOLLOW does not exist on Windows.
+  const handle = await fs.open(target, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0));
   try {
-    const value = parseTomlText(text);
-    if (!isPlainObject(value)) return { error: 'top-level TOML value is not a table' };
-    return { value: value as Record<string, unknown> };
-  } catch (err) {
-    return { error: err instanceof Error ? err.message : String(err) };
+    const st = await handle.stat();
+    return { bytes: await handle.readFile(), mode: st.mode & 0o7777, uid: st.uid, gid: st.gid };
+  } finally {
+    await handle.close();
   }
 }
 
-function parseMergeYaml(text: string): { value?: Record<string, unknown>; error?: string } {
-  try {
-    const value: unknown = parseYamlText(text);
-    if (!isPlainObject(value)) return { error: 'top-level YAML value is not a mapping' };
-    return { value: value as Record<string, unknown> };
-  } catch (err) {
-    return { error: err instanceof Error ? err.message : String(err) };
-  }
-}
-
-/** Merge YAML arrays of `{ slug: ... }` objects by slug (incoming wins, unrelated existing entries survive). */
-function mergeSluggedArray(existing: unknown[], incoming: unknown[]): unknown[] {
-  const slugOf = (item: unknown): string | undefined =>
-    isPlainObject(item) && typeof item.slug === 'string' ? item.slug : undefined;
-  const incomingBySlug = new Map<string, unknown>();
-  for (const item of incoming) {
-    const slug = slugOf(item);
-    if (slug !== undefined && !incomingBySlug.has(slug)) incomingBySlug.set(slug, item);
-  }
-  const seen = new Set<string>();
-  const out: unknown[] = [];
-  for (const item of existing) {
-    const slug = slugOf(item);
-    if (slug !== undefined) {
-      if (seen.has(slug)) continue;
-      seen.add(slug);
-      out.push(structuredClone(incomingBySlug.has(slug) ? incomingBySlug.get(slug) : item));
-    } else {
-      out.push(structuredClone(item));
+/** Create `dir` and its missing ancestors one by one, recording the ones this run created. */
+async function makeDirs(dir: string, created: string[]): Promise<void> {
+  const missing: string[] = [];
+  for (let probe = dir; ; probe = path.dirname(probe)) {
+    try {
+      await fs.lstat(probe);
+      break;
+    } catch (err) {
+      if (errorCode(err) !== 'ENOENT' || path.dirname(probe) === probe) throw err;
+      missing.push(probe);
     }
   }
-  for (const item of incoming) {
-    const slug = slugOf(item);
-    if (slug === undefined) {
-      out.push(structuredClone(item));
-    } else if (!seen.has(slug)) {
-      seen.add(slug);
-      out.push(structuredClone(item));
+  for (const next of missing.reverse()) {
+    try {
+      await fs.mkdir(next);
+      created.push(next);
+    } catch (err) {
+      if (errorCode(err) !== 'EEXIST') throw err;
     }
   }
-  return out;
+}
+
+/** Rename over an existing file. Windows can refuse briefly while a scanner or indexer has it open. */
+async function renameOver(from: string, to: string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await fs.rename(from, to);
+      return;
+    } catch (err) {
+      const transient = ['EPERM', 'EACCES', 'EBUSY'].includes(errorCode(err) ?? '');
+      if (process.platform !== 'win32' || !transient || attempt >= 5) throw err;
+      await delay(attempt * 20);
+    }
+  }
+}
+
+/** Throw unless `target` still is what the preflight saw. */
+async function assertUnchanged(target: string, original: FileSnapshot | undefined): Promise<void> {
+  let current: FileSnapshot | undefined;
+  try {
+    current = await readSnapshot(target);
+  } catch (err) {
+    if (errorCode(err) !== 'ENOENT') throw err;
+  }
+  if (!original && current) throw new Error(`Refusing to replace a file that appeared during the run: ${target}`);
+  if (original && !current?.bytes.equals(original.bytes)) {
+    throw new Error(`Refusing to replace a file that changed during the run: ${target}`);
+  }
+}
+
+interface AtomicWrite {
+  data: string | Uint8Array;
+  /** Final mode; undefined applies the default for new files (umask). */
+  mode?: number;
+  /** Owner to keep when replacing an existing file. */
+  owner?: { uid: number; gid: number };
+  /** Last check, run right before the rename. */
+  precheck?: () => Promise<void>;
+}
+
+/**
+ * Write `target` through an exclusively created temporary sibling and a
+ * rename, so readers never see a half-written file.  The parent directory is
+ * resolved once and confinement is checked again right before the rename;
+ * neither step follows a symlink at the target itself.
+ *
+ * Returns false when the owner of a replaced file could not be kept.
+ */
+async function writeAtomic(realOutDir: string, target: string, write: AtomicWrite): Promise<boolean> {
+  const parent = await fs.realpath(path.dirname(target));
+  if (!isInside(realOutDir, parent)) {
+    throw new Error(`Refusing to write through directory symlink outside --out: ${path.dirname(target)}`);
+  }
+  // Short fixed-length name: the target's own name may already be at the limit.
+  const temp = path.join(parent, `.hb-${randomBytes(12).toString('hex')}.tmp`);
+  // 'wx' is O_CREAT|O_EXCL: it fails on anything that exists, symlinks included.
+  // Replacements start private so they are never more readable than the original.
+  const handle = await fs.open(temp, 'wx', write.owner ? 0o600 : 0o666);
+  let ownerKept = true;
+  try {
+    try {
+      await handle.writeFile(write.data);
+      if (write.owner && process.platform !== 'win32') {
+        const st = await handle.stat();
+        if (st.uid !== write.owner.uid || st.gid !== write.owner.gid) {
+          // Only root may give files away; the caller reports a refusal.
+          ownerKept = await handle.chown(write.owner.uid, write.owner.gid).then(
+            () => true,
+            () => false,
+          );
+        }
+      }
+      if (write.mode !== undefined) await handle.chmod(write.mode);
+    } finally {
+      await handle.close();
+    }
+    await assertNoSymlinkEscape(realOutDir, target);
+    await write.precheck?.();
+    if ((await fs.realpath(path.dirname(target))) !== parent) {
+      throw new Error(`Refusing to write: directory changed during the run: ${path.dirname(target)}`);
+    }
+    await renameOver(temp, path.join(parent, path.basename(target)));
+    return ownerKept;
+  } catch (err) {
+    try {
+      await fs.rm(temp, { force: true });
+    } catch (cleanup) {
+      throw new Error(`${errorMessage(err)} (temporary file left behind: ${temp}: ${errorMessage(cleanup)})`);
+    }
+    throw err;
+  }
+}
+
+interface Preflight {
+  file: PlannedFile;
+  target: string;
+  data: string | Uint8Array;
+  original?: FileSnapshot;
+  result: WrittenFile;
+}
+
+/** Undo `done` in reverse order, then drop the directories this run created if they are empty. */
+async function rollBack(realOutDir: string, done: Preflight[], createdDirs: string[]): Promise<RollbackResult> {
+  const rollback: RollbackResult = { ok: true, restored: [], removed: [], problems: [] };
+  for (const { target, original, result } of [...done].reverse()) {
+    try {
+      if (original) {
+        await writeAtomic(realOutDir, target, { data: original.bytes, mode: original.mode, owner: original });
+        rollback.restored.push(result.path);
+      } else {
+        await assertNoSymlinkEscape(realOutDir, target);
+        await fs.rm(target, { force: true });
+        rollback.removed.push(result.path);
+      }
+    } catch (err) {
+      rollback.problems.push({ path: result.path, message: errorMessage(err) });
+    }
+  }
+  await removeCreatedDirs(createdDirs);
+  rollback.ok = rollback.problems.length === 0;
+  return rollback;
+}
+
+/** Best effort: `rmdir` refuses non-empty directories, which is exactly what we want to keep. */
+async function removeCreatedDirs(createdDirs: string[]): Promise<void> {
+  for (const dir of [...createdDirs].reverse()) await fs.rmdir(dir).catch(() => undefined);
+}
+
+/**
+ * Pick the file a merge should go to: the planned one, or an existing file
+ * with another name the tool accepts (`opencode.jsonc` for `opencode.json`),
+ * so a merge never creates a second config next to the user's own.
+ */
+async function locateMergeTarget(
+  outAbs: string,
+  file: PlannedFile,
+  planned: ReadonlySet<string>,
+): Promise<{ path: string; target: string; note?: string }> {
+  const target = resolveOutputPath(outAbs, file.path);
+  const name = path.basename(target);
+  const other = file.merge && Object.hasOwn(ALTERNATIVE_CONFIG_NAMES, name) ? ALTERNATIVE_CONFIG_NAMES[name] : undefined;
+  if (other === undefined) return { path: file.path, target };
+  const otherTarget = path.join(path.dirname(target), other);
+  if (planned.has(otherTarget)) return { path: file.path, target };
+  const [plannedStat, otherStat] = await Promise.all(
+    [target, otherTarget].map((p) => fs.lstat(p).catch(() => undefined)),
+  );
+  if (!otherStat || otherStat.isDirectory()) return { path: file.path, target };
+  if (plannedStat && !otherStat.isFile()) {
+    return { path: file.path, target, note: `${other} also exists but is not a regular file; its settings may override this one` };
+  }
+  return {
+    path: file.path.slice(0, -name.length) + other,
+    target: otherTarget,
+    note: plannedStat
+      ? `both ${name} and ${other} exist; merged into ${other}, which harness-bridge treats as the higher-precedence file`
+      : `merged into the existing ${other} instead of creating ${name}`,
+  };
 }
 
 /**
@@ -374,6 +504,9 @@ function mergeSluggedArray(existing: unknown[], incoming: unknown[]): unknown[] 
  * Preflight checks every path (confinement, duplicates, conflicts, merge
  * parseability) before writing anything.  If there are conflicts or errors
  * nothing is written and they are returned.
+ *
+ * Each file is then replaced atomically.  If one fails, the run stops, the
+ * files already written are rolled back and `rollback` says how that went.
  */
 export async function writePlannedFiles(
   outDir: string,
@@ -387,223 +520,132 @@ export async function writePlannedFiles(
 
   // 1. Validate paths and duplicates.
   const seen = new Set<string>();
-  const resolvedTargets: string[] = [];
   for (const file of files) {
     const target = resolveOutputPath(outAbs, file.path);
     if (seen.has(target)) throw new Error(`Duplicate planned output path: ${file.path}`);
     seen.add(target);
-    resolvedTargets.push(target);
   }
 
   // 2. Preflight conflicts and merge parseability. Nothing is written yet.
-  interface Preflight {
-    file: PlannedFile;
-    target: string;
-    exists: boolean;
-    existingText?: string;
-    incomingMergedText?: string;
-    action: WrittenFile['action'];
-  }
   const preflights: Preflight[] = [];
-  for (let i = 0; i < files.length; i += 1) {
-    const file = files[i]!;
-    const target = resolvedTargets[i]!;
-    let exists = false;
-    let existingText: string | undefined;
+  for (const file of files) {
+    const { path: relPath, target, note } = await locateMergeTarget(outAbs, file, seen);
+    const notes = note === undefined ? [] : [note];
+    const plan = (action: WrittenFile['action'], data: string | Uint8Array, original?: FileSnapshot): void => {
+      const result: WrittenFile = { path: relPath, action };
+      if (relPath !== file.path) result.plannedPath = file.path;
+      if (notes.length > 0) result.notes = notes;
+      preflights.push({ file, target, data, original, result });
+    };
+
+    let original: FileSnapshot | undefined;
     try {
       const st = await fs.lstat(target);
       if (st.isSymbolicLink()) {
-        conflicts.push({ path: file.path, message: 'target is a symlink; refusing to write through it' });
+        conflicts.push({ path: relPath, message: 'target is a symlink; refusing to write through it' });
         continue;
       }
       if (st.isDirectory()) {
-        conflicts.push({ path: file.path, message: 'target exists and is a directory' });
+        conflicts.push({ path: relPath, message: 'target exists and is a directory' });
         continue;
       }
-      exists = true;
-      if (file.merge) existingText = await fs.readFile(target, 'utf8');
+      if (!st.isFile()) {
+        conflicts.push({ path: relPath, message: 'target exists and is not a regular file' });
+        continue;
+      }
+      if (!file.merge && !force) {
+        conflicts.push({ path: relPath, message: 'target already exists; use --force to overwrite' });
+        continue;
+      }
+      original = await readSnapshot(target);
     } catch (err) {
-      const code = (err as NodeJS.ErrnoException).code;
-      if (code !== 'ENOENT') {
-        errors.push({ path: file.path, message: err instanceof Error ? err.message : String(err) });
+      if (errorCode(err) !== 'ENOENT') {
+        errors.push({ path: relPath, message: errorMessage(err) });
         continue;
       }
     }
 
-    if (!exists) {
-      const incoming = contentToString(file.content);
-      preflights.push({ file, target, exists, action: 'created' });
-      // validate planned JSON/TOML merge content even for new files so we
-      // never emit syntactically broken config files
-      if (file.merge === 'json') {
-        const incomingParsed = parseMergeJson(incoming);
-        if (incomingParsed.error) {
-          errors.push({ path: file.path, message: `planned JSON is invalid: ${incomingParsed.error}` });
-        }
-      } else if (file.merge === 'toml') {
-        const incomingParsed = parseMergeToml(incoming);
-        if (incomingParsed.error) {
-          errors.push({ path: file.path, message: `planned TOML is invalid: ${incomingParsed.error}` });
-        }
-      } else if (file.merge === 'yaml') {
-        const incomingParsed = parseMergeYaml(incoming);
-        if (incomingParsed.error) {
-          errors.push({ path: file.path, message: `planned YAML is invalid: ${incomingParsed.error}` });
-        }
-      }
+    if (!original) {
+      // Validate planned merge content even for new files so we never emit
+      // syntactically broken config files.
+      const invalid =
+        file.merge && file.merge !== 'append-md'
+          ? plannedConfigError(file.merge, contentToString(file.content))
+          : undefined;
+      if (invalid !== undefined) errors.push({ path: relPath, message: invalid });
+      plan('created', file.content);
+      continue;
+    }
+    if (!file.merge) {
+      plan('overwritten', file.content, original);
       continue;
     }
 
-    if (file.merge === 'json') {
-      const existingParsed = parseMergeJson(existingText ?? '');
-      const incomingParsed = parseMergeJson(contentToString(file.content));
-      if (incomingParsed.error) {
-        errors.push({ path: file.path, message: `planned JSON is invalid: ${incomingParsed.error}` });
-        continue;
+    const existingText = original.bytes.toString('utf8');
+    const merged =
+      file.merge === 'append-md'
+        ? { status: 'merged' as const, text: appendMarkdown(existingText, contentToString(file.content)), notes: [] }
+        : mergeConfigText(file.merge, existingText, contentToString(file.content));
+    if (merged.status === 'invalid-planned') {
+      errors.push({ path: relPath, message: merged.message });
+    } else if (merged.status === 'invalid-existing') {
+      if (force) plan('overwritten', file.content, original);
+      else conflicts.push({ path: relPath, message: merged.message });
+    } else {
+      // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
+      const changed = merged.text !== existingText;
+      notes.push(...merged.notes);
+      if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
+        notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
       }
-      if (existingParsed.error) {
-        if (force) {
-          preflights.push({ file, target, exists, action: 'overwritten' });
-        } else {
-          conflicts.push({
-            path: file.path,
-            message: `existing JSON/JSONC cannot be merged (${existingParsed.error}); use --force to overwrite`,
-          });
-        }
-        continue;
-      }
-      const merged = deepMerge(existingParsed.value, incomingParsed.value);
-      const text = JSON.stringify(merged, null, 2) + '\n';
-      preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'merged' });
-      continue;
+      plan(file.merge === 'append-md' ? 'appended' : 'merged', changed ? merged.text : original.bytes, original);
     }
-
-    if (file.merge === 'toml') {
-      const existingParsed = parseMergeToml(existingText ?? '');
-      const incomingParsed = parseMergeToml(contentToString(file.content));
-      if (incomingParsed.error) {
-        errors.push({ path: file.path, message: `planned TOML is invalid: ${incomingParsed.error}` });
-        continue;
-      }
-      if (existingParsed.error) {
-        if (force) {
-          preflights.push({ file, target, exists, action: 'overwritten' });
-        } else {
-          conflicts.push({
-            path: file.path,
-            message: `existing TOML cannot be merged (${existingParsed.error}); use --force to overwrite`,
-          });
-        }
-        continue;
-      }
-      const merged = deepMerge(existingParsed.value, incomingParsed.value);
-      let text = stringifyTomlText(merged as Record<string, unknown>);
-      if (!text.endsWith('\n')) text += '\n';
-      preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'merged' });
-      continue;
-    }
-
-    if (file.merge === 'yaml') {
-      const existingParsed = parseMergeYaml(existingText ?? '');
-      const incomingParsed = parseMergeYaml(contentToString(file.content));
-      if (incomingParsed.error) {
-        errors.push({ path: file.path, message: `planned YAML is invalid: ${incomingParsed.error}` });
-        continue;
-      }
-      if (existingParsed.error) {
-        if (force) {
-          preflights.push({ file, target, exists, action: 'overwritten' });
-        } else {
-          conflicts.push({
-            path: file.path,
-            message: `existing YAML cannot be merged (${existingParsed.error}); use --force to overwrite`,
-          });
-        }
-        continue;
-      }
-      const existingYaml = existingParsed.value ?? {};
-      const incomingYaml = incomingParsed.value ?? {};
-      const merged = deepMerge(existingYaml, incomingYaml) as Record<string, unknown>;
-      // Aider's `.aider.conf.yml` `read:` list is additive: keep existing read
-      // entries and append the newly planned ones instead of clobbering them.
-      if (Object.prototype.hasOwnProperty.call(incomingYaml, 'read')) {
-        const toList = (value: unknown): unknown[] =>
-          value === undefined || value === null ? [] : Array.isArray(value) ? [...value] : [value];
-        const existingRead = toList(existingYaml.read);
-        const incomingRead = toList(incomingYaml.read);
-        const combined: unknown[] = [...existingRead];
-        for (const entry of incomingRead) {
-          if (!combined.some((existing) => JSON.stringify(existing) === JSON.stringify(entry))) {
-            combined.push(entry);
-          }
-        }
-        merged.read = combined;
-      }
-      // Roo Code's `.roomodes` `customModes` entries are keyed by `slug`:
-      // preserve pre-existing unrelated modes and update matching slugs in place.
-      if (
-        Array.isArray(existingYaml.customModes) &&
-        Array.isArray(incomingYaml.customModes) &&
-        incomingYaml.customModes.length > 0
-      ) {
-        merged.customModes = mergeSluggedArray(existingYaml.customModes, incomingYaml.customModes);
-      }
-      let text = stringifyYamlText(merged, { lineWidth: 0 });
-      if (!text.endsWith('\n')) text += '\n';
-      preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'merged' });
-      continue;
-    }
-
-    if (file.merge === 'append-md') {
-      const addition = contentToString(file.content);
-      const base = existingText ?? '';
-      let text: string;
-      if (base.length === 0) {
-        text = addition;
-      } else if (base.trimEnd().endsWith(addition.trimEnd()) && addition.trimEnd().length > 0) {
-        // Idempotent: the same block is already appended at the end.
-        text = base;
-      } else {
-        const separator = base.endsWith('\n\n') ? '' : base.endsWith('\n') ? '\n' : '\n\n';
-        text = base + separator + addition;
-      }
-      preflights.push({ file, target, exists, existingText, incomingMergedText: text, action: 'appended' });
-      continue;
-    }
-
-    // Non-merge existing file.
-    if (!force) {
-      conflicts.push({ path: file.path, message: 'target already exists; use --force to overwrite' });
-      continue;
-    }
-    preflights.push({ file, target, exists, action: 'overwritten' });
   }
 
   if (conflicts.length > 0 || errors.length > 0) {
     return { written: [], conflicts, errors };
   }
 
-  // 3. Write everything.
-  await fs.mkdir(outAbs, { recursive: true });
-  const realOut = await fs.realpath(outAbs);
+  // 3. Write everything; the first failure undoes what this run did.
+  const createdDirs: string[] = [];
+  let realOut: string;
+  try {
+    await makeDirs(outAbs, createdDirs);
+    realOut = await fs.realpath(outAbs);
+  } catch (err) {
+    await removeCreatedDirs(createdDirs);
+    throw err;
+  }
   const written: WrittenFile[] = [];
+  const replaced: Preflight[] = [];
   for (const pf of preflights) {
+    const { file, target, data, original, result } = pf;
     try {
-      await assertNoSymlinkEscape(realOut, pf.target);
-      await fs.mkdir(path.dirname(pf.target), { recursive: true });
-      let data: string | Uint8Array;
-      if (pf.file.merge === 'json' || pf.file.merge === 'toml' || pf.file.merge === 'yaml') {
-        data = pf.incomingMergedText ?? contentToString(pf.file.content);
-      } else if (pf.file.merge === 'append-md') {
-        data = pf.incomingMergedText ?? contentToString(pf.file.content);
-      } else {
-        data = pf.file.content;
+      await assertNoSymlinkEscape(realOut, target);
+      const mode = file.mode ?? original?.mode;
+      if (original) {
+        if (mode === original.mode && original.bytes.equals(Buffer.from(data))) {
+          written.push(result); // already up to date: leave the file alone
+          continue;
+        }
+        // A rename would silently replace a read-only file; keep refusing.
+        await fs.access(target, fsConstants.W_OK);
       }
-      await fs.writeFile(pf.target, data);
-      if (pf.file.mode !== undefined) await fs.chmod(pf.target, pf.file.mode);
-      written.push({ path: pf.file.path, action: pf.action });
+      await makeDirs(path.dirname(target), createdDirs);
+      const ownerKept = await writeAtomic(realOut, target, {
+        data,
+        mode,
+        owner: original,
+        precheck: () => assertUnchanged(target, original),
+      });
+      replaced.push(pf);
+      if (!ownerKept) result.notes = [...(result.notes ?? []), 'the original file owner could not be kept'];
+      written.push(result);
     } catch (err) {
-      errors.push({ path: pf.file.path, message: err instanceof Error ? err.message : String(err) });
+      errors.push({ path: result.path, message: errorMessage(err) });
+      const rollback = await rollBack(realOut, replaced, createdDirs);
+      const stuck = new Set(rollback.problems.map((p) => p.path));
+      return { written: written.filter((w) => stuck.has(w.path)), conflicts: [], errors, rollback };
     }
   }
   return { written, conflicts: [], errors };
