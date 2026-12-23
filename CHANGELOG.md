@@ -8,6 +8,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`check` with `--diff` (W-2).** Compares what `convert` would write with the
+  files on disk and writes nothing: exit `0` in sync, `1` drift or error, `2`
+  bad usage. It uses the same preflight as `convert`, supports `--json` and
+  `--report`, and masks secrets on both sides of the diff.
+- **Project configuration file (W-1).** `.harness-bridge.json` or
+  `.harness-bridge.jsonc` holds defaults for `convert` and `check`, including
+  `ignore` patterns and `rename` maps. It is strictly validated, its paths
+  cannot leave the project, and flags override it (`--config`, `--no-config`,
+  `--no-legacy-prompts`). `harness-bridge init` writes a starter file.
+- `check`, `comparePlannedFiles`, the config functions and types, and the
+  optional `ignore`, `rename`, `preview` and `warnings` fields in the public
+  API.
 - **Format-preserving merges (S-1).** Merging into an existing JSON/JSONC or
   YAML config edits only the keys that change: comments, key order,
   indentation, trailing commas, CRLF line endings, a BOM and YAML anchors are
@@ -29,11 +41,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   be conflicts that needed `--force`. Files starting with a BOM are accepted.
 - A write now stops at the first failure instead of trying the remaining files,
   and refuses to replace a file that was changed during the run.
+- `convert --dry-run` shows the file that would really be written, such as an
+  existing `opencode.jsonc`; `--json` then adds `plannedPath`.
+- `convert` with several targets plans all of them before writing the first.
 
 ### Fixed
 
 - TOML dates are no longer turned into empty tables or UTC timestamps when a
   merge touches them.
+- Parse-error diagnostics and merge conflicts no longer quote the broken file,
+  which could print a secret.
 
 ## [0.2.2] - 2026-12-18
 

@@ -596,6 +596,8 @@ Commands:
   detect  [dir] [--json]
   inspect --from <id|auto> [--src <dir>] [--scope project|user] [--json]
   convert --from <id|auto> --to <id[,id...]> [options]
+  check   --from <id|auto> --to <id[,id...]> [--diff] [options]
+  init    [dir] [--from <id>] [--to <ids>] [--force]
 ```
 
 ### `list`
@@ -624,29 +626,110 @@ result and loss report.
 
 | Flag | Meaning |
 |---|---|
-| `--from <id>` | Source harness id, or `auto` to detect it (required) |
-| `--to <ids>` | Target harness id or comma-separated list (required) |
+| `--from <id>` | Source harness id, or `auto` to detect it (required unless set in the [config file](#configuration-file)) |
+| `--to <ids>` | Target harness id or comma-separated list (required unless set in the config file) |
 | `--src <dir>` | Source directory (default `.`; `$HOME` when `--scope user`) |
 | `--out <dir>` | Output directory (default `.`) |
 | `--kinds <kinds>` | Comma-separated subset of `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (default all) |
 | `--scope <scope>` | `project` (default) or `user` |
-| `--dry-run` | Print the masked file plan and diagnostics; write nothing (a `--report` file is still written if requested) |
+| `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested) |
 | `--force` | Overwrite existing non-merge files |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
-| `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills |
+| `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |
+| `--config <file>` / `--no-config` | Use another config file, or none |
 | `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values) |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
 
 Global options: `-V, --version` prints the version, `-h, --help` prints help.
 
+### `check --from <id|auto> --to <id[,id...]>`
+
+Computes what `convert` would write and compares it with the files on disk.
+It writes nothing (except a `--report` file you ask for), so it can guard a
+repository that commits the files of several harnesses:
+
+```sh
+harness-bridge check --from claude-code --to opencode --diff
+```
+
+It takes the options of `convert` except `--dry-run` and `--force`, plus
+`--diff`. Exit code `0` means in sync, `1` drift or an error, `2` bad usage.
+Each file gets a status:
+
+| Status | Meaning |
+|---|---|
+| `ok` | `convert` would leave the file as it is. A shared config is `ok` when merging into it changes nothing, whatever else it contains |
+| `MISSING` | The file does not exist |
+| `CHANGED` | The content differs, or the executable bit is wrong (not checked on Windows) |
+| `BLOCKED` | `convert` could not write it, for example because it is a symlink |
+
+- `--diff` prints a unified diff from the file on disk to what `convert` would
+  write. Secrets are masked on both sides; if only a secret differs, the diff
+  names its key. A file that cannot be parsed and may hold secrets is only
+  named, as are binary files and files over 2 MB. Long diffs are cut.
+- With several targets, a path that more than one of them writes is compared
+  with what the last one leaves, as after `convert --force`.
+- Artifacts you deleted from the source are not detected: `check` does not know
+  which existing files came from an earlier conversion.
+
+### Configuration file
+
+`convert` and `check` read their defaults from `.harness-bridge.json` or
+`.harness-bridge.jsonc` in the current directory (having both is an error).
+Comments and trailing commas are allowed in both. The commands print the file
+they use (to stderr with `--json`), and command line flags override it.
+
+```jsonc
+{
+  "from": "claude-code",                     // or "auto"
+  "to": ["opencode", "copilot"],
+  "kinds": ["skills", "commands", "mcp"],    // default: all
+  "scope": "project",
+  "src": ".",
+  "out": ".",
+  "options": {
+    "copilot": { "legacyPrompts": false },
+    "opencode": { "configVersion": 1 }       // 1 or 2
+  },
+  "ignore": [".claude/rules/private/**", "mcp:internal-*"],
+  "rename": { "skills": { "deploy": "ship" } }
+}
+```
+
+- `src` and `out` are relative to the config file and must stay inside its
+  directory, also through symlinks. Without them the defaults of the flags
+  apply.
+- `ignore` leaves source artifacts out and reports each one as `info`. An entry
+  is a path glob (`*`, `**`, `?`; a directory covers its content) or
+  `<kind>:<name glob>`; hooks are named by their event. It selects artifacts,
+  not parts of a file: use `kinds` to leave permissions out.
+- `rename` maps old to new names for `rules`, `skills`, `commands`, `agents`
+  and `mcp`. Permission rules and tool lists that name a renamed MCP server,
+  and commands that name a renamed agent, are updated; text inside prompts is
+  not. Two items with the same resulting name are an error.
+- Entries of `ignore` and `rename` that match nothing print a `WARNING`.
+- Unknown keys, wrong types and unsafe paths are usage errors (exit `2`) that
+  name the key. There is no key for `--force`. `modelMap` and
+  `copyHookScripts` are reserved for later versions.
+- `"scope": "user"` also needs `--scope user` on the command line, unless `src`
+  is set: a repository's config cannot decide to read your home directory.
+- The file is data only. There is no `.ts`/`.js` config on purpose: running
+  code from a repository just to convert its files would be a security risk.
+
+### `init [dir]`
+
+Detects the harnesses in `dir` (default `.`) and writes a commented starter
+`.harness-bridge.jsonc`, without asking questions. `--from` and `--to` replace
+the guess. An existing config file is only overwritten with `--force`.
+
 ### Exit codes
 
 | Exit code | Meaning |
 |---|---|
 | `0` | Success, even when there are warnings (lossy/approximated/dropped diagnostics) |
-| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, or write conflicts/errors |
-| `2` | Bad usage: unknown command, harness id, kind, scope or option, or a missing required flag |
+| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, write conflicts/errors, or drift found by `check` |
+| `2` | Bad usage: unknown command, harness id, kind, scope or option, a missing required flag, or an invalid config file |
 
 Examples:
 
@@ -1074,7 +1157,11 @@ real `~/.config/opencode/` is untouched.
   `authorization`, `credential`) are masked as `***` in `inspect`, `--dry-run`,
   `convert --json` and Markdown reports. Masking covers JSON/JSONC,
   TOML, YAML and Markdown YAML frontmatter previews; binary planned content is
-  shown as a byte placeholder/base64 without inspection. Real secret values
+  shown as a byte placeholder/base64 without inspection. `check --diff` masks
+  the file on disk too, hides comments that may hold secrets, and prints
+  nothing of a file it cannot parse safely. Parse errors never quote the file.
+  Secrets in other places, such as command arguments, URLs or prose, are not
+  recognized. Real secret values
   are still copied verbatim into target config files (that is the point of the
   conversion), and diagnostics never print them.
 - **Safe standalone binaries:** release binaries are compiled with Bun's
@@ -1310,8 +1397,7 @@ with the V2 opt-in, per-kind placeholder support, skill `paths`, stricter
 matrix/golden tests, single-build CI with gated releases, release archives
 with digest-pinned base images, the `scripts/docker.sh` single entrypoint, and
 the real-harness sandbox. Remaining work includes matcher semantics per event
-(F-08), permission mapping hygiene (F-09), project
-config/check/diff/validation (W-1…W-3), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
+(F-08), permission mapping hygiene (F-09), output validation (W-3), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
 signing/notarization, and the first real CI/release run after pushing to
 GitHub.
 

@@ -4,6 +4,7 @@
  *   readHarness(id, opts)  -> canonical IR Bundle
  *   writeHarness(id, ...)  -> plan + safe write under --out
  *   convert(opts)          -> read source, plan/write each target, loss report data
+ *   check(opts)            -> compare what convert would write with disk, writing nothing
  */
 
 import * as fs from 'node:fs/promises';
@@ -11,7 +12,10 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
 import { getAdapter, detectHarnesses, listAdapters, isHarnessId } from './adapters/registry.js';
-import { writePlannedFiles, type WriteResult } from './util/fs.js';
+import { applySourceOverrides, type SourceOverrides } from './config.js';
+import { diffComparison } from './util/diff.js';
+import { comparePlannedFiles, writePlannedFiles, type FileComparison, type WriteResult } from './util/fs.js';
+import { withoutSourceText } from './util/mask.js';
 import type {
   Adapter,
   AdapterOptions,
@@ -33,6 +37,7 @@ export * from './util/frontmatter.js';
 export * from './util/fs.js';
 export * from './util/diagnostics.js';
 export * from './adapters/registry.js';
+export * from './config.js';
 export { claudeCodeAdapter } from './adapters/claude-code.js';
 export { opencodeAdapter } from './adapters/opencode.js';
 export { agentsMdAdapter } from './adapters/agents-md.js';
@@ -67,8 +72,17 @@ export async function readHarnessDetailed(id: HarnessId | string, opts: ReadOpti
   if (!srcStat || !srcStat.isDirectory()) {
     throw new Error(`Source directory '${src}' does not exist or is not a directory`);
   }
-  const bundle = await adapter.read(src, { scope, kinds: normalizeKinds(opts.kinds) });
+  const bundle = await readBundle(adapter, src, scope, normalizeKinds(opts.kinds));
   return { adapter, root: src, bundle };
+}
+
+/** Read a source tree. Parser messages quote the file, so the quoted text is cut from the diagnostics. */
+async function readBundle(adapter: Adapter, src: string, scope: Scope, kinds: ArtifactKind[]): Promise<Bundle> {
+  const bundle = await adapter.read(src, { scope, kinds });
+  for (const d of bundle.diagnostics) {
+    if (d.code === 'parse-error') d.message = withoutSourceText(d.message);
+  }
+  return bundle;
 }
 
 export interface WriteHarnessOptions {
@@ -101,16 +115,26 @@ export async function writeHarness(
   return { files: plan.files, diagnostics: plan.diagnostics, write };
 }
 
-export interface ConvertOptions {
+/** What to convert; shared by `convert` and `check`. */
+export interface ConversionOptions extends SourceOverrides {
   from: HarnessId | 'auto';
   to: HarnessId | HarnessId[];
   src?: string;
   out?: string;
   kinds?: ArtifactKind[];
   scope?: Scope;
+  options?: AdapterOptions;
+}
+
+export interface ConvertOptions extends ConversionOptions {
   force?: boolean;
   dryRun?: boolean;
-  options?: AdapterOptions;
+}
+
+/** A planned file compared with the output tree, without its (unmasked) content. */
+export interface CheckedFile extends Omit<FileComparison, 'before' | 'after'> {
+  /** Unified diff from disk to what convert would write, secrets masked; only with `diff: true`. */
+  diff?: string;
 }
 
 export interface ConvertTargetResult {
@@ -118,12 +142,35 @@ export interface ConvertTargetResult {
   files: PlannedFile[];
   diagnostics: Diagnostic[];
   write?: WriteResult;
+  /** Dry run only: where each entry of `files` would really go. */
+  preview?: CheckedFile[];
 }
 
 export interface ConvertResult {
   from: HarnessId;
   source: Bundle;
   targets: ConvertTargetResult[];
+  /** `ignore` and `rename` entries that matched nothing. */
+  warnings?: string[];
+}
+
+export interface CheckOptions extends ConversionOptions {
+  diff?: boolean;
+}
+
+export interface CheckTargetResult {
+  id: HarnessId;
+  files: CheckedFile[];
+  diagnostics: Diagnostic[];
+}
+
+export interface CheckResult {
+  from: HarnessId;
+  source: Bundle;
+  targets: CheckTargetResult[];
+  warnings?: string[];
+  /** True when convert would change nothing. */
+  inSync: boolean;
 }
 
 export async function resolveSourceHarness(from: HarnessId | 'auto', src: string): Promise<HarnessId> {
@@ -179,10 +226,18 @@ async function hookScriptDiagnostics(bundle: Bundle, srcRoot: string): Promise<D
   return out;
 }
 
-export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
+interface PlannedTarget {
+  id: HarnessId;
+  files: PlannedFile[];
+  diagnostics: Diagnostic[];
+}
+
+/** Read the source and plan every target. Writes nothing. */
+async function planConversion(
+  opts: ConversionOptions,
+): Promise<{ from: HarnessId; source: Bundle; targets: PlannedTarget[]; warnings?: string[] }> {
   const scope: Scope = opts.scope ?? 'project';
   const src = opts.src ?? (scope === 'user' ? os.homedir() : '.');
-  const outDir = opts.out ?? '.';
   const kinds = normalizeKinds(opts.kinds);
   const toList = Array.isArray(opts.to) ? opts.to : [opts.to];
   if (toList.length === 0) throw new Error('No target harness specified');
@@ -194,21 +249,56 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
     throw new Error(`Source directory '${src}' does not exist or is not a directory`);
   }
   const from = await resolveSourceHarness(opts.from, src);
-  const sourceAdapter = getAdapter(from);
-  const bundle = await sourceAdapter.read(src, { scope, kinds });
-  const scriptDiags = await hookScriptDiagnostics(bundle, src);
-  const targets: ConvertTargetResult[] = [];
-  for (const targetId of toList) {
-    const target = getAdapter(targetId);
-    const plan = target.plan(bundle, { kinds, options: opts.options });
-    if (targetId !== from) plan.diagnostics.push(...scriptDiags.map((d) => ({ ...d })));
-    let write: WriteResult | undefined;
-    if (!opts.dryRun) {
-      write = await writePlannedFiles(outDir, plan.files, { force: opts.force === true });
-    }
-    targets.push({ id: targetId, files: plan.files, diagnostics: plan.diagnostics, write });
+  const source = await readBundle(getAdapter(from), src, scope, kinds);
+  const warnings = applySourceOverrides(source, opts, kinds);
+  const scriptDiags = await hookScriptDiagnostics(source, src);
+  const targets = toList.map((id): PlannedTarget => {
+    const plan = getAdapter(id).plan(source, { kinds, options: opts.options });
+    if (id !== from) plan.diagnostics.push(...scriptDiags.map((d) => ({ ...d })));
+    return { id, files: plan.files, diagnostics: plan.diagnostics };
+  });
+  return { from, source, targets, ...(warnings.length > 0 ? { warnings } : {}) };
+}
+
+/** Compare every planned target with the output tree. */
+async function compareTargets(outDir: string, targets: PlannedTarget[], diff: boolean): Promise<CheckedFile[][]> {
+  const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files));
+  return compared.map((files) =>
+    files.map((file) => {
+      const text = diff ? diffComparison(file) : undefined;
+      const { before, after, ...checked } = file;
+      return text === undefined ? checked : { ...checked, diff: text };
+    }),
+  );
+}
+
+export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
+  const outDir = opts.out ?? '.';
+  const { targets: planned, ...conversion } = await planConversion(opts);
+  if (opts.dryRun) {
+    const previews = await compareTargets(outDir, planned, false);
+    return { ...conversion, targets: planned.map((target, i) => ({ ...target, preview: previews[i] })) };
   }
-  return { from, source: bundle, targets };
+  const targets: ConvertTargetResult[] = [];
+  for (const target of planned) {
+    targets.push({ ...target, write: await writePlannedFiles(outDir, target.files, { force: opts.force === true }) });
+  }
+  return { ...conversion, targets };
+}
+
+/**
+ * Compare what `convert` (with `force`) would write with the output tree.
+ * Writes nothing.  Several targets are applied in order, as `convert` does, so
+ * a shared path is compared with what the last target would leave there.
+ */
+export async function check(opts: CheckOptions): Promise<CheckResult> {
+  const { targets: planned, ...conversion } = await planConversion(opts);
+  const files = await compareTargets(opts.out ?? '.', planned, opts.diff === true);
+  return {
+    ...conversion,
+    targets: planned.map(({ id, diagnostics }, i) => ({ id, files: files[i] ?? [], diagnostics })),
+    inSync: files.flat().every((file) => file.status === 'in-sync'),
+  };
 }
 
 export { listAdapters };

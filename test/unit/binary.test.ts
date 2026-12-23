@@ -73,7 +73,7 @@ describe('CLI binary parity', () => {
   it('--help lists the available commands', () => {
     const r = runCli(['--help']);
     expect(r.status, r.stderr).toBe(0);
-    for (const command of ['list', 'detect', 'inspect', 'convert']) {
+    for (const command of ['list', 'detect', 'inspect', 'convert', 'check', 'init']) {
       expect(r.stdout).toContain(command);
     }
     expect(r.stdout).toContain('--version');

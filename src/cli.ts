@@ -2,10 +2,12 @@
 /**
  * harness-bridge CLI (spec section 8).
  *
- * Commands: list, detect [dir], inspect --from <id>, convert --from <id> --to <ids>.
- * Exit codes: 0 on success (even with warnings), 1 on runtime/IO/error diagnostics,
- * 2 on bad usage.  MCP env/header values are masked in inspect, dry-run and
- * JSON/report output, but copied verbatim into target config files.
+ * Commands: list, detect [dir], inspect --from <id>, convert --from <id> --to <ids>,
+ * check (same options as convert), init [dir].
+ * Exit codes: 0 on success (even with warnings), 1 on runtime/IO/error diagnostics
+ * and on drift (check), 2 on bad usage or an invalid config file.  MCP env/header
+ * values are masked in inspect, dry-run, diff and JSON/report output, but copied
+ * verbatim into target config files.
  */
 
 import { Command, CommanderError } from 'commander';
@@ -14,25 +16,36 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import {
   ARTIFACT_KINDS,
+  check,
+  chooseStarter,
+  CONFIG_FILE_NAMES,
+  ConfigError,
   convert,
   detectHarnesses,
+  findConfigFile,
   formatLossReport,
   formatLossReportMarkdown,
   getAdapter,
   isHarnessId,
   listAdapters,
+  loadConfig,
   maskBundleSecrets,
   maskPlannedContent,
   readHarnessDetailed,
   resolveSourceHarness,
+  starterConfig,
+  writePlannedFiles,
   type AdapterOptions,
   type ArtifactKind,
   type Bundle,
+  type CheckedFile,
+  type CheckResult,
+  type ConversionOptions,
   type ConvertResult,
   type ConvertTargetResult,
   type Diagnostic,
   type HarnessId,
-  type PlannedFile,
+  type ProjectConfig,
   type RollbackResult,
   type Scope,
 } from './index.js';
@@ -164,7 +177,7 @@ function bytesLength(content: string | Uint8Array): number {
   return typeof content === 'string' ? Buffer.byteLength(content, 'utf8') : content.byteLength;
 }
 
-function allDiagnosticsFor(source: Bundle, target: ConvertTargetResult): Diagnostic[] {
+function allDiagnosticsFor(source: Bundle, target: { diagnostics: Diagnostic[] }): Diagnostic[] {
   return [...source.diagnostics, ...target.diagnostics];
 }
 
@@ -181,7 +194,17 @@ interface ConvertMeta {
   kinds: ArtifactKind[];
   dryRun: boolean;
   force: boolean;
-  options?: AdapterOptions;
+  /** Config file in use, if any. */
+  config?: string;
+}
+
+/** Where a planned file really goes; only known up front in a dry run. */
+function targetPath(target: ConvertTargetResult, index: number): string {
+  return target.preview?.[index]?.path ?? target.files[index]!.path;
+}
+
+function printWarnings(warnings: string[] | undefined): void {
+  for (const warning of warnings ?? []) console.log(`WARNING config: ${warning}`);
 }
 
 /** One line on what happened to the already written files after a failed write. */
@@ -197,20 +220,23 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
   console.log(
     `Converting ${result.from} -> ${targets} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')}${meta.dryRun ? ', dry-run' : ''})`,
   );
+  printWarnings(result.warnings);
   for (const target of result.targets) {
     console.log('');
     console.log(`Target ${target.id}:`);
     if (target.files.length === 0) {
       console.log('  (no files planned)');
     }
-    for (const f of target.files) {
+    for (const [i, f] of target.files.entries()) {
       const mergeInfo = f.merge ? ` [merge ${f.merge}]` : '';
-      console.log(`  ${meta.dryRun ? 'plan' : 'write'} ${f.path}${mergeInfo} (${bytesLength(f.content)} bytes)`);
+      const file = targetPath(target, i);
+      console.log(`  ${meta.dryRun ? 'plan' : 'write'} ${file}${mergeInfo} (${bytesLength(f.content)} bytes)`);
       if (meta.dryRun) {
-        console.log(`--- ${f.path} ---`);
+        for (const note of target.preview?.[i]?.notes ?? []) console.log(`  NOTE ${file}: ${note}`);
+        console.log(`--- ${file} ---`);
         const text = displayContent(f.content);
         console.log(text.endsWith('\n') ? text.slice(0, -1) : text);
-        console.log(`--- end ${f.path} ---`);
+        console.log(`--- end ${file} ---`);
       }
     }
     if (target.write) {
@@ -240,11 +266,14 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
     src: meta.src,
     out: meta.out,
     dryRun: meta.dryRun,
+    ...(meta.config !== undefined ? { config: meta.config } : {}),
+    ...(result.warnings ? { warnings: result.warnings } : {}),
     source: maskBundleSecrets(result.source),
     targets: result.targets.map((t) => ({
       id: t.id,
-      files: t.files.map((f: PlannedFile) => ({
-        path: f.path,
+      files: t.files.map((f, i) => ({
+        path: targetPath(t, i),
+        ...(targetPath(t, i) !== f.path ? { plannedPath: f.path } : {}),
         merge: f.merge,
         content: jsonFileContent(f.content),
       })),
@@ -254,7 +283,8 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
   };
 }
 
-function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
+/** Title and settings, common to the convert and check reports. */
+function reportHeader(result: ConvertResult | CheckResult, meta: ConvertMeta, mode: string): string[] {
   const lines: string[] = [];
   lines.push('# harness-bridge conversion report');
   lines.push('');
@@ -264,10 +294,22 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
   lines.push(`- Output: \`${meta.out}\``);
   lines.push(`- Scope: \`${meta.scope}\``);
   lines.push(`- Kinds: ${meta.kinds.map((k) => `\`${k}\``).join(', ')}`);
-  lines.push(`- Mode: ${meta.dryRun ? 'dry-run (nothing written)' : `write${meta.force ? ' (force)' : ''}`}`);
+  if (meta.config !== undefined) lines.push(`- Config: \`${meta.config}\``);
+  lines.push(`- Mode: ${mode}`);
   lines.push('');
   lines.push('_MCP env/header values are never included in this report; they are copied as-is into target config files._');
   lines.push('');
+  if (result.warnings) lines.push(...result.warnings.map((w) => `- WARNING config: ${w}`), '');
+  return lines;
+}
+
+function reportLosses(source: Bundle, target: { diagnostics: Diagnostic[] }): string {
+  return formatLossReportMarkdown(allDiagnosticsFor(source, target)).replace(/^# harness-bridge conversion report\n+/, '');
+}
+
+function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
+  const mode = meta.dryRun ? 'dry-run (nothing written)' : `write${meta.force ? ' (force)' : ''}`;
+  const lines = reportHeader(result, meta, mode);
   for (const target of result.targets) {
     lines.push(`## Target: ${target.id}`);
     lines.push('');
@@ -276,8 +318,8 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
     if (target.files.length === 0) {
       lines.push('_No files planned._');
     } else {
-      for (const f of target.files) {
-        lines.push(`- \`${f.path}\`${f.merge ? ` (merge: ${f.merge})` : ''} — ${bytesLength(f.content)} bytes`);
+      for (const [i, f] of target.files.entries()) {
+        lines.push(`- \`${targetPath(target, i)}\`${f.merge ? ` (merge: ${f.merge})` : ''} — ${bytesLength(f.content)} bytes`);
       }
     }
     lines.push('');
@@ -299,8 +341,88 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
       }
       lines.push('');
     }
-    lines.push(formatLossReportMarkdown(allDiagnosticsFor(result.source, target)).replace(/^# harness-bridge conversion report\n+/, ''));
+    lines.push(reportLosses(result.source, target));
     lines.push('');
+  }
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Check output
+// ---------------------------------------------------------------------------
+
+const STATUS_LABELS: Record<CheckedFile['status'], string> = {
+  'in-sync': 'ok     ',
+  missing: 'MISSING',
+  changed: 'CHANGED',
+  blocked: 'BLOCKED',
+};
+
+function checkSummary(result: CheckResult): string {
+  const files = result.targets.flatMap((t) => t.files);
+  const drifted = files.filter((f) => f.status !== 'in-sync').length;
+  return drifted === 0 ? `in sync: ${files.length} file(s) checked` : `drift: ${drifted} of ${files.length} file(s) differ`;
+}
+
+function printCheckHuman(result: CheckResult, meta: ConvertMeta): void {
+  console.log(
+    `Checking ${result.from} -> ${result.targets.map((t) => t.id).join(', ')} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')})`,
+  );
+  printWarnings(result.warnings);
+  for (const target of result.targets) {
+    console.log('');
+    console.log(`Target ${target.id}:`);
+    if (target.files.length === 0) console.log('  (no files planned)');
+    for (const f of target.files) {
+      const mergeInfo = f.merge ? ` [merge ${f.merge}]` : '';
+      console.log(`  ${STATUS_LABELS[f.status]} ${f.path}${mergeInfo}${f.message ? `: ${f.message}` : ''}`);
+      for (const note of f.notes ?? []) console.log(`  NOTE ${f.path}: ${note}`);
+    }
+    for (const f of target.files) {
+      if (f.diff !== undefined) console.log(`\n${f.diff.trimEnd()}`);
+    }
+    console.log('');
+    console.log(`Loss report (${target.id}):`);
+    console.log(formatLossReport(allDiagnosticsFor(result.source, target)));
+  }
+  console.log('');
+  console.log(`Result: ${checkSummary(result)}`);
+}
+
+function buildCheckJson(result: CheckResult, meta: ConvertMeta): unknown {
+  return {
+    from: result.from,
+    to: result.targets.map((t) => t.id),
+    scope: meta.scope,
+    src: meta.src,
+    out: meta.out,
+    ...(meta.config !== undefined ? { config: meta.config } : {}),
+    ...(result.warnings ? { warnings: result.warnings } : {}),
+    inSync: result.inSync,
+    sourceDiagnostics: result.source.diagnostics,
+    targets: result.targets,
+  };
+}
+
+function buildCheckReport(result: CheckResult, meta: ConvertMeta): string {
+  const lines = reportHeader(result, meta, 'check (nothing written)');
+  lines.push(`Result: **${checkSummary(result)}**`, '');
+  for (const target of result.targets) {
+    lines.push(`## Target: ${target.id}`, '', '### File status', '');
+    if (target.files.length === 0) lines.push('_No files planned._');
+    for (const f of target.files) {
+      lines.push(`- ${f.status} \`${f.path}\`${f.message ? `: ${f.message}` : ''}`);
+      for (const note of f.notes ?? []) lines.push(`  - NOTE: ${note}`);
+    }
+    lines.push('');
+    for (const f of target.files) {
+      if (f.diff === undefined) continue;
+      // The fence must be longer than any run of backticks in the diff.
+      const longest = (f.diff.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 2);
+      const fence = '`'.repeat(longest + 1);
+      lines.push(`${fence}diff`, f.diff.trimEnd(), fence, '');
+    }
+    lines.push(reportLosses(result.source, target), '');
   }
   return lines.join('\n');
 }
@@ -309,44 +431,110 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
 // Commands
 // ---------------------------------------------------------------------------
 
+interface Settings {
+  conversion: ConversionOptions;
+  meta: ConvertMeta;
+}
+
+/** Load the config file the options point to, and say so: a config is never applied silently. */
+async function loadProjectConfig(rawOpts: Record<string, unknown>): Promise<{ file?: string; config: ProjectConfig }> {
+  if (rawOpts.config === false) return { config: {} };
+  const file = rawOpts.config !== undefined ? String(rawOpts.config) : await findConfigFile('.');
+  if (file === undefined) return { config: {} };
+  const loaded = await loadConfig(file);
+  const message = `Using config ${loaded.file}`;
+  if (rawOpts.json) console.error(message);
+  else console.log(message);
+  return loaded;
+}
+
+/** Combine command line flags, the config file and the defaults, in that order of precedence. */
+async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settings> {
+  const flagValue = (name: string): string | undefined => (rawOpts[name] === undefined ? undefined : String(rawOpts[name]));
+  const { file, config } = await loadProjectConfig(rawOpts);
+  const required = (option: string): UsageError =>
+    new UsageError(`required option '${option}' not specified; pass it or set it in ${CONFIG_FILE_NAMES[0]}`);
+
+  const fromFlag = flagValue('from');
+  const toFlag = flagValue('to');
+  const from = fromFlag !== undefined ? parseFrom(fromFlag) : config.from;
+  if (from === undefined) throw required('--from <id>');
+  const to = toFlag !== undefined ? parseTargets(toFlag) : config.to;
+  if (to === undefined) throw required('--to <ids>');
+  const kinds = parseKinds(flagValue('kinds') ?? config.kinds?.join(','));
+  const scope = parseScope(flagValue('scope') ?? config.scope);
+  const chosenSrc = flagValue('src') ?? config.src;
+  if (scope === 'user' && chosenSrc === undefined && flagValue('scope') === undefined) {
+    // The config may come with someone else's repository: it must not decide to copy the user's own settings into it.
+    throw new UsageError("the config file asks to read your home directory ('scope': 'user'); pass --scope user to allow it");
+  }
+  const src = chosenSrc ?? (scope === 'user' ? os.homedir() : '.');
+  const out = flagValue('out') ?? config.out ?? '.';
+
+  const options: AdapterOptions = { ...config.options };
+  if (typeof rawOpts.legacyPrompts === 'boolean') options.copilot = { ...options.copilot, legacyPrompts: rawOpts.legacyPrompts };
+  const configVersion = parseOpencodeConfig(flagValue('opencodeConfig'));
+  if (configVersion !== undefined) options.opencode = { ...options.opencode, configVersion };
+
+  return {
+    conversion: { from, to, src, out, kinds, scope, options, ignore: config.ignore, rename: config.rename },
+    meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, config: file },
+  };
+}
+
+async function writeReport(rawOpts: Record<string, unknown>, buildReport: () => string): Promise<void> {
+  if (rawOpts.report === undefined) return;
+  const reportPath = path.resolve(String(rawOpts.report));
+  await fs.mkdir(path.dirname(reportPath), { recursive: true });
+  await fs.writeFile(reportPath, buildReport(), 'utf8');
+  if (!rawOpts.json) console.log(`Report written to ${reportPath}`);
+}
+
 async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
-  const from = parseFrom(String(rawOpts.from));
-  const to = parseTargets(String(rawOpts.to));
-  const kinds = parseKinds(rawOpts.kinds as string | undefined);
-  const scope = parseScope(rawOpts.scope as string | undefined);
-  const src = rawOpts.src !== undefined ? String(rawOpts.src) : scope === 'user' ? os.homedir() : '.';
-  const out = rawOpts.out !== undefined ? String(rawOpts.out) : '.';
-  const dryRun = rawOpts.dryRun === true;
-  const force = rawOpts.force === true;
-  const opencodeConfig = parseOpencodeConfig(
-    rawOpts.opencodeConfig !== undefined ? String(rawOpts.opencodeConfig) : undefined,
-  );
-  const options: AdapterOptions = {};
-  if (rawOpts.legacyPrompts === true) options.copilot = { legacyPrompts: true };
-  if (opencodeConfig !== undefined) options.opencode = { configVersion: opencodeConfig };
-  const adapterOptions: AdapterOptions | undefined = Object.keys(options).length > 0 ? options : undefined;
-
-  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun, options: adapterOptions });
-  const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force, options: adapterOptions };
-
-  let hasErrors = false;
-  for (const target of result.targets) {
-    if (targetHasErrors(result.source, target)) hasErrors = true;
-  }
-
-  if (rawOpts.report !== undefined) {
-    const reportPath = path.resolve(String(rawOpts.report));
-    await fs.mkdir(path.dirname(reportPath), { recursive: true });
-    await fs.writeFile(reportPath, buildMarkdownReport(result, meta), 'utf8');
-    if (!rawOpts.json) console.log(`Report written to ${reportPath}`);
-  }
-
+  const { conversion, meta } = await resolveSettings(rawOpts);
+  const result = await convert({ ...conversion, force: meta.force, dryRun: meta.dryRun });
+  await writeReport(rawOpts, () => buildMarkdownReport(result, meta));
   if (rawOpts.json) {
     console.log(JSON.stringify(buildJsonOutput(result, meta), null, 2));
   } else {
     printConvertHuman(result, meta);
   }
-  process.exitCode = hasErrors ? 1 : 0;
+  process.exitCode = result.targets.some((target) => targetHasErrors(result.source, target)) ? 1 : 0;
+}
+
+async function cmdCheck(rawOpts: Record<string, unknown>): Promise<void> {
+  const { conversion, meta } = await resolveSettings(rawOpts);
+  const result = await check({ ...conversion, diff: rawOpts.diff === true });
+  await writeReport(rawOpts, () => buildCheckReport(result, meta));
+  if (rawOpts.json) {
+    console.log(JSON.stringify(buildCheckJson(result, meta), null, 2));
+  } else {
+    printCheckHuman(result, meta);
+  }
+  const hasErrors = result.targets.some((t) => allDiagnosticsFor(result.source, t).some((d) => d.level === 'error'));
+  process.exitCode = result.inSync && !hasErrors ? 0 : 1;
+}
+
+async function cmdInit(dir: string, rawOpts: Record<string, unknown>): Promise<void> {
+  const stat = await fs.stat(dir).catch(() => undefined);
+  if (!stat?.isDirectory()) throw new Error(`Directory '${dir}' does not exist or is not a directory`);
+  const existing = await findConfigFile(dir);
+  const name = existing === undefined ? '.harness-bridge.jsonc' : path.basename(existing);
+
+  const detected = await detectHarnesses(dir);
+  const guess = chooseStarter(detected);
+  const from = rawOpts.from !== undefined ? parseFrom(String(rawOpts.from)) : guess.from;
+  const to = rawOpts.to !== undefined ? parseTargets(String(rawOpts.to)) : guess.to.filter((id) => id !== from);
+  const content = starterConfig({ from, to });
+
+  const result = await writePlannedFiles(dir, [{ path: name, content }], { force: rawOpts.force === true });
+  const problem = [...result.conflicts, ...result.errors][0];
+  if (problem) throw new Error(`${path.resolve(dir, problem.path)}: ${problem.message}`);
+
+  console.log(`Detected: ${detected.length > 0 ? detected.join(', ') : '(none)'}`);
+  console.log(`Wrote ${path.resolve(dir, name)} (from: ${from}, to: ${to.length > 0 ? to.join(', ') : 'not set'})`);
+  if (to.length === 0) console.log('Next: set "to" in the file, then run `harness-bridge convert --dry-run`.');
+  else console.log('Next: check "from" and "to" in the file, then run `harness-bridge convert --dry-run`.');
 }
 
 async function cmdInspect(rawOpts: Record<string, unknown>): Promise<void> {
@@ -407,6 +595,25 @@ function cmdList(rawOpts: Record<string, unknown>): void {
   printAdapterTable();
 }
 
+/** Options shared by `convert` and `check`. */
+function addConversionOptions(command: Command): Command {
+  return command
+    .option('--from <id>', 'source harness id (or "auto"); required unless set in the config file')
+    .option('--to <ids>', 'target harness id(s), comma-separated; required unless set in the config file')
+    .option('--src <dir>', 'source directory (default "."; $HOME with --scope user)')
+    .option('--out <dir>', 'output directory (default ".")')
+    .option('--kinds <kinds>', 'comma-separated kinds (default all)')
+    .option('--scope <scope>', 'project|user (default project)')
+    .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
+    .option('--no-legacy-prompts', 'Copilot: write skills even if the config file asks for legacy prompts')
+    .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
+    .option('--config <file>', `config file (default: ${CONFIG_FILE_NAMES.join(' or ')} in the current directory)`)
+    .option('--no-config', 'ignore the config file')
+    .option('--report <file>', 'write a markdown loss report')
+    .option('--json', 'print machine-readable JSON (MCP secrets masked)')
+    .exitOverride();
+}
+
 function buildProgram(): Command {
   const program = new Command();
   program
@@ -447,24 +654,35 @@ function buildProgram(): Command {
       await cmdInspect(opts);
     });
 
-  program
-    .command('convert')
-    .description('Convert artifacts from one harness to one or more harnesses')
-    .requiredOption('--from <id>', 'source harness id (or "auto")')
-    .requiredOption('--to <ids>', 'target harness id(s), comma-separated')
-    .option('--src <dir>', 'source directory (default "."; $HOME with --scope user)')
-    .option('--out <dir>', 'output directory (default ".")')
-    .option('--kinds <kinds>', 'comma-separated kinds (default all)')
-    .option('--scope <scope>', 'project|user', 'project')
+  addConversionOptions(
+    program.command('convert').description('Convert artifacts from one harness to one or more harnesses'),
+  )
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
     .option('--force', 'overwrite existing non-merge files')
-    .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
-    .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
-    .option('--report <file>', 'write a markdown loss report')
-    .option('--json', 'print machine-readable JSON (MCP secrets masked)')
-    .exitOverride()
     .action(async (opts: Record<string, unknown>) => {
       await cmdConvert(opts);
+    });
+
+  addConversionOptions(
+    program
+      .command('check')
+      .description('Compare what convert would write with the files on disk; writes nothing, exits 1 on drift'),
+  )
+    .option('--diff', 'print a unified diff of every file that differs (secrets masked)')
+    .action(async (opts: Record<string, unknown>) => {
+      await cmdCheck(opts);
+    });
+
+  program
+    .command('init')
+    .description(`Detect harnesses and write a starter ${CONFIG_FILE_NAMES[1]}`)
+    .argument('[dir]', 'project directory', '.')
+    .option('--from <id>', 'source harness id (default: detected)')
+    .option('--to <ids>', 'target harness id(s), comma-separated (default: the other detected ones)')
+    .option('--force', 'overwrite an existing config file')
+    .exitOverride()
+    .action(async (dir: string, opts: Record<string, unknown>) => {
+      await cmdInit(dir, opts);
     });
 
   return program;
@@ -487,7 +705,7 @@ async function main(): Promise<void> {
       process.exitCode = 2;
       return;
     }
-    if (err instanceof UsageError) {
+    if (err instanceof UsageError || err instanceof ConfigError) {
       console.error(`Error: ${err.message}`);
       process.exitCode = 2;
       return;
