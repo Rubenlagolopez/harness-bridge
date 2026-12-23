@@ -3,6 +3,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { ArtifactKind, Bundle, Diagnostic, DiagnosticCode, DiagnosticLevel } from '../ir/types.js';
 import { ARTIFACT_KINDS } from '../ir/types.js';
 import { parseFrontmatter, serializeFrontmatter } from './frontmatter.js';
+import { SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './mask.js';
 
 /** Convenience constructor for a diagnostic. */
 export function makeDiagnostic(
@@ -135,9 +136,6 @@ export function formatLossReportMarkdown(diagnostics: Diagnostic[]): string {
   }
   return lines.join('\n');
 }
-
-const SECRET_OBJECT_KEYS = new Set(['env', 'environment', 'headers', 'http_headers', 'httpHeaders']);
-const SECRET_VALUE_KEYS = /(api[_-]?key|token|secret|passw(?:or)?d|authorization|credentials?)/i;
 
 /**
  * Recursively mask secret values in a copy of `value`.

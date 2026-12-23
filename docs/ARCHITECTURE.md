@@ -25,7 +25,8 @@ Do not invent fields that are not in research-final.
 ```
 src/
   cli.ts                  # commander entry
-  index.ts                # public API: readHarness, writeHarness, convert
+  index.ts                # public API: readHarness, writeHarness, convert, check
+  config.ts               # project config file, ignore/rename, starter config
   ir/types.ts             # canonical IR (section 3)
   ir/placeholders.ts      # argument/shell/file placeholder normalization
   ir/tools.ts             # canonical tool-name map per harness
@@ -33,6 +34,8 @@ src/
   util/frontmatter.ts     # parse/serialize markdown + YAML frontmatter (round-trip safe)
   util/fs.ts              # safe walk/read, atomic plan writer with rollback (no writes outside out dir)
   util/merge.ts           # format-preserving JSONC/YAML/TOML merges (pure text -> text)
+  util/mask.ts            # secret masking for text we did not write (diffs, parser errors)
+  util/diff.ts            # bounded unified diff
   util/diagnostics.ts     # Diagnostic type + collector
   adapters/<slug>.ts      # one adapter per harness
   adapters/registry.ts
@@ -263,6 +266,8 @@ harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
   on success even with warnings; 1 on errors; 2 on bad usage.
 - Secrets: never print env/header values from MCP configs in reports or
   `inspect` output (mask as `***`), but copy them to the target config as-is.
+  Text from files we did not write (diffs, parser errors) goes through
+  `util/mask.ts`, which hides what it cannot parse.
 
 ## 9. Testing requirements
 

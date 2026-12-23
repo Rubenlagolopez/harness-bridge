@@ -627,6 +627,8 @@ Commands:
   detect  [dir] [--json]
   inspect --from <id|auto> [--src <dir>] [--scope project|user] [--json]
   convert --from <id|auto> --to <id[,id...]> [options]
+  check   --from <id|auto> --to <id[,id...]> [--diff] [options]
+  init    [dir] [--from <id>] [--to <ids>] [--force]
 ```
 
 ### `list`
@@ -655,16 +657,17 @@ el resultado y el informe de pérdidas.
 
 | Opción | Significado |
 |---|---|
-| `--from <id>` | ID del harness de origen, o `auto` para detectarlo (obligatorio) |
-| `--to <ids>` | ID del harness de destino o lista separada por comas (obligatorio) |
+| `--from <id>` | ID del harness de origen, o `auto` para detectarlo (obligatorio salvo que esté en el [archivo de configuración](#archivo-de-configuración)) |
+| `--to <ids>` | ID del harness de destino o lista separada por comas (obligatorio salvo que esté en el archivo de configuración) |
 | `--src <dir>` | Directorio de origen (por defecto `.`; `$HOME` cuando `--scope user`) |
 | `--out <dir>` | Directorio de salida (por defecto `.`) |
 | `--kinds <kinds>` | Subconjunto separado por comas de `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (por defecto todos) |
 | `--scope <scope>` | `project` (por defecto) o `user` |
-| `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos; no escribe nada (si se pide `--report`, el archivo de informe sí se escribe) |
+| `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe) |
 | `--force` | Sobrescribe archivos existentes que no son de fusión |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
-| `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales |
+| `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |
+| `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
 | `--report <file>` | Escribe el informe Markdown (plan de archivos + diagnósticos, sin valores secretos) |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
 | `-h`, `--help` | Muestra la ayuda del comando |
@@ -672,13 +675,101 @@ el resultado y el informe de pérdidas.
 Opciones globales: `-V, --version` imprime la versión y `-h, --help` muestra la
 ayuda.
 
+### `check --from <id|auto> --to <id[,id...]>`
+
+Calcula lo que escribiría `convert` y lo compara con los archivos del disco. No
+escribe nada (salvo el archivo de `--report`, si lo pides), así que sirve para
+vigilar un repositorio que guarda los archivos de varios harnesses:
+
+```sh
+harness-bridge check --from claude-code --to opencode --diff
+```
+
+Acepta las opciones de `convert` excepto `--dry-run` y `--force`, y además
+`--diff`. El código de salida `0` significa sincronizado, `1` diferencias o un
+error y `2` uso incorrecto. Cada archivo recibe un estado:
+
+| Estado | Significado |
+|---|---|
+| `ok` | `convert` dejaría el archivo como está. Una configuración compartida está `ok` cuando fusionar no cambia nada, contenga lo que contenga además |
+| `MISSING` | El archivo no existe |
+| `CHANGED` | El contenido es distinto o el bit de ejecución es incorrecto (no se comprueba en Windows) |
+| `BLOCKED` | `convert` no podría escribirlo, por ejemplo porque es un enlace simbólico |
+
+- `--diff` imprime un diff unificado desde el archivo del disco hasta lo que
+  escribiría `convert`. Los secretos se enmascaran en ambos lados; si solo
+  cambia un secreto, el diff nombra su clave. Un archivo que no se puede
+  analizar y podría contener secretos solo se nombra, igual que los binarios y
+  los de más de 2 MB. Los diffs largos se cortan.
+- Con varios destinos, una ruta que escriben más de uno se compara con lo que
+  deja el último, como tras `convert --force`.
+- No se detectan los artefactos que borraste del origen: `check` no sabe qué
+  archivos existentes proceden de una conversión anterior.
+
+### Archivo de configuración
+
+`convert` y `check` leen sus valores por defecto de `.harness-bridge.json` o
+`.harness-bridge.jsonc` en el directorio actual (tener ambos es un error). Los
+dos admiten comentarios y comas finales. Los comandos imprimen el archivo que
+usan (por stderr con `--json`) y las opciones de la línea de comandos tienen
+prioridad.
+
+```jsonc
+{
+  "from": "claude-code",                     // o "auto"
+  "to": ["opencode", "copilot"],
+  "kinds": ["skills", "commands", "mcp"],    // por defecto: todos
+  "scope": "project",
+  "src": ".",
+  "out": ".",
+  "options": {
+    "copilot": { "legacyPrompts": false },
+    "opencode": { "configVersion": 1 }       // 1 o 2
+  },
+  "ignore": [".claude/rules/private/**", "mcp:internal-*"],
+  "rename": { "skills": { "deploy": "ship" } }
+}
+```
+
+- `src` y `out` son relativos al archivo de configuración y no pueden salir de
+  su directorio, tampoco mediante enlaces simbólicos. Sin ellos se aplican los
+  valores por defecto de las opciones.
+- `ignore` deja fuera artefactos del origen e informa de cada uno como `info`.
+  Cada entrada es un glob de ruta (`*`, `**`, `?`; un directorio incluye su
+  contenido) o `<tipo>:<glob del nombre>`; los hooks se nombran por su evento.
+  Selecciona artefactos, no partes de un archivo: para dejar fuera los permisos
+  usa `kinds`.
+- `rename` asigna nombres nuevos a `rules`, `skills`, `commands`, `agents` y
+  `mcp`. Se actualizan las reglas de permisos y listas de herramientas que
+  nombran un servidor MCP renombrado y los comandos que nombran un agente
+  renombrado; el texto de los prompts no cambia. Que dos elementos acaben con el
+  mismo nombre es un error.
+- Las entradas de `ignore` y `rename` que no coinciden con nada imprimen un
+  `WARNING`.
+- Las claves desconocidas, los tipos incorrectos y las rutas no seguras son
+  errores de uso (salida `2`) que nombran la clave. No hay clave para `--force`.
+  `modelMap` y `copyHookScripts` están reservadas para versiones futuras.
+- `"scope": "user"` también necesita `--scope user` en la línea de comandos,
+  salvo que se indique `src`: la configuración de un repositorio no puede
+  decidir por sí sola leer tu carpeta personal.
+- El archivo solo contiene datos. No hay configuración `.ts`/`.js` a propósito:
+  ejecutar código de un repositorio solo para convertir sus archivos sería un
+  riesgo de seguridad.
+
+### `init [dir]`
+
+Detecta los harnesses de `dir` (por defecto `.`) y escribe un
+`.harness-bridge.jsonc` inicial comentado, sin hacer preguntas. `--from` y
+`--to` sustituyen a la detección. Un archivo de configuración existente solo se
+sobrescribe con `--force`.
+
 ### Códigos de salida
 
 | Código de salida | Significado |
 |---|---|
 | `0` | Éxito, aunque haya avisos (diagnósticos lossy/approximated/dropped) |
-| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error o conflictos/errores de escritura |
-| `2` | Uso incorrecto: comando, ID de harness, tipo, ámbito u opción desconocidos, o falta una opción obligatoria |
+| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error, conflictos/errores de escritura o diferencias encontradas por `check` |
+| `2` | Uso incorrecto: comando, ID de harness, tipo, ámbito u opción desconocidos, falta una opción obligatoria o el archivo de configuración no es válido |
 
 Ejemplos:
 
@@ -1116,7 +1207,11 @@ El archivo se escribió en `/tmp/hb-user-out/.config/opencode/AGENTS.md`; tu
   `convert --json` y los informes Markdown. El enmascarado cubre
   previsualizaciones JSON/JSONC, TOML, YAML y frontmatter YAML de Markdown; el
   contenido binario planificado se muestra como marcador de bytes/base64 sin
-  inspección. Los valores secretos reales se copian tal cual a los archivos de
+  inspección. `check --diff` enmascara también el archivo del disco, oculta los
+  comentarios que podrían contener secretos y no muestra nada de un archivo que
+  no puede analizar con seguridad. Los errores de análisis nunca citan el
+  archivo. No se reconocen secretos en otros lugares, como argumentos de
+  comandos, URLs o prosa. Los valores secretos reales se copian tal cual a los archivos de
   configuración de destino (eso es precisamente la conversión), y los
   diagnósticos nunca los imprimen.
 - **Binarios independientes seguros:** los binarios de release se compilan con
@@ -1371,8 +1466,7 @@ por defecto con la opción V2, soporte de marcadores por tipo de artefacto,
 sola vez con releases condicionadas, archivos de release con imágenes base
 fijadas por digest, el punto de entrada único `scripts/docker.sh` y el sandbox
 con harness reales. Queda pendiente la semántica de matchers por evento (F-08),
-la higiene del mapeo de permisos (F-09), configuración de proyecto/check/diff/validación
-(W-1…W-3), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
+la higiene del mapeo de permisos (F-09), validación de la salida (W-3), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
 publicación en npm, firma de código/notarización y la primera ejecución real
 de CI/release tras subir el repositorio a GitHub.
 

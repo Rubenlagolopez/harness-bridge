@@ -44,6 +44,7 @@ import {
   type ToStringOptions,
   type YAMLMap,
 } from 'yaml';
+import { withoutSourceText } from './mask.js';
 
 export type MergeFormat = 'json' | 'toml' | 'yaml';
 
@@ -111,7 +112,8 @@ interface ParsedConfig {
   error?: string;
 }
 
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+/** Parser messages quote the file; config files hold secrets, so keep only the reason and position. */
+const errorMessage = (err: unknown): string => withoutSourceText(err instanceof Error ? err.message : String(err));
 
 function parseConfig(format: MergeFormat, text: string): ParsedConfig {
   if (format === 'json') {

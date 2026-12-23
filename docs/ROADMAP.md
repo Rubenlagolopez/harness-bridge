@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, C-1…C-7, W-1…W-6, S-3, S-4, X-1…X-5, R-1/R-2
+> **Still open:** F-13, C-1…C-7, W-3, W-4, S-3, S-4, X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
@@ -194,6 +194,11 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
 ## P1 — v0.3: Workflow & safety
 
 ### W-1 — Project configuration file  (M)
+**Status: done (unreleased)** — `.harness-bridge.json` or
+`.harness-bridge.jsonc`, `--config`/`--no-config` and `harness-bridge init`.
+There is no executable `.ts` config: running code from a repository is a risk.
+`modelMap` (C-3) and `copyHookScripts` (C-4) are reserved keys, rejected until
+those items exist.
 *New:* `src/config.ts`, docs in README.
 
 - `.harness-bridge.json[c]` (or `harness-bridge.config.ts`) with: source
@@ -205,6 +210,10 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   precedence tested; invalid config is a usage error (exit 2).
 
 ### W-2 — `check` and `diff` modes for CI  (M)
+**Status: done (unreleased)** — `check` and `convert` share the preflight in
+`src/util/fs.ts`; `src/util/diff.ts` prints the diff and `src/util/mask.ts`
+masks both sides. Not covered: files left over from artifacts that were deleted
+in the source, which would need a manifest of earlier conversions.
 *New:* `src/cli.ts` commands, `src/index.ts`.
 
 - `harness-bridge check --from A --to B [targets]`: exit non-zero when the
@@ -429,7 +438,8 @@ images. See [`docs/BUILDING.md`](BUILDING.md).
 
 1. Which harnesses matter most for `X-4` (e.g. Qwen Code, Continue, Amp,
    Devin CLI)? This drives research effort.
-2. Is a project config file (`W-1`) wanted, or are CLI flags enough?
+2. ~~Is a project config file (`W-1`) wanted, or are CLI flags enough?~~ Done:
+   `.harness-bridge.json[c]`, data only.
 3. Should `--expand-imports` (`C-2`) be opt-in only, or default for targets
    without imports?
 4. Do we want npm publishing (`R-1`) and under what package name/scope?

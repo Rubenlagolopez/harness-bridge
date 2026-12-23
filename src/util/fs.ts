@@ -15,6 +15,9 @@
  *    first failure stops the run and undoes the files already written by it.
  *  - Planning a write is pure; this module is the only code that touches the
  *    output tree.
+ *  - `preflight` decides what each planned file would become without writing.
+ *    `writePlannedFiles` (convert) and `comparePlannedFiles` (check, dry-run)
+ *    both use it, so they cannot disagree.
  */
 
 import { randomBytes } from 'node:crypto';
@@ -32,6 +35,7 @@ import {
   plannedConfigError,
   type JsoncReadResult,
 } from './merge.js';
+import { withoutSourceText } from './mask.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -108,7 +112,7 @@ export async function readJsonStrictIfExists(p: string): Promise<JsonReadResult>
   try {
     return { exists: true, value: JSON.parse(text) as unknown };
   } catch (err) {
-    return { exists: true, error: err instanceof Error ? err.message : String(err) };
+    return { exists: true, error: withoutSourceText(errorMessage(err)) };
   }
 }
 
@@ -124,7 +128,7 @@ export async function readTomlIfExists(p: string): Promise<TomlReadResult> {
   try {
     return { exists: true, value: parseTomlText(text) };
   } catch (err) {
-    return { exists: true, error: err instanceof Error ? err.message : String(err) };
+    return { exists: true, error: withoutSourceText(errorMessage(err)) };
   }
 }
 
@@ -432,11 +436,28 @@ async function writeAtomic(realOutDir: string, target: string, write: AtomicWrit
 }
 
 interface Preflight {
-  file: PlannedFile;
   target: string;
   data: string | Uint8Array;
+  /** Mode the file ends up with; undefined for new files without a planned mode. */
+  mode?: number;
   original?: FileSnapshot;
   result: WrittenFile;
+}
+
+/** What the preflight decided for one planned file. */
+interface PreflightEntry {
+  file: PlannedFile;
+  /** Path that would really be written, relative to the output directory. */
+  path: string;
+  target: string;
+  notes: string[];
+  /** The write to do; missing when `conflict` or `error` rules it out. */
+  write?: Preflight;
+  /** Why nothing can be written here, with or without `--force`. */
+  conflict?: string;
+  /** Why the write only happens with `--force`. */
+  needsForce?: string;
+  error?: string;
 }
 
 /** Undo `done` in reverse order, then drop the directories this run created if they are empty. */
@@ -498,12 +519,187 @@ async function locateMergeTarget(
   };
 }
 
+/** Decide what `file` would become. Reads the output tree and never changes it. */
+async function preflightFile(
+  outAbs: string,
+  file: PlannedFile,
+  planned: ReadonlySet<string>,
+  pending: ReadonlyMap<string, FileSnapshot>,
+): Promise<PreflightEntry> {
+  const { path: relPath, target, note } = await locateMergeTarget(outAbs, file, planned);
+  const notes = note === undefined ? [] : [note];
+  const entry: PreflightEntry = { file, path: relPath, target, notes };
+  const plan = (action: WrittenFile['action'], data: string | Uint8Array, original?: FileSnapshot): PreflightEntry => {
+    const result: WrittenFile = { path: relPath, action };
+    if (relPath !== file.path) result.plannedPath = file.path;
+    if (notes.length > 0) result.notes = notes;
+    entry.write = { target, data, mode: file.mode ?? original?.mode, original, result };
+    return entry;
+  };
+
+  let original = pending.get(target);
+  if (!file.merge && original) entry.needsForce = 'target already exists; use --force to overwrite';
+  if (!original) {
+    try {
+      const st = await fs.lstat(target);
+      if (st.isSymbolicLink()) return { ...entry, conflict: 'target is a symlink; refusing to write through it' };
+      if (st.isDirectory()) return { ...entry, conflict: 'target exists and is a directory' };
+      if (!st.isFile()) return { ...entry, conflict: 'target exists and is not a regular file' };
+      if (!file.merge) entry.needsForce = 'target already exists; use --force to overwrite';
+      original = await readSnapshot(target);
+    } catch (err) {
+      if (errorCode(err) !== 'ENOENT') return { ...entry, error: errorMessage(err) };
+    }
+  }
+
+  if (!original) {
+    // Validate planned merge content even for new files so we never emit
+    // syntactically broken config files.
+    const invalid =
+      file.merge && file.merge !== 'append-md'
+        ? plannedConfigError(file.merge, contentToString(file.content))
+        : undefined;
+    return invalid === undefined ? plan('created', file.content) : { ...entry, error: invalid };
+  }
+  if (!file.merge) return plan('overwritten', file.content, original);
+
+  const existingText = original.bytes.toString('utf8');
+  const merged =
+    file.merge === 'append-md'
+      ? { status: 'merged' as const, text: appendMarkdown(existingText, contentToString(file.content)), notes: [] }
+      : mergeConfigText(file.merge, existingText, contentToString(file.content));
+  if (merged.status === 'invalid-planned') return { ...entry, error: merged.message };
+  if (merged.status === 'invalid-existing') {
+    entry.needsForce = merged.message;
+    return plan('overwritten', file.content, original);
+  }
+  // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
+  const changed = merged.text !== existingText;
+  notes.push(...merged.notes);
+  if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
+    notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
+  }
+  return plan(file.merge === 'append-md' ? 'appended' : 'merged', changed ? merged.text : original.bytes, original);
+}
+
+/**
+ * Validate a plan (confinement, duplicates, conflicts, merge parseability) and
+ * decide what each file would become, without writing anything.
+ *
+ * `pending` holds files that earlier plans of the same command would have
+ * written, for callers that do not really write them.
+ */
+async function preflight(
+  outAbs: string,
+  files: PlannedFile[],
+  pending: ReadonlyMap<string, FileSnapshot> = new Map(),
+): Promise<PreflightEntry[]> {
+  const seen = new Set<string>();
+  for (const file of files) {
+    const target = resolveOutputPath(outAbs, file.path);
+    if (seen.has(target)) throw new Error(`Duplicate planned output path: ${file.path}`);
+    seen.add(target);
+  }
+  const entries: PreflightEntry[] = [];
+  for (const file of files) entries.push(await preflightFile(outAbs, file, seen, pending));
+  return entries;
+}
+
+export interface FileComparison {
+  /** Path convert would really write, relative to the output directory. */
+  path: string;
+  /** Planned path, when an existing file with an equivalent name is used instead. */
+  plannedPath?: string;
+  merge?: PlannedFile['merge'];
+  /**
+   * `in-sync`: convert would leave the file as it is.  `missing` / `changed`:
+   * convert (with `--force` where needed) would create / change it.
+   * `blocked`: convert could not write it at all, see `message`.
+   */
+  status: 'in-sync' | 'missing' | 'changed' | 'blocked';
+  message?: string;
+  notes?: string[];
+  /** Content on disk and content convert would leave there; raw, secrets included. */
+  before?: Uint8Array;
+  after?: Uint8Array;
+}
+
+/** Git tracks one executable bit; group/other bits depend on the umask of the checkout. */
+const isExecutable = (mode: number): boolean => (mode & 0o100) !== 0;
+
+function wrongExecutableBit(file: PlannedFile, onDisk: FileSnapshot): string | undefined {
+  if (process.platform === 'win32' || file.mode === undefined) return undefined;
+  if (isExecutable(file.mode) === isExecutable(onDisk.mode)) return undefined;
+  return isExecutable(file.mode) ? 'the file should be executable' : 'the file should not be executable';
+}
+
+/**
+ * Compare plans with the files under `outDir`; the read-only counterpart of
+ * `writePlannedFiles` with `force`.  The plans are applied in order in memory,
+ * so a path written by several of them is compared with its final content.
+ */
+export async function comparePlannedFiles(outDir: string, plans: PlannedFile[][]): Promise<FileComparison[][]> {
+  const outAbs = path.resolve(outDir);
+  const realOut = await fs.realpath(outAbs).catch(() => undefined);
+  const pending = new Map<string, FileSnapshot>();
+  const onDisk = new Map<string, FileSnapshot | undefined>();
+  const lastPlan = new Map<string, number>();
+  const planned: PreflightEntry[][] = [];
+  for (const [index, files] of plans.entries()) {
+    const entries = await preflight(outAbs, files, pending);
+    for (const entry of entries) {
+      if (!entry.write) continue;
+      const { target, data, mode, original } = entry.write;
+      try {
+        if (realOut !== undefined) await assertNoSymlinkEscape(realOut, target);
+      } catch (err) {
+        entry.error = errorMessage(err);
+        continue;
+      }
+      if (!onDisk.has(target)) onDisk.set(target, original);
+      lastPlan.set(target, index);
+      pending.set(target, { bytes: Buffer.from(data), mode: mode ?? 0o644, uid: original?.uid ?? 0, gid: original?.gid ?? 0 });
+    }
+    planned.push(entries);
+  }
+
+  return planned.map((entries, index) =>
+    entries.map((entry): FileComparison => {
+      const { file, target } = entry;
+      const base = {
+        path: entry.path,
+        ...(entry.path !== file.path ? { plannedPath: file.path } : {}),
+        ...(file.merge ? { merge: file.merge } : {}),
+      };
+      const blocked = entry.conflict ?? entry.error;
+      if (blocked !== undefined) return { ...base, status: 'blocked', message: blocked };
+      const before = onDisk.get(target);
+      const after = pending.get(target)?.bytes ?? Buffer.alloc(0);
+      const replaced = lastPlan.get(target) !== index;
+      if (replaced) entry.notes.push('a later target also writes this file; compared with what that target leaves');
+      const notes = entry.notes.length > 0 ? { notes: entry.notes } : {};
+      // Content is given once, with the plan that has the last word.
+      if (!before) return { ...base, status: 'missing', ...notes, ...(replaced ? {} : { after }) };
+      const message = [
+        // For merges `needsForce` says why the existing file is unusable; for
+        // other files it only says that they exist.
+        file.merge ? entry.needsForce : undefined,
+        wrongExecutableBit(file, before),
+      ]
+        .filter((m) => m !== undefined)
+        .join('; ');
+      const same = before.bytes.equals(after);
+      if (same && message === '') return { ...base, status: 'in-sync', ...notes };
+      return { ...base, status: 'changed', ...(message ? { message } : {}), ...notes, ...(replaced ? {} : { before: before.bytes, after }) };
+    }),
+  );
+}
+
 /**
  * Apply a plan's files under `outDir`.
  *
- * Preflight checks every path (confinement, duplicates, conflicts, merge
- * parseability) before writing anything.  If there are conflicts or errors
- * nothing is written and they are returned.
+ * The preflight checks every path before anything is written.  If there are
+ * conflicts or errors nothing is written and they are returned.
  *
  * Each file is then replaced atomically.  If one fails, the run stops, the
  * files already written are rolled back and `rollback` says how that went.
@@ -513,100 +709,23 @@ export async function writePlannedFiles(
   files: PlannedFile[],
   opts: WriteOptions = {},
 ): Promise<WriteResult> {
-  const force = opts.force === true;
   const outAbs = path.resolve(outDir);
   const conflicts: WriteProblem[] = [];
   const errors: WriteProblem[] = [];
 
-  // 1. Validate paths and duplicates.
-  const seen = new Set<string>();
-  for (const file of files) {
-    const target = resolveOutputPath(outAbs, file.path);
-    if (seen.has(target)) throw new Error(`Duplicate planned output path: ${file.path}`);
-    seen.add(target);
-  }
-
-  // 2. Preflight conflicts and merge parseability. Nothing is written yet.
+  // 1. Preflight. Nothing is written yet.
   const preflights: Preflight[] = [];
-  for (const file of files) {
-    const { path: relPath, target, note } = await locateMergeTarget(outAbs, file, seen);
-    const notes = note === undefined ? [] : [note];
-    const plan = (action: WrittenFile['action'], data: string | Uint8Array, original?: FileSnapshot): void => {
-      const result: WrittenFile = { path: relPath, action };
-      if (relPath !== file.path) result.plannedPath = file.path;
-      if (notes.length > 0) result.notes = notes;
-      preflights.push({ file, target, data, original, result });
-    };
-
-    let original: FileSnapshot | undefined;
-    try {
-      const st = await fs.lstat(target);
-      if (st.isSymbolicLink()) {
-        conflicts.push({ path: relPath, message: 'target is a symlink; refusing to write through it' });
-        continue;
-      }
-      if (st.isDirectory()) {
-        conflicts.push({ path: relPath, message: 'target exists and is a directory' });
-        continue;
-      }
-      if (!st.isFile()) {
-        conflicts.push({ path: relPath, message: 'target exists and is not a regular file' });
-        continue;
-      }
-      if (!file.merge && !force) {
-        conflicts.push({ path: relPath, message: 'target already exists; use --force to overwrite' });
-        continue;
-      }
-      original = await readSnapshot(target);
-    } catch (err) {
-      if (errorCode(err) !== 'ENOENT') {
-        errors.push({ path: relPath, message: errorMessage(err) });
-        continue;
-      }
-    }
-
-    if (!original) {
-      // Validate planned merge content even for new files so we never emit
-      // syntactically broken config files.
-      const invalid =
-        file.merge && file.merge !== 'append-md'
-          ? plannedConfigError(file.merge, contentToString(file.content))
-          : undefined;
-      if (invalid !== undefined) errors.push({ path: relPath, message: invalid });
-      plan('created', file.content);
-      continue;
-    }
-    if (!file.merge) {
-      plan('overwritten', file.content, original);
-      continue;
-    }
-
-    const existingText = original.bytes.toString('utf8');
-    const merged =
-      file.merge === 'append-md'
-        ? { status: 'merged' as const, text: appendMarkdown(existingText, contentToString(file.content)), notes: [] }
-        : mergeConfigText(file.merge, existingText, contentToString(file.content));
-    if (merged.status === 'invalid-planned') {
-      errors.push({ path: relPath, message: merged.message });
-    } else if (merged.status === 'invalid-existing') {
-      if (force) plan('overwritten', file.content, original);
-      else conflicts.push({ path: relPath, message: merged.message });
-    } else {
-      // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
-      const changed = merged.text !== existingText;
-      notes.push(...merged.notes);
-      if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
-        notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
-      }
-      plan(file.merge === 'append-md' ? 'appended' : 'merged', changed ? merged.text : original.bytes, original);
-    }
+  for (const { path: relPath, conflict, needsForce, error, write } of await preflight(outAbs, files)) {
+    const refused = conflict ?? (opts.force === true ? undefined : needsForce);
+    if (refused !== undefined) conflicts.push({ path: relPath, message: refused });
+    else if (error !== undefined) errors.push({ path: relPath, message: error });
+    else if (write) preflights.push(write);
   }
-
   if (conflicts.length > 0 || errors.length > 0) {
     return { written: [], conflicts, errors };
   }
 
-  // 3. Write everything; the first failure undoes what this run did.
+  // 2. Write everything; the first failure undoes what this run did.
   const createdDirs: string[] = [];
   let realOut: string;
   try {
@@ -619,10 +738,9 @@ export async function writePlannedFiles(
   const written: WrittenFile[] = [];
   const replaced: Preflight[] = [];
   for (const pf of preflights) {
-    const { file, target, data, original, result } = pf;
+    const { target, data, mode, original, result } = pf;
     try {
       await assertNoSymlinkEscape(realOut, target);
-      const mode = file.mode ?? original?.mode;
       if (original) {
         if (mode === original.mode && original.bytes.equals(Buffer.from(data))) {
           written.push(result); // already up to date: leave the file alone

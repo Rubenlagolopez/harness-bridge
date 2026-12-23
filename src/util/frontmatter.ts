@@ -14,6 +14,7 @@
  */
 
 import { parseDocument, stringify as stringifyYaml } from 'yaml';
+import { withoutSourceText } from './mask.js';
 
 export interface ParsedFrontmatter {
   hasFrontmatter: boolean;
@@ -47,7 +48,7 @@ export function parseFrontmatter(input: string): ParsedFrontmatter {
         hasFrontmatter: true,
         data: {},
         body,
-        error: doc.errors.map((e) => e.message).join('; '),
+        error: doc.errors.map((e) => withoutSourceText(e.message)).join('; '),
       };
     }
     const value: unknown = doc.toJS();
@@ -63,7 +64,7 @@ export function parseFrontmatter(input: string): ParsedFrontmatter {
       hasFrontmatter: true,
       data: {},
       body,
-      error: err instanceof Error ? err.message : String(err),
+      error: withoutSourceText(err instanceof Error ? err.message : String(err)),
     };
   }
 }
