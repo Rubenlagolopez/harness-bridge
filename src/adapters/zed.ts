@@ -32,9 +32,11 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -43,6 +45,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { mappedModel } from '../util/model-map.js';
 import {
   placeholderFallback,
   registerPlaceholderCodec,
@@ -83,6 +86,7 @@ import type {
   McpServer,
   Permissions,
   PlannedFile,
+  PlanOptions,
   Scope,
   Skill,
   SkillFile,
@@ -937,7 +941,7 @@ interface PendingInstructionFile {
   sections: string[];
 }
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -1178,9 +1182,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       } else {
         delete fm['disable-model-invocation'];
       }
-      const ph = zedPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, zedPlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1202,9 +1205,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Zed skill directory`, cmd.name, 'name'),
         );
       }
-      const ph = zedPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-      const rawDesc = cmd.description ?? firstNonEmptyLine(ph.text);
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, zedPlaceholders, 'commands', cmd, diagnostics);
+      const rawDesc = cmd.description ?? firstNonEmptyLine(bodyText);
       const description = rawDesc && rawDesc.trim().length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       const fm: Record<string, unknown> = {
         name: safeName,
@@ -1245,7 +1247,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         continue;
       }
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: target, content });
       diagnostics.push(
         diag(
@@ -1323,25 +1325,27 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (Object.keys(toolsMap).length > 0) profile.tools = toolsMap;
 
       if (agent.model !== undefined) {
-        const m = /^([^/\s]+)\/(.+)$/.exec(agent.model);
+        const wanted = mappedModel(opts.modelMap, ADAPTER_ID, agent.model) ?? agent.model;
+        const m = /^([^/\s]+)\/(.+)$/.exec(wanted);
         if (m && m[1] && m[2]) {
-          profile.default_model = { provider: m[1], model: m[2] };
-          diagnostics.push(
-            diag(
-              'warn',
-              'model',
-              'agents',
-              `Model '${agent.model}' for agent '${agent.name}' mapped to Zed profile.default_model; verify provider/model are valid for Zed`,
-              agent.name,
-            ),
+          resolveModel(
+            ADAPTER_ID,
+            'agents',
+            agent.name,
+            agent.model,
+            opts.modelMap,
+            diagnostics,
+            `Model '${agent.model}' for agent '${agent.name}' mapped to Zed profile.default_model; verify provider/model are valid for Zed`,
           );
+          profile.default_model = { provider: m[1], model: m[2] };
         } else {
+          const origin = wanted === agent.model ? '' : ` (mapped from '${agent.model}')`;
           diagnostics.push(
             diag(
               'warn',
               'model',
               'agents',
-              `Model '${agent.model}' for agent '${agent.name}' cannot be represented as Zed profile.default_model {provider, model}; dropped`,
+              `Model '${wanted}'${origin} for agent '${agent.name}' cannot be represented as Zed profile.default_model {provider, model}; dropped`,
               agent.name,
             ),
           );

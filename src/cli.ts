@@ -23,6 +23,7 @@ import {
   listAdapters,
   maskBundleSecrets,
   maskPlannedContent,
+  parseModelMap,
   readHarnessDetailed,
   resolveSourceHarness,
   type AdapterOptions,
@@ -79,6 +80,20 @@ function parseOpencodeConfig(raw: string | undefined): 1 | 2 | undefined {
   if (raw === 'v1') return 1;
   if (raw === 'v2') return 2;
   throw new UsageError(`Invalid --opencode-config '${raw}'. Expected 'v1' or 'v2'`);
+}
+
+function parseModelMapOption(raw: unknown): Record<string, string> | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  try {
+    return parseModelMap(raw.map(String));
+  } catch (err) {
+    throw new UsageError(`--model-map: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+/** Commander collector for options that may be given more than once. */
+function collectOption(value: string, previous: string[] | undefined): string[] {
+  return [...(previous ?? []), value];
 }
 
 function parseFrom(raw: string): HarnessId | 'auto' {
@@ -303,7 +318,22 @@ async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
   if (opencodeConfig !== undefined) options.opencode = { configVersion: opencodeConfig };
   const adapterOptions: AdapterOptions | undefined = Object.keys(options).length > 0 ? options : undefined;
 
-  const result = await convert({ from, to, src, out, kinds, scope, force, dryRun, options: adapterOptions });
+  const modelMap = parseModelMapOption(rawOpts.modelMap);
+  const expandImports = rawOpts.expandImports === true;
+
+  const result = await convert({
+    from,
+    to,
+    src,
+    out,
+    kinds,
+    scope,
+    force,
+    dryRun,
+    options: adapterOptions,
+    modelMap,
+    expandImports,
+  });
   const meta: ConvertMeta = { src, out, scope, kinds, dryRun, force, options: adapterOptions };
 
   let hasErrors = false;
@@ -437,6 +467,12 @@ function buildProgram(): Command {
     .option('--force', 'overwrite existing non-merge files')
     .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
     .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
+    .option(
+      '--model-map <entries>',
+      'replace model names, e.g. "sonnet=claude-sonnet-5-5,codex:opus=<model>" (repeatable)',
+      collectOption,
+    )
+    .option('--expand-imports', 'inline @path instruction imports for targets that have no imports')
     .option('--report <file>', 'write a markdown loss report')
     .option('--json', 'print machine-readable JSON (MCP secrets masked)')
     .exitOverride()

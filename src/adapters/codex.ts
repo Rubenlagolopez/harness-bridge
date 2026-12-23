@@ -37,10 +37,12 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
   resolveHookMatcher,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -98,6 +100,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Scope,
   Skill,
   SkillFile,
@@ -1011,7 +1014,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -1126,9 +1129,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         openaiYaml = { ...openaiYaml, policy };
       }
 
-      const ph = codexPromptPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, codexPromptPlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       if (Object.keys(openaiYaml).length > 0) {
         filesMapPut(files, {
@@ -1156,11 +1158,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Codex skill directory`, cmd.name, 'name'),
         );
       }
-      const rawDesc = (cmd.description ?? firstNonEmptyLine(cmd.body)).trim();
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, codexPromptPlaceholders, 'commands', cmd, diagnostics);
+      const rawDesc = (cmd.description ?? firstNonEmptyLine(bodyText)).trim();
       const description = rawDesc.length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       const fm: Record<string, unknown> = { name: safeName, description };
-      const ph = codexPromptPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -1174,7 +1175,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         continue;
       }
-      filesMapPut(files, { path: target, content: serializeFrontmatter(fm, ph.text.trim()) });
+      filesMapPut(files, { path: target, content: serializeFrontmatter(fm, bodyText.trim()) });
       filesMapPut(files, {
         path: `.agents/skills/${safeName}/agents/openai.yaml`,
         content: stringifyYaml({ policy: { allow_implicit_invocation: false } }, { lineWidth: 0 }),
@@ -1237,9 +1238,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       if (agent.model !== undefined) {
-        obj.model = agent.model;
-        diagnostics.push(
-          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Codex`, agent.name),
+        obj.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Codex`,
         );
       }
       obj.developer_instructions = agent.body.trim();

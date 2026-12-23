@@ -30,10 +30,12 @@ import {
   kebabFromPath,
   permissionDropDiagnostic,
   plannedFileMap,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
   resolveHookMatcher,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -87,6 +89,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -255,6 +258,12 @@ export const kiroPlaceholders: PlaceholderCodec = {
           diagnostics.push({
             code: 'lossy',
             message: `Kiro CLI prompts document positional arguments \${1}..\${10}; ${token.raw} replaced with readable text`,
+          });
+          return placeholderFallback(token);
+        case 'argname':
+          diagnostics.push({
+            code: 'lossy',
+            message: `Kiro CLI prompts have no named arguments; ${token.raw} replaced with readable text`,
           });
           return placeholderFallback(token);
         case 'shell':
@@ -860,7 +869,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -1063,9 +1072,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `disableModelInvocation is not part of the documented Kiro skill schema; not carried over for '${skill.name}'`, skill.name, 'disableModelInvocation'),
         );
       }
-      const ph = kiroPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      if (findCanonicalPlaceholders(skill.body).some((m) => m.token.type === 'args' || m.token.type === 'arg')) {
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, kiroPlaceholders, 'skills', skill, diagnostics);
+      if (findCanonicalPlaceholders(skill.body).some((m) => ['args', 'arg', 'argname'].includes(m.token.type))) {
         diagnostics.push(
           diag(
             'warn',
@@ -1077,7 +1085,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.kiro/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1124,9 +1132,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command allowedTools is not representable in Kiro CLI prompts; not carried over for '${cmd.name}'`, cmd.name, 'allowedTools'),
         );
       }
-      const ph = kiroPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-      const trimmed = ph.text.trim();
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, kiroPlaceholders, 'commands', cmd, diagnostics);
+      const trimmed = bodyText.trim();
       const content = trimmed.length > 0 ? trimmed + '\n' : '';
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: `.kiro/prompts/${safeName}.md`, content });
     }
@@ -1147,9 +1154,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (agent.description.length > 0) fm.description = agent.description;
       else delete fm.description;
       if (agent.model !== undefined) {
-        fm.model = agent.model;
-        diagnostics.push(
-          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is a valid Kiro model ID`, agent.name),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is a valid Kiro model ID`,
         );
       } else {
         delete fm.model;

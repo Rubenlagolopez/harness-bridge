@@ -4,6 +4,7 @@
  * Canonical form:
  *   {{ARGS}}         all arguments
  *   {{ARG:n}}        positional argument, 1-based
+ *   {{ARGNAME:name}} named argument, declared in order by the item (`arguments`)
  *   {{SHELL:cmd}}    inline shell output
  *   {{FILE:path}}    file inclusion
  *   {{INPUT:name}}   named prompt input
@@ -17,6 +18,7 @@
 export type CanonicalPlaceholder =
   | { type: 'args'; raw: string }
   | { type: 'arg'; index: number; raw: string }
+  | { type: 'argname'; name: string; raw: string }
   | { type: 'shell'; command: string; raw: string }
   | { type: 'file'; path: string; raw: string }
   | { type: 'input'; name: string; raw: string };
@@ -34,6 +36,12 @@ export interface PlaceholderKindSupport {
   commands: readonly PlaceholderTokenType[];
 }
 
+/** Facts about the item a text belongs to that a codec needs to read it. */
+export interface PlaceholderReadContext {
+  /** Named arguments the item declares, in order (Claude Code `arguments`). */
+  arguments?: readonly string[];
+}
+
 export interface PlaceholderCodec {
   id: string;
   /**
@@ -43,7 +51,7 @@ export interface PlaceholderCodec {
    */
   supports: PlaceholderKindSupport;
   /** Convert harness-native placeholders to canonical tokens. */
-  toCanonical(text: string): string;
+  toCanonical(text: string, ctx?: PlaceholderReadContext): string;
   /** Convert canonical tokens to harness-native placeholders (or a readable fallback). */
   fromCanonical(text: string): { text: string; diagnostics: PlaceholderDiagnostic[] };
 }
@@ -56,7 +64,18 @@ export function codecSupportsPlaceholder(
   return codec.supports[kind].includes(tokenType);
 }
 
-const CANONICAL_TOKEN_RE = /\{\{(?:ARGS|ARG:(\d+)|SHELL:([\s\S]*?)|FILE:([^}]+?)|INPUT:([^}]+?))\}\}/g;
+const ARGUMENT_NAME = '[\\p{L}_][\\p{L}\\p{N}_-]*';
+const ARGUMENT_NAME_RE = new RegExp(`^${ARGUMENT_NAME}$`, 'u');
+
+/** True if a declared argument name can be referenced as `$name` without ambiguity. */
+export function isArgumentName(name: string): boolean {
+  return ARGUMENT_NAME_RE.test(name) && name !== 'ARGUMENTS';
+}
+
+const CANONICAL_TOKEN_RE = new RegExp(
+  `\\{\\{(?:ARGS|ARG:(\\d+)|SHELL:([\\s\\S]*?)|FILE:([^}]+?)|INPUT:([^}]+?)|ARGNAME:(${ARGUMENT_NAME}))\\}\\}`,
+  'gu',
+);
 
 export interface CanonicalMatch {
   start: number;
@@ -67,7 +86,7 @@ export interface CanonicalMatch {
 /** Find all canonical placeholder tokens in `text`. */
 export function findCanonicalPlaceholders(text: string): CanonicalMatch[] {
   const matches: CanonicalMatch[] = [];
-  const re = new RegExp(CANONICAL_TOKEN_RE.source, 'g');
+  const re = new RegExp(CANONICAL_TOKEN_RE.source, CANONICAL_TOKEN_RE.flags);
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     let token: CanonicalPlaceholder;
@@ -81,6 +100,8 @@ export function findCanonicalPlaceholders(text: string): CanonicalMatch[] {
       token = { type: 'file', path: m[3], raw: m[0] };
     } else if (m[4] !== undefined) {
       token = { type: 'input', name: m[4], raw: m[0] };
+    } else if (m[5] !== undefined) {
+      token = { type: 'argname', name: m[5], raw: m[0] };
     } else {
       continue;
     }
@@ -117,6 +138,8 @@ export function placeholderFallback(token: CanonicalPlaceholder): string {
       return "the user's arguments";
     case 'arg':
       return `argument ${token.index}`;
+    case 'argname':
+      return `the ${token.name} argument`;
     case 'shell':
       return `the output of \`${token.command}\``;
     case 'file':
@@ -203,6 +226,18 @@ function countPrecedingBackslashes(text: string, index: number): number {
   return n;
 }
 
+// An awk program is `'...'` after the command and its options; `$1` in it is a
+// field, not an argument.  Lengths are bounded to keep matching linear.
+const AWK_PROGRAM_RE =
+  /\b[gmn]?awk(?:[ \t]{1,8}(?:(?!')\S{1,100}|'[^'`\n]{1,3}')){0,10}[ \t]{1,8}'(?=[^'`\n]*[{~<>=])[^'`\n]{0,500}'/g;
+
+/** Matches `$name` for the given names; the longest declared name wins. */
+export function namedArgumentPattern(names: readonly string[], flags = 'u'): RegExp | undefined {
+  const usable = names.filter(isArgumentName).sort((a, b) => b.length - a.length);
+  if (usable.length === 0) return undefined;
+  return new RegExp(`\\$(${usable.join('|')})(?![\\p{L}\\p{N}_])`, flags);
+}
+
 export interface DollarTokenMatch {
   consumed: number;
   replacement: string;
@@ -213,7 +248,8 @@ export interface DollarTokenMatch {
  *  - backslash escapes (`\$ARGUMENTS` stays literal; `\\$1` is unescaped),
  *  - word boundaries (`foo$ARGUMENTS` / `x$1` stay literal),
  *  - adjacent tokens (`$1$2` both convert because the second `$` immediately
- *    follows the previous token).
+ *    follows the previous token),
+ *  - awk programs (`awk '{print $1}'`): their `$N` are fields and stay literal.
  */
 export function scanDollarPlaceholders(
   text: string,
@@ -223,8 +259,10 @@ export function scanDollarPlaceholders(
   let out = '';
   let i = 0;
   let prevTokenEnd = -1;
+  const awkPrograms = [...text.matchAll(AWK_PROGRAM_RE)];
   while (i < text.length) {
     const ch = text[i]!;
+    while (awkPrograms[0] && awkPrograms[0].index + awkPrograms[0][0].length <= i) awkPrograms.shift();
     if (handleDoubleDollar && ch === '$' && text[i + 1] === '$') {
       out += '$';
       i += 2;
@@ -235,7 +273,9 @@ export function scanDollarPlaceholders(
       const escaped = countPrecedingBackslashes(text, i) % 2 === 1;
       const prev = i > 0 ? text[i - 1] : undefined;
       const adjacent = i === prevTokenEnd;
-      if (!escaped && (!isWordChar(prev) || adjacent)) {
+      const awkField =
+        awkPrograms[0] !== undefined && awkPrograms[0].index <= i && /[0-9]/.test(text[i + 1] ?? '');
+      if (!escaped && !awkField && (!isWordChar(prev) || adjacent)) {
         const match = resolve(text, i);
         if (match) {
           out += match.replacement;
@@ -274,7 +314,7 @@ export function mapOutsideInlineShell(
 // Claude Code codec
 // ---------------------------------------------------------------------------
 
-function claudeTransformText(chunk: string): string {
+function claudeTransformText(chunk: string, named: RegExp | undefined): string {
   const withDollars = scanDollarPlaceholders(chunk, (text, index) => {
     const rest = text.slice(index);
     let m = /^\$ARGUMENTS\[(\d+)\](?!\w)/.exec(rest);
@@ -286,6 +326,11 @@ function claudeTransformText(chunk: string): string {
     m = /^\$(\d+)(?!\w)/.exec(rest);
     if (m) {
       return { consumed: m[0].length, replacement: `{{ARG:${Number(m[1]) + 1}}}` };
+    }
+    if (named) {
+      named.lastIndex = index;
+      m = named.exec(text);
+      if (m) return { consumed: m[0].length, replacement: `{{ARGNAME:${m[1]}}}` };
     }
     return undefined;
   });
@@ -301,11 +346,17 @@ function claudeTransformText(chunk: string): string {
 
 export const claudeCodePlaceholders: PlaceholderCodec = {
   id: 'claude-code',
-  supports: { skills: ['args', 'arg', 'shell', 'file'], commands: ['args', 'arg', 'shell', 'file'] },
-  toCanonical(text: string): string {
+  supports: {
+    skills: ['args', 'arg', 'argname', 'shell', 'file'],
+    commands: ['args', 'arg', 'argname', 'shell', 'file'],
+  },
+  toCanonical(text: string, ctx?: PlaceholderReadContext): string {
+    // Only declared names are placeholders: `$HOME` and friends are plain text.
+    const named = namedArgumentPattern(ctx?.arguments ?? [], 'uy');
     return mapOutsideFences(
       text,
-      (chunk) => mapOutsideInlineShell(chunk, (cmd) => `{{SHELL:${cmd}}}`, claudeTransformText),
+      (chunk) =>
+        mapOutsideInlineShell(chunk, (cmd) => `{{SHELL:${cmd}}}`, (part) => claudeTransformText(part, named)),
       (cmd) => `{{SHELL:${cmd}}}`,
     );
   },
@@ -317,6 +368,8 @@ export const claudeCodePlaceholders: PlaceholderCodec = {
           return '$ARGUMENTS';
         case 'arg':
           return `$ARGUMENTS[${Math.max(0, token.index - 1)}]`;
+        case 'argname':
+          return `$${token.name}`;
         case 'shell': {
           if (token.command.includes('`') || token.command.includes('\n')) {
             return '```!\n' + token.command + '\n```';
@@ -370,6 +423,12 @@ export const openCodePlaceholders: PlaceholderCodec = {
           return '$ARGUMENTS';
         case 'arg':
           return `$${token.index}`;
+        case 'argname':
+          diagnostics.push({
+            code: 'lossy',
+            message: `OpenCode commands have no named arguments; ${token.raw} replaced with readable text`,
+          });
+          return placeholderFallback(token);
         case 'shell': {
           if (token.command.includes('`') || token.command.includes('\n')) {
             const fence = token.command.includes('`') ? '````' : '```';

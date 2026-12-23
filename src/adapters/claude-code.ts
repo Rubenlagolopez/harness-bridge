@@ -28,9 +28,11 @@ import {
   permissionDropDiagnostic,
   planPermissionEffect,
   plannedFileMap,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   resolveHookMatcher,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -40,6 +42,9 @@ import {
 } from './common.js';
 import {
   claudeCodePlaceholders,
+  isArgumentName,
+  mapOutsideFences,
+  replaceCanonicalPlaceholders,
 } from '../ir/placeholders.js';
 import {
   formatRuleString,
@@ -79,6 +84,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -294,6 +300,64 @@ async function readRules(root: string, scope: Scope, bundle: Bundle): Promise<vo
   bundle.rules.push(...sortByName(rules));
 }
 
+/**
+ * Named arguments from an item's `arguments` frontmatter (docs/research-final/
+ * claude-code.md 4.2).  The raw value stays in the extra frontmatter so it is
+ * written back in the form it was read.
+ */
+function readNamedArguments(
+  value: unknown,
+  kind: 'skills' | 'commands',
+  itemName: string,
+  diagnostics: Diagnostic[],
+): string[] | undefined {
+  if (value === undefined || value === null) return undefined;
+  const names = asStringList(value, { split: 'whitespace' });
+  if (!names || (Array.isArray(value) && value.some((v) => typeof v === 'object'))) {
+    diagnostics.push(diag('warn', 'lossy', kind, `'arguments' must be a space-separated string or a list of names; named arguments ignored`, itemName, 'arguments'));
+    return undefined;
+  }
+  const unusable = names.filter((n, i) => !isArgumentName(n) || names.indexOf(n) !== i);
+  if (unusable.length > 0) {
+    diagnostics.push(diag('warn', 'lossy', kind, `Argument names ${unusable.map((n) => `'${n}'`).join(', ')} are invalid or repeated and cannot be told apart in the body`, itemName, 'arguments'));
+  }
+  return names.length > 0 ? names : undefined;
+}
+
+/**
+ * Convert a body to canonical form.  In an item that declares arguments, an
+ * undeclared `$name` is probably a typo: it stays literal and is reported.
+ * ALL_CAPS names are environment variables and are not worth a report.
+ */
+function readBody(
+  text: string,
+  args: string[] | undefined,
+  kind: 'skills' | 'commands',
+  itemName: string,
+  diagnostics: Diagnostic[],
+): string {
+  const body = claudeCodePlaceholders.toCanonical(text, { arguments: args });
+  if (!args) return body;
+  const undeclared = new Set<string>();
+  mapOutsideFences(replaceCanonicalPlaceholders(body, () => ' '), (chunk) => {
+    for (const [token, name] of chunk.matchAll(/(?<![\\\p{L}\p{N}_$])\$([\p{L}_][\p{L}\p{N}_-]*)/gu)) {
+      if (name !== undefined && !args.includes(name) && /\p{Ll}/u.test(name)) undeclared.add(token);
+    }
+    return chunk;
+  });
+  if (undeclared.size > 0) {
+    diagnostics.push(diag('info', 'lossy', kind, `${[...undeclared].join(', ')} not declared in 'arguments' (${args.join(', ')}); left as literal text`, itemName, 'body'));
+  }
+  return body;
+}
+
+/** Write `arguments`, keeping the form it was read in while it still says the same. */
+function writeNamedArguments(fm: Record<string, unknown>, args: string[] | undefined): void {
+  if (args === undefined) return;
+  const current = asStringList(fm.arguments, { split: 'whitespace' });
+  if (current?.join('\n') !== args.join('\n')) fm.arguments = args;
+}
+
 async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<void> {
   const skillsRoot = path.join(root, '.claude', 'skills');
   const files = await walkFiles(skillsRoot);
@@ -312,7 +376,8 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     const data = parsed.data;
     const rawBody = trimBody(parsed.body);
     const description = asString(data.description) ?? firstNonEmptyLine(rawBody);
-    const body = claudeCodePlaceholders.toCanonical(rawBody);
+    const args = readNamedArguments(data.arguments, 'skills', name, bundle.diagnostics);
+    const body = readBody(rawBody, args, 'skills', name, bundle.diagnostics);
     const skill: Skill = {
       name,
       scope,
@@ -321,6 +386,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       body,
       files: [],
     };
+    if (args !== undefined) skill.arguments = args;
     if (folderName && name !== folderName) setItemExtra(skill, ADAPTER_ID, { dirName: folderName });
 
     const disable = asBoolean(data['disable-model-invocation']);
@@ -393,12 +459,14 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
       bundle.diagnostics.push(diag('warn', 'parse-error', 'commands', `Command '${name}' has invalid frontmatter: ${parsed.error}`, name));
     }
     const data = parsed.data;
+    const args = readNamedArguments(data.arguments, 'commands', name, bundle.diagnostics);
     const cmd: Command = {
       name,
       scope,
       sourcePath,
-      body: claudeCodePlaceholders.toCanonical(trimBody(parsed.body)),
+      body: readBody(trimBody(parsed.body), args, 'commands', name, bundle.diagnostics),
     };
+    if (args !== undefined) cmd.arguments = args;
     const description = asString(data.description);
     if (description !== undefined) cmd.description = description;
     const argumentHint = asString(data['argument-hint']);
@@ -726,7 +794,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -841,11 +909,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (skill.license !== undefined) fm.license = skill.license;
       if (skill.compatibility !== undefined) fm.compatibility = skill.compatibility;
       if (skill.metadata !== undefined && Object.keys(skill.metadata).length > 0) fm.metadata = skill.metadata;
-      const ph = claudeCodePlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) {
-        diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
+      writeNamedArguments(fm, skill.arguments);
+      if (typeof fm.model === 'string') {
+        fm.model = resolveModel(ADAPTER_ID, 'skills', skill.name, fm.model, opts.modelMap, diagnostics);
       }
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, claudeCodePlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.claude/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -866,10 +935,16 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const fm: Record<string, unknown> = { ...extraFm };
       if (cmd.description !== undefined) fm.description = cmd.description;
       if (cmd.argumentHint !== undefined) fm['argument-hint'] = cmd.argumentHint;
+      writeNamedArguments(fm, cmd.arguments);
       if (cmd.model !== undefined) {
-        fm.model = cmd.model;
-        diagnostics.push(
-          diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Claude Code`, cmd.name),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'commands',
+          cmd.name,
+          cmd.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Claude Code`,
         );
       }
       if (cmd.agent !== undefined) fm.agent = cmd.agent;
@@ -880,9 +955,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (safeName !== cmd.name) {
         diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for file path`, cmd.name, 'name'));
       }
-      const ph = claudeCodePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, claudeCodePlaceholders, 'commands', cmd, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.claude/commands/${safeName}.md`, content });
     }
   }
@@ -912,9 +986,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         fm.disallowedTools = claudeToolsFromCanonical(agent.disallowedTools, 'agents', agent.name, diagnostics, ctx, 'disallowedTools').join(', ');
       }
       if (agent.model !== undefined) {
-        fm.model = agent.model;
-        diagnostics.push(
-          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Claude Code`, agent.name),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Claude Code`,
         );
       }
       if (agent.mode !== undefined && agent.mode !== 'subagent') {

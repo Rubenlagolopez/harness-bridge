@@ -712,6 +712,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for aider"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
           "item": "review-api-security",
           "field": "agent",
           "message": "Command agent 'agent' is not representable in Aider; not carried over"
@@ -1045,6 +1053,14 @@
           "item": "release-notes",
           "field": "body",
           "message": "Claude Code has no named input placeholder for {{INPUT:version}}; replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for claude-code"
         },
         {
           "level": "warn",
@@ -1503,6 +1519,14 @@
           "item": "release-notes",
           "field": "body",
           "message": "Cline documents no argument/placeholder syntax for workflows or skills; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for cline"
         },
         {
           "level": "warn",
@@ -2980,6 +3004,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for gemini-cli"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
           "item": "review-api-security",
           "field": "agent",
           "message": "Command agent 'agent' is not supported in Gemini command TOML; not carried over"
@@ -3757,6 +3789,14 @@
           "code": "lossy",
           "kind": "commands",
           "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for kiro"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
           "field": "description",
           "message": "Command description 'Generate release notes for a version' is not representable in Kiro CLI prompts (no documented frontmatter); not carried over"
         },
@@ -4238,6 +4278,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for opencode"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
           "item": "review-api-security",
           "field": "argumentHint",
           "message": "Command argumentHint '[API folder or file]' is not supported in OpenCode commands; not carried over"
@@ -4643,6 +4691,14 @@
           "item": "release-notes",
           "field": "body",
           "message": "Roo Code has no placeholder substitution syntax; {{INPUT:version}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "release-notes",
+          "field": "body",
+          "message": "Variable ${selection} is filled in by copilot prompt files only; written as literal text for roo-code"
         },
         {
           "level": "warn",

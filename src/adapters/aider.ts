@@ -28,6 +28,7 @@ import {
   permissionDropDiagnostic,
   plannedFileMap,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
@@ -386,9 +387,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const ph = aiderPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      conventionsSections.push(renderSkillSection(skill, ph.text));
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, aiderPlaceholders, 'skills', skill, diagnostics);
+      conventionsSections.push(renderSkillSection(skill, bodyText));
     }
   }
 
@@ -436,8 +436,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const ph = aiderPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, aiderPlaceholders, 'commands', cmd, diagnostics);
       diagnostics.push(
         diag(
           'warn',
@@ -447,7 +446,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           cmd.name,
         ),
       );
-      conventionsSections.push(renderCommandSection(cmd, ph.text));
+      conventionsSections.push(renderCommandSection(cmd, bodyText));
     }
   }
 

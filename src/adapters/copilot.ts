@@ -44,10 +44,12 @@ import {
   permissionDropDiagnostic,
   type PendingInstructionFile,
   plannedFileMap,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
   resolveHookMatcher,
+  resolveModel,
   ruleSectionText,
   safeRelFile,
   setItemExtra,
@@ -256,6 +258,13 @@ export const copilotPromptPlaceholders: PlaceholderCodec = {
     const diagnostics: { code: 'lossy' | 'dropped'; message: string }[] = [];
     const out = replaceCanonicalPlaceholders(text, (token) => {
       if (token.type === 'input') return `\${input:${token.name}}`;
+      if (token.type === 'argname') {
+        diagnostics.push({
+          code: 'lossy',
+          message: `Copilot prompt files have no positional arguments; ${token.raw} written as the input variable \${input:${token.name}}`,
+        });
+        return `\${input:${token.name}}`;
+      }
       diagnostics.push({
         code: 'lossy',
         message: `Copilot prompt files have no placeholder syntax for ${token.raw}; replaced with readable text`,
@@ -1202,10 +1211,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           ),
         );
       }
-      const ph = copilotSkillPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, copilotSkillPlaceholders, 'skills', skill, diagnostics);
       const base = skill.scope === 'user' ? '.copilot/skills' : '.github/skills';
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1251,15 +1259,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         if (cmd.agent !== undefined) fm.agent = cmd.agent;
         else delete fm.agent;
         if (cmd.model !== undefined) {
-          fm.model = cmd.model;
-          diagnostics.push(
-            diag(
-              'warn',
-              'model',
-              'commands',
-              `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Copilot prompt files`,
-              cmd.name,
-            ),
+          fm.model = resolveModel(
+            ADAPTER_ID,
+            'commands',
+            cmd.name,
+            cmd.model,
+            opts.modelMap,
+            diagnostics,
+            `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for Copilot prompt files`,
           );
         } else {
           delete fm.model;
@@ -1269,11 +1276,10 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         } else {
           delete fm.tools;
         }
-        const ph = copilotPromptPlaceholders.fromCanonical(cmd.body);
-        for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
+        const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, copilotPromptPlaceholders, 'commands', cmd, diagnostics);
         const base = cmd.scope === 'user' ? '.copilot/prompts' : '.github/prompts';
         const rel = `${base}/${safeName}.prompt.md`;
-        const content = serializeFrontmatter(fm, ph.text.trim());
+        const content = serializeFrontmatter(fm, bodyText.trim());
         filesMapPut(files, { path: rel, content });
         diagnostics.push(
           diag(
@@ -1290,10 +1296,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       // Default: Copilot agent skill with disable-model-invocation: true
       // (manual `/name` invocation only), following the official migration
       // guidance for deprecated prompt files.
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, copilotSkillPlaceholders, 'commands', cmd, diagnostics);
       const description =
         cmd.description !== undefined && cmd.description.trim().length > 0
           ? cmd.description
-          : firstNonEmptyLine(cmd.body) || `Converted command '${cmd.name}'`;
+          : firstNonEmptyLine(bodyText) || `Converted command '${cmd.name}'`;
       for (const k of Object.keys(extraFm)) {
         diagnostics.push(
           diag(
@@ -1336,8 +1343,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           ),
         );
       }
-      const ph = copilotSkillPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const base = cmd.scope === 'user' ? '.copilot/skills' : '.github/skills';
       const rel = `${base}/${safeName}/SKILL.md`;
       if (files.has(rel)) {
@@ -1352,7 +1357,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
         continue;
       }
-      filesMapPut(files, { path: rel, content: serializeFrontmatter(fm, ph.text.trim()) });
+      filesMapPut(files, { path: rel, content: serializeFrontmatter(fm, bodyText.trim()) });
       diagnostics.push(
         diag(
           'warn',
@@ -1427,15 +1432,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
       }
       if (agent.model !== undefined) {
-        fm.model = agent.model;
-        diagnostics.push(
-          diag(
-            'warn',
-            'model',
-            'agents',
-            `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Copilot`,
-            agent.name,
-          ),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Copilot`,
         );
       } else {
         delete fm.model;

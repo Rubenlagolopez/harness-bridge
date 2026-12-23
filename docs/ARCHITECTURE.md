@@ -149,6 +149,7 @@ Fidelity rules:
 
 Canonical tokens inside command/skill bodies:
 `{{ARGS}}` (all arguments), `{{ARG:n}}` (positional, 1-based),
+`{{ARGNAME:name}}` (named, declared in order by the item),
 `{{SHELL:cmd}}` (inline shell output), `{{FILE:path}}` (file inclusion),
 `{{INPUT:name}}` (named prompt input). Each adapter provides `toCanonical`
 /`fromCanonical`, e.g. Claude `$ARGUMENTS`/`$1`/`` !`cmd` ``/`@path`,

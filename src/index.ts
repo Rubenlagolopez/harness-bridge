@@ -12,6 +12,7 @@ import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
 import { getAdapter, detectHarnesses, listAdapters, isHarnessId } from './adapters/registry.js';
 import { writePlannedFiles, type WriteResult } from './util/fs.js';
+import { expandInstructionImports } from './util/imports.js';
 import type {
   Adapter,
   AdapterOptions,
@@ -32,6 +33,8 @@ export * from './ir/events.js';
 export * from './util/frontmatter.js';
 export * from './util/fs.js';
 export * from './util/diagnostics.js';
+export * from './util/imports.js';
+export { parseModelMap } from './util/model-map.js';
 export * from './adapters/registry.js';
 export { claudeCodeAdapter } from './adapters/claude-code.js';
 export { opencodeAdapter } from './adapters/opencode.js';
@@ -77,6 +80,8 @@ export interface WriteHarnessOptions {
   force?: boolean;
   dryRun?: boolean;
   options?: AdapterOptions;
+  /** Model names to replace, see `PlanOptions.modelMap`. */
+  modelMap?: Record<string, string>;
 }
 
 export interface WriteHarnessResult {
@@ -92,7 +97,7 @@ export async function writeHarness(
 ): Promise<WriteHarnessResult> {
   const adapter = getAdapter(id);
   const kinds = normalizeKinds(opts.kinds);
-  const plan = adapter.plan(bundle, { kinds, options: opts.options });
+  const plan = adapter.plan(bundle, { kinds, options: opts.options, modelMap: opts.modelMap });
   const outDir = opts.out ?? '.';
   if (opts.dryRun) {
     return { files: plan.files, diagnostics: plan.diagnostics };
@@ -111,6 +116,13 @@ export interface ConvertOptions {
   force?: boolean;
   dryRun?: boolean;
   options?: AdapterOptions;
+  /** Model names to replace, see `PlanOptions.modelMap`. */
+  modelMap?: Record<string, string>;
+  /**
+   * Inline `@path` instruction imports for targets without imports.  Done here
+   * and not in `plan`, which never reads files; see `expandInstructionImports`.
+   */
+  expandImports?: boolean;
 }
 
 export interface ConvertTargetResult {
@@ -200,7 +212,9 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const targets: ConvertTargetResult[] = [];
   for (const targetId of toList) {
     const target = getAdapter(targetId);
-    const plan = target.plan(bundle, { kinds, options: opts.options });
+    const expanded = opts.expandImports ? await expandInstructionImports(bundle, src, targetId) : undefined;
+    const plan = target.plan(expanded?.bundle ?? bundle, { kinds, options: opts.options, modelMap: opts.modelMap });
+    if (expanded) plan.diagnostics.push(...expanded.diagnostics);
     if (targetId !== from) plan.diagnostics.push(...scriptDiags.map((d) => ({ ...d })));
     let write: WriteResult | undefined;
     if (!opts.dryRun) {

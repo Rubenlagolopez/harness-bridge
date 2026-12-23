@@ -12,6 +12,7 @@ import {
   isPlainObject,
   kebabFromPath,
   reportForeignExtras,
+  resolveModel,
   setItemExtra,
   sortByName,
   toKebab,
@@ -29,6 +30,7 @@ import {
   parseFrontmatter,
   serializeFrontmatter,
 } from '../util/frontmatter.js';
+import { isHarnessVariable } from './harness-variables.js';
 import { readTextIfExists, walkFiles } from '../util/fs.js';
 import type {
   Agent,
@@ -66,18 +68,10 @@ export function plainPlaceholderCodec(id: SurfaceId, label: string): Placeholder
 // Cursor/Grok variable syntax helpers
 // ---------------------------------------------------------------------------
 
-const CURSOR_BUILTIN_VARS = new Set([
-  'workspaceFolder',
-  'workspaceFolderBasename',
-  'userHome',
-  'pathSeparator',
-  '/',
-]);
-
-/** Convert bare `${NAME}` env references (Copilot/Claude) to Cursor `${env:NAME}`. */
+/** Convert bare `${NAME}` env references (Copilot/Claude) to Cursor `${env:NAME}`; harness variables stay literal. */
 export function cursorEnvSyntax(value: string): string {
   return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name: string) => {
-    if (CURSOR_BUILTIN_VARS.has(name)) return match;
+    if (isHarnessVariable('mcp', name)) return match;
     return `\${env:${name}}`;
   });
 }
@@ -175,6 +169,7 @@ export function planSurfaceAgents(
   files: Map<string, PlannedFile>,
   diagnostics: Diagnostic[],
   cfg: AgentSurfaceConfig,
+  modelMap?: Record<string, string>,
 ): void {
   const readOnlyTools = new Set(['read', 'grep', 'glob', 'list', 'webfetch', 'websearch']);
   for (const agent of bundle.agents) {
@@ -192,9 +187,14 @@ export function planSurfaceAgents(
     if (agent.description.trim().length > 0) fm.description = agent.description;
     else delete fm.description;
     if (agent.model !== undefined) {
-      fm.model = agent.model;
-      diagnostics.push(
-        diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for ${cfg.label}`, agent.name),
+      fm.model = resolveModel(
+        cfg.adapterId,
+        'agents',
+        agent.name,
+        agent.model,
+        modelMap,
+        diagnostics,
+        `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for ${cfg.label}`,
       );
     } else {
       delete fm.model;

@@ -6,7 +6,34 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Named arguments (roadmap C-1).** Claude Code `arguments` frontmatter is read
+  into the IR (`Skill.arguments`, `Command.arguments`) and `$name` becomes
+  `{{ARGNAME:name}}` for declared names only. Targets with positional arguments
+  (OpenCode, Kiro) get the declared position, Gemini CLI `{{args}}` when there is
+  just one, legacy Copilot prompt files `${input:name}`, the rest readable text;
+  every case is reported, as are names left in code blocks and shell commands.
+- **`--expand-imports` (roadmap C-2)** and `ConvertOptions.expandImports`: inline
+  `@path` instruction imports for targets without imports, with cycle, depth,
+  count and size limits, and never from outside the source directory or from
+  files that may hold secrets. Off by default.
+- **`--model-map` (roadmap C-3)** and `PlanOptions.modelMap`: replace model names
+  for all targets or for one (`codex:sonnet=...`).
+
+### Changed
+
+- Harness variables (`${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}`,
+  `${workspaceFolder}`, `${selection}`, ...) stay literal and get one `lossy`
+  diagnostic per item and variable for every target. Cursor MCP output no longer
+  rewrites `${CLAUDE_PROJECT_DIR}` and the like to `${env:...}`.
+
 ### Fixed
+
+- `$1` inside an awk program (`awk '{print $1}'`) is no longer taken for an
+  argument.
+- Descriptions generated from a command's first line no longer contain internal
+  tokens such as `{{ARGS}}`.
 
 - **Hook matcher semantics per event (audit F-08).** Event maps now declare,
   per target and from `docs/research-final/`, which canonical events accept a

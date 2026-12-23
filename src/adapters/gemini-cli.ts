@@ -40,10 +40,12 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
   resolveHookMatcher,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -100,6 +102,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Scope,
   Skill,
   SkillFile,
@@ -259,6 +262,12 @@ export const geminiCliPlaceholders: PlaceholderCodec = {
             message: `Gemini CLI custom commands have a single {{args}} placeholder; positional ${token.raw} replaced with readable text`,
           });
           return placeholderFallback(token);
+        case 'argname':
+          diagnostics.push({
+            code: 'lossy',
+            message: `Gemini CLI custom commands have a single {{args}} placeholder; named ${token.raw} replaced with readable text`,
+          });
+          return placeholderFallback(token);
         case 'shell':
           return `!{${token.command}}`;
         case 'file':
@@ -286,20 +295,21 @@ function safeRelPathNoExt(rel: string): boolean {
   return safeRelFile(rel);
 }
 
-function geminiSkillPlaceholdersFromCanonical(text: string): {
-  text: string;
-  diagnostics: { code: 'lossy' | 'dropped'; message: string }[];
-} {
-  const diagnostics: { code: 'lossy' | 'dropped'; message: string }[] = [];
-  const out = replaceCanonicalPlaceholders(text, (token) => {
-    diagnostics.push({
-      code: 'lossy',
-      message: `Gemini CLI skills have no placeholder substitution syntax; ${token.raw} replaced with readable text`,
+/** Gemini CLI skills document no placeholder substitution syntax. */
+const geminiSkillPlaceholders: Pick<PlaceholderCodec, 'supports' | 'fromCanonical'> = {
+  supports: { skills: [], commands: [] },
+  fromCanonical(text: string) {
+    const diagnostics: { code: 'lossy' | 'dropped'; message: string }[] = [];
+    const out = replaceCanonicalPlaceholders(text, (token) => {
+      diagnostics.push({
+        code: 'lossy',
+        message: `Gemini CLI skills have no placeholder substitution syntax; ${token.raw} replaced with readable text`,
+      });
+      return placeholderFallback(token);
     });
-    return placeholderFallback(token);
-  });
-  return { text: out, diagnostics };
-}
+    return { text: out, diagnostics };
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Read
@@ -1125,7 +1135,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -1235,9 +1245,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill disableModelInvocation is not documented by Gemini CLI SKILL.md; not carried over`, skill.name, 'disableModelInvocation'),
         );
       }
-      const ph = geminiSkillPlaceholdersFromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, geminiSkillPlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.gemini/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1263,11 +1272,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
       }
       if (fileHint && safeRelPathNoExt(fileHint)) relNoExt = fileHint;
-      const ph = geminiCliPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, geminiCliPlaceholders, 'commands', cmd, diagnostics);
       const obj: Record<string, unknown> = {};
       if (cmd.description !== undefined) obj.description = cmd.description;
-      obj.prompt = ph.text.trim();
+      obj.prompt = bodyText.trim();
       for (const [k, v] of Object.entries(extraFields)) {
         if (k === 'prompt' || k === 'description') continue;
         obj[k] = v;
@@ -1339,15 +1347,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (isPlainObject(aExtra.mcpServers)) fm.mcpServers = aExtra.mcpServers;
       if (agent.model !== undefined) {
-        fm.model = agent.model;
-        diagnostics.push(
-          diag(
-            'warn',
-            'model',
-            'agents',
-            `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')`,
-            agent.name,
-          ),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Gemini CLI (or 'inherit')`,
         );
       }
       if (typeof aExtra.temperature === 'number') fm.temperature = aExtra.temperature;

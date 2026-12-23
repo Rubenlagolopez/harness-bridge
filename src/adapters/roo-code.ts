@@ -29,6 +29,7 @@ import {
   kebabFromPath,
   permissionDropDiagnostic,
   plannedFileMap,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
@@ -1043,9 +1044,8 @@ function planSkills(
     }
     fm.description = description;
 
-    const ph = rooCodePlaceholders.fromCanonical(skill.body);
-    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-    const content = serializeFrontmatter(fm, ph.text.trim());
+    const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, rooCodePlaceholders, 'skills', skill, diagnostics);
+    const content = serializeFrontmatter(fm, bodyText.trim());
     const mode = asString(sExtra.mode);
     const base = mode && MODE_SLUG_RE.test(mode) ? `.roo/skills-${mode}` : '.roo/skills';
     if (mode !== undefined && !MODE_SLUG_RE.test(mode)) {
@@ -1097,9 +1097,8 @@ function planCommands(
     if (safeName !== cmd.name) {
       diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Roo Code command path`, cmd.name, 'name'));
     }
-    const ph = rooCodePlaceholders.fromCanonical(cmd.body);
-    for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-    const content = serializeFrontmatter(fm, ph.text.trim());
+    const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, rooCodePlaceholders, 'commands', cmd, diagnostics);
+    const content = serializeFrontmatter(fm, bodyText.trim());
     filesMapPut(files, { path: `.roo/commands/${safeName}.md`, content });
   }
 }
