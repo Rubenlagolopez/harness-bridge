@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, C-1…C-7, W-3, W-4, S-3, S-4, X-1…X-5, R-1/R-2
+> **Still open:** F-13, C-4…C-7, W-3, W-4, S-3, S-4, X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
@@ -131,6 +131,10 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   these fields for a target that supports them.
 
 ### C-1 — Named arguments and more placeholders  (M)
+**Status: done (v0.3)** — `{{ARGNAME:name}}` plus `Skill.arguments` /
+`Command.arguments`; `renderPlaceholders` in `common.ts` resolves names for every
+adapter, `harness-variables.ts` reports harness variables for every adapter.
+Tests in `test/unit/named-arguments.test.ts`.
 *Files:* `src/ir/placeholders.ts`, Claude/Gemini/Kiro/Copilot/OpenCode codecs.
 
 - Add canonical `{{ARGNAME:name}}` and read Claude skill `arguments`
@@ -144,6 +148,11 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   anything that cannot be preserved.
 
 ### C-2 — Instruction imports  (M)
+**Status: done (v0.3)** — `--expand-imports` / `ConvertOptions.expandImports`,
+implemented in `src/util/imports.ts` (`expandInstructionImports`). It runs between
+`read` and `plan` instead of being a `PlanOptions` field, because `plan` must not
+read files. Sources: Claude Code, Gemini CLI, Copilot; Claude Code and Gemini CLI
+targets keep imports. Tests in `test/unit/imports.test.ts`.
 *Files:* `src/adapters/claude-code.ts` (read `@imports`), `common.ts`, agents-md/codex/opencode targets.
 
 - Today Claude `@AGENTS.md` / `@docs/architecture.md` imports are kept as text.
@@ -155,6 +164,10 @@ plans plus the OpenCode V2 and Copilot legacy-prompt variants.
   and without the flag; cycles produce a diagnostic, not a hang.
 
 ### C-3 — Model mapping  (S–M)
+**Status: done (v0.3)** — `--model-map` / `PlanOptions.modelMap`, with per-target
+entries; `resolveModel` in `common.ts` is the one place models are written. No
+built-in alias table: the research documents no cross-vendor aliases. Tests in
+`test/unit/model-map.test.ts`.
 *Files:* `src/ir/types.ts` (`model`), `src/index.ts` (options), every adapter that writes `model`.
 
 - Models are passed through verbatim with a `model` diagnostic. Add

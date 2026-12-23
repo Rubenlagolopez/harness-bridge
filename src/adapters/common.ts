@@ -11,13 +11,22 @@ import {
   type Bundle,
   type Diagnostic,
   type HarnessId,
+  type Command,
   type Hook,
   type Instruction,
   type PlannedFile,
   type Rule,
+  type Skill,
 } from '../ir/types.js';
+import {
+  findCanonicalPlaceholders,
+  namedArgumentPattern,
+  replaceCanonicalPlaceholders,
+  type PlaceholderCodec,
+} from '../ir/placeholders.js';
 import { makeDiagnostic } from '../util/diagnostics.js';
 import { asStringList } from '../util/frontmatter.js';
+import { mappedModel } from '../util/model-map.js';
 import {
   formatRuleString,
   fromCanonicalMatcher,
@@ -779,6 +788,114 @@ export function harnessToolList(
     out.push(formatRuleString(conv.name, spec));
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// Skill/command bodies and models
+// ---------------------------------------------------------------------------
+
+/**
+ * Render a canonical skill/command body for a target and report every loss.
+ * Named arguments (C-1) are resolved here for all adapters: kept by targets
+ * that have them, turned into the declared position for targets that count
+ * arguments, into "all arguments" when the item declares just one and the
+ * target only knows those, and otherwise left to the codec's readable text.
+ * `{{ARGNAME:x}}` tokens the item does not declare are plain text.
+ */
+export function renderPlaceholders(
+  targetId: HarnessId,
+  sourceId: HarnessId,
+  codec: Pick<PlaceholderCodec, 'supports' | 'fromCanonical'>,
+  kind: 'skills' | 'commands',
+  item: Skill | Command,
+  diagnostics: Diagnostic[],
+): string {
+  const declared = item.arguments ?? [];
+  const supported = codec.supports[kind];
+  const report = (code: Diagnostic['code'], message: string, field = 'body'): void => {
+    diagnostics.push(diag('warn', code, kind, message, item.name, field));
+  };
+
+  const mapped = new Map<string, string>();
+  const render = (text: string): string => {
+    const resolved = replaceCanonicalPlaceholders(text, (token) => {
+      if (token.type !== 'argname' || supported.includes('argname')) return token.raw;
+      let replacement: string | undefined;
+      if (supported.includes('arg')) replacement = `{{ARG:${declared.indexOf(token.name) + 1}}}`;
+      else if (supported.includes('args') && declared.length === 1) replacement = '{{ARGS}}';
+      if (replacement === undefined) return token.raw;
+      mapped.set(token.raw, codec.fromCanonical(replacement).text);
+      return replacement;
+    });
+    const out = codec.fromCanonical(resolved);
+    for (const d of out.diagnostics) report(d.code, d.message);
+    return out.text;
+  };
+
+  let body = '';
+  let cursor = 0;
+  for (const { start, end, token } of findCanonicalPlaceholders(item.body)) {
+    if (token.type !== 'argname' || declared.includes(token.name)) continue;
+    body += render(item.body.slice(cursor, start)) + token.raw;
+    cursor = end;
+    report('lossy', `${token.raw} names an argument that '${item.name}' does not declare; left as literal text`);
+  }
+  body += render(item.body.slice(cursor));
+
+  if (mapped.size > 0) {
+    const list = [...mapped].map(([raw, native]) => `${raw} as ${native}`).join(', ');
+    report('approximated', `${targetId} has no named arguments; written by position: ${list}. Missing or extra arguments may be handled differently`);
+  }
+  if (targetId !== sourceId && declared.length > 0) reportUnresolvedArguments(targetId, item, declared, supported.includes('argname'), report);
+  return body;
+}
+
+/** Report what is left of an item's named arguments after its tokens are rendered. */
+function reportUnresolvedArguments(
+  targetId: HarnessId,
+  item: Skill | Command,
+  declared: readonly string[],
+  targetHasNames: boolean,
+  report: (code: Diagnostic['code'], message: string, field?: string) => void,
+): void {
+  // `$name` in code blocks and shell commands is never rewritten.
+  const literal = replaceCanonicalPlaceholders(item.body, (t) => (t.type === 'shell' ? t.command : ' '));
+  const pattern = namedArgumentPattern(declared, 'gu');
+  const names = pattern ? [...literal.matchAll(pattern)].filter((m) => literal[m.index - 1] !== '\\').map((m) => m[0]) : [];
+  if (names.length > 0) {
+    report(
+      'lossy',
+      `Named arguments ${[...new Set(names)].join(', ')} also appear in a code block, a shell command or inside a word; left unchanged there, and ${targetId} may not fill them in`,
+    );
+  }
+  // The declaration itself is normally reported with the source's extra frontmatter.
+  const inExtra = Object.values(item.extra ?? {}).some((e) => isPlainObject(e.frontmatter) && 'arguments' in e.frontmatter);
+  if (!targetHasNames && !inExtra) {
+    report('lossy', `Named arguments (${declared.join(', ')}) cannot be declared in ${targetId}; not carried over`, 'arguments');
+  }
+}
+
+/**
+ * The model to write for an item (C-3).  Every adapter that writes a model
+ * goes through here: a model in the user's map is replaced and reported as
+ * info, any other passes through with the adapter's own `unmappedMessage`.
+ */
+export function resolveModel(
+  targetId: HarnessId,
+  kind: ArtifactKind,
+  itemName: string,
+  model: string,
+  modelMap: Record<string, string> | undefined,
+  diagnostics: Diagnostic[],
+  unmappedMessage?: string,
+): string {
+  const mapped = mappedModel(modelMap, targetId, model);
+  if (mapped !== undefined) {
+    diagnostics.push(diag('info', 'model', kind, `Model '${model}' for '${itemName}' mapped to '${mapped}' by the model map`, itemName));
+  } else if (unmappedMessage !== undefined) {
+    diagnostics.push(diag('warn', 'model', kind, unmappedMessage, itemName));
+  }
+  return mapped ?? model;
 }
 
 /** Deduplicate instructions by dir while preserving order. */

@@ -31,6 +31,7 @@ import {
   kebabFromPath,
   permissionDropDiagnostic,
   plannedFileMap,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
@@ -714,9 +715,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill metadata is not documented for Cline skills; not carried over for '${skill.name}'`, skill.name, 'metadata'),
         );
       }
-      const ph = clinePlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, clinePlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `.cline/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -763,9 +763,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cline workflow path`, cmd.name, 'name'),
         );
       }
-      const ph = clinePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-      const trimmed = ph.text.trim();
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, clinePlaceholders, 'commands', cmd, diagnostics);
+      const trimmed = bodyText.trim();
       const content = trimmed.length > 0 ? trimmed + '\n' : '';
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: `.cline/workflows/${safeName}.md`, content });
       if (bundle.source !== ADAPTER_ID) {

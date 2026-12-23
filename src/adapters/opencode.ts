@@ -32,9 +32,11 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -76,6 +78,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -1623,7 +1626,7 @@ function splitModelForV1(
 
 function plan(
   bundle: Bundle,
-  opts: { kinds: ArtifactKind[]; options?: Record<string, Record<string, unknown>> },
+  opts: PlanOptions,
 ): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
@@ -1821,10 +1824,9 @@ function plan(
         );
         delete fm['allowed-tools'];
       }
-      const ph = openCodeSkillPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, openCodeSkillPlaceholders, 'skills', skill, diagnostics);
       const base = projectPrefix(skill.scope, 'skills');
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1871,17 +1873,23 @@ function plan(
         }
       }
       if (cmd.model !== undefined) {
+        const model = resolveModel(
+          ADAPTER_ID,
+          'commands',
+          cmd.name,
+          cmd.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for OpenCode`,
+        );
         if (configVersion === 1) {
-          const split = splitModelVariant(cmd.model);
+          const split = splitModelVariant(model);
           fm.model = split.model;
           if (split.variant !== undefined) fm.variant = split.variant;
           else delete fm.variant;
         } else {
-          fm.model = cmd.model;
+          fm.model = model;
         }
-        diagnostics.push(
-          diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' passed through verbatim; verify it is valid for OpenCode`, cmd.name),
-        );
       } else {
         delete fm.model;
       }
@@ -1899,9 +1907,8 @@ function plan(
       if (safeName !== cmd.name) {
         diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for OpenCode command path`, cmd.name, 'name'));
       }
-      const ph = openCodePlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, openCodePlaceholders, 'commands', cmd, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       const base = projectPrefix(cmd.scope, 'commands');
       filesMapPut(files, { path: `${base}/${safeName}.md`, content });
     }
@@ -1930,7 +1937,20 @@ function plan(
       } else {
         delete fm.mode;
       }
-      const modelObject = aExtra.modelObject;
+      const agentModel =
+        agent.model === undefined
+          ? undefined
+          : resolveModel(
+              ADAPTER_ID,
+              'agents',
+              agent.name,
+              agent.model,
+              opts.modelMap,
+              diagnostics,
+              `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for OpenCode`,
+            );
+      // The original model object only describes the model it was read with.
+      const modelObject = agentModel === agent.model ? aExtra.modelObject : undefined;
       if (configVersion === 1) {
         if (fm.permissions !== undefined) {
           const converted = convertV2AgentPermissionsToV1(fm.permissions, ctx, diagnostics, agent.name);
@@ -1956,7 +1976,7 @@ function plan(
           delete fm.disabled;
           if (fm.disable === undefined) fm.disable = disabled;
         }
-        const split = splitModelForV1(agent.model, modelObject);
+        const split = splitModelForV1(agentModel, modelObject);
         if (split.model !== undefined) {
           fm.model = split.model;
           if (split.variant !== undefined) fm.variant = split.variant;
@@ -1967,16 +1987,11 @@ function plan(
       } else {
         if (isPlainObject(modelObject)) {
           fm.model = modelObject;
-        } else if (agent.model !== undefined) {
-          fm.model = agent.model;
+        } else if (agentModel !== undefined) {
+          fm.model = agentModel;
         } else {
           delete fm.model;
         }
-      }
-      if (agent.model !== undefined) {
-        diagnostics.push(
-          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for OpenCode`, agent.name),
-        );
       }
       if (configVersion === 1) {
         if (fm.permission === undefined) {

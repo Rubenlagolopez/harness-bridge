@@ -56,7 +56,7 @@ describe('validation', () => {
     [[], /'config' must be an object/],
     [{ form: 'codex' }, /'form' is not a known key/],
     [{ force: true }, /'force' is not a known key/],
-    [{ modelMap: {} }, /'modelMap' is not a known key/],
+    [{ copyHookScripts: true }, /'copyHookScripts' is not a known key/],
     [{ from: 'nope' }, /'from' must be one of/],
     [{ to: [] }, /'to' must be a non-empty list/],
     [{ to: ['codex', 'nope'] }, /'to\[1\]' must be one of/],
@@ -64,6 +64,9 @@ describe('validation', () => {
     [{ kinds: 'skills' }, /'kinds' must be a non-empty list/],
     [{ kinds: ['skill'] }, /'kinds\[0\]' must be one of/],
     [{ scope: 'global' }, /'scope' must be one of/],
+    [{ modelMap: { 'codex:': 'x' } }, /'modelMap.codex:' must name a source model/],
+    [{ modelMap: { sonnet: 5 } }, /'modelMap.sonnet' must be a non-empty string/],
+    [{ expandImports: 'yes' }, /'expandImports' must be true or false/],
     [{ src: 1 }, /'src' must be a non-empty string/],
     [{ src: '..' }, /'src' must be a relative path inside/],
     [{ out: 'a/../../b' }, /'out' must be a relative path inside/],
@@ -302,6 +305,31 @@ describe('CLI', () => {
     expect(runCli(['convert', '--dry-run', '--src', 'home'], { cwd: dir, env }).status).toBe(0);
   }, 60_000);
 
+  it('modelMap and expandImports work from the file, from flags and in check', async () => {
+    await fs.mkdir(path.join(dir, '.claude', 'agents'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'CLAUDE.md'), '@docs/rules.md\n');
+    await fs.mkdir(path.join(dir, 'docs'));
+    await fs.writeFile(path.join(dir, 'docs', 'rules.md'), 'IMPORTED-RULE\n');
+    const agent = (name: string, model: string) =>
+      fs.writeFile(path.join(dir, '.claude', 'agents', `${name}.md`), `---\nname: ${name}\ndescription: d\nmodel: ${model}\n---\nBody\n`);
+    await agent('one', 'sonnet');
+    await agent('two', 'opus');
+    const settings = { from: 'claude-code', to: 'opencode', out: 'out' };
+    await write({ ...settings, modelMap: { sonnet: 'x/from-file', opus: 'x/file-opus' }, expandImports: true });
+
+    expect(run('convert', '--model-map', 'opus=x/from-flag').status).toBe(0);
+    const files = await listFilesRel(path.join(dir, 'out'));
+    const all = (await Promise.all(files.map((f) => fs.readFile(path.join(dir, 'out', f), 'utf8')))).join('\n');
+    for (const text of ['x/from-file', 'x/from-flag', 'IMPORTED-RULE']) expect(all).toContain(text);
+    expect(all).not.toContain('x/file-opus');
+
+    expect(run('check', '--model-map', 'opus=x/from-flag').status).toBe(0);
+    expect(run('check').status).toBe(1); // another model
+    const drift = run('check', '--model-map', 'opus=x/from-flag', '--no-expand-imports', '--diff');
+    expect(drift.status).toBe(1);
+    expect(drift.stdout).toContain('-IMPORTED-RULE');
+  }, 60_000);
+
   it('config problems are usage errors that name the key', async () => {
     await write({ from: 'claude-code', to: 'codex', out: '../x' });
     const outside = run('convert');
@@ -336,7 +364,7 @@ describe('init', () => {
     const uncommented = starterConfig({ from: 'auto', to: [] }).replace(/^ {2}\/\/ (?=")/gm, '  ');
     await write(uncommented);
     expect(Object.keys((await load()).config).sort()).toEqual(
-      ['from', 'ignore', 'kinds', 'options', 'out', 'rename', 'scope', 'src', 'to'],
+      ['expandImports', 'from', 'ignore', 'kinds', 'modelMap', 'options', 'out', 'rename', 'scope', 'src', 'to'],
     );
   });
 

@@ -9,8 +9,8 @@
  * A config can come from an untrusted repository, so its paths must stay
  * inside the directory of the file, and it cannot turn on `--force`.
  *
- * Reserved for later versions, and rejected as unknown keys until then:
- * `modelMap` (roadmap C-3) and `copyHookScripts` (roadmap C-4).
+ * Reserved for later versions, and rejected as an unknown key until then:
+ * `copyHookScripts` (roadmap C-4).
  */
 
 import * as fs from 'node:fs/promises';
@@ -55,6 +55,9 @@ export interface ProjectConfig extends SourceOverrides {
   /** Absolute; written relative to the config file. */
   out?: string;
   options?: AdapterOptions;
+  /** Source model -> target model, or `<harness id>:<source model>` for one target. */
+  modelMap?: Record<string, string>;
+  expandImports?: boolean;
 }
 
 /** Invalid configuration; the CLI reports it as bad usage (exit code 2). */
@@ -169,7 +172,17 @@ function renameMap(value: unknown, key: string): RenameMap {
   return result;
 }
 
-const CONFIG_KEYS = ['from', 'to', 'kinds', 'scope', 'src', 'out', 'options', 'ignore', 'rename'] as const;
+function modelMap(value: unknown, key: string): Record<string, string> {
+  return Object.fromEntries(
+    entriesOf(value, key).map(([from, to, entryKey]) => {
+      const source = HARNESS_IDS.reduce((name, id) => (name.startsWith(`${id}:`) ? name.slice(id.length + 1) : name), from);
+      if (source.trim() === '') fail(entryKey, 'must name a source model');
+      return [from, text(to, entryKey)];
+    }),
+  );
+}
+
+const CONFIG_KEYS = ['from', 'to', 'kinds', 'scope', 'src', 'out', 'options', 'modelMap', 'expandImports', 'ignore', 'rename'] as const;
 
 /** Validate a parsed config file. `src` and `out` stay relative; throws `ConfigError` naming the key. */
 export function validateConfig(value: unknown): ProjectConfig {
@@ -197,6 +210,12 @@ export function validateConfig(value: unknown): ProjectConfig {
         break;
       case 'options':
         config.options = adapterOptions(entry, key);
+        break;
+      case 'modelMap':
+        config.modelMap = modelMap(entry, key);
+        break;
+      case 'expandImports':
+        config.expandImports = flag(entry, key);
         break;
       case 'ignore':
         config.ignore = listOf(ignorePattern)(entry, key);
@@ -457,6 +476,8 @@ export function starterConfig({ from, to }: StarterChoice): string {
   // "out": "converted",
   // "kinds": ["instructions", "rules", "skills", "commands", "agents", "mcp", "hooks", "permissions"],
   // "options": { "copilot": { "legacyPrompts": false }, "opencode": { "configVersion": 1 } },
+  // "modelMap": { "sonnet": "claude-sonnet-5-5" },
+  // "expandImports": false,
   // "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   // "rename": { "skills": { "old-name": "new-name" } },
 }

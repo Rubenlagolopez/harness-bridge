@@ -464,7 +464,7 @@ Authoritative format references live in `docs/research-final/`:
 
 - **`claude-code`** ([research](docs/research-final/claude-code.md)) —
   instructions `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` and nested
-  files (`@imports` kept as text); rules `.claude/rules/**/*.md` with `paths`;
+  files (`@imports` kept as text unless `--expand-imports`); rules `.claude/rules/**/*.md` with `paths`;
   skills `.claude/skills/<name>/SKILL.md` plus supporting files (`paths`,
   `allowedTools`, `disableModelInvocation`, `license`, `compatibility`,
   `metadata`; unmapped fields in `extra`); commands `.claude/commands/**/*.md`
@@ -637,6 +637,8 @@ result and loss report.
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
 | `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |
 | `--config <file>` / `--no-config` | Use another config file, or none |
+| `--model-map <entries>` | Replace model names: `"sonnet=claude-sonnet-5-5,codex:opus=<model>"` (repeatable; `<harness id>:` limits an entry to one target; malformed or repeated entries exit `2`) |
+| `--expand-imports` | Inline `@path` instruction imports for targets that have no imports (see below) |
 | `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values) |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
@@ -692,6 +694,8 @@ they use (to stderr with `--json`), and command line flags override it.
     "copilot": { "legacyPrompts": false },
     "opencode": { "configVersion": 1 }       // 1 or 2
   },
+  "modelMap": { "sonnet": "claude-sonnet-5-5" },
+  "expandImports": false,
   "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   "rename": { "skills": { "deploy": "ship" } }
 }
@@ -710,8 +714,11 @@ they use (to stderr with `--json`), and command line flags override it.
   not. Two items with the same resulting name are an error.
 - Entries of `ignore` and `rename` that match nothing print a `WARNING`.
 - Unknown keys, wrong types and unsafe paths are usage errors (exit `2`) that
-  name the key. There is no key for `--force`. `modelMap` and
-  `copyHookScripts` are reserved for later versions.
+  name the key. There is no key for `--force`. `copyHookScripts`
+  is reserved for a later version.
+- `modelMap` and `expandImports` do the same as `--model-map` and
+  `--expand-imports`. Entries given with `--model-map` win over the file, one by
+  one, and `--no-expand-imports` switches the second one off.
 - `"scope": "user"` also needs `--scope user` on the command line, unless `src`
   is set: a repository's config cannot decide to read your home directory.
 - The file is data only. There is no `.ts`/`.js` config on purpose: running
@@ -722,6 +729,21 @@ they use (to stderr with `--json`), and command line flags override it.
 Detects the harnesses in `dir` (default `.`) and writes a commented starter
 `.harness-bridge.jsonc`, without asking questions. `--from` and `--to` replace
 the guess. An existing config file is only overwritten with `--force`.
+
+**Model names** are written as they are unless `--model-map` has an entry for
+the exact source name. It applies to commands, agents and skills on targets
+that have a model field, and each replacement is listed in the report. There is
+no built-in alias table.
+
+**Instruction imports** (`@docs/style.md` in `CLAUDE.md`, `GEMINI.md` or
+Copilot instructions) stay as text by default, which loses nothing but leaves
+most targets with a bare path. `--expand-imports` puts the file's content there
+instead; the copy no longer follows the original file, so each one is reported
+as `approximated`. Claude Code and Gemini CLI targets keep their imports. Files
+outside `--src`, files that may hold secrets (`.env`, keys, credentials), binary
+files, cycles and missing files are never inlined: the text stays and the report
+says why. Limits per instruction file: the source harness's import depth
+(Claude Code 4, Gemini CLI 5), 100 files and 1 MiB.
 
 ### Exit codes
 

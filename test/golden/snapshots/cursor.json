@@ -781,6 +781,14 @@
         {
           "level": "warn",
           "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for claude-code"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
           "kind": "permissions",
           "item": "autoRun.allow_instructions",
           "field": "autoRun.allow_instructions",
@@ -1123,6 +1131,14 @@
         {
           "level": "warn",
           "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for cline"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
           "kind": "permissions",
           "item": "autoRun.allow_instructions",
           "field": "autoRun.allow_instructions",
@@ -1425,6 +1441,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for codex"
         },
         {
           "level": "warn",
@@ -2043,6 +2067,14 @@
         {
           "level": "warn",
           "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for gemini-cli"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
           "kind": "permissions",
           "item": ".gemini/policies/harness-bridge.toml",
           "field": null,
@@ -2559,6 +2591,14 @@
         {
           "level": "warn",
           "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for kiro"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
           "kind": "permissions",
           "item": "autoRun.allow_instructions",
           "field": "autoRun.allow_instructions",
@@ -2833,6 +2873,14 @@
           "item": "local-tools",
           "field": "value",
           "message": "MCP server 'local-tools' uses ${VAR} expansion; OpenCode uses {env:VAR} (defaults like ${VAR:-x} have no equivalent)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for opencode"
         },
         {
           "level": "warn",
@@ -3171,6 +3219,14 @@
         {
           "level": "warn",
           "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for roo-code"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
           "kind": "permissions",
           "item": "autoRun.allow_instructions",
           "field": "autoRun.allow_instructions",
@@ -3429,6 +3485,14 @@
           "item": "local-tools",
           "field": "value",
           "message": "MCP server 'local-tools' uses ${VAR}-style interpolation; Devin uses ${env:VAR} / ${file:path}"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for windsurf"
         },
         {
           "level": "warn",
@@ -3723,6 +3787,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in zed; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "Variable ${workspaceFolder} is filled in by cursor only; written as literal text for zed"
         },
         {
           "level": "warn",

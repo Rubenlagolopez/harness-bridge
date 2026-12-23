@@ -145,6 +145,8 @@ export interface Skill extends Base {
   paths?: string[];
   /** canonical tool names */
   allowedTools?: string[];
+  /** named arguments in positional order, referenced as {{ARGNAME:name}} */
+  arguments?: string[];
   disableModelInvocation?: boolean;
   license?: string;
   compatibility?: string;
@@ -156,6 +158,8 @@ export interface Command extends Base {
   argumentHint?: string;
   /** placeholders in canonical form ({{ARGS}}, {{ARG:n}}, {{SHELL:cmd}}, ...) */
   body: string;
+  /** named arguments in positional order, referenced as {{ARGNAME:name}} */
+  arguments?: string[];
   model?: string;
   agent?: string;
   allowedTools?: string[];
@@ -235,6 +239,11 @@ export type AdapterOptions = Record<string, Record<string, unknown>>;
 export interface PlanOptions {
   kinds: ArtifactKind[];
   options?: AdapterOptions;
+  /**
+   * Source model -> target model.  A `<harness id>:<model>` key applies to that
+   * target only and wins over the plain key.  See `parseModelMap`.
+   */
+  modelMap?: Record<string, string>;
 }
 
 export interface Adapter {

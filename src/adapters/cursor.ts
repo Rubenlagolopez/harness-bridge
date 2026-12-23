@@ -34,6 +34,7 @@ import {
   permissionDropDiagnostic,
   plannedFileMap,
   planPermissionEffect,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   resolveHookMatcher,
@@ -91,6 +92,7 @@ import type {
   McpServer,
   Permissions,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -692,7 +694,7 @@ interface PendingInstructionFile {
   instructionNames: string[];
 }
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -878,9 +880,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         delete fm.compatibility;
       }
-      const ph = cursorPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, cursorPlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.cursor/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -904,10 +905,11 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Cursor skill directory`, cmd.name, 'name'),
         );
       }
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, cursorPlaceholders, 'commands', cmd, diagnostics);
       const description =
         cmd.description && cmd.description.trim().length > 0
           ? cmd.description
-          : firstNonEmptyLine(cmd.body) || `Converted command '${cmd.name}'`;
+          : firstNonEmptyLine(bodyText) || `Converted command '${cmd.name}'`;
       const fm: Record<string, unknown> = {
         name: safeName,
         description,
@@ -947,8 +949,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const ph = cursorPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.cursor/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -962,7 +962,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         continue;
       }
-      filesMapPut(files, { path: target, content: serializeFrontmatter(fm, ph.text.trim()) });
+      filesMapPut(files, { path: target, content: serializeFrontmatter(fm, bodyText.trim()) });
       diagnostics.push(
         diag(
           'warn',
@@ -981,7 +981,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       adapterId: ADAPTER_ID,
       dirRel: '.cursor/agents',
       label: 'Cursor',
-    });
+    }, opts.modelMap);
   }
 
   // ---- MCP ----------------------------------------------------------------

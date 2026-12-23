@@ -40,10 +40,12 @@ import {
   permissionDropDiagnostic,
   plannedFileMap,
   planPermissionEffect,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
   resolveHookMatcher,
+  resolveModel,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -96,6 +98,7 @@ import type {
   Instruction,
   McpServer,
   PlannedFile,
+  PlanOptions,
   Rule,
   Scope,
   Skill,
@@ -1100,7 +1103,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan
 // ---------------------------------------------------------------------------
 
-function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
+function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
   const diagnostics: Diagnostic[] = [];
@@ -1295,10 +1298,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `Skill metadata is not documented for Devin/Windsurf skills; not carried over for '${skill.name}'`, skill.name, 'metadata'),
         );
       }
-      const ph = windsurfPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
+      if (typeof fm.model === 'string') {
+        fm.model = resolveModel(ADAPTER_ID, 'skills', skill.name, fm.model, opts.modelMap, diagnostics);
+      }
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, windsurfPlaceholders, 'skills', skill, diagnostics);
       const base = skill.scope === 'user' ? '.config/devin/skills' : '.devin/skills';
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, diagnostics, 'skills', skill.name, { path: `${base}/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -1331,13 +1336,19 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const base = cmd.scope === 'user' ? '.config/devin/skills' : '.devin/skills';
       const target = `${base}/${safeName}/SKILL.md`;
       const fm: Record<string, unknown> = { name: safeName };
-      const rawDesc = cmd.description ?? firstNonEmptyLine(cmd.body);
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, windsurfPlaceholders, 'commands', cmd, diagnostics);
+      const rawDesc = cmd.description ?? firstNonEmptyLine(bodyText);
       fm.description = rawDesc.length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       if (cmd.argumentHint !== undefined && cmd.argumentHint.length > 0) fm['argument-hint'] = cmd.argumentHint;
       if (cmd.model !== undefined) {
-        fm.model = cmd.model;
-        diagnostics.push(
-          diag('warn', 'model', 'commands', `Model '${cmd.model}' for command '${cmd.name}' written to Devin skill 'model'; verify it is valid for Devin`, cmd.name),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'commands',
+          cmd.name,
+          cmd.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${cmd.model}' for command '${cmd.name}' written to Devin skill 'model'; verify it is valid for Devin`,
         );
       }
       if (cmd.agent !== undefined) {
@@ -1366,15 +1377,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const ph = windsurfPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       if (files.has(target)) {
         diagnostics.push(
           diag('warn', 'lossy', 'commands', `Command '${cmd.name}' converted to a Devin skill at ${target}, which was already planned by another artifact and was not overwritten`, cmd.name),
         );
         continue;
       }
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, diagnostics, 'commands', cmd.name, { path: target, content });
       diagnostics.push(
         diag(
@@ -1409,9 +1418,14 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         delete fm['allowed-tools'];
       }
       if (agent.model !== undefined) {
-        fm.model = agent.model;
-        diagnostics.push(
-          diag('warn', 'model', 'agents', `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Devin`, agent.name),
+        fm.model = resolveModel(
+          ADAPTER_ID,
+          'agents',
+          agent.name,
+          agent.model,
+          opts.modelMap,
+          diagnostics,
+          `Model '${agent.model}' for agent '${agent.name}' passed through verbatim; verify it is valid for Devin`,
         );
       } else {
         delete fm.model;

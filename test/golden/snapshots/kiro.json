@@ -10,7 +10,7 @@
         },
         {
           "path": ".agents/skills/deploy/SKILL.md",
-          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+          "sha256": "983b49e7d601db81e38cbaf61ffeff3ddfae024f218baaaef0e349d8516d766a"
         },
         {
           "path": ".agents/skills/pr-review/SKILL.md",
@@ -26,7 +26,7 @@
         },
         {
           "path": ".agents/skills/review/SKILL.md",
-          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+          "sha256": "d823ae2478071ba61fc00191f24a30051d40769fca31ea27cbd4ff6dda482cfc"
         },
         {
           "path": "AGENTS.md",
@@ -1686,7 +1686,7 @@
         },
         {
           "path": ".agents/skills/deploy/SKILL.md",
-          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+          "sha256": "983b49e7d601db81e38cbaf61ffeff3ddfae024f218baaaef0e349d8516d766a"
         },
         {
           "path": ".agents/skills/deploy/agents/openai.yaml",
@@ -1706,7 +1706,7 @@
         },
         {
           "path": ".agents/skills/review/SKILL.md",
-          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+          "sha256": "d823ae2478071ba61fc00191f24a30051d40769fca31ea27cbd4ff6dda482cfc"
         },
         {
           "path": ".agents/skills/review/agents/openai.yaml",
@@ -2184,7 +2184,7 @@
         },
         {
           "path": ".github/skills/deploy/SKILL.md",
-          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+          "sha256": "236d2d0899375ad77f151798ae6d2a8f00032b47e0a6bee2ac42993883dd0862"
         },
         {
           "path": ".github/skills/pr-review/SKILL.md",
@@ -2200,7 +2200,7 @@
         },
         {
           "path": ".github/skills/review/SKILL.md",
-          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+          "sha256": "6370f3ee67801db86799ef57d62cae7134f0e7ac0c9f351010f334e7296f0e5f"
         },
         {
           "path": ".mcp.json",
@@ -2638,7 +2638,7 @@
         },
         {
           "path": ".cursor/skills/deploy/SKILL.md",
-          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+          "sha256": "236d2d0899375ad77f151798ae6d2a8f00032b47e0a6bee2ac42993883dd0862"
         },
         {
           "path": ".cursor/skills/pr-review/SKILL.md",
@@ -2654,7 +2654,7 @@
         },
         {
           "path": ".cursor/skills/review/SKILL.md",
-          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+          "sha256": "6370f3ee67801db86799ef57d62cae7134f0e7ac0c9f351010f334e7296f0e5f"
         },
         {
           "path": "AGENTS.md",
@@ -3442,7 +3442,7 @@
         },
         {
           "path": ".grok/skills/deploy/SKILL.md",
-          "sha256": "559c9076b01034e733c52553077c53eca275205637fb640ec35f64a88d860d19"
+          "sha256": "236d2d0899375ad77f151798ae6d2a8f00032b47e0a6bee2ac42993883dd0862"
         },
         {
           "path": ".grok/skills/pr-review/SKILL.md",
@@ -3458,7 +3458,7 @@
         },
         {
           "path": ".grok/skills/review/SKILL.md",
-          "sha256": "5ea57e2cc0eedb167a7a15ed61dc4cdb56df0500d2523fe252b439f85c94c1fe"
+          "sha256": "6370f3ee67801db86799ef57d62cae7134f0e7ac0c9f351010f334e7296f0e5f"
         },
         {
           "path": "AGENTS.md",
@@ -4862,7 +4862,7 @@
         },
         {
           "path": ".devin/skills/deploy/SKILL.md",
-          "sha256": "d587065fe78fabf096c8ca61556430871a73e0f32556c94310ffa2e21862fb80"
+          "sha256": "983b49e7d601db81e38cbaf61ffeff3ddfae024f218baaaef0e349d8516d766a"
         },
         {
           "path": ".devin/skills/pr-review/SKILL.md",
@@ -4878,7 +4878,7 @@
         },
         {
           "path": ".devin/skills/review/SKILL.md",
-          "sha256": "2fc14b3fa66477158f268eecae9953ed98704879c59234d58cc75aec9649a111"
+          "sha256": "d823ae2478071ba61fc00191f24a30051d40769fca31ea27cbd4ff6dda482cfc"
         },
         {
           "path": "AGENTS.md",

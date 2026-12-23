@@ -31,6 +31,7 @@ import {
   loadConfig,
   maskBundleSecrets,
   maskPlannedContent,
+  parseModelMap,
   readHarnessDetailed,
   resolveSourceHarness,
   starterConfig,
@@ -93,6 +94,20 @@ function parseOpencodeConfig(raw: string | undefined): 1 | 2 | undefined {
   if (raw === 'v1') return 1;
   if (raw === 'v2') return 2;
   throw new UsageError(`Invalid --opencode-config '${raw}'. Expected 'v1' or 'v2'`);
+}
+
+function parseModelMapOption(raw: unknown): Record<string, string> | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  try {
+    return parseModelMap(raw.map(String));
+  } catch (err) {
+    throw new UsageError(`--model-map: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+/** Commander collector for options that may be given more than once. */
+function collectOption(value: string, previous: string[] | undefined): string[] {
+  return [...(previous ?? []), value];
 }
 
 function parseFrom(raw: string): HarnessId | 'auto' {
@@ -476,8 +491,12 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
   const configVersion = parseOpencodeConfig(flagValue('opencodeConfig'));
   if (configVersion !== undefined) options.opencode = { ...options.opencode, configVersion };
 
+  // Entries on the command line win one by one; the config file fills in the rest.
+  const modelMap = { ...config.modelMap, ...parseModelMapOption(rawOpts.modelMap) };
+  const expandImports = typeof rawOpts.expandImports === 'boolean' ? rawOpts.expandImports : config.expandImports;
+
   return {
-    conversion: { from, to, src, out, kinds, scope, options, ignore: config.ignore, rename: config.rename },
+    conversion: { from, to, src, out, kinds, scope, options, modelMap, expandImports, ignore: config.ignore, rename: config.rename },
     meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, config: file },
   };
 }
@@ -607,6 +626,13 @@ function addConversionOptions(command: Command): Command {
     .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
     .option('--no-legacy-prompts', 'Copilot: write skills even if the config file asks for legacy prompts')
     .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
+    .option(
+      '--model-map <entries>',
+      'replace model names, e.g. "sonnet=claude-sonnet-5-5,codex:opus=<model>" (repeatable)',
+      collectOption,
+    )
+    .option('--expand-imports', 'inline @path instruction imports for targets that have no imports')
+    .option('--no-expand-imports', 'keep imports as text even if the config file asks to inline them')
     .option('--config <file>', `config file (default: ${CONFIG_FILE_NAMES.join(' or ')} in the current directory)`)
     .option('--no-config', 'ignore the config file')
     .option('--report <file>', 'write a markdown loss report')

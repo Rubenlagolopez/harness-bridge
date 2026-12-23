@@ -668,6 +668,8 @@ el resultado y el informe de pérdidas.
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
 | `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |
 | `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
+| `--model-map <entradas>` | Sustituye nombres de modelo: `"sonnet=claude-sonnet-5-5,codex:opus=<modelo>"` (repetible; `<id de harness>:` limita la entrada a un destino; las entradas mal formadas o repetidas salen con `2`) |
+| `--expand-imports` | Inserta el contenido de los imports `@ruta` de las instrucciones en los destinos que no tienen imports (ver abajo) |
 | `--report <file>` | Escribe el informe Markdown (plan de archivos + diagnósticos, sin valores secretos) |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
 | `-h`, `--help` | Muestra la ayuda del comando |
@@ -726,6 +728,8 @@ prioridad.
     "copilot": { "legacyPrompts": false },
     "opencode": { "configVersion": 1 }       // 1 o 2
   },
+  "modelMap": { "sonnet": "claude-sonnet-5-5" },
+  "expandImports": false,
   "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   "rename": { "skills": { "deploy": "ship" } }
 }
@@ -748,7 +752,10 @@ prioridad.
   `WARNING`.
 - Las claves desconocidas, los tipos incorrectos y las rutas no seguras son
   errores de uso (salida `2`) que nombran la clave. No hay clave para `--force`.
-  `modelMap` y `copyHookScripts` están reservadas para versiones futuras.
+  `copyHookScripts` está reservada para una versión futura.
+- `modelMap` y `expandImports` hacen lo mismo que `--model-map` y
+  `--expand-imports`. Las entradas de `--model-map` tienen prioridad sobre las
+  del archivo, una a una, y `--no-expand-imports` desactiva la segunda.
 - `"scope": "user"` también necesita `--scope user` en la línea de comandos,
   salvo que se indique `src`: la configuración de un repositorio no puede
   decidir por sí sola leer tu carpeta personal.
@@ -762,6 +769,22 @@ Detecta los harnesses de `dir` (por defecto `.`) y escribe un
 `.harness-bridge.jsonc` inicial comentado, sin hacer preguntas. `--from` y
 `--to` sustituyen a la detección. Un archivo de configuración existente solo se
 sobrescribe con `--force`.
+
+Los **nombres de modelo** se escriben tal cual salvo que `--model-map` tenga una
+entrada para el nombre exacto de origen. Se aplica a comandos, agentes y skills
+en los destinos que tienen un campo de modelo, y cada sustitución aparece en el
+informe. No hay una tabla de alias incorporada.
+
+Los **imports de instrucciones** (`@docs/style.md` en `CLAUDE.md`, `GEMINI.md` o
+las instrucciones de Copilot) se quedan como texto por defecto: no se pierde
+nada, pero en la mayoría de los destinos solo queda una ruta. `--expand-imports`
+pone en su lugar el contenido del archivo; la copia ya no sigue al original, así
+que cada una aparece en el informe como `approximated`. Los destinos Claude Code
+y Gemini CLI conservan sus imports. Nunca se insertan archivos fuera de `--src`,
+archivos que puedan contener secretos (`.env`, claves, credenciales), archivos
+binarios, ciclos ni archivos inexistentes: el texto se queda y el informe dice
+por qué. Límites por archivo de instrucciones: la profundidad de imports del
+harness de origen (Claude Code 4, Gemini CLI 5), 100 archivos y 1 MiB.
 
 ### Códigos de salida
 

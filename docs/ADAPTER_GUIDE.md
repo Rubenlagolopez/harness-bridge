@@ -136,8 +136,10 @@ Notable conventions:
   so a skill with `paths` gets **one** `lossy` diagnostic with `field: 'paths'`
   naming the skill (never a misleading generic foreign-field message).
 - `Command.body` / `Skill.body`: placeholders in canonical form
-  (`{{ARGS}}`, `{{ARG:n}}` 1-based, `{{SHELL:cmd}}`, `{{FILE:path}}`,
-  `{{INPUT:name}}`).
+  (`{{ARGS}}`, `{{ARG:n}}` 1-based, `{{ARGNAME:name}}`, `{{SHELL:cmd}}`,
+  `{{FILE:path}}`, `{{INPUT:name}}`).
+- `Command.arguments` / `Skill.arguments`: named arguments in positional order.
+  Only names listed there become `{{ARGNAME:name}}`; any other `$name` is text.
 - `Agent.body` is the system prompt verbatim (not placeholder-normalized).
 - `Agent.tools` / `Skill.allowedTools` / `Command.allowedTools`: canonical tool
   names (`read`, `bash`, `mcp:<server>:<tool>`, ...). A token with a permission
@@ -274,8 +276,8 @@ everything on same-harness conversions.
 
 ### 3.3 Placeholders (`src/ir/placeholders.ts`)
 
-Canonical tokens: `{{ARGS}}`, `{{ARG:n}}` (1-based), `{{SHELL:cmd}}`,
-`{{FILE:path}}`, `{{INPUT:name}}`. Each adapter has a codec:
+Canonical tokens: `{{ARGS}}`, `{{ARG:n}}` (1-based), `{{ARGNAME:name}}`,
+`{{SHELL:cmd}}`, `{{FILE:path}}`, `{{INPUT:name}}`. Each adapter has a codec:
 
 ```ts
 import {
@@ -319,8 +321,15 @@ registerPlaceholderCodec('myslug', myCodec);
 - Check `docs/research-final/<slug>.md` for exact native syntax and positional
   base (Claude `$0` is first/0-based; OpenCode `$1` is first/1-based).
 - Tokens the target cannot express -> leave `placeholderFallback(token)` (e.g.
-  "the user's arguments") and emit a `lossy` diagnostic in `plan` for each
-  `fromCanonical` diagnostic.
+  "the user's arguments") and return a `lossy` diagnostic for each.
+- In `plan`, never call `fromCanonical` directly; call
+  `renderPlaceholders(targetId, bundle.source, codec, kind, item, diagnostics)`
+  from `common.ts`. It forwards the codec's diagnostics and resolves named
+  arguments (C-1) from the codec's `supports`: kept with `argname`, by position
+  with `arg`, as all arguments with `args` when the item declares just one.
+- Harness variables such as `${CLAUDE_SKILL_DIR}` are not placeholders: write
+  them unchanged. The registry reports them for every adapter from the table in
+  `src/adapters/harness-variables.ts`; add new ones there.
 - Apply the codec to command bodies and skill bodies (not instructions or agent
   system prompts), using the kind-appropriate behavior. Audit both kinds:
   a codec that works for commands must not be reused blindly for skills if
@@ -362,6 +371,8 @@ registerPlaceholderCodec('myslug', myCodec);
 | `hookItemName(hook)` | stable diagnostic item name for hooks |
 | `resolveHookMatcher(targetId, sourceId, hook, diagnostics, ctx?)` | F-08 matcher-semantics resolution: converts tool-event matchers, drops unsupported/mismatched matchers with one `lossy` diagnostic (`field: 'matcher'`, warns about running more often), preserves same-harness matchers |
 | `planPermissionEffect(targetId, effect, rules, diagnostics, opts)` | F-09 permission mapping: drops canonical tools the target does not know (with `warn`, mentioning protection loss for deny/ask), maps via `mapRule`, dedupes mapped rules per effect keeping the first (`dedupe: false` for same-harness round-trips). Effects are planned separately so allow never swallows deny |
+| `renderPlaceholders(targetId, sourceId, codec, kind, item, diagnostics)` | render a skill/command body for the target, including named arguments, and report every loss (section 3.3) |
+| `resolveModel(targetId, kind, itemName, model, modelMap, diagnostics, unmappedMessage?)` | the model to write, after the user's `modelMap` |
 | `permissionDropDiagnostic(effect, rule, message)` | `warn`/`dropped` permission diagnostic; appends the deny/ask "weakens protection" note |
 | `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
 
@@ -519,8 +530,10 @@ avoid embedding values in previews.
 
 ### Models and parse errors
 
-- `Agent.model` and `Command.model` pass through verbatim; emit a diagnostic
-  with code `model` naming the item and target, telling the user to verify it.
+- Write `Agent.model` and `Command.model` (and a model in the harness's own
+  skill frontmatter) through `resolveModel(...)` from `common.ts`. It applies the
+  user's `modelMap` (info diagnostic naming both models); any other model passes
+  through verbatim with your `model` diagnostic telling the user to verify it.
 - Invalid JSON/JSONC/TOML/frontmatter -> `warn` + `parse-error`, skip/fallback
   that file and continue.
 

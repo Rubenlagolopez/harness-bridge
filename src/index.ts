@@ -16,6 +16,7 @@ import { applySourceOverrides, type SourceOverrides } from './config.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type WriteResult } from './util/fs.js';
 import { withoutSourceText } from './util/mask.js';
+import { expandInstructionImports } from './util/imports.js';
 import type {
   Adapter,
   AdapterOptions,
@@ -36,6 +37,8 @@ export * from './ir/events.js';
 export * from './util/frontmatter.js';
 export * from './util/fs.js';
 export * from './util/diagnostics.js';
+export * from './util/imports.js';
+export { parseModelMap } from './util/model-map.js';
 export * from './adapters/registry.js';
 export * from './config.js';
 export { claudeCodeAdapter } from './adapters/claude-code.js';
@@ -91,6 +94,8 @@ export interface WriteHarnessOptions {
   force?: boolean;
   dryRun?: boolean;
   options?: AdapterOptions;
+  /** Model names to replace, see `PlanOptions.modelMap`. */
+  modelMap?: Record<string, string>;
 }
 
 export interface WriteHarnessResult {
@@ -106,7 +111,7 @@ export async function writeHarness(
 ): Promise<WriteHarnessResult> {
   const adapter = getAdapter(id);
   const kinds = normalizeKinds(opts.kinds);
-  const plan = adapter.plan(bundle, { kinds, options: opts.options });
+  const plan = adapter.plan(bundle, { kinds, options: opts.options, modelMap: opts.modelMap });
   const outDir = opts.out ?? '.';
   if (opts.dryRun) {
     return { files: plan.files, diagnostics: plan.diagnostics };
@@ -124,6 +129,13 @@ export interface ConversionOptions extends SourceOverrides {
   kinds?: ArtifactKind[];
   scope?: Scope;
   options?: AdapterOptions;
+  /** Model names to replace, see `PlanOptions.modelMap`. */
+  modelMap?: Record<string, string>;
+  /**
+   * Inline `@path` instruction imports for targets without imports.  Done here
+   * and not in `plan`, which never reads files; see `expandInstructionImports`.
+   */
+  expandImports?: boolean;
 }
 
 export interface ConvertOptions extends ConversionOptions {
@@ -252,11 +264,14 @@ async function planConversion(
   const source = await readBundle(getAdapter(from), src, scope, kinds);
   const warnings = applySourceOverrides(source, opts, kinds);
   const scriptDiags = await hookScriptDiagnostics(source, src);
-  const targets = toList.map((id): PlannedTarget => {
-    const plan = getAdapter(id).plan(source, { kinds, options: opts.options });
+  const targets: PlannedTarget[] = [];
+  for (const id of toList) {
+    const expanded = opts.expandImports ? await expandInstructionImports(source, src, id) : undefined;
+    const plan = getAdapter(id).plan(expanded?.bundle ?? source, { kinds, options: opts.options, modelMap: opts.modelMap });
+    if (expanded) plan.diagnostics.push(...expanded.diagnostics);
     if (id !== from) plan.diagnostics.push(...scriptDiags.map((d) => ({ ...d })));
-    return { id, files: plan.files, diagnostics: plan.diagnostics };
-  });
+    targets.push({ id, files: plan.files, diagnostics: plan.diagnostics });
+  }
   return { from, source, targets, ...(warnings.length > 0 ? { warnings } : {}) };
 }
 

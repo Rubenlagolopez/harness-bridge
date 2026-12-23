@@ -29,6 +29,7 @@ import {
   type PendingInstructionFile,
   plannedFileMap,
   planRulesAsInstructionSections,
+  renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
@@ -363,9 +364,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'skills', `disableModelInvocation is not part of the Agent Skills standard (agents-md); not carried over for '${skill.name}'`, skill.name, 'disableModelInvocation'),
         );
       }
-      const ph = agentsMdPlaceholders.fromCanonical(skill.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'skills', d.message, skill.name, 'body'));
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, agentsMdPlaceholders, 'skills', skill, diagnostics);
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: `.agents/skills/${folder}/SKILL.md`, content });
       for (const f of skill.files) {
         if (!safeRelFile(f.path)) {
@@ -386,7 +386,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         diagnostics.push(diag('warn', 'lossy', 'commands', `Command name '${cmd.name}' normalized to '${safeName}' for Agent Skills directory`, cmd.name, 'name'));
       }
       const fm: Record<string, unknown> = { name: safeName };
-      const rawDesc = cmd.description ?? firstNonEmptyLine(cmd.body) ?? '';
+      const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, agentsMdPlaceholders, 'commands', cmd, diagnostics);
+      const rawDesc = cmd.description ?? firstNonEmptyLine(bodyText) ?? '';
       const description = rawDesc.length > 0 ? rawDesc : `Converted command '${cmd.name}'`;
       const desc = planSkillFrontmatter(safeName, description, { kind: 'commands', item: cmd.name, diagnostics });
       fm.description = desc.description;
@@ -409,8 +410,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           diag('warn', 'lossy', 'commands', `Command agent '${cmd.agent}' is not representable in an Agent Skill; not carried over`, cmd.name, 'agent'),
         );
       }
-      const ph = agentsMdPlaceholders.fromCanonical(cmd.body);
-      for (const d of ph.diagnostics) diagnostics.push(diag('warn', d.code, 'commands', d.message, cmd.name, 'body'));
       const target = `.agents/skills/${safeName}/SKILL.md`;
       if (files.has(target)) {
         diagnostics.push(
@@ -418,7 +417,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         );
         continue;
       }
-      const content = serializeFrontmatter(fm, ph.text.trim());
+      const content = serializeFrontmatter(fm, bodyText.trim());
       filesMapPut(files, { path: target, content });
       diagnostics.push(
         diag(

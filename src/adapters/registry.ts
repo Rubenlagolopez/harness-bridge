@@ -19,11 +19,20 @@ import { kiroAdapter } from './kiro.js';
 import { rooCodeAdapter } from './roo-code.js';
 import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
+import { harnessVariableDiagnostics } from './harness-variables.js';
 
 const registry = new Map<HarnessId, Adapter>();
 
+/** Register an adapter together with the plan checks that are the same for every target. */
 function register(adapter: Adapter): void {
-  registry.set(adapter.id, adapter);
+  registry.set(adapter.id, {
+    ...adapter,
+    plan(bundle, opts) {
+      const plan = adapter.plan(bundle, opts);
+      plan.diagnostics.push(...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      return plan;
+    },
+  });
 }
 
 register(claudeCodeAdapter);
