@@ -986,7 +986,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "f77514ec0c9621e6fb1c6b974726a1749db09892cea4a076b4906e1e58e5d96b"
+          "sha256": "3419eb3c59fbe957a40119f570ffc6ce50a4134d458781522dade1208f72e3ee"
         },
         {
           "path": "CLAUDE.md",
@@ -1149,14 +1149,6 @@
           "item": "sessionStart",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -1693,8 +1685,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in cline; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'context7' has oauth.clientId (oauthClientId in copilot), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1882,7 +1874,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "273a157113ab88bf12204d2a8812ade135aa224208a0ffe0496d78ed71d7a7bc"
+          "sha256": "183813e56dc6e72c02651e60fb55a4ce19c59914482878861cbc8363bdd13df3"
         },
         {
           "path": ".codex/hooks.json",
@@ -2149,14 +2141,6 @@
           "item": "sessionStart",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in codex; not carried over"
         },
         {
           "level": "warn",
@@ -2840,7 +2824,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "6f6d808a26dac417f6ef35bd72a9ae049b834181a579c83a13146a52f4704317"
+          "sha256": "63996092bff5045f8b1d71e8864ca0c9ee2774e1937f747c491465932d3b4728"
         },
         {
           "path": ".gemini/skills/deploy/SKILL.md",
@@ -3111,14 +3095,6 @@
           "item": "sessionStart",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
@@ -3507,8 +3483,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in grok; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'context7' has oauth.clientId (oauthClientId in copilot), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3652,7 +3628,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "51df4a66a9c3efcfa17afa85661d5274d0b6f4003dcdd9d1d1f02e3cba4475fc"
+          "sha256": "a9b6524dd16d0170a6994ddd34c18f1305f1f5a03c3e4caafbc30cdc4bb11e4e"
         },
         {
           "path": ".kiro/skills/deploy/SKILL.md",
@@ -3916,14 +3892,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' uses includeTools, which Kiro does not support; not carried over"
@@ -4062,7 +4030,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "39576722aa237b9b59a503b1209f7e9271768ed2222c03dc466cab6f809dd053"
+          "sha256": "dfcad42de204fca2fea6df7b3a23526ba5ffd97e5e6125d3e1f881987c7a0455"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -4377,14 +4345,6 @@
           "item": "sessionStart",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
@@ -4817,8 +4777,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in roo-code; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'context7' has oauth.clientId (oauthClientId in copilot), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -4978,7 +4938,7 @@
         },
         {
           "path": ".devin/mcp_config.json",
-          "sha256": "a2e93fa70cbbef2e4ae30f4c59e409bfdf4fa849bdd9ce29a6e9969b81a78da2"
+          "sha256": "1b26ae3bc42e00c2e988b0583a449b978f69d1551997847667ebd75d5d12a9a6"
         },
         {
           "path": ".devin/rules/frontend-react.md",
@@ -5225,14 +5185,6 @@
           "item": "sessionStart",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -5697,8 +5649,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from copilot is not representable in zed; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'context7' has oauth.clientId (oauthClientId in copilot), which zed does not document; not carried over"
         },
         {
           "level": "warn",

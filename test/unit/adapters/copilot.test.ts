@@ -603,6 +603,13 @@ describe('copilot adapter — plan', () => {
       ],
       mcpServers: [
         {
+          name: 'switched-off',
+          scope: 'project' as const,
+          transport: 'stdio' as const,
+          command: 'node',
+          enabled: false,
+        },
+        {
           name: 'project-stdio',
           scope: 'project' as const,
           transport: 'stdio' as const,
@@ -610,7 +617,6 @@ describe('copilot adapter — plan', () => {
           args: ['${env:HOME}/srv.js'],
           env: { API_KEY: 'project-secret' },
           cwd: '/srv',
-          enabled: false,
           timeoutMs: 5000,
           includeTools: ['a'],
         },
@@ -729,7 +735,11 @@ describe('copilot adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'mcp' && d.item === 'project-sse')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
+    // A disabled server must not come out enabled: it is left out.
+    expect(plan.diagnostics.filter((d) => d.kind === 'mcp' && d.item === 'switched-off')).toEqual([
+      expect.objectContaining({ level: 'warn', code: 'dropped', message: expect.stringContaining('enabled:false') }),
+    ]);
+    expect(plan.files.some((f) => typeof f.content === 'string' && f.content.includes('switched-off'))).toBe(false);
 
     const hooks = JSON.parse(plan.files.find((f) => f.path === '.github/hooks/hooks.json')!.content as string);
     expect(hooks.hooks.preToolUse[0]).toMatchObject({

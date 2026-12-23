@@ -694,7 +694,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "de845f533d8a13114e874e1d562e3e33a4547f2ccaae71de132d82826d544d24"
+          "sha256": "2eb9ca732de9f84e644eacd2eb20a7e488ce9a67a40e5ea84f0d18b9c062fd36"
         },
         {
           "path": "CLAUDE.md",
@@ -791,24 +791,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in claude-code; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in claude-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -847,8 +839,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in claude-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1157,24 +1149,24 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in cline; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs-http' has oauth.clientId (oauth.client_id in codex), which cline does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in cline; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which cline does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in cline; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1221,8 +1213,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in cline; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1412,7 +1404,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "2f89c6987a7bd0fe1741f504cf8e14f9f215f4e82d8ef31bca31987acad5a826"
+          "sha256": "79e184c9f7fc46387925f8bfe3d16629b40b1aa71d40b719205e22ab98d55351"
         },
         {
           "path": "services/payments/AGENTS.md",
@@ -1537,24 +1529,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in copilot; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in copilot; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1593,8 +1577,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in copilot; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1694,7 +1678,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "8e0ce8cc3b8458d0fce072b13163177e524015f531cbb657285dc40ae5f17bd6"
+          "sha256": "95c7764412f734d792ba59cc8e83f3116634234d6abfabc12a93d0ddb93874ae"
         },
         {
           "path": ".cursor/permissions.json",
@@ -1835,24 +1819,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in cursor; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in cursor; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1899,8 +1875,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in cursor; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2000,7 +1976,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "ff284f2c7a8d522cb6fab61d4a7a32a73b19b4d28b39c51facf6721d28351fb6"
+          "sha256": "31e173dc1173d50f5f7b6d9a63436288132d4208cdbfc29f2967b87fdf820b3c"
         },
         {
           "path": ".gemini/skills/commit/SKILL.md",
@@ -2113,24 +2089,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in gemini-cli; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2153,8 +2113,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in gemini-cli; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2258,7 +2218,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "d63cb35ae758294beebdc1986b59f7c07094344a22324ab9bbdfe89a5bae0b91"
+          "sha256": "bc3dd41a88d8dd92e80699881ad3bccc7c2e091e132dd2109ce068a7b9ffd1c0"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2383,24 +2343,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in grok; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs-http' has oauth.clientId (oauth.client_id in codex), which grok does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in grok; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2433,14 +2385,6 @@
           "item": "local-tools",
           "field": "required",
           "message": "Field 'required' from codex is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in grok; not carried over"
         },
         {
           "level": "warn",
@@ -2532,7 +2476,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "e92ffa975ad5901be5c4e1e234f211fc660e2a6237eb0735602f0b822672b343"
+          "sha256": "af05b9bd4c43483104db3081bd261f002611860304c964bce2d207920979b219"
         },
         {
           "path": ".kiro/skills/commit/SKILL.md",
@@ -2676,30 +2620,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
           "field": "cwd",
           "message": "MCP server 'local-tools' has cwd, which Kiro mcp.json does not support; not carried over"
@@ -2727,14 +2647,6 @@
           "item": "local-tools",
           "field": "required",
           "message": "Field 'required' from codex is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -2858,7 +2770,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "08cbd4199bc1b7809b11f0fc2d2fc1c4c52365a4f6b36542bc033179a1a21a64"
+          "sha256": "f9d8223a7f0bc866ccf4f15810719229b71f4e99be38c86fcbdbfabee3ab9735"
         },
         {
           "path": "services/payments/AGENTS.md",
@@ -2983,24 +2895,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in opencode; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over"
         },
         {
           "level": "warn",
@@ -3031,8 +2927,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in opencode; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over"
         },
         {
           "level": "warn",
@@ -3313,24 +3209,24 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in roo-code; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs-http' has oauth.clientId (oauth.client_id in codex), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in roo-code; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in roo-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3361,8 +3257,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in roo-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3474,7 +3370,7 @@
         },
         {
           "path": ".devin/mcp_config.json",
-          "sha256": "01bcd04e87b314de947dd45b375dff35364195af61eb81e71eae68e89f2b5ec1"
+          "sha256": "6a38d0b2481d1440b8df4fe1bec6a09407ddaf6af742e750d2312f0248c7770c"
         },
         {
           "path": ".devin/skills/commit/SKILL.md",
@@ -3603,24 +3499,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in windsurf; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in windsurf; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3659,8 +3547,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in windsurf; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3929,24 +3817,24 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.callback_url",
-          "message": "Field 'oauth.callback_url' from codex is not representable in zed; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs-http' has oauth.clientId (oauth.client_id in codex), which zed does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "oauth.client_id",
-          "message": "Field 'oauth.client_id' from codex is not representable in zed; not carried over"
+          "field": "oauth.redirectUri",
+          "message": "MCP server 'docs-http' has oauth.redirectUri (oauth.callback_url in codex), which zed does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
-          "field": "startup_timeout_ms",
-          "message": "Field 'startup_timeout_ms' from codex is not representable in zed; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'docs-http' has startupTimeoutMs (startup_timeout_sec in codex), which zed does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3993,8 +3881,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from codex is not representable in zed; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'local-tools' has startupTimeoutMs (startup_timeout_sec in codex), which zed does not document; not carried over"
         },
         {
           "level": "warn",

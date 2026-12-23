@@ -51,6 +51,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   mapOutsideFences,
   placeholderFallback,
@@ -732,6 +733,7 @@ function readMcp(config: Record<string, unknown>, scope: Scope, bundle: Bundle):
       if (used.has(k)) continue;
       extra[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extra);
     setItemExtra(server, ADAPTER_ID, extra);
     servers.push(server);
   }
@@ -1302,7 +1304,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       if (server.transport === 'sse') {
         diagnostics.push(
@@ -1316,7 +1318,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
         continue;
       }
-      const sExtra = isPlainObject(server.extra?.[ADAPTER_ID]) ? copyPlainObject(server.extra![ADAPTER_ID]) : {};
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       const mappedKeys = [
         'command',

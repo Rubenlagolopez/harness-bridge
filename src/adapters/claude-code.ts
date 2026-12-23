@@ -40,6 +40,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   claudeCodePlaceholders,
   isArgumentName,
@@ -548,6 +549,28 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
   bundle.agents.push(...sortByName(agents));
 }
 
+/** Names in `disabledMcpjsonServers`, which blocks `.mcp.json` servers in every mode. */
+function disabledServerNames(settings: unknown): string[] {
+  return (isPlainObject(settings) ? asStringList(settings.disabledMcpjsonServers) : undefined) ?? [];
+}
+
+/** Lists merge across settings files, so a server is disabled when any of them names it. */
+async function readDisabledServers(root: string, bundle: Bundle): Promise<Set<string>> {
+  const names = new Set<string>();
+  for (const file of ['settings.json', 'settings.local.json']) {
+    const res = await readJsonStrictIfExists(path.join(root, '.claude', file));
+    // `readSettings` reports a broken settings.json.
+    if (res.error && file !== 'settings.json') {
+      const rel = `.claude/${file}`;
+      bundle.diagnostics.push(
+        diag('warn', 'parse-error', 'mcp', `${rel} is not valid strict JSON (${res.error}); MCP servers it disables are treated as enabled`, rel),
+      );
+    }
+    for (const name of disabledServerNames(res.value)) names.add(name);
+  }
+  return names;
+}
+
 async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void> {
   if (scope === 'user') return; // user-scope MCP lives in ~/.claude.json; not read here
   const filePath = path.join(root, '.mcp.json');
@@ -568,6 +591,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     return;
   }
   const servers: McpServer[] = [];
+  const disabled = await readDisabledServers(root, bundle);
   for (const [name, entryRaw] of Object.entries(serversRaw)) {
     if (!isPlainObject(entryRaw)) {
       bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', `MCP server '${name}' is not an object; skipped`, name));
@@ -599,6 +623,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
       continue;
     }
     const server: McpServer = { name, scope, sourcePath: '.mcp.json', transport };
+    if (disabled.has(name)) server.enabled = false;
     if (command !== undefined) server.command = command;
     const args = asStringList(entry.args, { split: 'comma' });
     if (args !== undefined && args.length > 0) server.args = args;
@@ -613,6 +638,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     for (const [k, v] of Object.entries(entry)) {
       if (!mappedKeys.has(k)) extraEntry[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extraEntry);
     setItemExtra(server, ADAPTER_ID, extraEntry);
     servers.push(server);
   }
@@ -1010,14 +1036,16 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    // Written back with the settings below, so the servers it names stay disabled.
+    const disabledNames = wantKind(kinds, 'permissions') ? disabledServerNames(claudeExtra.settings) : [];
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics, (name) => disabledNames.includes(name))) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       if (server.scope === 'user') {
         diagnostics.push(
           diag('warn', 'lossy', 'mcp', `Claude Code user-scope MCP servers live in ~/.claude.json; server '${server.name}' written to .mcp.json under --out`, server.name, 'scope'),
         );
       }
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       if (server.transport === 'stdio') {
         if (!server.command) {
@@ -1040,9 +1068,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (server.timeoutMs !== undefined) entry.timeout = server.timeoutMs;
       if (server.cwd !== undefined) {
         diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Claude Code .mcp.json does not support; not carried over`, server.name, 'cwd'));
-      }
-      if (server.enabled === false) {
-        diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled`, server.name, 'enabled'));
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {
         diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Claude Code does not support; not carried over`, server.name, 'includeTools/excludeTools'));

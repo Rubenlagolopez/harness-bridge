@@ -442,7 +442,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "14558c8eb12d67f542da6a8a0e79ae3bfd318ca2ef9ce38dd9d2c354a714c346"
+          "sha256": "0e1d696e059983823a54d9f376fd7d1fc806b479ce7d045f2ad601b2f5e2cb97"
         },
         {
           "path": "CLAUDE.md",
@@ -450,6 +450,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "field": null,
+          "message": "MCP server 'disabled-server' has enabled:false, which a claude-code server entry cannot express; left out so that it does not start: add it by hand together with an entry in `disabledMcpjsonServers` (.claude/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -497,14 +505,6 @@
           "item": "writer",
           "field": "profile.enable_all_context_servers",
           "message": "Field 'profile.enable_all_context_servers' from zed is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "disabled-server",
-          "field": "enabled",
-          "message": "MCP server 'disabled-server' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
         },
         {
           "level": "warn",
@@ -996,10 +996,18 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "b0191c2aca3b1d5dbb02dd6338b0dc091d0e303e5156d7770bf5af344237a600"
+          "sha256": "ec9fbedbcfead002a6cdf5e31afb04d042d1404a2e80470bcc1da9a16397307f"
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "field": null,
+          "message": "MCP server 'disabled-server' has enabled:false, which a copilot server entry cannot express; left out so that it does not start: add it when you want to use it"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1116,14 +1124,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "disabled-server",
-          "field": "enabled",
-          "message": "MCP server 'disabled-server' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "remote-with-options",
           "field": "settings.region",
           "message": "Field 'settings.region' from zed is not representable in copilot; not carried over"
@@ -1182,7 +1182,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "a49c20dcbc23afa898f9fc6667490cc1bf3dbe7ea70b25a9e95365442c975ba9"
+          "sha256": "428defc2b5972b83efa4303c9b48b0437094e59e34fda0e3ecd11c396389799c"
         },
         {
           "path": ".cursor/permissions.json",
@@ -1217,6 +1217,14 @@
           "item": "ask",
           "field": "tools",
           "message": "Cursor subagents have no tools allowlist; agent 'ask' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "field": null,
+          "message": "MCP server 'disabled-server' has enabled:false, which a cursor server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -1318,14 +1326,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "disabled-server",
-          "field": "enabled",
-          "message": "MCP server 'disabled-server' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "remote-with-options",
           "field": "settings.region",
           "message": "Field 'settings.region' from zed is not representable in cursor; not carried over"
@@ -1388,7 +1388,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "bc4a359f996d8bbd9940aec3b32bcab7824eeb972268528d055d48498e41d300"
+          "sha256": "15c760f2932a1dc50b47cb955cf93cc187a4de6783850ef3e8837ade9876ed49"
         },
         {
           "path": ".gemini/skills/code-review/SKILL.md",
@@ -1412,6 +1412,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "field": null,
+          "message": "MCP server 'disabled-server' has enabled:false, which a gemini-cli server entry cannot express; left out so that it does not start: add it by hand together with an entry in `mcp.excluded` (.gemini/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1488,14 +1496,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "disabled-server",
-          "field": "enabled",
-          "message": "MCP server 'disabled-server' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "remote-with-options",
           "field": "settings.region",
           "message": "Field 'settings.region' from zed is not representable in gemini-cli; not carried over"
@@ -1562,7 +1562,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "a71e0b641457a293af9a417de641ce22883cd61d1831eda8a1410148e66d57ed"
+          "sha256": "eb5afb026f29f569a89a7e4c9d05a1a85f2c65de8aabf1e2968a5d19d02dee6d"
         },
         {
           "path": ".grok/skills/code-review/SKILL.md",
@@ -1593,6 +1593,14 @@
           "item": "ask",
           "field": "tools",
           "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'ask' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "disabled-server",
+          "field": null,
+          "message": "MCP server 'disabled-server' has enabled:false, which a grok server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -1665,14 +1673,6 @@
           "item": "writer",
           "field": "tools",
           "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'writer' tools (read, write, edit) not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "disabled-server",
-          "field": "enabled",
-          "message": "MCP server 'disabled-server' has enabled:false, which Grok config.toml cannot express; server will be enabled"
         },
         {
           "level": "warn",

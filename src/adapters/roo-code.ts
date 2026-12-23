@@ -41,6 +41,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
   registerPlaceholderCodec,
@@ -809,6 +810,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
       if (mappedKeys.has(k)) continue;
       extraEntry[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extraEntry);
     setItemExtra(server, ADAPTER_ID, extraEntry);
     servers.push(server);
   }
@@ -1304,9 +1306,9 @@ function planMcp(
   const userServers: Record<string, unknown> = {};
   let anyProject = false;
   let anyUser = false;
-  for (const server of bundle.mcpServers) {
+  for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
     reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
-    const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+    const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
     const entry: Record<string, unknown> = { ...sExtra };
     delete entry.type;
     delete entry.command;

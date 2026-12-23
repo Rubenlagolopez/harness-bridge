@@ -854,7 +854,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "f0857fe3c7bbdd2fe82941f114884f1c8d9b5a53fdb8a9ed42e4941f9a55b1b5"
+          "sha256": "443fde0c5221e68a28c0ab17f541e585fed76deb3acb49456e1176b0ea6a56f8"
         },
         {
           "path": "CLAUDE.md",
@@ -866,6 +866,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "field": null,
+          "message": "MCP server 'events-sse' has enabled:false, which a claude-code server entry cannot express; left out so that it does not start: add it by hand together with an entry in `disabledMcpjsonServers` (.claude/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -1120,7 +1128,7 @@
         },
         {
           "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
-          "sha256": "bfcbf38b3aace1ef26a74e19ac37c6e82af44484152e3daa1502e5f6b3556213"
+          "sha256": "3a96a9411f71c624c211c42c96372d45e29229d0718b9654821b282fe6e1d576"
         }
       ],
       "diagnostics": [
@@ -2038,7 +2046,7 @@
           "kind": "mcp",
           "item": "events-sse",
           "field": null,
-          "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'events-sse' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
+          "message": "MCP server 'events-sse' has enabled:false, which a copilot server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2362,7 +2370,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "edb94a03efc6615a5c5b9f0fc6c69fcfd2aaafb535338f9ed7003deb3e600871"
+          "sha256": "5a9ff55257cfc4495c8fab6128842af165a4602888475c8a26b064ad3587c53d"
         },
         {
           "path": ".cursor/permissions.json",
@@ -2437,6 +2445,14 @@
           "item": "review",
           "field": null,
           "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "field": null,
+          "message": "MCP server 'events-sse' has enabled:false, which a cursor server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2658,14 +2674,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "events-sse",
-          "field": "transport",
-          "message": "MCP server 'events-sse' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
           "field": "cwd",
           "message": "MCP server 'local-tools' has cwd, which Cursor mcp.json does not support; not carried over"
@@ -2854,7 +2862,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "0b1f2f90ef64741673a0eec3d79725851d754ed2b7bf3a1a132c9ee592eeac02"
+          "sha256": "a829d61b41429194824b3dca1561a7cf92c5ecfef642680d27e7b2fb0d87bbae"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2929,6 +2937,14 @@
           "item": "review",
           "field": null,
           "message": "Command 'review' converted to a Grok Terminal UI skill at .grok/skills/review/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "events-sse",
+          "field": null,
+          "message": "MCP server 'events-sse' has enabled:false, which a grok server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -3102,14 +3118,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "events-sse",
-          "field": "transport",
-          "message": "MCP server 'events-sse' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
           "field": "cwd",
           "message": "MCP server 'local-tools' has cwd, which Grok config.toml mcp_servers does not document; not carried over"
@@ -3216,7 +3224,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "93021d16570ee19d69928fd457c51f09e632f2703dea6d4dba1ec814ac6e7cb6"
+          "sha256": "e6dc92e316f9b7d01df42e0404b444601db6330298dd6e388d125bcd350ddfb9"
         },
         {
           "path": ".kiro/skills/code-reviewer/SKILL.md",
@@ -3916,7 +3924,7 @@
         },
         {
           "path": ".roo/mcp.json",
-          "sha256": "a312a168224dab212a351412f6105d28f60e0ebb48ce4e98056764db1303d7cf"
+          "sha256": "6638b10a39d804d20c06d441fba5b45dbb36fbe5565ce603a5fe9c6329a30d9b"
         },
         {
           "path": ".roo/skills/code-reviewer/SKILL.md",
@@ -4294,7 +4302,7 @@
         },
         {
           "path": ".devin/mcp_config.json",
-          "sha256": "2e5a503205606cf7c29498a86c768ea77d5d66edc3aff370b53a2952aa5347c4"
+          "sha256": "b0bc80a1a7cae5d14a2b2987b0690be212e4274ab54582d1565dbce8b7de9e45"
         },
         {
           "path": ".devin/skills/code-reviewer/SKILL.md",
@@ -4656,7 +4664,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "2b5ac04f347248b5b56b2b542aa8da6df60754a928210f393e27449c2914a126"
+          "sha256": "f473ac93cfb2d6eecd3e327d66c07b109f42579c8fcb24740c83df7ecdf79fd7"
         },
         {
           "path": "AGENTS.md",

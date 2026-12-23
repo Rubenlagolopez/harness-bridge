@@ -914,7 +914,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "bbbe8e42cfb972df519eb7add6cc9381c0185ad7c6ff51b73a30263bba09bff0"
+          "sha256": "7dc83a28affb5dc2b4b9f1f0ebc1038edb285e803b18968790dabb19d23abbb9"
         },
         {
           "path": "CLAUDE.md",
@@ -926,6 +926,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": null,
+          "message": "MCP server 'rate-limited' has enabled:false, which a claude-code server entry cannot express; left out so that it does not start: add it by hand together with an entry in `disabledMcpjsonServers` (.claude/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -1090,25 +1098,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "enabled",
-          "message": "MCP server 'rate-limited' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in claude-code; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1224,7 +1216,7 @@
         },
         {
           "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
-          "sha256": "abbf998bf70c3c21e79ab1157ccaf7f242db3f64012f71411bd85928f8b42b05"
+          "sha256": "9bd81a4d7f1880a4c56a1a78ab65ee2c66ec6f69a6eef581570839ca647662b7"
         }
       ],
       "diagnostics": [
@@ -1561,8 +1553,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in cline; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools, with '*' for every tool, which cline does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'rate-limited' has startupTimeoutMs (timeout in kiro), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1577,8 +1577,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in cline; not carried over"
+          "field": "value",
+          "message": "MCP server 'web-search' uses a variable reference that cline does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1722,7 +1722,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "3b94a1aabc87ef642279d3318534ea87d63d48804db9fb9fef0150cc1660e426"
+          "sha256": "1dd0fdf0843c4d8733ff10bf0d5bfdced07d8da5f45a8eda6ecddda7afc70e09"
         },
         {
           "path": ".codex/hooks.json",
@@ -2043,8 +2043,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in codex; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools (autoApprove in kiro), which codex does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2059,8 +2059,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in codex; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which codex does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "field": "value",
+          "message": "MCP server 'web-search' uses a variable reference that codex does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -2204,7 +2212,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "9df8921631abcb78f12d36a3ba558a1725c85ea2ba83f8caa63a206ecea181c9"
+          "sha256": "d6e821aecf484e8fa32c7a125704aa2eb3fc0a127ea439b20602c7c04f004988"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -2283,6 +2291,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'userPromptSubmit' (userPromptSubmitted) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": null,
+          "message": "MCP server 'rate-limited' has enabled:false, which a copilot server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2496,33 +2512,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "enabled",
-          "message": "MCP server 'rate-limited' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "timeoutMs",
-          "message": "MCP server 'rate-limited' has timeoutMs, which the Copilot portable MCP schema has no field for; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in copilot; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2606,7 +2598,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "607132ebbed27267cf4fc9e47f348247cb69c3343bf80d597eb6c6c2fbbde587"
+          "sha256": "ce2ad32350c99c0783e37327472b9d4d677e1ecb56e5bef8711b8939a4b0a175"
         },
         {
           "path": ".cursor/rules/api-design.mdc",
@@ -2689,6 +2681,14 @@
           "item": "review",
           "field": null,
           "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": null,
+          "message": "MCP server 'rate-limited' has enabled:false, which a cursor server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2910,33 +2910,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "enabled",
-          "message": "MCP server 'rate-limited' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "timeoutMs",
-          "message": "MCP server 'rate-limited' has timeoutMs, which Cursor mcp.json does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in cursor; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3024,7 +3000,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "910d740b2a208f3c22e5eed97e958edc7f6ca7ed9dd08efdf2f8f16756e95953"
+          "sha256": "bc3dc5170c25f5fdc96e77fce1f8ff3779e27ea0423374ea100666c4281af7ce"
         },
         {
           "path": ".gemini/skills/deploy-service/SKILL.md",
@@ -3127,6 +3103,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'userPromptSubmit' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": null,
+          "message": "MCP server 'rate-limited' has enabled:false, which a gemini-cli server entry cannot express; left out so that it does not start: add it by hand together with an entry in `mcp.excluded` (.gemini/settings.json) to keep it disabled"
         },
         {
           "level": "warn",
@@ -3292,25 +3276,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "enabled",
-          "message": "MCP server 'rate-limited' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in gemini-cli; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3406,7 +3374,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "2963f1fa6b4dc76f24aa7c61a20ac2458a971ced76be9e9922eddf563bc2d66c"
+          "sha256": "02c3910de4fa12dcebb3c22a5ba624e4de1244a8dd65702efab0093fd4132585"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -3549,6 +3517,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Prompt hook for event 'userPromptSubmit' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": null,
+          "message": "MCP server 'rate-limited' has enabled:false, which a grok server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -3754,25 +3730,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "rate-limited",
-          "field": "enabled",
-          "message": "MCP server 'rate-limited' has enabled:false, which Grok config.toml cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in grok; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3880,7 +3840,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "12583f54374534b7f1e05d3dbb1f1fa7dfe446a8a3ca03650392de16dfc9258e"
+          "sha256": "8b4fe8de75d5f10ef868cdc4f6b9f92b92dab141b67c3e44150719ee92573341"
         },
         {
           "path": ".kiro/skills/deploy-service/SKILL.md",
@@ -4287,16 +4247,24 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in opencode; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools (autoApprove in kiro), which opencode does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'rate-limited' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in opencode; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which opencode does not document; not carried over"
         },
         {
           "level": "warn",
@@ -4352,7 +4320,7 @@
         },
         {
           "path": ".roo/mcp.json",
-          "sha256": "5ec89a80d47a1e36c42b4b79f96fe5b4339ab2c077da5ef5773beb766fdcc908"
+          "sha256": "261610eaa4fed5951684bd8702dbc4038452ae5e15cecc557715e8141044eb99"
         },
         {
           "path": ".roo/rules/api-design.md",
@@ -4697,16 +4665,24 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in roo-code; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools, with '*' for every tool, which roo-code does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'rate-limited' has startupTimeoutMs (timeout in kiro), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in roo-code; not carried over"
+          "field": "value",
+          "message": "MCP server 'web-search' uses a variable reference that roo-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -5135,8 +5111,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in windsurf; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools (autoApprove in kiro), which windsurf does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'rate-limited' has startupTimeoutMs (timeout in kiro), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -5151,8 +5135,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in windsurf; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -5621,16 +5605,32 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in zed; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'rate-limited' has autoApproveTools (autoApprove in kiro), which zed does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "rate-limited",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'rate-limited' has startupTimeoutMs (timeout in kiro), which zed does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "web-search",
-          "field": "autoApprove",
-          "message": "Field 'autoApprove' from kiro is not representable in zed; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'web-search' has autoApproveTools (autoApprove in kiro), which zed does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "web-search",
+          "field": "value",
+          "message": "MCP server 'web-search' uses a variable reference that zed does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",

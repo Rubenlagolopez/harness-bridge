@@ -387,11 +387,17 @@ describe('claude-code adapter — plan', () => {
       ],
       mcpServers: [
         {
-          name: 'tools',
+          name: 'switched-off',
           scope: 'project' as const,
           transport: 'stdio' as const,
           command: 'node',
           enabled: false,
+        },
+        {
+          name: 'tools',
+          scope: 'project' as const,
+          transport: 'stdio' as const,
+          command: 'node',
           cwd: '/srv',
           includeTools: ['a'],
         },
@@ -413,7 +419,11 @@ describe('claude-code adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'commands' && d.message.includes('INPUT:env'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'commands')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
+    // A disabled server must not come out enabled: it is left out.
+    expect(plan.diagnostics.filter((d) => d.kind === 'mcp' && d.item === 'switched-off')).toEqual([
+      expect.objectContaining({ level: 'warn', code: 'dropped', message: expect.stringContaining('enabled:false') }),
+    ]);
+    expect(plan.files.some((f) => typeof f.content === 'string' && f.content.includes('switched-off'))).toBe(false);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'includeTools/excludeTools' && d.message.includes('includeTools'))).toBe(true);
 

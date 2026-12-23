@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, C-4…C-7, W-3, W-4, S-3, S-4, X-1…X-5, R-1/R-2
+> **Still open:** F-13, C-6, C-7, W-3, W-4, S-4, X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
@@ -178,6 +178,10 @@ built-in alias table: the research documents no cross-vendor aliases. Tests in
   still warn; no secret/shell interpolation of the values.
 
 ### C-4 — Hook script porting (improve F-06)  (M–L)
+**Status: done (unreleased)** — `src/hook-scripts.ts`, `--copy-hook-scripts` and
+the config key `copyHookScripts`. Not covered on purpose: scripts that load
+sibling files, paths inside `bash -c '...'`, user-scope hooks, and adapting the
+scripts themselves.
 *Files:* `src/index.ts` (`hookScriptDiagnostics`), `src/util/fs.ts`, adapters' hook plans.
 
 - Extend the current warning into an opt-in `--copy-hook-scripts`: copy files
@@ -191,6 +195,12 @@ built-in alias table: the research documents no cross-vendor aliases. Tests in
   without the flag only the warning is emitted.
 
 ### C-5 — MCP fidelity pass  (M)
+**Status: done (unreleased)** — shared fields live in `src/adapters/mcp.ts` and
+in the IR (`oauth`, `startupTimeoutMs`, `autoApproveTools`, `headersHelper`); the
+matrix checks transport, endpoint, `enabled` and these fields. `alwaysLoad` has
+no counterpart in another harness and stays in `extra`. Disabled servers are left
+out where the entry has no switch. OpenCode `mcp.use` policies are reported as
+lost settings, not read as "disabled".
 *Files:* adapters' MCP plans, `src/ir/types.ts` (`McpServer`), `src/ir/tools.ts`.
 
 - Promote fields that are supported by multiple targets out of `extra` where
@@ -210,8 +220,7 @@ built-in alias table: the research documents no cross-vendor aliases. Tests in
 **Status: done (unreleased)** — `.harness-bridge.json` or
 `.harness-bridge.jsonc`, `--config`/`--no-config` and `harness-bridge init`.
 There is no executable `.ts` config: running code from a repository is a risk.
-`modelMap` (C-3) and `copyHookScripts` (C-4) are reserved keys, rejected until
-those items exist.
+`modelMap` (C-3) is a reserved key, rejected until that item exists.
 *New:* `src/config.ts`, docs in README.
 
 - `.harness-bridge.json[c]` (or `harness-bridge.config.ts`) with: source
@@ -285,6 +294,11 @@ command stay written. *Files:* `src/util/fs.ts`, `src/cli.ts`.
   clear error; idempotence tests still pass.
 
 ### S-3 — Secret handling options  (M)
+**Status: done (unreleased)** — `src/secrets.ts` rewrites the bundle before
+`plan`, so adapters are not involved; `src/util/secret-values.ts` decides what
+counts as a literal secret. Where a target documents no variable syntax, `env`
+leaves the value out. Existing literals in a merged file are reported, never
+deleted.
 *Files:* `src/util/diagnostics.ts`, adapters' MCP/env plans, CLI.
 
 - `--secrets=copy|env|strip` (default `copy`): `env` rewrites literal

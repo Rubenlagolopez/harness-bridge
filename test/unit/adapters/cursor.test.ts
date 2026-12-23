@@ -509,6 +509,13 @@ describe('cursor adapter — plan', () => {
       ],
       mcpServers: [
         {
+          name: 'switched-off',
+          scope: 'project' as const,
+          transport: 'stdio' as const,
+          command: 'node',
+          enabled: false,
+        },
+        {
           name: 'tools',
           scope: 'project' as const,
           transport: 'stdio' as const,
@@ -516,7 +523,6 @@ describe('cursor adapter — plan', () => {
           args: ['srv.js'],
           env: { API_KEY: 'cursor-secret-env' },
           cwd: '/srv',
-          enabled: false,
           timeoutMs: 5000,
           includeTools: ['a'],
           excludeTools: ['b'],
@@ -616,7 +622,11 @@ describe('cursor adapter — plan', () => {
     });
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'timeoutMs' && d.message.includes('timeoutMs'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'enabled' && d.message.includes('enabled:false'))).toBe(true);
+    // A disabled server must not come out enabled: it is left out.
+    expect(plan.diagnostics.filter((d) => d.kind === 'mcp' && d.item === 'switched-off')).toEqual([
+      expect.objectContaining({ level: 'warn', code: 'dropped', message: expect.stringContaining('enabled:false') }),
+    ]);
+    expect(plan.files.some((f) => typeof f.content === 'string' && f.content.includes('switched-off'))).toBe(false);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'excludeTools' && d.message.includes('excludeTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('tools allowlist'))).toBe(true);
 

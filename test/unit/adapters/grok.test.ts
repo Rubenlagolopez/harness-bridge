@@ -473,6 +473,13 @@ describe('grok adapter — plan', () => {
       ],
       mcpServers: [
         {
+          name: 'switched-off',
+          scope: 'project' as const,
+          transport: 'stdio' as const,
+          command: 'node',
+          enabled: false,
+        },
+        {
           name: 'tools',
           scope: 'project' as const,
           transport: 'stdio' as const,
@@ -480,7 +487,6 @@ describe('grok adapter — plan', () => {
           args: ['${workspaceFolder}/srv.js', '${env:HOME}'],
           env: { API_KEY: 'grok-secret-env' },
           cwd: '/srv',
-          enabled: false,
           timeoutMs: 45000,
           includeTools: ['a'],
           excludeTools: ['b'],
@@ -579,7 +585,11 @@ describe('grok adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('workspaceFolder'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'cwd' && d.message.includes('cwd'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.field === 'includeTools/excludeTools' && d.message.includes('includeTools'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'mcp' && d.message.includes('enabled:false'))).toBe(true);
+    // A disabled server must not come out enabled: it is left out.
+    expect(plan.diagnostics.filter((d) => d.kind === 'mcp' && d.item === 'switched-off')).toEqual([
+      expect.objectContaining({ level: 'warn', code: 'dropped', message: expect.stringContaining('enabled:false') }),
+    ]);
+    expect(plan.files.some((f) => typeof f.content === 'string' && f.content.includes('switched-off'))).toBe(false);
     expect(config.permission).toEqual({
       allow: [
         'Bash(git *)',

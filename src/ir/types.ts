@@ -177,6 +177,23 @@ export interface Agent extends Base {
   mode?: 'primary' | 'subagent' | 'all';
 }
 
+/** OAuth client settings of a remote MCP server; only what several harnesses document. */
+export interface McpOAuth {
+  clientId?: string;
+  clientSecret?: string;
+  scopes?: string[];
+  callbackPort?: number;
+  redirectUri?: string;
+  authServerMetadataUrl?: string;
+  /** RFC 8707 resource parameter */
+  resource?: string;
+}
+
+/**
+ * `oauth`, `startupTimeoutMs`, `autoApproveTools` and `headersHelper` are used
+ * when writing to another harness; the source harness's own `extra` keeps its
+ * native fields for exact same-harness round trips.
+ */
 export interface McpServer extends Base {
   transport: 'stdio' | 'http' | 'sse';
   command?: string;
@@ -186,9 +203,19 @@ export interface McpServer extends Base {
   url?: string;
   headers?: Record<string, string>;
   enabled?: boolean;
+  /** limit for one tool call */
   timeoutMs?: number;
+  /** limit for connecting to and initializing the server */
+  startupTimeoutMs?: number;
+  /** allow list: only these tools are available */
   includeTools?: string[];
+  /** deny list: these tools are hidden */
   excludeTools?: string[];
+  /** tools that run without asking; not a filter */
+  autoApproveTools?: string[];
+  /** command that prints a JSON object of extra HTTP headers */
+  headersHelper?: string;
+  oauth?: McpOAuth;
 }
 
 export interface Hook {
@@ -231,6 +258,11 @@ export interface PlannedFile {
    * Applied by the shared writer after the content is written.
    */
   mode?: number;
+  /**
+   * Set when secrets were not copied (`--secrets env|strip`): a merge then
+   * reports literal secrets that the existing file still holds.
+   */
+  reportLiteralSecrets?: boolean;
 }
 
 /** Adapter-scoped plan options, keyed by harness id (e.g. `{ copilot: { legacyPrompts: true } }`). */

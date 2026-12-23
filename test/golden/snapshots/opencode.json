@@ -1315,16 +1315,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in claude-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in claude-code; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that claude-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1857,6 +1857,14 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which cline does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
           "field": "timeoutMs",
           "message": "MCP server 'context7' has timeoutMs, which Cline MCP settings do not support; not carried over"
         },
@@ -1865,16 +1873,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in cline; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that cline does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -2082,7 +2082,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "028da6f66fe5c9dd1cfa5d3566cfc73053d008bf52f80f41f1160a58dcd63393"
+          "sha256": "33596a1ab17e6f19859eafdbc0c7b7d21c4d2128c291a0c26b681e1fd5720575"
         },
         {
           "path": ".codex/rules/harness-bridge.rules",
@@ -2411,16 +2411,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in codex; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that codex does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -2925,6 +2917,14 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which copilot does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
           "field": "timeoutMs",
           "message": "MCP server 'context7' has timeoutMs, which the Copilot portable MCP schema has no field for; not carried over"
         },
@@ -2933,16 +2933,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in copilot; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that copilot does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -3435,6 +3427,14 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which cursor does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
           "field": "timeoutMs",
           "message": "MCP server 'context7' has timeoutMs, which Cursor mcp.json does not support; not carried over"
         },
@@ -3443,16 +3443,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in cursor; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that cursor does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -3905,16 +3897,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in gemini-cli; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in gemini-cli; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that gemini-cli does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -4086,7 +4078,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "fd30b625aed54427fa55d30fc37a33c44ec799ad4ee8f60b6534a08ab149ba5d"
+          "sha256": "19ca0fccd9246d095f9cebffa17b814552997f4c40273bc7175e43327b8de7d0"
         },
         {
           "path": ".grok/skills/audit/SKILL.md",
@@ -4403,16 +4395,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in grok; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that grok does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -4572,7 +4556,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "0531f042c2f0b8d3d81bb987672f965c341a8f2c94a311e3c8e84ddecc07bef7"
+          "sha256": "6305af0a1fb32b0ca84ebb27d4479beb5db992f91a2083c199235d3ae5a7f846"
         },
         {
           "path": ".kiro/skills/code-review/SKILL.md",
@@ -4893,16 +4877,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in kiro; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that kiro does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -5125,6 +5101,14 @@
           "item": "context7",
           "field": "codemode",
           "message": "MCP server 'context7' field 'codemode' is not representable in OpenCode V1; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over"
         },
         {
           "level": "warn",
@@ -5621,16 +5605,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in roo-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in roo-code; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that roo-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -6123,6 +6107,14 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which windsurf does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "context7",
           "field": "timeoutMs",
           "message": "MCP server 'context7' has timeoutMs, which Devin mcp_config.json does not support; not carried over"
         },
@@ -6131,16 +6123,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in windsurf; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that windsurf does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -6673,16 +6657,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.execution",
-          "message": "Field 'timeoutObject.execution' from opencode is not representable in zed; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'context7' has startupTimeoutMs, which zed does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "context7",
-          "field": "timeoutObject.startup",
-          "message": "Field 'timeoutObject.startup' from opencode is not representable in zed; not carried over"
+          "field": "value",
+          "message": "MCP server 'context7' uses a variable reference that zed does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",

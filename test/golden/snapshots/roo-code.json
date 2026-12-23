@@ -634,7 +634,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "26476ab4298c9d78abde365ce60df38bae1a4d2eb9d0c53381545bdcccd2c0c2"
+          "sha256": "f30d057d28726b000056a0d4d082f6f51e1d430776d90491d22c80aae7c6c614"
         },
         {
           "path": "CLAUDE.md",
@@ -642,6 +642,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "field": null,
+          "message": "MCP server 'legacy-sse' has enabled:false, which a claude-code server entry cannot express; left out so that it does not start: add it by hand together with an entry in `disabledMcpjsonServers` (.claude/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -734,17 +742,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "enabled",
-          "message": "MCP server 'legacy-sse' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in claude-code; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -775,8 +775,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in claude-code; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -860,7 +860,7 @@
         },
         {
           "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
-          "sha256": "bc56e64a4223c1458ec0416be211c64051c683adc40a99bfb58e10ccd4d315da"
+          "sha256": "4585e5840e56f6bca503af58dd2bd77193e9eef24c6d7ae3973e154e492ccc3c"
         }
       ],
       "diagnostics": [
@@ -1045,14 +1045,6 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-tools",
           "field": "cwd",
           "message": "MCP server 'local-tools' has cwd, which Cline MCP settings do not support; not carried over"
         },
@@ -1079,14 +1071,6 @@
           "item": "local-tools",
           "field": "watchPaths",
           "message": "Field 'watchPaths' from roo-code is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1379,8 +1363,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in codex; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which codex does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1403,8 +1387,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in codex; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which codex does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1558,7 +1542,7 @@
           "kind": "mcp",
           "item": "legacy-sse",
           "field": null,
-          "message": "Copilot workspace .mcp.json supports only stdio and HTTP transports; SSE server 'legacy-sse' dropped (use user ~/.copilot/mcp-config.json for legacy SSE)"
+          "message": "MCP server 'legacy-sse' has enabled:false, which a copilot server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -1653,8 +1637,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in copilot; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1693,8 +1677,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in copilot; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1746,7 +1730,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "339a9d8b228f74b5b65e5512455c4279941af9d917c1fe04120d809281f3bad6"
+          "sha256": "121482ee3133a77ca8429c1ecacc2ea9fa4159f2f2c23dba18485ec3eb9e5e8b"
         },
         {
           "path": ".cursor/rules/api-endpoints.mdc",
@@ -1841,6 +1825,14 @@
           "item": "team-deploy-check",
           "field": null,
           "message": "Command 'team-deploy-check' converted to a Cursor skill at .cursor/skills/team-deploy-check/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "field": null,
+          "message": "MCP server 'legacy-sse' has enabled:false, which a cursor server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -1950,25 +1942,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "enabled",
-          "message": "MCP server 'legacy-sse' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "transport",
-          "message": "MCP server 'legacy-sse' uses SSE transport; Cursor mcp.json url entries are Streamable HTTP — transport approximated as HTTP"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in cursor; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2007,8 +1983,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in cursor; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2072,7 +2048,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "8092f63ac2ad2d85234f7d022395042985ee7aa8d714b0612ba74336b6c4ef23"
+          "sha256": "f953418f3411c4eb23d942a16745f84b45ed08b5aaac816ea56b284a26b82669"
         },
         {
           "path": ".gemini/skills/code-review/SKILL.md",
@@ -2131,6 +2107,14 @@
           "item": "general-guidelines",
           "field": null,
           "message": "Rule 'general-guidelines' has no native rule format in gemini-cli; appended to GEMINI.md as an always-loaded section (activation: always)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "field": null,
+          "message": "MCP server 'legacy-sse' has enabled:false, which a gemini-cli server entry cannot express; left out so that it does not start: add it by hand together with an entry in `mcp.excluded` (.gemini/settings.json) to keep it disabled"
         },
         {
           "level": "warn",
@@ -2232,17 +2216,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "enabled",
-          "message": "MCP server 'legacy-sse' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in gemini-cli; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2257,8 +2233,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in gemini-cli; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2302,7 +2278,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "d7a0fa2b73bdf94e157ffc9fbb187db075b441d62b3de1433f2674e23fbd14c4"
+          "sha256": "3947517c0d402857fddb1f2fc137b151f4a10b8563f61e5aa0c943d5a2b7eded"
         },
         {
           "path": ".grok/rules/api-endpoints.md",
@@ -2397,6 +2373,14 @@
           "item": "team-deploy-check",
           "field": null,
           "message": "Command 'team-deploy-check' converted to a Grok Terminal UI skill at .grok/skills/team-deploy-check/SKILL.md with disable-model-invocation: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "legacy-sse",
+          "field": null,
+          "message": "MCP server 'legacy-sse' has enabled:false, which a grok server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2498,25 +2482,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "enabled",
-          "message": "MCP server 'legacy-sse' has enabled:false, which Grok config.toml cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "legacy-sse",
-          "field": "transport",
-          "message": "MCP server 'legacy-sse' uses SSE transport; Grok config.toml url entries are Streamable HTTP — transport approximated as HTTP"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in grok; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2547,8 +2515,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in grok; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2604,7 +2572,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "8666a7904685aec446c5fe49e159e0c2edfc16c8efe17c1b7e01bcdbd71adf11"
+          "sha256": "929233a16ecaf7f85ef40d5aab2a800ecc95fb8b91d3a9f29e9ed57fc5beb744"
         },
         {
           "path": ".kiro/skills/code-review/SKILL.md",
@@ -2781,14 +2749,6 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-tools",
           "field": "cwd",
           "message": "MCP server 'local-tools' has cwd, which Kiro mcp.json does not support; not carried over"
         },
@@ -2807,14 +2767,6 @@
           "item": "local-tools",
           "field": "watchPaths",
           "message": "Field 'watchPaths' from roo-code is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -3047,8 +2999,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in opencode; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which opencode does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3071,8 +3023,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in opencode; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which opencode does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3371,8 +3323,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in windsurf; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3403,8 +3355,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in windsurf; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3657,8 +3609,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in zed; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'local-tools' has autoApproveTools (alwaysAllow in roo-code), which zed does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3689,8 +3641,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "remote-http",
-          "field": "alwaysAllow",
-          "message": "Field 'alwaysAllow' from roo-code is not representable in zed; not carried over"
+          "field": "autoApproveTools",
+          "message": "MCP server 'remote-http' has autoApproveTools (alwaysAllow in roo-code), which zed does not document; not carried over"
         },
         {
           "level": "warn",

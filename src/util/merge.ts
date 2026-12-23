@@ -107,7 +107,7 @@ export function deepMerge(existing: unknown, incoming: unknown): unknown {
 // Parsing and shared text helpers
 // ---------------------------------------------------------------------------
 
-interface ParsedConfig {
+export interface ParsedConfig {
   value?: Record<string, unknown>;
   error?: string;
 }
@@ -115,7 +115,7 @@ interface ParsedConfig {
 /** Parser messages quote the file; config files hold secrets, so keep only the reason and position. */
 const errorMessage = (err: unknown): string => withoutSourceText(err instanceof Error ? err.message : String(err));
 
-function parseConfig(format: MergeFormat, text: string): ParsedConfig {
+export function parseConfig(format: MergeFormat, text: string): ParsedConfig {
   if (format === 'json') {
     const parsed = parseJsonc(text);
     if (parsed.errors.length > 0) return { error: parsed.errors.join('; ') };

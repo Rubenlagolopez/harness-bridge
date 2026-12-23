@@ -770,7 +770,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "95230e7d111dae61c0e6c12ee9d1f831c4ecace5e7fe7d425c602c281f721aae"
+          "sha256": "638cd6e4b404c83a951d9b98bd21b5c619a81f01079d549bf5b168409309ff42"
         },
         {
           "path": "CLAUDE.md",
@@ -782,6 +782,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "field": null,
+          "message": "MCP server 'local-only' has enabled:false, which a claude-code server entry cannot express; left out so that it does not start: add it by hand together with an entry in `disabledMcpjsonServers` (.claude/settings.json) to keep it disabled"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -797,22 +805,6 @@
           "item": "CLAUDE.md",
           "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into CLAUDE.md; Claude Code has one instruction file per path"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-only",
-          "field": "enabled",
-          "message": "MCP server 'local-only' has enabled:false, which Claude Code .mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -1209,8 +1201,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in cline; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'notion' has oauth.clientId (oauthClientId in windsurf), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1346,7 +1338,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "6d1af6e12c81fb3710ffff62cb63780a2c169b5681c237b68f38900104017ec6"
+          "sha256": "154ed7881f1e25a746d322908d6b5782c28cb284787704620462090c631ab118"
         },
         {
           "path": ".codex/hooks.json",
@@ -1537,14 +1529,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "permissions",
           "item": "config.read_config_from",
           "field": "config.read_config_from",
@@ -1648,7 +1632,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "65cb16cee09f37a02ce0718d42f3ef051fa4eb008460679da9ea6d52d495e1fd"
+          "sha256": "f10e796fbc83460d8b383c9924455660b8eaf858d8cf2f48bb2b8c9f09e20a50"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -1703,6 +1687,14 @@
           "item": "preToolUse:bash",
           "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "field": null,
+          "message": "MCP server 'local-only' has enabled:false, which a copilot server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -1803,22 +1795,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "mcp",
-          "item": "local-only",
-          "field": "enabled",
-          "message": "MCP server 'local-only' has enabled:false, which Copilot MCP config cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "permissions",
           "item": "config.read_config_from",
           "field": "config.read_config_from",
@@ -1882,7 +1858,7 @@
         },
         {
           "path": ".cursor/mcp.json",
-          "sha256": "0e55e45fc772cba7700240371e22d61abceee51242c4d80c8cdb58958a538e29"
+          "sha256": "d0dbe1e459a04373775a7db635e1d91a9eae262fea6d167bf3c35100b33d7dc2"
         },
         {
           "path": ".cursor/permissions.json",
@@ -1941,6 +1917,14 @@
           "item": "security-auditor",
           "field": "tools",
           "message": "Cursor subagents have no tools allowlist; agent 'security-auditor' tools (read, grep, glob) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "field": null,
+          "message": "MCP server 'local-only' has enabled:false, which a cursor server entry cannot express; left out so that it does not start: add it when you want to use it"
         },
         {
           "level": "warn",
@@ -2034,22 +2018,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "local-only",
-          "field": "enabled",
-          "message": "MCP server 'local-only' has enabled:false, which Cursor mcp.json cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "sse-legacy",
           "field": "excludeTools",
           "message": "MCP server 'sse-legacy' uses excludeTools, which Cursor mcp.json does not support; not carried over"
@@ -2136,7 +2104,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "bca293f23d9a86420354cacbc4119bcd98877be286bb63ce418e1f52dcab9d16"
+          "sha256": "ba1f4bfe4c7735aa81d9c7f5d752679e8ebbb8d6a570f849763299d70f3cdda2"
         },
         {
           "path": ".gemini/skills/deploy-to-production/SKILL.md",
@@ -2247,6 +2215,14 @@
         {
           "level": "warn",
           "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "field": null,
+          "message": "MCP server 'local-only' has enabled:false, which a gemini-cli server entry cannot express; left out so that it does not start: add it by hand together with an entry in `mcp.excluded` (.gemini/settings.json) to keep it disabled"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
           "kind": "permissions",
           "item": "read(**)",
           "field": null,
@@ -2291,22 +2267,6 @@
           "item": "GEMINI.md",
           "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into GEMINI.md; Gemini CLI concatenates GEMINI.md files"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-only",
-          "field": "enabled",
-          "message": "MCP server 'local-only' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
@@ -2402,7 +2362,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "0d85eb5e9f5681dcab0089de46b2b4aada67f1f48e6c6169184e6b668d468587"
+          "sha256": "c455b7abc70543fe5c4cc681adc5ac883222560854114db2a98cd389894544c6"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2504,6 +2464,14 @@
         },
         {
           "level": "warn",
+          "code": "dropped",
+          "kind": "mcp",
+          "item": "local-only",
+          "field": null,
+          "message": "MCP server 'local-only' has enabled:false, which a grok server entry cannot express; left out so that it does not start: add it when you want to use it"
+        },
+        {
+          "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "reviewer",
@@ -2530,17 +2498,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "local-only",
-          "field": "enabled",
-          "message": "MCP server 'local-only' has enabled:false, which Grok config.toml cannot express; server will be enabled"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in grok; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'notion' has oauth.clientId (oauthClientId in windsurf), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2656,7 +2616,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "76eb734980b68f2d545a2c0fd7815cd1e28e14c6f52de427de1a47708d5d54d5"
+          "sha256": "0cbb35131df19571b5fe092f504e70bf2648c5362fffba31a818ad0bec8a054e"
         },
         {
           "path": ".kiro/skills/deploy-to-production/SKILL.md",
@@ -2796,14 +2756,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
           "item": "sse-legacy",
           "field": "transport",
           "message": "MCP server 'sse-legacy' uses SSE transport; Kiro mcp.json has no transport field (url is treated as a remote HTTP endpoint); url written as-is"
@@ -2914,7 +2866,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "98d5a9b5e79ebcee1407475bfc2488666b850f2f57fa819c2173b4d8c5c701b5"
+          "sha256": "2a417a87f205b3ffdd8cb0ef5d50f6b60d50ccb7c45c35e254d89814bbd42e56"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -3073,14 +3025,6 @@
           "item": "AGENTS.md",
           "field": null,
           "message": "Multiple instructions (agents-md, devin-global-rules-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
@@ -3429,8 +3373,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in roo-code; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'notion' has oauth.clientId (oauthClientId in windsurf), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3861,8 +3805,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "notion",
-          "field": "oauthClientId",
-          "message": "Field 'oauthClientId' from windsurf is not representable in zed; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'notion' has oauth.clientId (oauthClientId in windsurf), which zed does not document; not carried over"
         },
         {
           "level": "warn",
