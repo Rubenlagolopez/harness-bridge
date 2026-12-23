@@ -152,7 +152,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(git)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -160,7 +160,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -168,7 +168,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -176,7 +176,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -550,7 +550,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(git)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -558,7 +558,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -566,7 +566,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -574,7 +574,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -834,7 +834,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "4d017c9d00bdc707c27e9f7477ae35812818c759389f965287daa598f986cc80"
+          "sha256": "a14c936238221c7c4179b522b86cbecc3db4f5ebff11e5e542b4f49daaf3e455"
         },
         {
           "path": ".claude/skills/code-reviewer/SKILL.md",
@@ -969,6 +969,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: claude-code does not document matcher support for 'Stop'; without the matcher the hook will run more often (on every 'Stop' occurrence)"
         },
         {
           "level": "warn",
@@ -1226,7 +1234,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(git)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1234,7 +1242,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1242,7 +1250,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1250,7 +1258,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1394,7 +1402,7 @@
           "kind": "hooks",
           "item": "preToolUse:write|edit",
           "field": "matcher",
-          "message": "Hook matcher 'write|edit' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'write|edit' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -1426,7 +1434,7 @@
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
           "field": "matcher",
-          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: cline does not document matcher support for 'TaskStart'; without the matcher the hook will run more often (on every 'TaskStart' occurrence)"
         },
         {
           "level": "warn",
@@ -1458,7 +1466,7 @@
           "kind": "hooks",
           "item": "stop:stop",
           "field": "matcher",
-          "message": "Hook matcher 'stop' for event 'stop' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: cline does not document matcher support for 'TaskComplete'; without the matcher the hook will run more often (on every 'TaskComplete' occurrence)"
         },
         {
           "level": "warn",
@@ -1638,11 +1646,11 @@
         },
         {
           "path": ".codex/hooks.json",
-          "sha256": "83f5455ac15032a93e7570a86a859544d0bb250b1188bcaf6232fd41795d463b"
+          "sha256": "363c4ea11d0e8acb21d0dd225f5266b9694cc6e60f37e59cc189962cf262c4ab"
         },
         {
           "path": ".codex/rules/harness-bridge.rules",
-          "sha256": "4f332fceaeeb152883524e5590c984b8933622d7443e08d5a53907a6fefa9ed6"
+          "sha256": "7dfe3628af7d03bde25454e00dfbfc94f8b607444c97aa79de9faa680827ff27"
         },
         {
           "path": "AGENTS.md",
@@ -1851,6 +1859,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: codex does not document matcher support for 'Stop'; without the matcher the hook will run more often (on every 'Stop' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in codex; not carried over"
         },
@@ -1952,7 +1968,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "b12b250d2680b5363b128e20549b1f96bb7e3b7945cb2c77323f8d76836f8c2b"
+          "sha256": "d86be712498f348b08ae87cd37c75c04ef7ea1f244d6da11c737eddc9b86c83e"
         },
         {
           "path": ".github/skills/code-reviewer/SKILL.md",
@@ -2038,7 +2054,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(git)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2046,7 +2062,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2054,7 +2070,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2062,7 +2078,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2197,6 +2213,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: copilot does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in copilot; not carried over"
         },
@@ -2207,6 +2231,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: copilot does not document matcher support for 'agentStop'; without the matcher the hook will run more often (on every 'agentStop' occurrence)"
         },
         {
           "level": "warn",
@@ -2326,7 +2358,7 @@
         },
         {
           "path": ".cursor/hooks.json",
-          "sha256": "5780d44067a94680ebb2eb1781ffb29379f28b23a9f70f53a7c37a31861edaaf"
+          "sha256": "f386bfb3b55d49c3c30f1d9a8fd2d75f169c8c6f98eb0845e7466f2e5e791c09"
         },
         {
           "path": ".cursor/mcp.json",
@@ -2412,7 +2444,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(git)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2420,7 +2452,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2428,7 +2460,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2436,7 +2468,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2579,6 +2611,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: cursor does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in cursor; not carried over"
         },
@@ -2589,6 +2629,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: cursor does not document matcher support for 'stop'; without the matcher the hook will run more often (on every 'stop' occurrence)"
         },
         {
           "level": "warn",
@@ -2806,11 +2854,11 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "949cf35b477a3df8e626e0d959dd6bf00500798c06a260b6d07099b025d5087a"
+          "sha256": "0b1f2f90ef64741673a0eec3d79725851d754ed2b7bf3a1a132c9ee592eeac02"
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "9b259c51aa66b0afbda335fe3f13785ca318e44b410ced4abd031004804ba46e"
+          "sha256": "331dbd2f463eeb9452593e6afd7bbe40a45ccfb1de445163183d01820442c84a"
         },
         {
           "path": ".grok/skills/code-reviewer/SKILL.md",
@@ -3015,6 +3063,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: grok does not document matcher support for 'SessionStart'; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in grok; not carried over"
         },
@@ -3025,6 +3081,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: grok does not document matcher support for 'Stop'; without the matcher the hook will run more often (on every 'Stop' occurrence)"
         },
         {
           "level": "warn",
@@ -3136,7 +3200,7 @@
         },
         {
           "path": ".kiro/hooks/harness-bridge.json",
-          "sha256": "6a60ce25ac980dae9c2124c5aff07d45c92cdc8c6bf2173cbc50863aae014a51"
+          "sha256": "7ba133356c324d67d96b1d398d5b96c51d051b6acbaf53edaaa929dc26723b0f"
         },
         {
           "path": ".kiro/prompts/git-commit.md",
@@ -3194,7 +3258,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3202,7 +3266,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm publish)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm publish)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3210,7 +3274,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3218,7 +3282,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3361,6 +3425,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: kiro tests the matcher against sessionType on 'SessionStart', while gemini-cli tests sessionStartReason; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in kiro; not carried over"
         },
@@ -3371,6 +3443,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in kiro; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: kiro does not document matcher support for 'AgentStop'; without the matcher the hook will run more often (on every 'AgentStop' occurrence)"
         },
         {
           "level": "warn",
@@ -3918,7 +3998,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(git)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3926,7 +4006,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(npm publish)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3934,7 +4014,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3942,7 +4022,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4206,11 +4286,11 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "b7ddda91bac284d34a1322201c15e98ee3c2c6fe07c3051d8e2f2c6e0bb2b4a6"
+          "sha256": "b3cbbf524d1e87ed93d346dc6837e547acd1a38885f1e15c4b2ada35c9b5c2b5"
         },
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "2b8b4860e1c49319c8493bc231b7f29e333376d57b7e8e072d70ec2c419cce09"
+          "sha256": "f91fa9d878542409481bc66c3b16521e42e31d7598e50a185bb313af7a63676b"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -4411,6 +4491,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: windsurf does not document matcher support for 'SessionStart'; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
           "field": "name",
           "message": "Field 'name' from gemini-cli is not representable in windsurf; not carried over"
         },
@@ -4421,6 +4509,14 @@
           "item": "sessionStart:startup|resume",
           "field": "sequential",
           "message": "Field 'sequential' from gemini-cli is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "stop:stop",
+          "field": "matcher",
+          "message": "Hook matcher 'stop' for event 'stop' is not carried over: windsurf does not document matcher support for 'Stop'; without the matcher the hook will run more often (on every 'Stop' occurrence)"
         },
         {
           "level": "warn",
@@ -4560,7 +4656,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "cba2a47413934db6bd982379165c9e93540fbe496baa21a07790d0f21a5c91a2"
+          "sha256": "2b5ac04f347248b5b56b2b542aa8da6df60754a928210f393e27449c2914a126"
         },
         {
           "path": "AGENTS.md",

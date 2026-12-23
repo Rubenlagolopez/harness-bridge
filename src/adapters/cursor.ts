@@ -31,9 +31,12 @@ import {
   joinPath,
   kebabFromPath,
   mergeBundleExtra,
+  permissionDropDiagnostic,
   plannedFileMap,
+  planPermissionEffect,
   reportForeignBundleExtras,
   reportForeignExtras,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -56,8 +59,6 @@ import {
   toCanonicalEvent,
 } from '../ir/events.js';
 import {
-  fromCanonicalMatcher,
-  parseRuleString,
   registerToolMap,
   splitMcpCanonical,
   toCanonicalMatcher,
@@ -154,18 +155,32 @@ registerToolMap('cursor', {
   },
 });
 
-registerEventMap('cursor', {
-  sessionStart: 'sessionStart',
-  sessionEnd: 'sessionEnd',
-  userPromptSubmit: 'beforeSubmitPrompt',
-  preToolUse: 'preToolUse',
-  postToolUse: 'postToolUse',
-  stop: 'stop',
-  subagentStart: 'subagentStart',
-  subagentStop: 'subagentStop',
-  preCompact: 'preCompact',
-  fileSave: 'afterFileEdit',
-});
+registerEventMap(
+  'cursor',
+  {
+    sessionStart: 'sessionStart',
+    sessionEnd: 'sessionEnd',
+    userPromptSubmit: 'beforeSubmitPrompt',
+    preToolUse: 'preToolUse',
+    postToolUse: 'postToolUse',
+    stop: 'stop',
+    subagentStart: 'subagentStart',
+    subagentStop: 'subagentStop',
+    preCompact: 'preCompact',
+    fileSave: 'afterFileEdit',
+  },
+  {
+    // docs/research-final/cursor.md:457: tool events by tool type,
+    // subagentStart/subagentStop by subagent type, afterFileEdit→Write.
+    // No matcher semantics are documented for sessionStart, sessionEnd,
+    // beforeSubmitPrompt, stop or preCompact.
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    fileSave: 'fileEditTool',
+    subagentStart: 'agentType',
+    subagentStop: 'agentType',
+  },
+);
 
 export const cursorPlaceholders = plainPlaceholderCodec('cursor', 'Cursor');
 registerPlaceholderCodec('cursor', cursorPlaceholders);
@@ -1122,8 +1137,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         entry.prompt = hook.prompt;
       }
       if (hook.timeoutMs !== undefined) entry.timeout = hook.timeoutMs / 1000;
-      if (hook.matcher !== undefined) {
-        const mappedMatcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const mappedMatcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (mappedMatcher !== undefined) {
         if (toCanonicalMatcher(ADAPTER_ID, mappedMatcher, ctx) !== hook.matcher) {
           diagnostics.push(
             diag(
@@ -1162,60 +1177,69 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const mcpAllow: string[] = [];
     const terminalAllow: string[] = [];
     if (bundle.permissions !== undefined) {
-      for (const rule of bundle.permissions.allow) {
-        const parsed = parseRuleString(rule);
-        const mcpParts = splitMcpCanonical(parsed.tool);
-        if (mcpParts && parsed.specifier === undefined) {
-          mcpAllow.push(`${mcpParts.server}:${mcpParts.tool}`);
-          continue;
-        }
-        if (mcpParts && parsed.specifier !== undefined) {
-          diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Cursor mcpAllowlist entries cannot carry a parenthesised specifier; permission rule '${rule}' dropped`,
-              rule,
-            ),
-          );
-          continue;
-        }
-        if (parsed.tool === 'bash') {
-          if (parsed.specifier !== undefined && parsed.specifier.length > 0) {
-            terminalAllow.push(parsed.specifier);
-          } else {
+      interface CursorAllowRule {
+        kind: 'mcp' | 'terminal';
+        value: string;
+      }
+      const allowed = planPermissionEffect<CursorAllowRule>(
+        ADAPTER_ID,
+        'allow',
+        bundle.permissions.allow,
+        diagnostics,
+        {
+          ctx,
+          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          mapRule: (parsed, rule) => {
+            const mcpParts = splitMcpCanonical(parsed.tool);
+            if (mcpParts && parsed.specifier === undefined) {
+              return { kind: 'mcp', value: `${mcpParts.server}:${mcpParts.tool}` };
+            }
+            if (mcpParts && parsed.specifier !== undefined) {
+              diagnostics.push(
+                permissionDropDiagnostic(
+                  'allow',
+                  rule,
+                  `Cursor mcpAllowlist entries cannot carry a parenthesised specifier; permission rule '${rule}' dropped`,
+                ),
+              );
+              return undefined;
+            }
+            if (parsed.tool === 'bash') {
+              if (parsed.specifier !== undefined && parsed.specifier.length > 0) {
+                return { kind: 'terminal', value: parsed.specifier };
+              }
+              diagnostics.push(
+                permissionDropDiagnostic(
+                  'allow',
+                  rule,
+                  `Cursor terminalAllowlist requires a command prefix; permission rule '${rule}' has no pattern and was dropped`,
+                ),
+              );
+              return undefined;
+            }
             diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Cursor terminalAllowlist requires a command prefix; permission rule '${rule}' has no pattern and was dropped`,
+              permissionDropDiagnostic(
+                'allow',
                 rule,
+                `Permission rule '${rule}' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped`,
               ),
             );
-          }
-          continue;
-        }
-        diagnostics.push(
-          diag(
-            'warn',
-            'dropped',
-            'permissions',
-            `Permission rule '${rule}' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped`,
-            rule,
-          ),
-        );
+            return undefined;
+          },
+          key: (mapped) => `${mapped.kind}\u0000${mapped.value}`,
+        },
+      );
+      for (const mapped of allowed) {
+        if (mapped.kind === 'mcp') mcpAllow.push(mapped.value);
+        else terminalAllow.push(mapped.value);
       }
       for (const effect of ['ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Permission rule '${rule}' (${effect}) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Permission rule '${rule}' (${effect}) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped`,
             ),
           );
         }

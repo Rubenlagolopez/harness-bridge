@@ -41,11 +41,13 @@ import {
   joinPath,
   kebabFromPath,
   mergeBundleExtra,
+  permissionDropDiagnostic,
   type PendingInstructionFile,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   ruleSectionText,
   safeRelFile,
   setItemExtra,
@@ -63,7 +65,6 @@ import {
   type PlaceholderCodec,
 } from '../ir/placeholders.js';
 import {
-  fromCanonicalMatcher,
   parseRuleString,
   registerMatcherMap,
   registerToolMap,
@@ -213,18 +214,32 @@ registerMatcherMap('copilot', {
   },
 });
 
-registerEventMap('copilot', {
-  sessionStart: 'sessionStart',
-  sessionEnd: 'sessionEnd',
-  userPromptSubmit: 'userPromptSubmitted',
-  preToolUse: 'preToolUse',
-  postToolUse: 'postToolUse',
-  stop: 'agentStop',
-  subagentStart: 'subagentStart',
-  subagentStop: 'subagentStop',
-  preCompact: 'preCompact',
-  notification: 'notification',
-});
+registerEventMap(
+  'copilot',
+  {
+    sessionStart: 'sessionStart',
+    sessionEnd: 'sessionEnd',
+    userPromptSubmit: 'userPromptSubmitted',
+    preToolUse: 'preToolUse',
+    postToolUse: 'postToolUse',
+    stop: 'agentStop',
+    subagentStart: 'subagentStart',
+    subagentStop: 'subagentStop',
+    preCompact: 'preCompact',
+    notification: 'notification',
+  },
+  {
+    // docs/research-final/github-copilot.md:447 and audit F-08: preToolUse
+    // matchers are runtime toolName regexes; notification/preCompact/
+    // subagentStart document matcher semantics.  Everything else (sessionStart,
+    // userPromptSubmitted, ...) has no documented matcher support.
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    notification: 'notificationType',
+    preCompact: 'compactTrigger',
+    subagentStart: 'agentType',
+  },
+);
 
 export const copilotPromptPlaceholders: PlaceholderCodec = {
   id: 'copilot',
@@ -1650,7 +1665,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         entry.prompt = hook.prompt;
       }
       if (hook.timeoutMs !== undefined) entry.timeoutSec = hook.timeoutMs / 1000;
-      if (hook.matcher !== undefined) entry.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) entry.matcher = matcher;
       const group = ensureGroup(rel);
       const list = group.hooks[eventName] ?? [];
       list.push(entry);
@@ -1674,12 +1690,10 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Permission rule '${rule}' (${effect}) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Permission rule '${rule}' (${effect}) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped`,
             ),
           );
         }

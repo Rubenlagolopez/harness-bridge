@@ -28,7 +28,9 @@ import {
   hookItemName,
   isPlainObject,
   kebabFromPath,
+  permissionDropDiagnostic,
   plannedFileMap,
+  planPermissionEffect,
   planRulesAsInstructionSections,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -1480,92 +1482,97 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         return entry;
       };
 
+      type ZedPermissionMapping =
+        | { kind: 'globalDefault'; value: 'allow' | 'confirm' | 'deny' }
+        | { kind: 'toolDefault'; zedKey: string; value: 'allow' | 'confirm' | 'deny' }
+        | {
+            kind: 'pattern';
+            zedKey: string;
+            field: 'always_allow' | 'always_confirm' | 'always_deny';
+            pattern: string;
+          };
       for (const effect of ['allow', 'ask', 'deny'] as const) {
-        for (const rule of perms[effect]) {
-          const parsed = parseRuleString(rule);
-          if (parsed.tool === '*') {
-            tp.default = defaultForEffect(effect);
-            diagnostics.push(
-              diag(
-                'warn',
-                'approximated',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) approximated as Zed agent.tool_permissions.default '${defaultForEffect(effect)}'`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          const zedKey = canonicalToolToZedPermissionKey(parsed.tool);
-          if (!zedKey) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) has no Zed tool_permissions key equivalent; dropped`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          const entry = getEntry(zedKey);
-          if (parsed.tool.startsWith('mcp:') || parsed.specifier === undefined || parsed.specifier === '*') {
-            entry.default = defaultForEffect(effect);
-            if (parsed.specifier !== undefined) {
+        const mappedRules = planPermissionEffect<ZedPermissionMapping>(
+          ADAPTER_ID,
+          effect,
+          perms[effect],
+          diagnostics,
+          {
+            roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+            extraTools: ['*'],
+            mapRule: (parsed, rule) => {
+              if (parsed.tool === '*') {
+                const value = defaultForEffect(effect);
+                diagnostics.push(
+                  diag(
+                    'warn',
+                    'approximated',
+                    'permissions',
+                    `Permission rule '${rule}' (${effect}) approximated as Zed agent.tool_permissions.default '${value}'`,
+                    rule,
+                  ),
+                );
+                return { kind: 'globalDefault', value };
+              }
+              const zedKey = canonicalToolToZedPermissionKey(parsed.tool);
+              if (!zedKey) {
+                diagnostics.push(
+                  permissionDropDiagnostic(
+                    effect,
+                    rule,
+                    `Permission rule '${rule}' (${effect}) has no Zed tool_permissions key equivalent; dropped`,
+                  ),
+                );
+                return undefined;
+              }
+              if (parsed.tool.startsWith('mcp:') || parsed.specifier === undefined || parsed.specifier === '*') {
+                const value = defaultForEffect(effect);
+                if (parsed.specifier !== undefined) {
+                  diagnostics.push(
+                    diag(
+                      'warn',
+                      'approximated',
+                      'permissions',
+                      `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].default '${value}'${
+                        parsed.tool.startsWith('mcp:') ? ' (MCP pattern rules match the empty string)' : ''
+                      }`,
+                      rule,
+                    ),
+                  );
+                }
+                return { kind: 'toolDefault', zedKey, value };
+              }
+              const pattern = looksLikeRegexPattern(parsed.specifier)
+                ? parsed.specifier
+                : globToRegex(parsed.specifier);
+              const field = effect === 'allow' ? 'always_allow' : effect === 'ask' ? 'always_confirm' : 'always_deny';
               diagnostics.push(
                 diag(
                   'warn',
                   'approximated',
                   'permissions',
-                  `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].default '${defaultForEffect(effect)}'${
-                    parsed.tool.startsWith('mcp:') ? ' (MCP pattern rules match the empty string)' : ''
-                  }`,
+                  `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].${field} regex '${pattern}'`,
                   rule,
                 ),
               );
-            }
-            continue;
-          }
-          const pattern = looksLikeRegexPattern(parsed.specifier)
-            ? parsed.specifier
-            : globToRegex(parsed.specifier);
-          if (effect === 'allow') {
-            entry.always_allow ??= [];
-            entry.always_allow.push({ pattern });
-            diagnostics.push(
-              diag(
-                'warn',
-                'approximated',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].always_allow regex '${pattern}'`,
-                rule,
-              ),
-            );
-          } else if (effect === 'ask') {
-            entry.always_confirm ??= [];
-            entry.always_confirm.push({ pattern });
-            diagnostics.push(
-              diag(
-                'warn',
-                'approximated',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].always_confirm regex '${pattern}'`,
-                rule,
-              ),
-            );
+              return { kind: 'pattern', zedKey, field, pattern };
+            },
+            key: (mapped) => {
+              if (mapped.kind === 'globalDefault') return `global:${mapped.value}`;
+              if (mapped.kind === 'toolDefault') return `tool:${mapped.zedKey}:default:${mapped.value}`;
+              return `pattern:${mapped.zedKey}:${mapped.field}:${mapped.pattern}`;
+            },
+          },
+        );
+        for (const mapped of mappedRules) {
+          if (mapped.kind === 'globalDefault') {
+            tp.default = mapped.value;
+          } else if (mapped.kind === 'toolDefault') {
+            getEntry(mapped.zedKey).default = mapped.value;
           } else {
-            entry.always_deny ??= [];
-            entry.always_deny.push({ pattern });
-            diagnostics.push(
-              diag(
-                'warn',
-                'approximated',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) approximated as Zed tool_permissions.tools['${zedKey}'].always_deny regex '${pattern}'`,
-                rule,
-              ),
-            );
+            const entry = getEntry(mapped.zedKey);
+            entry[mapped.field] ??= [];
+            entry[mapped.field]!.push({ pattern: mapped.pattern });
           }
         }
       }

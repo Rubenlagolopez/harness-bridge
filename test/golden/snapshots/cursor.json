@@ -682,7 +682,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "c6c89990ef8440443ba3b00cf0eb2698586b965708555ff2d5be9412f04a8ec7"
+          "sha256": "ce6645da5bd450617ea3286ba9317d9dd497946a7c853b2d241fd48ffdbee6a9"
         },
         {
           "path": ".claude/skills/react-patterns/SKILL.md",
@@ -726,6 +726,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: claude-code does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in claude-code; not carried over"
@@ -737,6 +745,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: claude-code does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
         },
         {
           "level": "warn",
@@ -1030,7 +1046,7 @@
           "kind": "hooks",
           "item": "other:beforeShellExecution:curl|wget|nc",
           "field": "matcher",
-          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: cline does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
         },
         {
           "level": "warn",
@@ -1062,7 +1078,7 @@
           "kind": "hooks",
           "item": "userPromptSubmit:bash|read|write",
           "field": "matcher",
-          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: cline does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
         },
         {
           "level": "warn",
@@ -1238,7 +1254,7 @@
         },
         {
           "path": ".codex/hooks.json",
-          "sha256": "99a50fa1adfb795b19b357073e3de526a0af25faad097da60244b58143706c2a"
+          "sha256": "3ade4f6b4636cf1985ee4de4c7046068f980e0a11d6533f4c548ee011ef1b2d9"
         },
         {
           "path": ".codex/rules/harness-bridge.rules",
@@ -1358,6 +1374,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: codex does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in codex; not carried over"
@@ -1369,6 +1393,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: codex does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
         },
         {
           "level": "warn",
@@ -1476,7 +1508,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "1bb966e78238d8dcaf50b75d263855c3cf6f91356bad1cb07a7b225c7a054e09"
+          "sha256": "e0c5007c9bc48393171a8824e99b05d0a720c4ca257bb8ba9c0cefe1cc867d2e"
         },
         {
           "path": ".github/instructions/backend-api.instructions.md",
@@ -1620,6 +1652,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: copilot does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in copilot; not carried over"
@@ -1631,6 +1671,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: copilot does not document matcher support for 'userPromptSubmitted'; without the matcher the hook will run more often (on every 'userPromptSubmitted' occurrence)"
         },
         {
           "level": "warn",
@@ -1824,7 +1872,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "1975ca86acb16e876e3e4023c73f295b26976617b7855663062b2bffd6068303"
+          "sha256": "7be9514ed9b8fd1809fc780952642e0f73974a3d2c3a4db76e748c86718b5765"
         },
         {
           "path": ".gemini/skills/react-patterns/SKILL.md",
@@ -1940,6 +1988,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: gemini-cli does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in gemini-cli; not carried over"
@@ -1951,6 +2007,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in gemini-cli; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: gemini-cli tests the matcher against lifecycle on 'BeforeAgent', which is not known to match the source matcher semantics; without the matcher the hook will run more often (on every 'BeforeAgent' occurrence)"
         },
         {
           "level": "warn",
@@ -2074,7 +2138,7 @@
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "c25145d3ae809cd1861522bf7123c15878132f546d5da8ab13336b99031433b0"
+          "sha256": "3ade4f6b4636cf1985ee4de4c7046068f980e0a11d6533f4c548ee011ef1b2d9"
         },
         {
           "path": ".grok/rules/always.md",
@@ -2190,6 +2254,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: grok does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in grok; not carried over"
@@ -2201,6 +2273,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: grok does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
         },
         {
           "level": "warn",
@@ -2312,7 +2392,7 @@
         },
         {
           "path": ".kiro/hooks/harness-bridge.json",
-          "sha256": "c73c874a060d301f4a9755d9c348751f39f0202175c622946bf8d928616dc3a6"
+          "sha256": "c3788c017e24151c6d83a882c489909cd728bcc925ce4624e9445724e95512e3"
         },
         {
           "path": ".kiro/settings/mcp.json",
@@ -2416,6 +2496,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: kiro does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in kiro; not carried over"
@@ -2427,6 +2515,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in kiro; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: kiro does not document matcher support for 'PromptSubmit'; without the matcher the hook will run more often (on every 'PromptSubmit' occurrence)"
         },
         {
           "level": "warn",
@@ -3186,7 +3282,7 @@
         },
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "fbc0a7ef41369e3ded81098407cc7d42b7e3252fc9ee28f13e77d63d2e445fff"
+          "sha256": "fd05031c22493013337d722d569d470134ac073140b377814a398e8880eebb07"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -3274,6 +3370,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "other:beforeShellExecution:curl|wget|nc",
+          "field": "matcher",
+          "message": "Hook matcher 'curl|wget|nc' for event 'other:beforeShellExecution' is not carried over: windsurf does not document matcher support for 'beforeShellExecution'; without the matcher the hook will run more often (on every 'beforeShellExecution' occurrence)"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
           "message": "Field 'failClosed' from cursor is not representable in windsurf; not carried over"
@@ -3285,6 +3389,14 @@
           "item": "stop",
           "field": "loop_limit",
           "message": "Field 'loop_limit' from cursor is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "userPromptSubmit:bash|read|write",
+          "field": "matcher",
+          "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: windsurf does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
         },
         {
           "level": "warn",

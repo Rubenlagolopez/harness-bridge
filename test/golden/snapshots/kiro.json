@@ -894,7 +894,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "bdf5f61097aeae7c2eac0f905510aa35e203f5ecc3b6fbcf18abd66c3d082b5a"
+          "sha256": "fa578a8fb1da147c85a6838571870c122d8dced2932bf6f89d0f5ff3a8e07ae7"
         },
         {
           "path": ".claude/skills/deploy-service/SKILL.md",
@@ -1021,6 +1021,14 @@
           "item": "fileSave:\\.(ts|tsx)$",
           "field": "description",
           "message": "Field 'description' from kiro is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "field": "matcher",
+          "message": "Hook matcher '\\.(ts|tsx)$' for event 'fileSave' is not carried over: claude-code tests the matcher against fileName on 'FileChanged', while kiro tests filePath; without the matcher the hook will run more often (on every 'FileChanged' occurrence)"
         },
         {
           "level": "warn",
@@ -1458,7 +1466,7 @@
           "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "matcher",
-          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -2594,7 +2602,7 @@
         },
         {
           "path": ".cursor/hooks.json",
-          "sha256": "6a6210712ff87b0877bd436a34aa9a45d03713d04bd6cd2c4fec486bf478aeee"
+          "sha256": "05cdaf29b90795fa6532e36db0b461d213e2bb1c98dcb4f2c6b29b2b23166598"
         },
         {
           "path": ".cursor/mcp.json",
@@ -2825,6 +2833,14 @@
           "item": "fileSave:\\.(ts|tsx)$",
           "field": "description",
           "message": "Field 'description' from kiro is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "fileSave:\\.(ts|tsx)$",
+          "field": "matcher",
+          "message": "Hook matcher '\\.(ts|tsx)$' for event 'fileSave' is not carried over: cursor tests the matcher against fileEditTool on 'afterFileEdit', while kiro tests filePath; without the matcher the hook will run more often (on every 'afterFileEdit' occurrence)"
         },
         {
           "level": "warn",
@@ -3950,7 +3966,7 @@
         },
         {
           "path": ".opencode/agents/backend-dev.md",
-          "sha256": "71aa1796e37daaf1115f816e57f08cbfcace2763945e96b59f495cc945621d71"
+          "sha256": "a621e6dc5edb8868c79fb0c53b9bb66ab2b6899800d40245b8bcecda6c785936"
         },
         {
           "path": ".opencode/commands/deploy.md",
@@ -4116,6 +4132,14 @@
         },
         {
           "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "knowledge",
+          "field": null,
+          "message": "No opencode equivalent for canonical tool 'knowledge'; permission rule 'knowledge' (deny) dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
           "code": "lossy",
           "kind": "agents",
           "item": "api-reviewer",
@@ -4129,14 +4153,6 @@
           "item": "backend-dev",
           "field": null,
           "message": "Canonical tool 'write' maps to OpenCode's 'edit' permission (edit/write/apply_patch share it)"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "agents",
-          "item": "backend-dev",
-          "field": null,
-          "message": "No OpenCode V1 permission key for canonical tool 'knowledge'; passed through verbatim"
         },
         {
           "level": "warn",

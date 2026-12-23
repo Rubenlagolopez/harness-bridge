@@ -37,10 +37,13 @@ import {
   joinPath,
   kebabFromPath,
   normalizeMcpPart,
+  permissionDropDiagnostic,
   plannedFileMap,
+  planPermissionEffect,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -56,7 +59,6 @@ import {
 } from '../ir/placeholders.js';
 import {
   formatRuleString,
-  fromCanonicalMatcher,
   fromCanonicalTool,
   isMcpCanonical,
   parseRuleString,
@@ -143,15 +145,23 @@ registerToolMap('windsurf', {
   },
 });
 
-registerEventMap('windsurf', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'UserPromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'Stop',
-  preCompact: 'PreCompact',
-});
+registerEventMap(
+  'windsurf',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'UserPromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'Stop',
+    preCompact: 'PreCompact',
+  },
+  {
+    // docs/research-final/windsurf.md:324: matcher applies only to tool events.
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+  },
+);
 
 export const windsurfPlaceholders: PlaceholderCodec = {
   id: 'windsurf',
@@ -207,7 +217,11 @@ function permissionRuleToCanonical(raw: string, diagnostics: Diagnostic[], item:
 }
 
 /** Render a canonical permission rule in Devin config syntax. */
-function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[]): string {
+function permissionRuleFromCanonical(
+  canonical: string,
+  effect: 'allow' | 'ask' | 'deny',
+  diagnostics: Diagnostic[],
+): string | undefined {
   const parsed = parseRuleString(canonical);
   const tool = parsed.tool;
   const spec = parsed.specifier;
@@ -238,7 +252,14 @@ function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[
   if (isMcpCanonical(tool)) {
     const conv = fromCanonicalTool(ADAPTER_ID, tool, CTX_EMPTY);
     if (!conv.known) {
-      diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown canonical MCP tool '${tool}' passed through`, canonical, 'tool'));
+      diagnostics.push(
+        permissionDropDiagnostic(
+          effect,
+          canonical,
+          `No Devin equivalent for canonical MCP tool '${tool}'; '${canonical}' dropped`,
+        ),
+      );
+      return undefined;
     }
     if (spec !== undefined) {
       diagnostics.push(
@@ -257,9 +278,16 @@ function permissionRuleFromCanonical(canonical: string, diagnostics: Diagnostic[
   }
   const conv = fromCanonicalTool(ADAPTER_ID, tool, CTX_EMPTY);
   if (!conv.known) {
-    diagnostics.push(diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `No Devin equivalent for canonical tool '${tool}'; passed through`, canonical, 'tool'));
+    diagnostics.push(
+      permissionDropDiagnostic(
+        effect,
+        canonical,
+        `No Devin equivalent for canonical tool '${tool}'; '${canonical}' dropped`,
+      ),
+    );
+    return undefined;
   }
-  if (spec !== undefined && conv.known) {
+  if (spec !== undefined) {
     diagnostics.push(
       diag('warn', 'lossy', 'permissions', `Devin tool '${conv.name}' does not support a parenthesised specifier; '${canonical}' written as '${conv.name}'`, canonical, 'specifier'),
     );
@@ -1558,7 +1586,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (hook.timeoutMs !== undefined) handler.timeout = hook.timeoutMs / 1000;
       const group: Record<string, unknown> = { ...copyPlainObject(hExtra.groupExtra) };
-      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) group.matcher = matcher;
       group.hooks = [handler];
       const dest = hook.scope === 'user' ? ensureConfig('user') : undefined;
       const map = dest ? ensureHooksMap(dest) : projectHooks;
@@ -1581,7 +1610,13 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     if (bundle.permissions !== undefined) {
       const perms: Record<string, unknown> = { ...configPermExtras };
       for (const effect of ['allow', 'ask', 'deny'] as const) {
-        perms[effect] = bundle.permissions[effect].map((rule) => permissionRuleFromCanonical(rule, diagnostics));
+        perms[effect] = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
+          ctx,
+          roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (_parsed, rule) => rule } : undefined,
+          extraTools: ['write'],
+          mapRule: (_parsed, rule) => permissionRuleFromCanonical(rule, effect, diagnostics),
+          key: (mappedRule) => mappedRule,
+        });
       }
       ensureConfig(useUserLayout ? 'user' : 'project').permissions = perms;
     } else if (Object.keys(configPermExtras).length > 0) {

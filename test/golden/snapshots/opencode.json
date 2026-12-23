@@ -144,7 +144,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -160,7 +160,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -168,7 +168,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -176,7 +176,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -686,7 +686,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -702,7 +702,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -710,7 +710,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -718,7 +718,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1140,7 +1140,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool '*'; rule '*(*)' dropped"
+          "message": "No claude-code equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -1148,7 +1148,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool 'external_directory'; rule 'external_directory(*)' dropped"
+          "message": "No claude-code equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1578,7 +1578,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1594,7 +1594,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1602,7 +1602,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1610,7 +1610,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2156,7 +2156,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (allow) uses tool '*', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -2164,7 +2164,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2172,7 +2172,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) uses tool 'external_directory', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2180,7 +2180,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(*.env)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2662,7 +2662,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2678,7 +2678,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2686,7 +2686,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2694,7 +2694,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3172,7 +3172,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
+          "message": "No cursor equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -3180,7 +3180,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3188,7 +3188,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3196,7 +3196,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3204,7 +3204,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'read(*.env)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3682,7 +3682,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (allow): tool '*' has no Gemini CLI policy toolName mapping; dropped"
+          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -3690,7 +3690,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3698,7 +3698,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask): tool 'external_directory' has no Gemini CLI policy toolName mapping; dropped"
+          "message": "No gemini-cli equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3706,7 +3706,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'read(*.env)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -4164,7 +4164,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' has no Grok Terminal UI compact permission token for tool '*'; dropped"
+          "message": "No grok equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -4172,7 +4172,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' has no Grok Terminal UI compact permission token for tool 'external_directory'; dropped"
+          "message": "No grok equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -4630,7 +4630,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4646,7 +4646,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'edit(*.env)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'edit(*.env)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4654,7 +4654,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'external_directory(*)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'external_directory(*)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -4662,7 +4662,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(*.env)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(*.env)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -5326,7 +5326,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(git push *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -5342,7 +5342,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'edit(*.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -5350,7 +5350,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'external_directory(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -5358,7 +5358,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -5802,7 +5802,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "af5e1e62296f6a327cda38450efd4ae48dbe72e92c736f7a14992231327c2ed4"
+          "sha256": "89b50afb8d44b714ef66cdb5cc1a06f6fb64e326ca026a3a22133dce57ca2737"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -5885,6 +5885,22 @@
           "item": "team-deploy",
           "field": null,
           "message": "Command 'team-deploy' converted to a Devin skill at .devin/skills/team-deploy/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "No windsurf equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "external_directory(*)",
+          "field": null,
+          "message": "No windsurf equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -6146,14 +6162,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "permissions",
-          "item": "*(*)",
-          "field": "tool",
-          "message": "No windsurf equivalent for canonical tool '*'"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
           "item": "config.$schema",
           "field": "config.$schema",
           "message": "Config field 'config.$schema' from opencode is not representable in windsurf; not carried over"
@@ -6197,14 +6205,6 @@
           "item": "edit(*.env)",
           "field": "specifier",
           "message": "Devin has no scoped edit permission matcher; specifier in 'edit(*.env)' not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "external_directory(*)",
-          "field": "tool",
-          "message": "No windsurf equivalent for canonical tool 'external_directory'"
         },
         {
           "level": "warn",
@@ -6402,7 +6402,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) has no Zed tool_permissions key equivalent; dropped"
+          "message": "No zed equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -6410,7 +6410,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no Zed tool_permissions key equivalent; dropped"
+          "message": "Permission rule 'read(*.env)' (ask) has no Zed tool_permissions key equivalent; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

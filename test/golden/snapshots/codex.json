@@ -92,7 +92,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -108,7 +108,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -426,7 +426,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -442,7 +442,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1022,7 +1022,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1038,7 +1038,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1086,7 +1086,7 @@
           "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "matcher",
-          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -1118,7 +1118,7 @@
           "kind": "hooks",
           "item": "sessionStart:startup|resume",
           "field": "matcher",
-          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: cline does not document matcher support for 'TaskStart'; without the matcher the hook will run more often (on every 'TaskStart' occurrence)"
         },
         {
           "level": "warn",
@@ -1392,7 +1392,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "b704bcc95310be4cb3b803506e1e8a92090c1d27f6278432660758c41c7124fe"
+          "sha256": "70055e2aa7a45bcaa92f78b8845ffcaf41fac2683e4507deb9714ae0259530fb"
         },
         {
           "path": ".github/skills/commit/SKILL.md",
@@ -1434,7 +1434,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1450,7 +1450,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1507,6 +1507,14 @@
           "item": "sessionStart:startup|resume",
           "field": "additionalContextLimit",
           "message": "Field 'additionalContextLimit' from codex is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: copilot does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -1682,7 +1690,7 @@
         },
         {
           "path": ".cursor/hooks.json",
-          "sha256": "58c6d1beab90e7a99a91d13197f385562e6ecc46001146bcfa93e24cda20d652"
+          "sha256": "b23bf7b13a04b0ae7ab905c5dcf7a072effa38b81b7479945eb556d7f8e1df6d"
         },
         {
           "path": ".cursor/mcp.json",
@@ -1732,7 +1740,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1740,7 +1748,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1797,6 +1805,14 @@
           "item": "sessionStart:startup|resume",
           "field": "additionalContextLimit",
           "message": "Field 'additionalContextLimit' from codex is not representable in cursor; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: cursor does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -2246,7 +2262,7 @@
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "8dd173c61506fd6c7d0373d5ef58717046fce87aac9f961d739f8aedd10753fd"
+          "sha256": "cdcb65f61a44d19707991b9c5dbe14bbf83a6694103a5926dc07451c8c15c61c"
         },
         {
           "path": ".grok/skills/commit/SKILL.md",
@@ -2337,6 +2353,14 @@
           "item": "sessionStart:startup|resume",
           "field": "additionalContextLimit",
           "message": "Field 'additionalContextLimit' from codex is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: grok does not document matcher support for 'SessionStart'; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -2504,7 +2528,7 @@
         },
         {
           "path": ".kiro/hooks/harness-bridge.json",
-          "sha256": "642a5de458f946d35ae82d797f4bb9eb32550fabc39bd4478e6c4ffaf6d56706"
+          "sha256": "89f482e0a07a45bcdd2d9de2d3907e1d97d6062b622dc00fa942091d0b120ce9"
         },
         {
           "path": ".kiro/settings/mcp.json",
@@ -2550,7 +2574,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(gh pr view)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(gh pr view)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2566,7 +2590,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2623,6 +2647,14 @@
           "item": "sessionStart:startup|resume",
           "field": "additionalContextLimit",
           "message": "Field 'additionalContextLimit' from codex is not representable in kiro; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: kiro tests the matcher against sessionType on 'SessionStart', while codex tests sessionStartReason; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -3170,7 +3202,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(gh pr view)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3186,7 +3218,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(rm -rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3438,7 +3470,7 @@
         },
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "745128755f4db147513c0cac70393af53412988e02355030f8894717cdd6f68f"
+          "sha256": "af66f3a2ff2542cb89077b3a36778f5ebf8a0772d295bd7a54dca6e5c33aedaf"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -3541,6 +3573,14 @@
           "item": "sessionStart:startup|resume",
           "field": "additionalContextLimit",
           "message": "Field 'additionalContextLimit' from codex is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup|resume",
+          "field": "matcher",
+          "message": "Hook matcher 'startup|resume' for event 'sessionStart' is not carried over: windsurf does not document matcher support for 'SessionStart'; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
         },
         {
           "level": "warn",

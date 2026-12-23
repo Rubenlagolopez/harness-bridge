@@ -33,11 +33,14 @@ import {
   kebabFromPath,
   mergeBundleExtra,
   type PendingInstructionFile,
+  permissionDropDiagnostic,
   plannedFileMap,
+  planPermissionEffect,
   planRulesAsInstructionSections,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -56,7 +59,6 @@ import {
 } from '../ir/placeholders.js';
 import {
   formatRuleString,
-  fromCanonicalMatcher,
   parseRuleString,
   registerToolMap,
   toCanonicalMatcher,
@@ -138,17 +140,30 @@ registerToolMap('codex', {
   },
 });
 
-registerEventMap('codex', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'UserPromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'Stop',
-  subagentStart: 'SubagentStart',
-  subagentStop: 'SubagentStop',
-  preCompact: 'PreCompact',
-});
+registerEventMap(
+  'codex',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'UserPromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'Stop',
+    subagentStart: 'SubagentStart',
+    subagentStop: 'SubagentStop',
+    preCompact: 'PreCompact',
+  },
+  {
+    // docs/research-final/codex.md:575-590 (matcher support table)
+    sessionStart: 'sessionStartReason',
+    sessionEnd: 'sessionEndReason',
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    subagentStart: 'agentType',
+    subagentStop: 'agentType',
+    preCompact: 'compactTrigger',
+  },
+);
 
 // Codex skills have no placeholder substitution syntax; the codec is used for
 // deprecated prompt bodies on read (to convert prompts into canonical
@@ -1424,7 +1439,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (hook.timeoutMs !== undefined) handler.timeout = hook.timeoutMs / 1000;
       const group: Record<string, unknown> = {};
-      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) group.matcher = matcher;
       group.hooks = [handler];
       const list = eventMap[eventName] ?? [];
       list.push(group);
@@ -1462,67 +1478,66 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         const metaList = Array.isArray(metaRoot[effect])
           ? (metaRoot[effect] as unknown[]).filter((m): m is Record<string, unknown> => isPlainObject(m))
           : [];
-        for (const rule of bundle.permissions[effect]) {
-          const parsed = parseRuleString(rule);
-          if (parsed.tool !== 'bash') {
-            diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) uses tool '${parsed.tool}', which Codex .rules execpolicy cannot represent; dropped`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          if (parsed.specifier === undefined || parsed.specifier.trim().length === 0) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) has no command pattern and cannot be written as a Codex prefix_rule; dropped`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          const built = buildPrefixPattern(parsed.specifier);
-          if (!built.pattern) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) cannot be represented as a Codex prefix_rule pattern${built.error ? ` (${built.error})` : ''}; dropped`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          if (built.approximated) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'approximated',
-                'permissions',
-                `Permission rule '${rule}' (${effect}) approximated as Codex prefix_rule pattern ${JSON.stringify(built.pattern)}`,
-                rule,
-              ),
-            );
-          }
-          const decision = effect === 'allow' ? 'allow' : effect === 'ask' ? 'prompt' : 'forbidden';
-          const ruleObj: Record<string, unknown> = { pattern: built.pattern, decision };
-          const metaEntry = metaList.find((m) => m.rule === rule && !usedMeta.has(`${effect}|${JSON.stringify(m)}`));
-          if (metaEntry) {
-            usedMeta.add(`${effect}|${JSON.stringify(metaEntry)}`);
-            if (typeof metaEntry.justification === 'string') ruleObj.justification = metaEntry.justification;
-            if (Array.isArray(metaEntry.match)) ruleObj.match = metaEntry.match;
-            if (Array.isArray(metaEntry.not_match)) ruleObj.not_match = metaEntry.not_match;
-          }
-          ruleBlocks.push(serializePrefixRule(ruleObj));
-        }
+        const mappedBlocks = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
+          ctx,
+          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          mapRule: (parsed, rule) => {
+            if (parsed.tool !== 'bash') {
+              diagnostics.push(
+                permissionDropDiagnostic(
+                  effect,
+                  rule,
+                  `Permission rule '${rule}' (${effect}) uses tool '${parsed.tool}', which Codex .rules execpolicy cannot represent; dropped`,
+                ),
+              );
+              return undefined;
+            }
+            if (parsed.specifier === undefined || parsed.specifier.trim().length === 0) {
+              diagnostics.push(
+                permissionDropDiagnostic(
+                  effect,
+                  rule,
+                  `Permission rule '${rule}' (${effect}) has no command pattern and cannot be written as a Codex prefix_rule; dropped`,
+                ),
+              );
+              return undefined;
+            }
+            const built = buildPrefixPattern(parsed.specifier);
+            if (!built.pattern) {
+              diagnostics.push(
+                permissionDropDiagnostic(
+                  effect,
+                  rule,
+                  `Permission rule '${rule}' (${effect}) cannot be represented as a Codex prefix_rule pattern${built.error ? ` (${built.error})` : ''}; dropped`,
+                ),
+              );
+              return undefined;
+            }
+            if (built.approximated) {
+              diagnostics.push(
+                diag(
+                  'warn',
+                  'approximated',
+                  'permissions',
+                  `Permission rule '${rule}' (${effect}) approximated as Codex prefix_rule pattern ${JSON.stringify(built.pattern)}`,
+                  rule,
+                ),
+              );
+            }
+            const decision = effect === 'allow' ? 'allow' : effect === 'ask' ? 'prompt' : 'forbidden';
+            const ruleObj: Record<string, unknown> = { pattern: built.pattern, decision };
+            const metaEntry = metaList.find((m) => m.rule === rule && !usedMeta.has(`${effect}|${JSON.stringify(m)}`));
+            if (metaEntry) {
+              usedMeta.add(`${effect}|${JSON.stringify(metaEntry)}`);
+              if (typeof metaEntry.justification === 'string') ruleObj.justification = metaEntry.justification;
+              if (Array.isArray(metaEntry.match)) ruleObj.match = metaEntry.match;
+              if (Array.isArray(metaEntry.not_match)) ruleObj.not_match = metaEntry.not_match;
+            }
+            return serializePrefixRule(ruleObj);
+          },
+          key: (block) => block,
+        });
+        ruleBlocks.push(...mappedBlocks);
       }
       if (ruleBlocks.length > 0) {
         filesMapPut(files, {

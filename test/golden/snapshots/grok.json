@@ -124,7 +124,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -132,7 +132,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -386,7 +386,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -394,7 +394,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -554,7 +554,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "cc51cb9f7420d82a1d0e5164ae5d1747d8e468f23d1b131b44b72d67ecc0cc6c"
+          "sha256": "1d0da02011c6f9cde5f473715d60c68fb71a721ddda4a0ea64c23b5b1aef6104"
         },
         {
           "path": ".claude/skills/code-review/SKILL.md",
@@ -593,6 +593,14 @@
           "item": "other:PostToolUseFailure:edit|write",
           "field": "file",
           "message": "Field 'file' from grok is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:PostToolUseFailure:edit|write",
+          "field": "matcher",
+          "message": "Hook matcher 'edit|write' for event 'other:PostToolUseFailure' is not carried over: claude-code does not document matcher support for 'PostToolUseFailure'; without the matcher the hook will run more often (on every 'PostToolUseFailure' occurrence)"
         },
         {
           "level": "warn",
@@ -786,7 +794,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -794,7 +802,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -850,7 +858,7 @@
           "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "matcher",
-          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -1100,7 +1108,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1116,7 +1124,7 @@
           "kind": "permissions",
           "item": "read(src/**/*.ts)",
           "field": null,
-          "message": "Permission rule 'read(src/**/*.ts)' (allow) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(src/**/*.ts)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -1124,7 +1132,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "Permission rule 'webfetch(docs.github.com)' (allow) uses tool 'webfetch', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'webfetch'; permission rule 'webfetch(docs.github.com)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -1280,7 +1288,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "8c3f11c7a0365e719ddb011ddf9ba44664ed67082a012de61789c099b126ca2a"
+          "sha256": "66833acb514d483c769e4bb7945759c3d3a9fdcba0865d8f0625e46397fe6c36"
         },
         {
           "path": ".github/skills/code-review/SKILL.md",
@@ -1346,7 +1354,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1354,7 +1362,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1379,6 +1387,14 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "other:PostToolUseFailure:edit|write",
+          "field": "matcher",
+          "message": "Hook matcher 'edit|write' for event 'other:PostToolUseFailure' is not carried over: copilot does not document matcher support for 'PostToolUseFailure'; without the matcher the hook will run more often (on every 'PostToolUseFailure' occurrence)"
         },
         {
           "level": "warn",
@@ -1532,7 +1548,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1540,7 +1556,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1762,7 +1778,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2110,7 +2126,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf *)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm -rf *)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2118,7 +2134,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'edit(src/**/*.rs)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'edit(src/**/*.rs)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2634,7 +2650,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2642,7 +2658,7 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

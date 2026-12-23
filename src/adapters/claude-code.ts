@@ -25,9 +25,12 @@ import {
   isPlainObject,
   joinPath,
   kebabFromPath,
+  permissionDropDiagnostic,
+  planPermissionEffect,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -45,7 +48,6 @@ import {
   parseRuleString,
   registerToolMap,
   toCanonicalMatcher,
-  fromCanonicalMatcher,
   toCanonicalRule,
   type ToolContext,
 } from '../ir/tools.js';
@@ -129,19 +131,34 @@ registerToolMap('claude-code', {
   },
 });
 
-registerEventMap('claude-code', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'UserPromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'Stop',
-  subagentStart: 'SubagentStart',
-  subagentStop: 'SubagentStop',
-  preCompact: 'PreCompact',
-  notification: 'Notification',
-  fileSave: 'FileChanged',
-});
+registerEventMap(
+  'claude-code',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'UserPromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'Stop',
+    subagentStart: 'SubagentStart',
+    subagentStop: 'SubagentStop',
+    preCompact: 'PreCompact',
+    notification: 'Notification',
+    fileSave: 'FileChanged',
+  },
+  {
+    // docs/research-final/claude-code.md:568-570
+    sessionStart: 'sessionStartReason',
+    sessionEnd: 'sessionEndReason',
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    subagentStart: 'agentType',
+    subagentStop: 'agentType',
+    preCompact: 'compactTrigger',
+    notification: 'notificationType',
+    fileSave: 'fileName',
+  },
+);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -173,6 +190,7 @@ function claudeToolsFromCanonical(
 
 function claudeRuleFromCanonical(
   canonical: string,
+  effect: 'allow' | 'ask' | 'deny',
   ctx: ToolContext,
   diagnostics: Diagnostic[],
   item: string,
@@ -183,12 +201,10 @@ function claudeRuleFromCanonical(
     // Emitting the unknown tool verbatim (e.g. `*(*)` or `external_directory(*)`)
     // would produce a permission rule Claude Code cannot interpret.
     diagnostics.push(
-      diag(
-        'warn',
-        'dropped',
-        'permissions',
-        `${conv.notes[0] ?? `No Claude Code equivalent for canonical tool '${parsed.tool}'`}; rule '${canonical}' dropped`,
+      permissionDropDiagnostic(
+        effect,
         item,
+        `${conv.notes[0] ?? `No Claude Code equivalent for canonical tool '${parsed.tool}'`}; rule '${canonical}' dropped`,
       ),
     );
     return undefined;
@@ -1003,7 +1019,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (hook.timeoutMs !== undefined) handler.timeout = hook.timeoutMs / 1000;
       const group: Record<string, unknown> = {};
-      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) group.matcher = matcher;
       group.hooks = [handler];
       const list = map[eventName] ?? [];
       list.push(group);
@@ -1018,11 +1035,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const perms: Record<string, unknown> = { ...permExtra };
     if (bundle.permissions) {
       for (const effect of ['allow', 'ask', 'deny'] as const) {
-        const mapped: string[] = [];
-        for (const rule of bundle.permissions[effect]) {
-          const out = claudeRuleFromCanonical(rule, ctx, diagnostics, rule);
-          if (out !== undefined) mapped.push(out);
-        }
+        const mapped = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
+          ctx,
+          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          mapRule: (_parsed, rule) => claudeRuleFromCanonical(rule, effect, ctx, diagnostics, rule),
+          key: (mappedRule) => mappedRule,
+        });
         perms[effect] = mapped;
       }
     }

@@ -212,19 +212,31 @@ Only adapters with declarative hooks register an event map:
 ```ts
 import { registerEventMap, toCanonicalEvent, fromCanonicalEvent } from '../ir/events.js';
 
-registerEventMap('myslug', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'UserPromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'Stop',
-  subagentStart: 'SubagentStart',
-  subagentStop: 'SubagentStop',
-  preCompact: 'PreCompact',
-  notification: 'Notification',
-  fileSave: 'FileChanged', // map the closest real event; mention approximation if semantics differ
-});
+registerEventMap(
+  'myslug',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'UserPromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'Stop',
+    subagentStart: 'SubagentStart',
+    subagentStop: 'SubagentStop',
+    preCompact: 'PreCompact',
+    notification: 'Notification',
+    fileSave: 'FileChanged', // map the closest real event; mention approximation if semantics differ
+  },
+  // Optional matcher metadata (F-08): only events whose vendor documentation
+  // describes matcher semantics, with what the matcher is tested against
+  // (`toolName`, `agentType`, `sessionStartReason`, `compactTrigger`, ...).
+  // Omit events with no documented matcher support (including UNVERIFIED).
+  {
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    sessionStart: 'sessionStartReason',
+  },
+);
 ```
 
 - Canonical events: `sessionStart, sessionEnd, userPromptSubmit, preToolUse,
@@ -245,8 +257,20 @@ vocabulary than agent/allowlist tool names — e.g. Copilot hooks match runtime
 tool names (`bash`, `view`, `create`, `edit`, `apply_patch`, `grep`, `rg`, …)
 while custom-agent `tools` use aliases (`execute`, `read`, …). Values in
 `fromCanonical` may contain `|`-separated alternatives; duplicates are removed
-automatically. Only emit a matcher on events where the target documents
-matcher semantics.
+automatically.
+
+**Hook matcher semantics per event (F-08).** `registerEventMap` takes an
+optional third argument mapping canonical events to the subject their matcher
+is tested against (`MatcherSubject` in `src/ir/events.ts`). Populate it only
+from `docs/research-final/<slug>.md`: events with no documented matcher
+semantics (or marked UNVERIFIED) must be omitted. In `plan`, never call
+`fromCanonicalMatcher` directly; call
+`resolveHookMatcher(targetId, bundle.source, hook, diagnostics, ctx)` from
+`common.ts`. It drops the matcher (keeping the hook) when the target lacks
+matcher semantics or tests something else, emits exactly one `lossy`
+`field: 'matcher'` diagnostic naming the dropped value and warning that the
+hook now runs more often, keeps tool-event matchers unchanged, and preserves
+everything on same-harness conversions.
 
 ### 3.3 Placeholders (`src/ir/placeholders.ts`)
 
@@ -336,6 +360,9 @@ registerPlaceholderCodec('myslug', myCodec);
 | `planRulesAsInstructionSections(rules, targetId, { allowNestedDirs, nestedFileName })` | shared section-6 rules fallback (returns `sectionsByDir` + `approximated` diagnostics) |
 | `simpleDirPrefix(globs)`, `ruleSectionText(rule)` | building blocks for the rules fallback |
 | `hookItemName(hook)` | stable diagnostic item name for hooks |
+| `resolveHookMatcher(targetId, sourceId, hook, diagnostics, ctx?)` | F-08 matcher-semantics resolution: converts tool-event matchers, drops unsupported/mismatched matchers with one `lossy` diagnostic (`field: 'matcher'`, warns about running more often), preserves same-harness matchers |
+| `planPermissionEffect(targetId, effect, rules, diagnostics, opts)` | F-09 permission mapping: drops canonical tools the target does not know (with `warn`, mentioning protection loss for deny/ask), maps via `mapRule`, dedupes mapped rules per effect keeping the first (`dedupe: false` for same-harness round-trips). Effects are planned separately so allow never swallows deny |
+| `permissionDropDiagnostic(effect, rule, message)` | `warn`/`dropped` permission diagnostic; appends the deny/ask "weakens protection" note |
 | `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
 
 ### `src/util/frontmatter.ts`
@@ -459,6 +486,13 @@ Code conventions (T-4/F-12/R-1):
   `lossy`/`approximated` diagnostics may carry `field`.
 - F-01 `Skill.paths` emits one `lossy` diagnostic per skill with
   `field: 'paths'` on targets that cannot express it.
+- F-08 dropped hook matchers emit exactly one `lossy` diagnostic with
+  `field: 'matcher'` naming the dropped value and warning that the hook will
+  run more often; the hook itself is kept.
+- F-09 permission rules never contain a canonical tool the target does not
+  know; unknown tools are dropped with `warn`/`dropped`, and dropped deny/ask
+  rules also say they weaken protection. Duplicate mapped rules are removed
+  per effect (first wins) without letting allow swallow deny.
 - Internal location hints in `extra` (`file`, `instructionsEntry`, `dirName`,
   `frontmatterName`, `originalName`, `fileName`) are not user fields; skip
   them in `reportForeignExtras` so they never show up as lost fields.

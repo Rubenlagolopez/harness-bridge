@@ -5,9 +5,12 @@ import {
   convert,
   fromCanonicalMatcher,
   getAdapter,
+  implementedAdapters,
+  parseFrontmatter,
   readHarnessDetailed,
   toCanonicalMatcher,
   type Bundle,
+  type Hook,
 } from '../../src/index.js';
 import { fixtureDir, makeTempDir, removeDir, runCli } from '../helpers.js';
 
@@ -145,5 +148,236 @@ describe('audit regression: hook script references', () => {
 
   it('fixture hook scripts exist for the reference above', async () => {
     await fs.access(path.join(fixtureDir('claude-code'), '.claude/hooks/lint.sh'));
+  });
+});
+
+function emptyBundle(source: Bundle['source'], overrides: Partial<Bundle> = {}): Bundle {
+  return {
+    source,
+    instructions: [],
+    rules: [],
+    skills: [],
+    commands: [],
+    agents: [],
+    mcpServers: [],
+    hooks: [],
+    diagnostics: [],
+    ...overrides,
+  };
+}
+
+function commandHook(overrides: Partial<Hook> & Pick<Hook, 'event'>): Hook {
+  return { type: 'command', command: 'echo hi', scope: 'project', ...overrides };
+}
+
+describe('audit regression: matcher semantics per event (F-08)', () => {
+  it('drops non-tool-event matchers for Copilot and Cursor, keeps the hook and warns it runs more often', () => {
+    for (const targetId of ['copilot', 'cursor'] as const) {
+      for (const [event, matcher] of [
+        ['sessionStart', 'startup'],
+        ['userPromptSubmit', 'prompt-tag'],
+      ] as const) {
+        const bundle = emptyBundle('claude-code', {
+          hooks: [commandHook({ event, matcher })],
+        });
+        const plan = getAdapter(targetId).plan(bundle, { kinds: ['hooks'] });
+        const matcherDiags = plan.diagnostics.filter(
+          (d) => d.kind === 'hooks' && d.code === 'lossy' && d.field === 'matcher',
+        );
+        expect(matcherDiags, `${targetId} ${event}`).toHaveLength(1);
+        expect(matcherDiags[0]!.level).toBe('warn');
+        expect(matcherDiags[0]!.item).toBe(`${event}:${matcher}`);
+        expect(matcherDiags[0]!.message).toContain(`'${matcher}'`);
+        expect(matcherDiags[0]!.message).toMatch(/run more often/);
+
+        const file = plan.files.find((f) =>
+          targetId === 'copilot' ? f.path === '.github/hooks/hooks.json' : f.path === '.cursor/hooks.json',
+        );
+        expect(file, `${targetId} hook file`).toBeDefined();
+        const parsed = JSON.parse(file!.content as string) as { hooks: Record<string, Record<string, unknown>[]> };
+        const targetEvent = targetId === 'copilot'
+          ? (event === 'sessionStart' ? 'sessionStart' : 'userPromptSubmitted')
+          : (event === 'sessionStart' ? 'sessionStart' : 'beforeSubmitPrompt');
+        const entries = parsed.hooks[targetEvent] ?? [];
+        expect(entries, `${targetId} ${targetEvent}`).toHaveLength(1);
+        expect(entries[0]).not.toHaveProperty('matcher');
+      }
+    }
+  });
+
+  it('omits a match-everything matcher the target cannot hold without a false warning', () => {
+    for (const matcher of ['*', '', '.*']) {
+      const bundle = emptyBundle('claude-code', { hooks: [commandHook({ event: 'sessionStart', matcher })] });
+      const plan = getAdapter('copilot').plan(bundle, { kinds: ['hooks'] });
+      expect(plan.files[0]!.content).not.toContain('matcher');
+      expect(plan.diagnostics.filter((d) => d.field === 'matcher')).toEqual([]);
+    }
+  });
+
+  it('drops a matcher when the target documents different matcher semantics on the event', () => {
+    const bundle = emptyBundle('claude-code', {
+      hooks: [commandHook({ event: 'fileSave', matcher: 'src/**/*.ts' })],
+    });
+    const plan = getAdapter('cursor').plan(bundle, { kinds: ['hooks'] });
+    const matcherDiags = plan.diagnostics.filter(
+      (d) => d.kind === 'hooks' && d.code === 'lossy' && d.field === 'matcher',
+    );
+    expect(matcherDiags).toHaveLength(1);
+    expect(matcherDiags[0]!.message).toContain("'src/**/*.ts'");
+    expect(matcherDiags[0]!.message).toMatch(/tests the matcher against fileEditTool/);
+    expect(matcherDiags[0]!.message).toMatch(/run more often/);
+    const file = plan.files.find((f) => f.path === '.cursor/hooks.json')!;
+    const parsed = JSON.parse(file.content as string) as { hooks: Record<string, Record<string, unknown>[]> };
+    expect(parsed.hooks.afterFileEdit).toHaveLength(1);
+    expect(parsed.hooks.afterFileEdit[0]).not.toHaveProperty('matcher');
+  });
+
+  it('keeps tool-event matchers unchanged and preserves compatible lifecycle matchers', () => {
+    const bundle = emptyBundle('claude-code', {
+      hooks: [
+        commandHook({ event: 'preToolUse', matcher: 'bash' }),
+        commandHook({ event: 'postToolUse', matcher: 'edit|write' }),
+        commandHook({ event: 'sessionStart', matcher: 'startup' }),
+      ],
+    });
+    const copilot = getAdapter('copilot').plan(bundle, { kinds: ['hooks'] });
+    const copilotHooks = JSON.parse(
+      copilot.files.find((f) => f.path === '.github/hooks/hooks.json')!.content as string,
+    ) as { hooks: Record<string, Record<string, unknown>[]> };
+    expect(copilotHooks.hooks.preToolUse[0]!.matcher).toBe('bash|powershell');
+    expect(copilotHooks.hooks.postToolUse[0]!.matcher).toBe('edit|apply_patch|create');
+    expect(copilotHooks.hooks.sessionStart[0]).not.toHaveProperty('matcher');
+    expect(
+      copilot.diagnostics.filter((d) => d.kind === 'hooks' && d.code === 'lossy' && d.field === 'matcher'),
+    ).toHaveLength(1);
+
+    // Codex documents SessionStart matchers on the same session-start reason.
+    const codex = getAdapter('codex').plan(bundle, { kinds: ['hooks'] });
+    const codexHooks = JSON.parse(
+      codex.files.find((f) => f.path === '.codex/hooks.json')!.content as string,
+    ) as { hooks: Record<string, Record<string, unknown>[]> };
+    expect(codexHooks.hooks.PreToolUse[0]!.matcher).toBe('Bash');
+    expect(codexHooks.hooks.PostToolUse[0]!.matcher).toBe('apply_patch|Write');
+    expect(codexHooks.hooks.SessionStart[0]!.matcher).toBe('startup');
+    expect(
+      codex.diagnostics.some((d) => d.kind === 'hooks' && d.field === 'matcher'),
+    ).toBe(false);
+  });
+
+  it('keeps every matcher when converting to the same harness', () => {
+    const claude = getAdapter('claude-code').plan(
+      emptyBundle('claude-code', {
+        hooks: [
+          commandHook({ event: 'sessionStart', matcher: 'startup' }),
+          commandHook({ event: 'userPromptSubmit', matcher: 'custom' }),
+        ],
+      }),
+      { kinds: ['hooks'] },
+    );
+    const settings = JSON.parse(
+      claude.files.find((f) => f.path === '.claude/settings.json')!.content as string,
+    ) as { hooks: Record<string, { matcher?: string }[]> };
+    expect(settings.hooks.SessionStart[0]!.matcher).toBe('startup');
+    expect(settings.hooks.UserPromptSubmit[0]!.matcher).toBe('custom');
+    expect(claude.diagnostics.some((d) => d.kind === 'hooks' && d.field === 'matcher')).toBe(false);
+
+    const cursor = getAdapter('cursor').plan(
+      emptyBundle('cursor', {
+        hooks: [commandHook({ event: 'userPromptSubmit', matcher: 'bash|read' })],
+      }),
+      { kinds: ['hooks'] },
+    );
+    const hooks = JSON.parse(
+      cursor.files.find((f) => f.path === '.cursor/hooks.json')!.content as string,
+    ) as { hooks: Record<string, { matcher?: string }[]> };
+    expect(hooks.hooks.beforeSubmitPrompt[0]!.matcher).toBe('Shell|Read');
+    expect(cursor.diagnostics.some((d) => d.kind === 'hooks' && d.field === 'matcher')).toBe(false);
+  });
+});
+
+describe('audit regression: permission mapping hygiene (F-09)', () => {
+  it('dedupes mapped permission rules for OpenCode agent permissions', () => {
+    const bundle = emptyBundle('claude-code', {
+      agents: [
+        {
+          name: 'reviewer',
+          scope: 'project',
+          description: 'Reviews code',
+          body: 'Review it.',
+          disallowedTools: ['write', 'edit'],
+        },
+      ],
+    });
+    const plan = getAdapter('opencode').plan(bundle, {
+      kinds: ['agents'],
+      options: { opencode: { configVersion: 2 } },
+    });
+    const file = plan.files.find((f) => f.path === '.opencode/agents/reviewer.md');
+    expect(file).toBeDefined();
+    const fm = parseFrontmatter(file!.content as string);
+    expect(fm.data.permissions).toEqual([{ action: 'edit', resource: '*', effect: 'deny' }]);
+  });
+
+  it('dedupes mapped rules first-wins per effect without letting allow swallow deny', () => {
+    const bundle = emptyBundle('claude-code', {
+      permissions: {
+        allow: ['edit', 'write'],
+        ask: [],
+        deny: ['write', 'edit'],
+      },
+    });
+    const plan = getAdapter('windsurf').plan(bundle, { kinds: ['permissions'] });
+    const file = plan.files.find((f) => f.path === '.devin/config.json');
+    expect(file).toBeDefined();
+    const config = JSON.parse(file!.content as string) as {
+      permissions: { allow: string[]; deny: string[] };
+    };
+    expect(config.permissions.allow).toEqual(['edit']);
+    expect(config.permissions.deny).toEqual(['edit']);
+  });
+
+  it('keeps rules for plugin or custom tools when converting to the same harness', () => {
+    const rule = 'my_plugin_tool(src/*)';
+    for (const [id, version] of [['opencode', 1], ['opencode', 2], ['windsurf', 0]] as const) {
+      const bundle = emptyBundle(id, {
+        permissions: { allow: [], ask: [], deny: [rule] },
+        agents: id === 'opencode'
+          ? [{ name: 'a', scope: 'project', description: 'd', body: 'b', disallowedTools: ['my_plugin_tool'] }]
+          : [],
+      });
+      const plan = getAdapter(id).plan(bundle, {
+        kinds: ['permissions', 'agents'],
+        options: { opencode: { configVersion: version } },
+      });
+      for (const file of plan.files) expect(file.content, `${id}${version} ${file.path}`).toContain('my_plugin_tool');
+      expect(plan.files.map((f) => f.content).join('\n')).toContain('src/*');
+      expect(plan.diagnostics.filter((d) => d.code === 'dropped')).toEqual([]);
+    }
+  });
+
+  it('never emits an unknown canonical tool and warns that dropping deny/ask weakens protection', () => {
+    const unknownRule = 'mystery_tool(*)';
+    const bundle = emptyBundle('claude-code', {
+      permissions: { allow: [], ask: [unknownRule], deny: [unknownRule] },
+    });
+    for (const adapter of implementedAdapters()) {
+      const plan = adapter.plan(bundle, { kinds: ['permissions'] });
+      const emitted = plan.files
+        .map((f) => (typeof f.content === 'string' ? f.content : Buffer.from(f.content).toString('utf8')))
+        .join('\n');
+      expect(emitted, `${adapter.id} emitted unknown canonical tool`).not.toContain('mystery_tool');
+      for (const effect of ['ask', 'deny'] as const) {
+        const dropped = plan.diagnostics.filter(
+          (d) =>
+            d.kind === 'permissions' &&
+            d.code === 'dropped' &&
+            d.item === unknownRule &&
+            d.message.includes(`(${effect})`),
+        );
+        expect(dropped, `${adapter.id} ${effect}`).toHaveLength(1);
+        expect(dropped[0]!.level).toBe('warn');
+        expect(dropped[0]!.message).toMatch(/weaken/i);
+      }
+    }
   });
 });

@@ -5,10 +5,12 @@ import { parse as parseToml } from 'smol-toml';
 import { parse as parseYaml } from 'yaml';
 import {
   findCanonicalPlaceholders,
+  fromCanonicalTool,
   getAdapter,
   implementedAdapters,
   parseFrontmatter,
   parseJsonc,
+  parseRuleString,
   type ArtifactKind,
   type Bundle,
   type Diagnostic,
@@ -314,6 +316,66 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
   expect(failures, `field fidelity failures:\n${failures.join('\n')}`).toEqual([]);
 }
 
+/**
+ * F-09: every permission rule emitted into the target must use a tool the
+ * target's tool map knows (or a documented adapter pseudo-tool) or be
+ * explicitly diagnosed as approximated/lossy.
+ */
+function assertPermissionRulesKnownOrDiagnosed(
+  source: Bundle,
+  target: Bundle,
+  targetId: HarnessId,
+  planDiags: Diagnostic[],
+): void {
+  const pseudoPermissionTools: Partial<Record<HarnessId, ReadonlySet<string>>> = {
+    opencode: new Set([
+      '*',
+      'list',
+      'todo',
+      'external_directory',
+      'question',
+      'lsp',
+      'doom_loop',
+      'generate_image',
+      'execute',
+      'opencode_list_mcp_resources',
+      'opencode_read_mcp_resource',
+    ]),
+    zed: new Set(['*']),
+    windsurf: new Set(['write']),
+    grok: new Set(['*']),
+  };
+  const ctx = { mcpServers: target.mcpServers.map((s) => s.name) };
+  const sourceMappedTools = new Set<string>();
+  for (const effect of ['allow', 'ask', 'deny'] as const) {
+    for (const rule of source.permissions?.[effect] ?? []) {
+      const conv = fromCanonicalTool(targetId, parseRuleString(rule).tool, ctx);
+      if (conv.known) sourceMappedTools.add(conv.name);
+    }
+  }
+  const failures: string[] = [];
+  for (const effect of ['allow', 'ask', 'deny'] as const) {
+    for (const rule of target.permissions?.[effect] ?? []) {
+      const parsed = parseRuleString(rule);
+      const known =
+        fromCanonicalTool(targetId, parsed.tool, ctx).known ||
+        pseudoPermissionTools[targetId]?.has(parsed.tool) === true ||
+        sourceMappedTools.has(parsed.tool);
+      if (known) continue;
+      const diagnosed = planDiags.some(
+        (d) =>
+          d.kind === 'permissions' &&
+          d.item === rule &&
+          (d.code === 'approximated' || d.code === 'lossy'),
+      );
+      if (!diagnosed) {
+        failures.push(`${effect}:${rule} uses canonical tool '${parsed.tool}' with no ${targetId} mapping and no diagnostic`);
+      }
+    }
+  }
+  expect(failures, `emitted permission rules use unmapped canonical tools:\n${failures.join('\n')}`).toEqual([]);
+}
+
 /** O-02/O-03: every canonical token in a source body is preserved or diagnosed. */
 function assertPlaceholderTokens(source: Bundle, target: Bundle, planDiags: Diagnostic[]): void {
   const failures: string[] = [];
@@ -408,6 +470,7 @@ describe('conversion matrix: every implemented source x every implemented target
           assertNoWholeItemDropped(presentItems, plan.diagnostics);
           assertFieldFidelity(source, target, plan.diagnostics);
           assertPlaceholderTokens(source, target, plan.diagnostics);
+          assertPermissionRulesKnownOrDiagnosed(source, target, targetAdapter.id, plan.diagnostics);
 
           // Round-trip stability of the target IR: plan/re-read must be parseable JSON-serialisable IR.
           expect(() => JSON.stringify(stripForCompare(target))).not.toThrow();

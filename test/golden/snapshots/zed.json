@@ -80,7 +80,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule '*(*)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -88,7 +88,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(*)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -112,7 +112,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -120,7 +120,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -286,7 +286,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule '*(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -294,7 +294,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(*)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -318,7 +318,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -326,7 +326,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -456,7 +456,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool '*'; rule '*(*)' dropped"
+          "message": "No claude-code equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -630,7 +630,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule '*(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -638,7 +638,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(*)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -662,7 +662,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -670,7 +670,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -792,7 +792,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) uses tool '*', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -800,7 +800,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern has no literal command tokens); dropped"
+          "message": "Permission rule 'bash(*)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern has no literal command tokens); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -824,7 +824,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -832,7 +832,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1006,7 +1006,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule '*(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1014,7 +1014,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(*)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1038,7 +1038,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1046,7 +1046,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1224,7 +1224,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule '*(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1232,7 +1232,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1240,7 +1240,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1248,7 +1248,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1418,7 +1418,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask): tool '*' has no Gemini CLI policy toolName mapping; dropped"
+          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1426,7 +1426,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped"
+          "message": "Permission rule 'bash(*)' (ask) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1600,7 +1600,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' has no Grok Terminal UI compact permission token for tool '*'; dropped"
+          "message": "No grok equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1758,7 +1758,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule '*(*)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule '*(*)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1766,7 +1766,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(*)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(*)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1790,7 +1790,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm\\s+-rf)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(rm\\s+-rf)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1798,7 +1798,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(sudo\\s+/)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(sudo\\s+/)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2102,7 +2102,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule '*(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2110,7 +2110,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(*)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2134,7 +2134,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2142,7 +2142,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2278,7 +2278,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "7b9803e322d353f728a42c27f48c4278a930b6ac277e944db1a3f151a900e098"
+          "sha256": "5ff14c3ee1a7feaca05c927fd6a25ab4df3ff860d0e431aa98a279fdbdb2e3d4"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -2313,6 +2313,14 @@
           "item": "windsurf-layout",
           "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "No windsurf equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2393,14 +2401,6 @@
           "item": "remote-with-options",
           "field": "timeoutMs",
           "message": "MCP server 'remote-with-options' has timeoutMs, which Devin mcp_config.json does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "*(*)",
-          "field": "tool",
-          "message": "No windsurf equivalent for canonical tool '*'"
         },
         {
           "level": "warn",

@@ -28,10 +28,12 @@ import {
   isPlainObject,
   joinPath,
   kebabFromPath,
+  permissionDropDiagnostic,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -51,7 +53,6 @@ import {
 } from '../ir/placeholders.js';
 import {
   formatRuleString,
-  fromCanonicalMatcher,
   fromCanonicalTool,
   parseRuleString,
   registerToolMap,
@@ -187,17 +188,32 @@ registerToolMap('kiro', {
   },
 });
 
-registerEventMap('kiro', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'PromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'AgentStop',
-  subagentStop: 'SubagentStop',
-  preCompact: 'PreCompact',
-  fileSave: 'FileSave',
-});
+registerEventMap(
+  'kiro',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'PromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'AgentStop',
+    subagentStop: 'SubagentStop',
+    preCompact: 'PreCompact',
+    fileSave: 'FileSave',
+  },
+  {
+    // docs/research-final/kiro.md:422 (tool events by tool selector, file
+    // events by path regex), :434 (compaction reason), :442 (SessionStart/
+    // SessionEnd object matcher on session_type).  No matcher is documented
+    // for PromptSubmit, AgentStop or SubagentStop.
+    sessionStart: 'sessionType',
+    sessionEnd: 'sessionType',
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    preCompact: 'compactTrigger',
+    fileSave: 'filePath',
+  },
+);
 
 const KIRO_TAG_EXPANSIONS: Record<string, string[]> = {
   read: ['read', 'list', 'glob', 'grep'],
@@ -1291,8 +1307,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       def.name = asString(hExtra.name) ?? `${toKebab(eventForName, 'hook')}-hook`;
       if (hExtra.description !== undefined) def.description = hExtra.description;
       def.trigger = eventName;
-      if (hook.matcher !== undefined && hook.matcher.length > 0) {
-        def.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined && matcher.length > 0) {
+        def.matcher = matcher;
       }
       if (hook.type === 'command') {
         if (!hook.command) {
@@ -1332,12 +1349,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule '${rule}' (${effect}) was dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule '${rule}' (${effect}) was dropped`,
             ),
           );
         }

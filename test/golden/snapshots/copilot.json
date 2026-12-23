@@ -3214,7 +3214,7 @@
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "7edc46618e99480d88d40b478cfe448a05ea0f72b50e68f2959b78476b304e29"
+          "sha256": "12cda40232c99d62832f60ee369ccc05d7250f46d1c9b5db88e5f0ade9f8dbe8"
         },
         {
           "path": ".grok/rules/frontend-react.md",
@@ -3453,6 +3453,14 @@
           "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "notification:permission_prompt",
+          "field": "matcher",
+          "message": "Hook matcher 'permission_prompt' for event 'notification' is not carried over: grok does not document matcher support for 'Notification'; without the matcher the hook will run more often (on every 'Notification' occurrence)"
         },
         {
           "level": "warn",

@@ -33,9 +33,12 @@ import {
   kebabFromPath,
   mergeBundleExtra,
   normalizeMcpPart,
+  permissionDropDiagnostic,
   plannedFileMap,
+  planPermissionEffect,
   reportForeignBundleExtras,
   reportForeignExtras,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -59,7 +62,6 @@ import {
 } from '../ir/events.js';
 import {
   formatRuleString,
-  fromCanonicalMatcher,
   parseRuleString,
   registerToolMap,
   splitMcpCanonical,
@@ -159,18 +161,28 @@ registerToolMap('grok', {
   },
 });
 
-registerEventMap('grok', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'UserPromptSubmit',
-  preToolUse: 'PreToolUse',
-  postToolUse: 'PostToolUse',
-  stop: 'Stop',
-  subagentStart: 'SubagentStart',
-  subagentStop: 'SubagentStop',
-  preCompact: 'PreCompact',
-  notification: 'Notification',
-});
+registerEventMap(
+  'grok',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'UserPromptSubmit',
+    preToolUse: 'PreToolUse',
+    postToolUse: 'PostToolUse',
+    stop: 'Stop',
+    subagentStart: 'SubagentStart',
+    subagentStop: 'SubagentStop',
+    preCompact: 'PreCompact',
+    notification: 'Notification',
+  },
+  {
+    // docs/research-final/cursor.md:491 shows the Terminal UI PreToolUse
+    // schema with a `matcher` (e.g. "Bash"); no matcher semantics are
+    // documented for lifecycle events, so only tool events support matchers.
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+  },
+);
 
 export const grokPlaceholders = plainPlaceholderCodec('grok', 'Grok (Cursor Terminal UI)');
 registerPlaceholderCodec('grok', grokPlaceholders);
@@ -314,7 +326,11 @@ function grokCompactTokenToCanonical(
   return formatRuleString(canon, parsed.specifier);
 }
 
-function canonicalRuleToGrokCompact(rule: string, diagnostics: Diagnostic[]): string | undefined {
+function canonicalRuleToGrokCompact(
+  rule: string,
+  effect: 'allow' | 'ask' | 'deny',
+  diagnostics: Diagnostic[],
+): string | undefined {
   const parsed = parseRuleString(rule);
   const mcpParts = splitMcpCanonical(parsed.tool);
   if (mcpParts) {
@@ -356,12 +372,10 @@ function canonicalRuleToGrokCompact(rule: string, diagnostics: Diagnostic[]): st
   }
   if (!harnessName) {
     diagnostics.push(
-      diag(
-        'warn',
-        'dropped',
-        'permissions',
-        `Permission rule '${rule}' has no Grok Terminal UI compact permission token for tool '${parsed.tool}'; dropped`,
+      permissionDropDiagnostic(
+        effect,
         rule,
+        `Permission rule '${rule}' has no Grok Terminal UI compact permission token for tool '${parsed.tool}'; dropped`,
       ),
     );
     return undefined;
@@ -1247,11 +1261,12 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
     const permOut: Record<string, unknown> = { ...copyPlainObject(grokExtra.permissionExtra) };
     if (bundle.permissions !== undefined) {
       for (const effect of ['allow', 'ask', 'deny'] as const) {
-        const tokens: string[] = [];
-        for (const rule of bundle.permissions[effect]) {
-          const token = canonicalRuleToGrokCompact(rule, diagnostics);
-          if (token !== undefined) tokens.push(token);
-        }
+        const tokens = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
+          ctx,
+          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          mapRule: (_parsed, rule) => canonicalRuleToGrokCompact(rule, effect, diagnostics),
+          key: (token) => token,
+        });
         if (tokens.length > 0) permOut[effect] = tokens;
       }
     }
@@ -1328,7 +1343,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       if (hook.timeoutMs !== undefined) entry.timeout = hook.timeoutMs / 1000;
       const group: Record<string, unknown> = {};
-      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) group.matcher = matcher;
       group.hooks = [entry];
       const events = ensureGroup(rel);
       const list = events[eventName] ?? [];

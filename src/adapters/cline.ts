@@ -29,10 +29,12 @@ import {
   hookItemName,
   isPlainObject,
   kebabFromPath,
+  permissionDropDiagnostic,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -922,18 +924,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      if (hook.matcher !== undefined && hook.matcher.length > 0) {
-        diagnostics.push(
-          diag(
-            'warn',
-            'lossy',
-            'hooks',
-            `Hook matcher '${hook.matcher}' for event '${hook.event}' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself`,
-            hookItemName(hook),
-            'matcher',
-          ),
-        );
-      }
+      resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics);
       if (hook.timeoutMs !== undefined) {
         diagnostics.push(
           diag(
@@ -972,12 +963,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Permission rule '${rule}' (${effect}) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Permission rule '${rule}' (${effect}) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped`,
             ),
           );
         }

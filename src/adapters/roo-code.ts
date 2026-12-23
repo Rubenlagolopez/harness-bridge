@@ -27,6 +27,7 @@ import {
   hookItemName,
   isPlainObject,
   kebabFromPath,
+  permissionDropDiagnostic,
   plannedFileMap,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -1461,12 +1462,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Permission rule '${rule}' (${effect}) has no Roo Code equivalent (no file-based permission policy); dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Permission rule '${rule}' (${effect}) has no Roo Code equivalent (no file-based permission policy); dropped`,
             ),
           );
         }

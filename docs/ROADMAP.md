@@ -34,9 +34,9 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-08, F-09, F-10, F-11, F-13, C-1…C-7 (F-08/F-09 were
-> originally listed for v0.2 but deferred; C-1…C-5 and C-6/C-7 move to v0.3),
-> W-1…W-6, S-1…S-4, X-1…X-5, R-1/R-2 remaining items, R-3…R-5.
+> **Still open:** F-10, F-11, F-13, C-1…C-7 (F-08/F-09 were originally listed
+> for v0.2, deferred, and are now done on `night/v0.3-a`; C-1…C-5 and C-6/C-7
+> move to v0.3), W-1…W-6, S-1…S-4, X-1…X-5, R-1/R-2 remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
 > of the first audit: six cross-compiled binaries built with Bun in Docker, a
@@ -90,7 +90,7 @@ core fix; remaining harness-specific fields continue to round-trip via `extra`.
   `allowedTools`, `disableModelInvocation`).
 
 ### F-08 — Matcher semantics per event  (S)
-*Audit:* F-08 (Low). **Status: open (deferred from v0.2 to v0.3).** *Files:* `src/adapters/{copilot,cursor,grok,windsurf,codex,kiro,gemini-cli}.ts`, `src/ir/events.ts`, `docs/ADAPTER_GUIDE.md`.
+*Audit:* F-08 (Low). **Status: done (v0.3)** — `registerEventMap` accepts per-event matcher metadata (`MatcherSubject`); `resolveHookMatcher` in `common.ts` drops matchers on events with no documented target semantics or different tested subject, keeps the hook, emits one `lossy` `field: 'matcher'` diagnostic naming the value and warning about running more often, preserves tool-event matchers, and preserves all matchers on same-harness conversion. Regression tests in `test/unit/audit-regressions.test.ts`. *Files:* `src/adapters/{claude-code,cline,codex,copilot,cursor,gemini-cli,grok,kiro,windsurf}.ts`, `src/adapters/common.ts`, `src/ir/events.ts`, `docs/ADAPTER_GUIDE.md`.
 
 - Extend the event map with metadata: which events accept a matcher in the
   target, and what the matcher is tested against (`toolName`, notification
@@ -104,7 +104,7 @@ core fix; remaining harness-specific fields continue to round-trip via `extra`.
   matcher value; tool-event matchers unchanged.
 
 ### F-09 — Permission mapping hygiene  (S)
-*Audit:* F-09 (Low). **Status: open (deferred from v0.2 to v0.3).** *Files:* `src/adapters/*.ts`, `src/adapters/common.ts`.
+*Audit:* F-09 (Low). **Status: done (v0.3)** — `planPermissionEffect` in `common.ts` maps canonical permission rules through one shared helper used by every permission-planning adapter: unknown canonical tools are dropped and diagnosed (`warn`, with the deny/ask protection warning), mapped duplicates are removed per effect (first wins, allow never swallows deny), and same-harness conversions round-trip duplicates. The matrix asserts emitted permission rules use target-mapped tools (or documented pseudo-tools) or are diagnosed; regression tests cover OpenCode agent dedupe and unknown tools. *Files:* `src/adapters/*.ts`, `src/adapters/common.ts`, `test/matrix.test.ts`.
 
 - Deduplicate mapped permission rules (OpenCode agent `edit` deny emitted twice).
 - Audit every adapter's permission plan for "unknown canonical tool passed

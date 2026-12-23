@@ -180,7 +180,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -188,7 +188,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no equivalent in agents-md; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -212,7 +212,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -220,7 +220,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -228,7 +228,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -244,7 +244,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no equivalent in agents-md; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -714,7 +714,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -722,7 +722,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no Aider equivalent (Aider only offers yes-always); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -746,7 +746,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -754,7 +754,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -762,7 +762,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -778,7 +778,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no Aider equivalent (Aider only offers yes-always); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1326,7 +1326,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1334,7 +1334,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1358,7 +1358,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1366,7 +1366,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1374,7 +1374,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1390,7 +1390,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1510,7 +1510,7 @@
           "kind": "hooks",
           "item": "postToolUse:edit|write",
           "field": "matcher",
-          "message": "Hook matcher 'edit|write' for event 'postToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'edit|write' for event 'postToolUse' is not carried over: cline does not document matcher support for 'PostToolUse'; without the matcher the hook will run more often (on every 'PostToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -1534,7 +1534,7 @@
           "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "matcher",
-          "message": "Hook matcher 'bash' for event 'preToolUse' is not representable in a Cline file hook (no matcher field); the script must inspect the event JSON itself"
+          "message": "Hook matcher 'bash' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
         {
           "level": "warn",
@@ -1924,7 +1924,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(./.env)' (deny) dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1932,7 +1932,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(./.env.*)' (deny) dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1940,7 +1940,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(./secrets/**)' (deny) dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1948,7 +1948,7 @@
           "kind": "permissions",
           "item": "read(./src/**)",
           "field": null,
-          "message": "Permission rule 'read(./src/**)' (allow) uses tool 'read', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(./src/**)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -1956,7 +1956,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) uses tool 'write', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) uses tool 'write', which Codex .rules execpolicy cannot represent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2304,7 +2304,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "8d97144e8079d3758c0ad56f8631d2f53c6bd0ecbe542f3e1ba4233531263afb"
+          "sha256": "1e6ebab939eb48a7cc7f56d6da992447482af8f05545569aa7e15060effc3a47"
         },
         {
           "path": ".github/instructions/api.instructions.md",
@@ -2398,7 +2398,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2406,7 +2406,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2430,7 +2430,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2438,7 +2438,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2446,7 +2446,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2462,7 +2462,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2575,6 +2575,14 @@
           "item": "sessionStart:startup",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from claude-code is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup",
+          "field": "matcher",
+          "message": "Hook matcher 'startup' for event 'sessionStart' is not carried over: copilot does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -2770,7 +2778,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "8d97144e8079d3758c0ad56f8631d2f53c6bd0ecbe542f3e1ba4233531263afb"
+          "sha256": "1e6ebab939eb48a7cc7f56d6da992447482af8f05545569aa7e15060effc3a47"
         },
         {
           "path": ".github/instructions/api.instructions.md",
@@ -2848,7 +2856,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2856,7 +2864,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2880,7 +2888,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2888,7 +2896,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2896,7 +2904,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2912,7 +2920,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3033,6 +3041,14 @@
           "item": "sessionStart:startup",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from claude-code is not representable in copilot; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup",
+          "field": "matcher",
+          "message": "Hook matcher 'startup' for event 'sessionStart' is not carried over: copilot does not document matcher support for 'sessionStart'; without the matcher the hook will run more often (on every 'sessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -3322,7 +3338,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3330,7 +3346,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3338,7 +3354,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3346,7 +3362,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3354,7 +3370,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3370,7 +3386,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3840,7 +3856,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'read(./.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3848,7 +3864,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3856,7 +3872,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3872,7 +3888,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4172,7 +4188,7 @@
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "016017f314274afc135355c1fe8d8514a121ad7be6fd9dd6ea6a4f1fcc049c58"
+          "sha256": "f77f6b78c6804852f57f5f748c20763adefc2a3d5d4a57c46ba0591b2e21dad9"
         },
         {
           "path": ".grok/rules/api.md",
@@ -4399,6 +4415,14 @@
           "item": "sessionStart:startup",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from claude-code is not representable in grok; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "sessionStart:startup",
+          "field": "matcher",
+          "message": "Hook matcher 'startup' for event 'sessionStart' is not carried over: grok does not document matcher support for 'SessionStart'; without the matcher the hook will run more often (on every 'SessionStart' occurrence)"
         },
         {
           "level": "warn",
@@ -4668,7 +4692,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(curl *)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(curl *)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4676,7 +4700,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (ask) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(git push *)' (ask) was dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -4700,7 +4724,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4708,7 +4732,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env.*)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./.env.*)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4716,7 +4740,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./secrets/**)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'read(./secrets/**)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -4732,7 +4756,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'write(./secrets/**)' (deny) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'write(./secrets/**)' (deny) was dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -5446,7 +5470,7 @@
       "files": [
         {
           "path": ".opencode/agents/code-reviewer.md",
-          "sha256": "d93ca994bfaba688edb2b4f410afac5bd029cb876297d8038aadb7df5b527741"
+          "sha256": "b83a081ad624e6ffea7a4d815c4c56b776eb083083c2fdd0e55163f37e613b5a"
         },
         {
           "path": ".opencode/agents/security-auditor.md",
@@ -6002,7 +6026,7 @@
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(curl *)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -6010,7 +6034,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(git push *)' (ask) has no Roo Code equivalent (no file-based permission policy); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -6034,7 +6058,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -6042,7 +6066,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -6050,7 +6074,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -6066,7 +6090,7 @@
           "kind": "permissions",
           "item": "write(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'write(./secrets/**)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'write(./secrets/**)' (deny) has no Roo Code equivalent (no file-based permission policy); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -7002,7 +7026,7 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
-          "message": "Permission rule 'read(./.env)' (deny) has no Zed tool_permissions key equivalent; dropped"
+          "message": "Permission rule 'read(./.env)' (deny) has no Zed tool_permissions key equivalent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -7010,7 +7034,7 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
-          "message": "Permission rule 'read(./.env.*)' (deny) has no Zed tool_permissions key equivalent; dropped"
+          "message": "Permission rule 'read(./.env.*)' (deny) has no Zed tool_permissions key equivalent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -7018,7 +7042,7 @@
           "kind": "permissions",
           "item": "read(./secrets/**)",
           "field": null,
-          "message": "Permission rule 'read(./secrets/**)' (deny) has no Zed tool_permissions key equivalent; dropped"
+          "message": "Permission rule 'read(./secrets/**)' (deny) has no Zed tool_permissions key equivalent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",

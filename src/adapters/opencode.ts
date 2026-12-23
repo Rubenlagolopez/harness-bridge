@@ -27,8 +27,10 @@ import {
   joinPath,
   kebabFromPath,
   normalizeMcpPart,
+  permissionDropDiagnostic,
   type PendingInstructionFile,
   plannedFileMap,
+  planPermissionEffect,
   planRulesAsInstructionSections,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -44,7 +46,6 @@ import {
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
   formatRuleString,
-  parseRuleString,
   registerToolMap,
   splitMcpCanonical,
   toCanonicalTool,
@@ -160,6 +161,20 @@ const OPENCODE_OPAQUE_ACTIONS = new Set([
   'opencode_read_mcp_resource',
 ]);
 
+const OPENCODE_V1_EXTRA_PERMISSION_TOOLS = [
+  '*',
+  'list',
+  'todo',
+  'external_directory',
+  'question',
+  'lsp',
+  'doom_loop',
+  'execute',
+  'generate_image',
+  'opencode_list_mcp_resources',
+  'opencode_read_mcp_resource',
+] as const;
+
 // V1 permission keys (docs/research-final/opencode.md + /v1/docs/permissions).
 // Pattern objects are only accepted for the granular keys below; the rest
 // accept a flat allow|ask|deny shorthand.
@@ -221,6 +236,7 @@ function opencodeV1KeyFromCanonical(
   diagnostics: Diagnostic[],
   item: string,
   kind: ArtifactKind = 'permissions',
+  effect: 'allow' | 'ask' | 'deny' = 'allow',
 ): string | undefined {
   const direct: Record<string, string> = {
     read: 'read',
@@ -262,12 +278,10 @@ function opencodeV1KeyFromCanonical(
   if (tool === 'execute' || tool === 'generate_image' || tool === 'opencode_list_mcp_resources' || tool === 'opencode_read_mcp_resource') {
     if (kind === 'permissions') {
       diagnostics.push(
-        diag(
-          'warn',
-          'dropped',
-          kind,
-          `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; dropped`,
+        permissionDropDiagnostic(
+          effect,
           item,
+          `OpenCode V2 permission action '${tool}' has no OpenCode V1 equivalent; dropped`,
         ),
       );
     } else {
@@ -284,11 +298,28 @@ function opencodeV1KeyFromCanonical(
     }
     return undefined;
   }
-  diagnostics.push(
-    diag('warn', 'lossy', kind, `No OpenCode V1 permission key for canonical tool '${tool}'; passed through verbatim`, item),
-  );
+  if (kind === 'permissions') {
+    diagnostics.push(
+      permissionDropDiagnostic(
+        effect,
+        item,
+        `No OpenCode V1 permission key for canonical tool '${tool}'; dropped`,
+      ),
+    );
+  } else {
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        kind,
+        `No OpenCode V1 permission key for canonical tool '${tool}'; not carried over`,
+        item,
+        'permissions',
+      ),
+    );
+  }
   void ctx;
-  return tool;
+  return undefined;
 }
 
 /** Map a V2 action name (shell/subagent/...) to its V1 permission key. */
@@ -297,6 +328,7 @@ function opencodeV2ActionToV1Key(
   diagnostics: Diagnostic[],
   item: string,
   kind: ArtifactKind = 'permissions',
+  effect: 'allow' | 'ask' | 'deny' = 'allow',
 ): string | undefined {
   const direct: Record<string, string> = {
     read: 'read',
@@ -331,7 +363,11 @@ function opencodeV2ActionToV1Key(
   if (action === 'generate_image' || action === 'execute' || action === 'opencode_list_mcp_resources' || action === 'opencode_read_mcp_resource') {
     if (kind === 'permissions') {
       diagnostics.push(
-        diag('warn', 'dropped', kind, `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; dropped`, item),
+        permissionDropDiagnostic(
+          effect,
+          item,
+          `OpenCode V2 permission action '${action}' has no OpenCode V1 equivalent; dropped`,
+        ),
       );
     } else {
       diagnostics.push(
@@ -470,7 +506,8 @@ function opencodeActionFromCanonical(
   diagnostics: Diagnostic[],
   item: string,
   kind: ArtifactKind = 'permissions',
-): string {
+  effect: 'allow' | 'ask' | 'deny' = 'allow',
+): string | undefined {
   const direct: Record<string, string> = {
     read: 'read',
     write: 'edit',
@@ -502,17 +539,28 @@ function opencodeActionFromCanonical(
     if (parts) return `${normalizeMcpPart(parts.server)}_${parts.tool}`;
   }
   if (OPENCODE_OPAQUE_ACTIONS.has(tool)) return tool;
-  diagnostics.push(
-    diag(
-      'warn',
-      'lossy',
-      kind,
-      `No OpenCode permission action for canonical tool '${tool}'; passed through verbatim`,
-      item,
-    ),
-  );
+  if (kind === 'permissions') {
+    diagnostics.push(
+      permissionDropDiagnostic(
+        effect,
+        item,
+        `No OpenCode permission action for canonical tool '${tool}'; dropped`,
+      ),
+    );
+  } else {
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        kind,
+        `No OpenCode permission action for canonical tool '${tool}'; not carried over`,
+        item,
+        'permissions',
+      ),
+    );
+  }
   void ctx;
-  return tool;
+  return undefined;
 }
 
 function configPathsFor(root: string, scope: Scope): string[] {
@@ -1550,7 +1598,7 @@ function convertV2AgentPermissionsToV1(
     const resource = asString(ruleRaw.resource) ?? '*';
     const effect = ruleRaw.effect;
     if (action === undefined || !isValidEffect(effect)) continue;
-    const key = opencodeV2ActionToV1Key(action, diagnostics, agentName, 'agents');
+    const key = opencodeV2ActionToV1Key(action, diagnostics, agentName, 'agents', effect);
     if (!key) continue;
     addV1PermissionRule(entries, key, resource, effect, diagnostics, agentName, 'agents');
   }
@@ -1936,16 +1984,53 @@ function plan(
           const disallowed = agent.disallowedTools ?? [];
           if (toolsPresent || disallowed.length > 0) {
             const entries = new Map<string, V1PermissionEntry>();
+            interface MappedAgentPermission {
+              key: string;
+              pattern: string;
+              rule: string;
+            }
             if (agent.tools !== undefined) {
               addV1PermissionRule(entries, '*', '*', 'deny', diagnostics, agent.name, 'agents');
-              for (const tool of agent.tools) {
-                const key = opencodeV1KeyFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
-                if (key !== undefined) addV1PermissionRule(entries, key, '*', 'allow', diagnostics, agent.name, 'agents');
+              const allowed = planPermissionEffect<MappedAgentPermission>(
+                ADAPTER_ID,
+                'allow',
+                agent.tools,
+                diagnostics,
+                {
+                  ctx,
+                  roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed, rule) => ({ key: parsed.tool, pattern: '*', rule }) } : undefined,
+                  extraTools: OPENCODE_V1_EXTRA_PERMISSION_TOOLS,
+                  mapRule: (parsed, tool) => {
+                    const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'allow');
+                    if (key === undefined) return undefined;
+                    return { key, pattern: '*', rule: tool };
+                  },
+                  key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
+                },
+              );
+              for (const mapped of allowed) {
+                addV1PermissionRule(entries, mapped.key, mapped.pattern, 'allow', diagnostics, mapped.rule, 'agents');
               }
             }
-            for (const tool of disallowed) {
-              const key = opencodeV1KeyFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
-              if (key !== undefined) addV1PermissionRule(entries, key, '*', 'deny', diagnostics, agent.name, 'agents');
+            const denied = planPermissionEffect<MappedAgentPermission>(
+              ADAPTER_ID,
+              'deny',
+              disallowed,
+              diagnostics,
+              {
+                ctx,
+                roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed, rule) => ({ key: parsed.tool, pattern: '*', rule }) } : undefined,
+                extraTools: OPENCODE_V1_EXTRA_PERMISSION_TOOLS,
+                mapRule: (parsed) => {
+                  const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'deny');
+                  if (key === undefined) return undefined;
+                  return { key, pattern: '*', rule: parsed.tool };
+                },
+                key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
+              },
+            );
+            for (const mapped of denied) {
+              addV1PermissionRule(entries, mapped.key, mapped.pattern, 'deny', diagnostics, mapped.rule, 'agents');
             }
             fm.permission = v1PermissionObjectFromEntries(entries);
             diagnostics.push(
@@ -1964,18 +2049,51 @@ function plan(
         const toolsPresent = agent.tools !== undefined;
         const disallowed = agent.disallowedTools ?? [];
         if (toolsPresent || disallowed.length > 0) {
-          const rules: { action: string; resource: string; effect: Effect }[] = [];
+          interface MappedAgentRule {
+            action: string;
+            resource: string;
+            effect: Effect;
+          }
+          const rules: MappedAgentRule[] = [];
           if (agent.tools !== undefined) {
             rules.push({ action: '*', resource: '*', effect: 'deny' });
-            for (const tool of agent.tools) {
-              const action = opencodeActionFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
-              rules.push({ action, resource: '*', effect: 'allow' });
-            }
+            const allowed = planPermissionEffect<MappedAgentRule>(
+              ADAPTER_ID,
+              'allow',
+              agent.tools,
+              diagnostics,
+              {
+                ctx,
+                roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed) => ({ action: parsed.tool, resource: '*', effect: 'allow' }) } : undefined,
+                extraTools: [...OPENCODE_OPAQUE_ACTIONS],
+                mapRule: (parsed) => {
+                  const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'allow');
+                  if (action === undefined) return undefined;
+                  return { action, resource: '*', effect: 'allow' };
+                },
+                key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
+              },
+            );
+            rules.push(...allowed);
           }
-          for (const tool of disallowed) {
-            const action = opencodeActionFromCanonical(tool, ctx, diagnostics, agent.name, 'agents');
-            rules.push({ action, resource: '*', effect: 'deny' });
-          }
+          const denied = planPermissionEffect<MappedAgentRule>(
+            ADAPTER_ID,
+            'deny',
+            disallowed,
+            diagnostics,
+            {
+              ctx,
+              roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed) => ({ action: parsed.tool, resource: '*', effect: 'deny' }) } : undefined,
+              extraTools: [...OPENCODE_OPAQUE_ACTIONS],
+              mapRule: (parsed) => {
+                const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'deny');
+                if (action === undefined) return undefined;
+                return { action, resource: '*', effect: 'deny' };
+              },
+              key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
+            },
+          );
+          rules.push(...denied);
           fm.permissions = rules;
           diagnostics.push(
             diag(
@@ -2219,25 +2337,44 @@ function plan(
     let distinctEffects = 0;
     if (configVersion === 1) {
       const entries = new Map<string, V1PermissionEntry>();
+      interface MappedV1Rule {
+        key: string;
+        pattern: string;
+        rule: string;
+      }
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         if (perms[effect].length > 0) distinctEffects += 1;
-        for (const rule of perms[effect]) {
-          const parsed = parseRuleString(rule);
-          const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, rule);
-          if (key === undefined) continue;
-          if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'lossy',
-                'permissions',
-                `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with pattern '*'`,
-                rule,
-                'pattern',
-              ),
-            );
-          }
-          addV1PermissionRule(entries, key, parsed.specifier ?? '*', effect, diagnostics, rule);
+        const mappedRules = planPermissionEffect<MappedV1Rule>(
+          ADAPTER_ID,
+          effect,
+          perms[effect],
+          diagnostics,
+          {
+            ctx,
+            roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed, rule) => ({ key: parsed.tool, pattern: parsed.specifier ?? '*', rule }) } : undefined,
+            extraTools: OPENCODE_V1_EXTRA_PERMISSION_TOOLS,
+            mapRule: (parsed, rule) => {
+              const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, rule, 'permissions', effect);
+              if (key === undefined) return undefined;
+              if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
+                diagnostics.push(
+                  diag(
+                    'warn',
+                    'lossy',
+                    'permissions',
+                    `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with pattern '*'`,
+                    rule,
+                    'pattern',
+                  ),
+                );
+              }
+              return { key, pattern: parsed.specifier ?? '*', rule };
+            },
+            key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
+          },
+        );
+        for (const mapped of mappedRules) {
+          addV1PermissionRule(entries, mapped.key, mapped.pattern, effect, diagnostics, mapped.rule);
         }
       }
       if (distinctEffects > 1) {
@@ -2257,23 +2394,36 @@ function plan(
       const rulesOut: { action: string; resource: string; effect: Effect }[] = [];
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         if (perms[effect].length > 0) distinctEffects += 1;
-        for (const rule of perms[effect]) {
-          const parsed = parseRuleString(rule);
-          const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, rule);
-          if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'lossy',
-                'permissions',
-                `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with resource '*'`,
-                rule,
-                'pattern',
-              ),
-            );
-          }
-          rulesOut.push({ action, resource: parsed.specifier ?? '*', effect });
-        }
+        const mappedRules = planPermissionEffect<{ action: string; resource: string; effect: Effect }>(
+          ADAPTER_ID,
+          effect,
+          perms[effect],
+          diagnostics,
+          {
+            ctx,
+            roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed) => ({ action: parsed.tool, resource: parsed.specifier ?? '*', effect }) } : undefined,
+            extraTools: [...OPENCODE_OPAQUE_ACTIONS],
+            mapRule: (parsed, rule) => {
+              const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, rule, 'permissions', effect);
+              if (action === undefined) return undefined;
+              if (parsed.tool.startsWith('mcp:') && parsed.specifier === undefined) {
+                diagnostics.push(
+                  diag(
+                    'warn',
+                    'lossy',
+                    'permissions',
+                    `OpenCode permission rules require an explicit resource; MCP rule '${rule}' written with resource '*'`,
+                    rule,
+                    'pattern',
+                  ),
+                );
+              }
+              return { action, resource: parsed.specifier ?? '*', effect };
+            },
+            key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
+          },
+        );
+        rulesOut.push(...mappedRules);
       }
       if (distinctEffects > 1) {
         diagnostics.push(

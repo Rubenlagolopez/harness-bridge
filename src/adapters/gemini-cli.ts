@@ -35,12 +35,15 @@ import {
   joinPath,
   kebabFromPath,
   mergeBundleExtra,
+  permissionDropDiagnostic,
   type PendingInstructionFile,
   plannedFileMap,
+  planPermissionEffect,
   planRulesAsInstructionSections,
   reportForeignBundleExtras,
   reportForeignExtras,
   reportSkillPathsDropped,
+  resolveHookMatcher,
   safeRelFile,
   setItemExtra,
   sortByName,
@@ -57,9 +60,7 @@ import {
 } from '../ir/placeholders.js';
 import {
   formatRuleString,
-  fromCanonicalMatcher,
   fromCanonicalTool,
-  parseRuleString,
   registerToolMap,
   toCanonicalMatcher,
   toCanonicalRule,
@@ -150,16 +151,33 @@ registerToolMap('gemini-cli', {
   },
 });
 
-registerEventMap('gemini-cli', {
-  sessionStart: 'SessionStart',
-  sessionEnd: 'SessionEnd',
-  userPromptSubmit: 'BeforeAgent',
-  preToolUse: 'BeforeTool',
-  postToolUse: 'AfterTool',
-  stop: 'AfterAgent',
-  preCompact: 'PreCompress',
-  notification: 'Notification',
-});
+registerEventMap(
+  'gemini-cli',
+  {
+    sessionStart: 'SessionStart',
+    sessionEnd: 'SessionEnd',
+    userPromptSubmit: 'BeforeAgent',
+    preToolUse: 'BeforeTool',
+    postToolUse: 'AfterTool',
+    stop: 'AfterAgent',
+    preCompact: 'PreCompress',
+    notification: 'Notification',
+  },
+  {
+    // docs/research-final/gemini-cli.md:382: matcher is a regex for tool
+    // events (BeforeTool/AfterTool) and an exact string for lifecycle events.
+    // Event-specific values are documented at lines 393-394 (SessionStart
+    // source, SessionEnd reason, PreCompress trigger, notification_type).
+    sessionStart: 'sessionStartReason',
+    sessionEnd: 'sessionEndReason',
+    preToolUse: 'toolName',
+    postToolUse: 'toolName',
+    preCompact: 'compactTrigger',
+    notification: 'notificationType',
+    userPromptSubmit: 'lifecycle',
+    stop: 'lifecycle',
+  },
+);
 
 function geminiToCanonicalText(text: string): string {
   let out = '';
@@ -1516,7 +1534,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       }
       for (const [k, v] of Object.entries(hExtra)) handler[k] = v;
       const group: Record<string, unknown> = {};
-      if (hook.matcher !== undefined) group.matcher = fromCanonicalMatcher(ADAPTER_ID, hook.matcher, ctx);
+      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      if (matcher !== undefined) group.matcher = matcher;
       if (typeof sequential === 'boolean') group.sequential = sequential;
       group.hooks = [handler];
       const list = hooksOut[eventName] ?? [];
@@ -1541,90 +1560,89 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const policyRules: Record<string, unknown>[] = [];
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const decision = effect === 'allow' ? 'allow' : effect === 'ask' ? 'ask_user' : 'deny';
-        for (const rule of bundle.permissions[effect]) {
-          const parsed = parseRuleString(rule);
-          const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
-          if (!conv.known) {
-            diagnostics.push(
-              diag(
-                'warn',
-                'dropped',
-                'permissions',
-                `Permission rule '${rule}' (${effect}): tool '${parsed.tool}' has no Gemini CLI policy toolName mapping; dropped`,
-                rule,
-              ),
-            );
-            continue;
-          }
-          const gTool = conv.name;
-          if (parsed.tool === 'bash') {
-            if (parsed.specifier === undefined) {
-              policyRules.push({ toolName: gTool, decision });
-              continue;
-            }
-            let prefix = parsed.specifier.trim();
-            let approximated = false;
-            if (prefix.length === 0) {
-              diagnostics.push(
-                diag(
-                  'warn',
-                  'dropped',
-                  'permissions',
-                  `Permission rule '${rule}' (${effect}) has an empty shell pattern and cannot be written as a Gemini policy commandPrefix; dropped`,
-                  rule,
-                ),
-              );
-              continue;
-            }
-            if (/[*?[\]{}]/.test(prefix)) {
-              if (prefix.endsWith(' *')) {
-                prefix = prefix.slice(0, -2).trim();
-                approximated = true;
-              } else if (prefix.endsWith('*') && prefix.length > 1 && !/[*?[\]{}]/.test(prefix.slice(0, -1))) {
-                prefix = prefix.slice(0, -1).trim();
-                approximated = true;
-              }
-              if (prefix.length === 0 || /[*?[\]{}]/.test(prefix)) {
+        const mappedRules = planPermissionEffect<Record<string, unknown>>(
+          ADAPTER_ID,
+          effect,
+          bundle.permissions[effect],
+          diagnostics,
+          {
+            ctx,
+            roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+            mapRule: (parsed, rule) => {
+              const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
+              if (!conv.known) {
                 diagnostics.push(
-                  diag(
-                    'warn',
-                    'dropped',
-                    'permissions',
-                    `Permission rule '${rule}' (${effect}) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped`,
+                  permissionDropDiagnostic(
+                    effect,
                     rule,
+                    `Permission rule '${rule}' (${effect}): tool '${parsed.tool}' has no Gemini CLI policy toolName mapping; dropped`,
                   ),
                 );
-                continue;
+                return undefined;
               }
-            }
-            if (approximated) {
-              diagnostics.push(
-                diag(
-                  'warn',
-                  'approximated',
-                  'permissions',
-                  `Permission rule '${rule}' (${effect}) approximated as Gemini CLI policy commandPrefix '${prefix}'`,
-                  rule,
-                ),
-              );
-            }
-            policyRules.push({ toolName: gTool, commandPrefix: prefix, decision });
-          } else {
-            if (parsed.specifier !== undefined) {
-              diagnostics.push(
-                diag(
-                  'warn',
-                  'dropped',
-                  'permissions',
-                  `Permission rule '${rule}' (${effect}) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped`,
-                  rule,
-                ),
-              );
-              continue;
-            }
-            policyRules.push({ toolName: gTool, decision });
-          }
-        }
+              const gTool = conv.name;
+              if (parsed.tool === 'bash') {
+                if (parsed.specifier === undefined) return { toolName: gTool, decision };
+                let prefix = parsed.specifier.trim();
+                let approximated = false;
+                if (prefix.length === 0) {
+                  diagnostics.push(
+                    permissionDropDiagnostic(
+                      effect,
+                      rule,
+                      `Permission rule '${rule}' (${effect}) has an empty shell pattern and cannot be written as a Gemini policy commandPrefix; dropped`,
+                    ),
+                  );
+                  return undefined;
+                }
+                if (/[*?[\]{}]/.test(prefix)) {
+                  if (prefix.endsWith(' *')) {
+                    prefix = prefix.slice(0, -2).trim();
+                    approximated = true;
+                  } else if (prefix.endsWith('*') && prefix.length > 1 && !/[*?[\]{}]/.test(prefix.slice(0, -1))) {
+                    prefix = prefix.slice(0, -1).trim();
+                    approximated = true;
+                  }
+                  if (prefix.length === 0 || /[*?[\]{}]/.test(prefix)) {
+                    diagnostics.push(
+                      permissionDropDiagnostic(
+                        effect,
+                        rule,
+                        `Permission rule '${rule}' (${effect}) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped`,
+                      ),
+                    );
+                    return undefined;
+                  }
+                }
+                if (approximated) {
+                  diagnostics.push(
+                    diag(
+                      'warn',
+                      'approximated',
+                      'permissions',
+                      `Permission rule '${rule}' (${effect}) approximated as Gemini CLI policy commandPrefix '${prefix}'`,
+                      rule,
+                    ),
+                  );
+                }
+                return { toolName: gTool, commandPrefix: prefix, decision };
+              }
+              if (parsed.specifier !== undefined) {
+                diagnostics.push(
+                  permissionDropDiagnostic(
+                    effect,
+                    rule,
+                    `Permission rule '${rule}' (${effect}) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped`,
+                  ),
+                );
+                return undefined;
+              }
+              return { toolName: gTool, decision };
+            },
+            key: (mappedRule) => `${String(mappedRule.toolName)}\u0000${String(mappedRule.commandPrefix ?? '')}`,
+          },
+        );
+        policyRules.push(...mappedRules);
       }
       if (policyRules.length > 0) {
         const content = stringifyToml({ rule: policyRules });

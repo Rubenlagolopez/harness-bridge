@@ -25,6 +25,7 @@ import {
   hookItemName,
   isPlainObject,
   kebabFromPath,
+  permissionDropDiagnostic,
   plannedFileMap,
   planRulesAsInstructionSections,
   reportForeignBundleExtras,
@@ -559,12 +560,10 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         for (const rule of bundle.permissions[effect]) {
           diagnostics.push(
-            diag(
-              'warn',
-              'dropped',
-              'permissions',
-              `Permission rule '${rule}' (${effect}) has no Aider equivalent (Aider only offers yes-always); dropped`,
+            permissionDropDiagnostic(
+              effect,
               rule,
+              `Permission rule '${rule}' (${effect}) has no Aider equivalent (Aider only offers yes-always); dropped`,
             ),
           );
         }

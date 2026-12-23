@@ -6,6 +6,25 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Hook matcher semantics per event (audit F-08).** Event maps now declare,
+  per target and from `docs/research-final/`, which canonical events accept a
+  matcher and what it is tested against. `resolveHookMatcher` drops matchers on
+  events where the target documents no matcher support or tests a different
+  subject (e.g. Claude `SessionStart` `startup` → Copilot/Cursor), keeps the
+  hook, and emits one `lossy` diagnostic with `field: 'matcher'` naming the
+  dropped value and warning that the hook now runs more often. Tool-event
+  matchers are preserved and same-harness conversions keep every matcher.
+- **Permission mapping hygiene (audit F-09).** Permission planning now uses
+  the shared `planPermissionEffect` helper in all adapters: canonical tools
+  the target does not know are dropped with a `warn` diagnostic (and dropped
+  deny/ask rules state that protection is weakened), duplicate mapped rules
+  are deduplicated per effect with first-wins order without letting an allow
+  swallow a deny (fixing duplicated OpenCode agent `edit` denies), and the
+  matrix asserts emitted permission rules only use target-mapped tools or are
+  diagnosed.
+
 ## [0.2.2] - 2026-12-18
 
 ### Changed

@@ -20,12 +20,21 @@ import { makeDiagnostic } from '../util/diagnostics.js';
 import { asStringList } from '../util/frontmatter.js';
 import {
   formatRuleString,
+  fromCanonicalMatcher,
   fromCanonicalTool,
   isMcpCanonical,
   parseRuleString,
   toCanonicalTool,
+  type ParsedRule,
   type ToolContext,
 } from '../ir/tools.js';
+import {
+  fromCanonicalEvent,
+  getEventMap,
+  getEventMatcherSupport,
+  isKnownCanonicalEvent,
+  type KnownCanonicalEvent,
+} from '../ir/events.js';
 
 export const ALL_KINDS: ArtifactKind[] = [...ARTIFACT_KINDS];
 
@@ -521,6 +530,152 @@ export function mergeInstructionBodies(bodies: string[]): string {
  */
 export function hookItemName(hook: Hook): string {
   return `${hook.event}${hook.matcher ? `:${hook.matcher}` : ''}`;
+}
+
+/**
+ * Resolve a hook's matcher for a target harness (F-08).
+ *
+ * Matcher support is decided from the per-harness metadata in
+ * `src/ir/events.ts` (sourced only from docs/research-final/*.md).  A matcher
+ * is dropped (the hook itself is kept) when the target documents no matcher
+ * semantics for the event, or documents semantics tested against something
+ * else.  Dropping a matcher makes the hook run more often, so the single
+ * `lossy` diagnostic names the dropped value, sets `field: 'matcher'` and
+ * warns about the wider execution.  Tool-event matchers with matching
+ * semantics are converted through the target matcher vocabulary unchanged.
+ * Same-harness conversions preserve every matcher.  A match-everything matcher
+ * (`''`, `*`, `.*`) that the target cannot hold is omitted without a
+ * diagnostic: the hook runs exactly as often without it.
+ */
+export function resolveHookMatcher(
+  targetId: HarnessId,
+  sourceId: HarnessId,
+  hook: Hook,
+  diagnostics: Diagnostic[],
+  ctx?: ToolContext,
+): string | undefined {
+  if (hook.matcher === undefined) return undefined;
+  if (targetId === sourceId) {
+    return fromCanonicalMatcher(targetId, hook.matcher, ctx);
+  }
+  const matchesEverything = ['', '*', '.*'].includes(hook.matcher.trim());
+  const eventKnown = isKnownCanonicalEvent(hook.event);
+  const eventKey = eventKnown ? (hook.event as KnownCanonicalEvent) : undefined;
+  const targetSupport = eventKey ? getEventMatcherSupport(targetId)?.[eventKey] : undefined;
+  const eventName = fromCanonicalEvent(targetId, hook.event) ?? hook.event;
+  if (targetSupport === undefined) {
+    if (matchesEverything) return undefined;
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        'hooks',
+        `Hook matcher '${hook.matcher}' for event '${hook.event}' is not carried over: ${targetId} does not document matcher support for '${eventName}'; without the matcher the hook will run more often (on every '${eventName}' occurrence)`,
+        hookItemName(hook),
+        'matcher',
+      ),
+    );
+    return undefined;
+  }
+  const sourceSupport = eventKey ? getEventMatcherSupport(sourceId)?.[eventKey] : undefined;
+  const sourceHasEventMap = getEventMap(sourceId) !== undefined;
+  if (sourceSupport !== targetSupport && (sourceSupport !== undefined || sourceHasEventMap)) {
+    if (matchesEverything) return undefined;
+    const detail =
+      sourceSupport === undefined
+        ? `${targetId} tests the matcher against ${targetSupport} on '${eventName}', which is not known to match the source matcher semantics`
+        : `${targetId} tests the matcher against ${targetSupport} on '${eventName}', while ${sourceId} tests ${sourceSupport}`;
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        'hooks',
+        `Hook matcher '${hook.matcher}' for event '${hook.event}' is not carried over: ${detail}; without the matcher the hook will run more often (on every '${eventName}' occurrence)`,
+        hookItemName(hook),
+        'matcher',
+      ),
+    );
+    return undefined;
+  }
+  return fromCanonicalMatcher(targetId, hook.matcher, ctx);
+}
+
+/** Extra wording for dropped deny/ask permission rules (F-09). */
+export function permissionProtectionNote(effect: PermissionEffect): string {
+  if (effect === 'deny') return '; dropping a deny rule weakens protection';
+  if (effect === 'ask') return '; dropping an ask rule weakens protection';
+  return '';
+}
+
+/** Build a `warn`/`dropped` diagnostic for a dropped permission rule. */
+export function permissionDropDiagnostic(
+  effect: PermissionEffect,
+  rule: string,
+  message: string,
+): Diagnostic {
+  const base = message.trimEnd().replace(/[.;]+$/, '');
+  return diag('warn', 'dropped', 'permissions', `${base}${permissionProtectionNote(effect)}`, rule);
+}
+
+export type PermissionEffect = 'allow' | 'ask' | 'deny';
+
+export interface PermissionRulePlan<T> {
+  ctx?: ToolContext;
+  /** Canonical pseudo-tools the adapter supports outside its tool map (e.g. `*`, opaque keys). */
+  extraTools?: readonly string[];
+  /** Map a canonical rule whose tool is known to the target; return undefined to drop. */
+  mapRule: (parsed: ParsedRule, rule: string, effect: PermissionEffect) => T | undefined;
+  /** Identity of the mapped rule for per-effect deduplication (first wins). */
+  key: (mapped: T) => string;
+  /**
+   * Set for same-harness conversions: duplicates stay, and rules for tools
+   * outside the tool map (plugin or custom tools) are kept through it, because
+   * the harness that wrote them understands them.
+   */
+  roundTrip?: { keepUnknown?: (parsed: ParsedRule, rule: string) => T };
+}
+
+/**
+ * Map canonical permission rules for one effect (F-09).  Canonical tools the
+ * target does not know are dropped with a `warn` diagnostic (mentioning the
+ * protection loss for deny/ask).  Duplicate mapped rules are removed within
+ * the effect, keeping the first occurrence; effects are planned separately so
+ * an allow rule can never swallow a deny rule.
+ */
+export function planPermissionEffect<T>(
+  targetId: HarnessId,
+  effect: PermissionEffect,
+  rules: string[],
+  diagnostics: Diagnostic[],
+  opts: PermissionRulePlan<T>,
+): T[] {
+  const out: T[] = [];
+  const seen = new Set<string>();
+  for (const rule of rules) {
+    const parsed = parseRuleString(rule);
+    const conv = fromCanonicalTool(targetId, parsed.tool, opts.ctx);
+    const known = conv.known || (opts.extraTools?.includes(parsed.tool) ?? false);
+    if (!known && opts.roundTrip?.keepUnknown) {
+      out.push(opts.roundTrip.keepUnknown(parsed, rule));
+      continue;
+    }
+    if (!known) {
+      const reason = conv.notes[0] ?? `No ${targetId} mapping for canonical tool '${parsed.tool}'`;
+      diagnostics.push(
+        permissionDropDiagnostic(effect, rule, `${reason}; permission rule '${rule}' (${effect}) dropped`),
+      );
+      continue;
+    }
+    const mapped = opts.mapRule(parsed, rule, effect);
+    if (mapped === undefined) continue;
+    if (!opts.roundTrip) {
+      const mappedKey = opts.key(mapped);
+      if (seen.has(mappedKey)) continue;
+      seen.add(mappedKey);
+    }
+    out.push(mapped);
+  }
+  return out;
 }
 
 export function allKindsFor(supports: Record<ArtifactKind, 'full' | 'partial' | 'none'>): ArtifactKind[] {
