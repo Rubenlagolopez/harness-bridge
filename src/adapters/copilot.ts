@@ -57,6 +57,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   mapOutsideFences,
   placeholderFallback,
@@ -804,6 +805,7 @@ async function readMcpFile(root: string, bundle: Bundle, opts: McpFileOptions): 
       for (const [k, v] of Object.entries(entry)) {
         if (!mappedKeys.has(k)) extraEntry[k] = v;
       }
+      promoteMcpFields(ADAPTER_ID, server, extraEntry);
       setItemExtra(server, ADAPTER_ID, extraEntry);
     } else {
       // .vscode/mcp.json fields not supported by the portable schema are
@@ -1457,34 +1459,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
     const userServersOut: Record<string, unknown> = {};
     let projectAny = false;
     let userAny = false;
-    for (const server of bundle.mcpServers) {
-      const cursorExtra = isPlainObject(server.extra?.cursor) ? (server.extra!.cursor as Record<string, unknown>) : undefined;
-      const reportSkip: string[] = [];
-      let mappedOauthClientId: string | undefined;
-      if (cursorExtra && isPlainObject(cursorExtra.auth)) {
-        const auth = cursorExtra.auth;
-        const cid = asString(auth.CLIENT_ID);
-        if (cid !== undefined) mappedOauthClientId = cid;
-        for (const k of Object.keys(auth)) {
-          if (k === 'CLIENT_ID') continue;
-          diagnostics.push(
-            diag(
-              'warn',
-              'lossy',
-              'mcp',
-              `Cursor MCP auth.${k} for server '${server.name}' has no Copilot portable field; not carried over`,
-              server.name,
-              `auth.${k}`,
-            ),
-          );
-        }
-        reportSkip.push('auth');
-      }
-      reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics, reportSkip);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
-      if (mappedOauthClientId !== undefined && sExtra.oauthClientId === undefined) {
-        sExtra.oauthClientId = mappedOauthClientId;
-      }
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
+      reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       const warnedVars = new Set<string>();
       const tf = (value: string): string => transformCopilotValue(value, server.name, diagnostics, warnedVars);
@@ -1549,11 +1526,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (server.timeoutMs !== undefined) {
         diagnostics.push(
           diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which the Copilot portable MCP schema has no field for; not carried over`, server.name, 'timeoutMs'),
-        );
-      }
-      if (server.enabled === false) {
-        diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Copilot MCP config cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if (server.excludeTools && server.excludeTools.length > 0) {

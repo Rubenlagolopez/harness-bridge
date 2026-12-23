@@ -52,6 +52,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
   registerPlaceholderCodec,
@@ -649,6 +650,13 @@ async function readAgents(
   bundle.agents.push(...sortByName(agents));
 }
 
+/** True when the global `mcp.excluded` / `mcp.allowed` lists switch the server off. */
+function serverIsBlocked(settings: Record<string, unknown>, name: string): boolean {
+  const mcp = isPlainObject(settings.mcp) ? settings.mcp : {};
+  const allowed = asStringList(mcp.allowed);
+  return asStringList(mcp.excluded)?.includes(name) === true || (allowed !== undefined && !allowed.includes(name));
+}
+
 function readMcp(scope: Scope, settings: Record<string, unknown>, bundle: Bundle): void {
   const raw = settings.mcpServers;
   if (raw === undefined) return;
@@ -694,6 +702,7 @@ function readMcp(scope: Scope, settings: Record<string, unknown>, bundle: Bundle
       continue;
     }
     const server: McpServer = { name, scope, sourcePath: '.gemini/settings.json', transport };
+    if (serverIsBlocked(settings, name)) server.enabled = false;
     const used = new Set<string>(['headers', 'timeout', 'includeTools', 'excludeTools']);
     if (transport === 'stdio') {
       server.command = command!;
@@ -741,6 +750,7 @@ function readMcp(scope: Scope, settings: Record<string, unknown>, bundle: Bundle
       if (used.has(k)) continue;
       extra[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extra);
     setItemExtra(server, ADAPTER_ID, extra);
     servers.push(server);
   }
@@ -1392,7 +1402,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics, (name) => serverIsBlocked(settingsOut, name))) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       if (server.name.includes('_')) {
         diagnostics.push(
@@ -1406,7 +1416,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
           ),
         );
       }
-      const sExtra = isPlainObject(server.extra?.[ADAPTER_ID]) ? copyPlainObject(server.extra![ADAPTER_ID]) : {};
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       for (const k of [
         'command',
@@ -1463,18 +1473,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has stdio fields (command/args), which Gemini CLI HTTP/SSE servers do not support; not carried over`, server.name, 'command/args'),
           );
         }
-      }
-      if (server.enabled === false) {
-        diagnostics.push(
-          diag(
-            'warn',
-            'lossy',
-            'mcp',
-            `MCP server '${server.name}' has enabled:false, which Gemini CLI settings.json mcpServers cannot express; server will be enabled`,
-            server.name,
-            'enabled',
-          ),
-        );
       }
       if (server.timeoutMs !== undefined) entry.timeout = server.timeoutMs;
       if (server.includeTools && server.includeTools.length > 0) entry.includeTools = server.includeTools;

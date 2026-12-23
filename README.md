@@ -38,8 +38,9 @@ layout:
   LLM rewriter: no network calls, no telemetry, no prompt rewriting.
 - **Safe by default.** Writes are confined to `--out`; existing files are
   never overwritten without `--force`; shared config files are deep-merged;
-  MCP `env`/`headers` secrets are masked in previews, JSON and reports (but
-  copied verbatim into target config files).
+  MCP `env`/`headers` secrets are masked in previews, JSON and reports. Target
+  config files get them verbatim, or as references to environment variables
+  with [`--secrets env`](#secrets).
 - **One self-contained binary.** No Node.js, npm or Bun needed to run it.
 
 ## Quick start (60 seconds)
@@ -425,9 +426,32 @@ Writes are confined to `--out`:
 MCP `env`, `environment`, `headers` and `http_headers` values, plus values
 under keys named like `api-key`, `token`, `secret`, `password`,
 `authorization` or `credential`, are masked as `***` in `inspect`, `--dry-run`,
-`--json` and `--report` output. They are copied **verbatim** into target config
-files (the target needs the real values), and diagnostic messages never
-include secret values. See [Safety & secrets](#safety--secrets).
+`--json` and `--report` output, and diagnostic messages never include them. See
+[Safety & secrets](#safety--secrets).
+
+`--secrets` decides what the target config files get:
+
+| Mode | Literal secrets |
+|---|---|
+| `copy` (default) | Copied verbatim |
+| `env` | Replaced by the reference the target documents: `${VAR}`, `${env:VAR}`, `{env:VAR}`, or Codex fields such as `bearer_token_env_var`. The names to set are printed as `.env` lines without values (`variables` in `--json`) |
+| `strip` | Left out, with a diagnostic |
+
+- Values that already are references stay. A prefix such as `Bearer ` stays in
+  the file, and a literal default (`${KEY:-abc}`) is removed.
+- Where a target documents no variable syntax, `env` leaves the value out and
+  says so: all of Cline, Roo Code and Zed, Grok headers, and most MCP servers
+  defined inside an agent file.
+- An MCP `env` value keeps its key as the variable name; other values get
+  `MCP_<SERVER>_<FIELD>`. Two different values never share a name.
+- Every literal `env` and header value counts as a secret, except booleans,
+  short numbers and standard settings such as `PATH` or `Content-Type`.
+- Secrets in the arguments or URL of an MCP server are reported but not
+  rewritten.
+- Merging never deletes an old literal from an existing target file. A `NOTE`
+  names every key that still holds one.
+
+Use the same mode for `check` and `convert`, or set it in the config file.
 
 ## Supported harnesses
 
@@ -583,6 +607,9 @@ Authoritative format references live in `docs/research-final/`:
 - **agents** → a skill or dropped with a diagnostic per target.
 - **hooks / permissions** → dropped with diagnostics; `harness-bridge` never
   fabricates plugin or hook code.
+- **disabled MCP servers** → left out with a warning where a server entry has no
+  switch for it (Claude Code, Copilot, Cursor, Gemini CLI, Grok), so that they
+  never come out enabled.
 - **global-only config** → `harness-bridge-out/<target>/<file>.snippet.json`
   under `--out` with a report note.
 
@@ -636,12 +663,34 @@ result and loss report.
 | `--force` | Overwrite existing non-merge files |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
 | `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |
+| `--secrets <mode>` | What target files get for literal MCP secrets: `copy` (default), `env` or `strip`; see [Secrets](#secrets) |
+| `--copy-hook-scripts` | Copy the scripts that hook commands run into the hook folder of the target; see [Hook scripts](#hook-scripts) (`--no-copy-hook-scripts` undoes the config setting) |
 | `--config <file>` / `--no-config` | Use another config file, or none |
 | `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values) |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
 
 Global options: `-V, --version` prints the version, `-h, --help` prints help.
+
+#### Hook scripts
+
+By default a script that a hook command refers to is only reported. With
+`--copy-hook-scripts`, scripts that a command runs through a project-relative
+path (`.claude/hooks/lint.sh`, `python3 "$CLAUDE_PROJECT_DIR"/scripts/x.py`) are
+copied into the hook folder of the target, for example `.cursor/hooks/` or
+`.github/hooks/scripts/`. Only that path in the command changes, and the
+executable bit is kept.
+
+- **Review every copied script.** Harnesses send hooks different input and
+  expect different output and exit codes; the scripts are not adapted.
+- Not copied, but reported: files outside the source directory (also through a
+  symlink), files that may hold secrets, binary files, files over 1 MiB, files
+  matching `ignore`, and scripts that use files next to them. The command then
+  keeps its original path.
+- Only paths the command clearly runs are copied, not its arguments or what is
+  inside `bash -c '...'`. User-scope hooks are never copied.
+- Scripts with the same name and content share one copy; different ones get a
+  suffix. Existing files need `--force`, as always.
 
 ### `check --from <id|auto> --to <id[,id...]>`
 
@@ -692,6 +741,8 @@ they use (to stderr with `--json`), and command line flags override it.
     "copilot": { "legacyPrompts": false },
     "opencode": { "configVersion": 1 }       // 1 or 2
   },
+  "secrets": "copy",                         // or "env", "strip"
+  "copyHookScripts": false,
   "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   "rename": { "skills": { "deploy": "ship" } }
 }
@@ -710,8 +761,8 @@ they use (to stderr with `--json`), and command line flags override it.
   not. Two items with the same resulting name are an error.
 - Entries of `ignore` and `rename` that match nothing print a `WARNING`.
 - Unknown keys, wrong types and unsafe paths are usage errors (exit `2`) that
-  name the key. There is no key for `--force`. `modelMap` and
-  `copyHookScripts` are reserved for later versions.
+  name the key. There is no key for `--force`. `modelMap` is reserved for a
+  later version.
 - `"scope": "user"` also needs `--scope user` on the command line, unless `src`
   is set: a repository's config cannot decide to read your home directory.
 - The file is data only. There is no `.ts`/`.js` config on purpose: running
@@ -1161,9 +1212,9 @@ real `~/.config/opencode/` is untouched.
   the file on disk too, hides comments that may hold secrets, and prints
   nothing of a file it cannot parse safely. Parse errors never quote the file.
   Secrets in other places, such as command arguments, URLs or prose, are not
-  recognized. Real secret values
-  are still copied verbatim into target config files (that is the point of the
-  conversion), and diagnostics never print them.
+  recognized. By default real secret values are copied verbatim into target
+  config files; [`--secrets env` or `strip`](#secrets) avoids that. Diagnostics
+  never print them.
 - **Safe standalone binaries:** release binaries are compiled with Bun's
   working-directory autoloaders disabled
   (`--no-compile-autoload-bunfig`, `--no-compile-autoload-dotenv`,
@@ -1224,13 +1275,13 @@ Roo Code was archived on 2026-05-15. The `roo-code` adapter remains available
 as a source and target, but every plan emits a warning diagnostic noting the
 archive; hooks and permissions have no format and are dropped.
 
-**Why aren't hook scripts copied?**
-Hook commands are kept as command strings, but scripts referenced by relative
-path (for example `.claude/hooks/lint.sh`) are not part of the IR and are not
-copied. A cross-harness conversion emits a `lossy` diagnostic for each
-referenced script. Copy the script yourself and adjust the path: hook
-stdin/stdout contracts and exit codes differ between harnesses, so copying it
-unchanged would usually be misleading. Targets with no declarative hook
+**Why aren't hook scripts copied by default?**
+Hook commands are kept as command strings, but a script they refer to (for
+example `.claude/hooks/lint.sh`) usually needs changes: hook stdin/stdout
+contracts and exit codes differ between harnesses. A cross-harness conversion
+emits a `lossy` diagnostic for each referenced script. Pass
+[`--copy-hook-scripts`](#hook-scripts) to copy them and adjust the paths, then
+review them. Targets with no declarative hook
 format (for example OpenCode) drop hooks with a diagnostic and never generate
 plugin code.
 

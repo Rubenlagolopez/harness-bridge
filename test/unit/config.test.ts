@@ -42,6 +42,8 @@ describe('validation', () => {
       options: { copilot: { legacyPrompts: true }, opencode: { configVersion: 2 } },
       ignore: ['./.claude/rules/**', '.claude/skills/x/', 'mcp:internal-*'],
       rename: { skills: { a: 'b', b: 'a' }, mcp: { x: 'y' } },
+      secrets: 'env',
+      copyHookScripts: true,
     };
     expect(validateConfig(config)).toEqual({
       ...config,
@@ -57,6 +59,8 @@ describe('validation', () => {
     [{ form: 'codex' }, /'form' is not a known key/],
     [{ force: true }, /'force' is not a known key/],
     [{ modelMap: {} }, /'modelMap' is not a known key/],
+    [{ secrets: 'hide' }, /'secrets' must be one of/],
+    [{ copyHookScripts: 'yes' }, /'copyHookScripts' must be true or false/],
     [{ from: 'nope' }, /'from' must be one of/],
     [{ to: [] }, /'to' must be a non-empty list/],
     [{ to: ['codex', 'nope'] }, /'to\[1\]' must be one of/],
@@ -336,7 +340,7 @@ describe('init', () => {
     const uncommented = starterConfig({ from: 'auto', to: [] }).replace(/^ {2}\/\/ (?=")/gm, '  ');
     await write(uncommented);
     expect(Object.keys((await load()).config).sort()).toEqual(
-      ['from', 'ignore', 'kinds', 'options', 'out', 'rename', 'scope', 'src', 'to'],
+      ['copyHookScripts', 'from', 'ignore', 'kinds', 'options', 'out', 'rename', 'scope', 'secrets', 'src', 'to'],
     );
   });
 

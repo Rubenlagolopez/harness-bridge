@@ -42,6 +42,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   findCanonicalPlaceholders,
   mapOutsideFences,
@@ -730,6 +731,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
       if (mappedKeys.has(k)) continue;
       extraEntry[k] = v; // autoApprove, oauth, oauthScopes, unknown fields
     }
+    promoteMcpFields(ADAPTER_ID, server, t === undefined ? extraEntry : { ...extraEntry, timeout: t });
     setItemExtra(server, ADAPTER_ID, extraEntry);
     servers.push(server);
   }
@@ -1189,9 +1191,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       if (server.transport === 'stdio') {
         if (!server.command) {
@@ -1246,8 +1248,8 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
         }
       } else {
         delete entry.requestTimeout;
-        delete entry.timeout;
       }
+      if (server.startupTimeoutMs !== undefined) entry.timeout = server.startupTimeoutMs;
       if (server.cwd !== undefined) {
         diagnostics.push(diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Kiro mcp.json does not support; not carried over`, server.name, 'cwd'));
       }

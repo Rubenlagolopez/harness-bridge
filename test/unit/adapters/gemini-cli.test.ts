@@ -484,11 +484,17 @@ describe('gemini-cli adapter — plan', () => {
       ],
       mcpServers: [
         {
-          name: 'bad_name',
+          name: 'switched-off',
           scope: 'project' as const,
           transport: 'stdio' as const,
           command: 'node',
           enabled: false,
+        },
+        {
+          name: 'bad_name',
+          scope: 'project' as const,
+          transport: 'stdio' as const,
+          command: 'node',
         },
       ],
       hooks: [
@@ -510,7 +516,11 @@ describe('gemini-cli adapter — plan', () => {
     expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'reviewer' && d.message.includes('disallowedTools'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'agents' && d.item === 'reviewer' && d.message.includes('mode'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'bad_name' && d.code === 'lossy' && d.message.includes('underscore'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'mcp' && d.item === 'bad_name' && d.code === 'lossy' && d.message.includes('enabled:false'))).toBe(true);
+    // A disabled server must not come out enabled: it is left out.
+    expect(plan.diagnostics.filter((d) => d.kind === 'mcp' && d.item === 'switched-off')).toEqual([
+      expect.objectContaining({ level: 'warn', code: 'dropped', message: expect.stringContaining('enabled:false') }),
+    ]);
+    expect(plan.files.some((f) => typeof f.content === 'string' && f.content.includes('switched-off'))).toBe(false);
     expect(plan.diagnostics.some((d) => d.kind === 'hooks' && d.code === 'dropped' && d.message.includes('preToolUse'))).toBe(true);
     const settings = JSON.parse(plan.files.find((f) => f.path === '.gemini/settings.json')!.content as string) as any;
     expect(settings.mcpServers.bad_name.command).toBe('node');

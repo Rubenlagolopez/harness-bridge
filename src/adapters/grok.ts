@@ -47,6 +47,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   bareEnvSyntax,
   hasCursorBuiltinVar,
@@ -630,6 +631,7 @@ function readMcpFromConfig(config: Record<string, unknown>, scope: Scope, bundle
       if (mappedKeys.has(k)) continue;
       extraEntry[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extraEntry);
     setItemExtra(server, ADAPTER_ID, extraEntry);
     servers.push(server);
   }
@@ -1169,9 +1171,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'mcp') && bundle.mcpServers.length > 0) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       const warnedVars = new Set<string>();
       const tf = (value: string): string => transformGrokValue(value, server.name, diagnostics, warnedVars);
@@ -1220,11 +1222,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (server.cwd !== undefined) {
         diagnostics.push(
           diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has cwd, which Grok config.toml mcp_servers does not document; not carried over`, server.name, 'cwd'),
-        );
-      }
-      if (server.enabled === false) {
-        diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Grok config.toml cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {

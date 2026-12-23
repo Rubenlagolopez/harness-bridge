@@ -9,8 +9,8 @@
  * A config can come from an untrusted repository, so its paths must stay
  * inside the directory of the file, and it cannot turn on `--force`.
  *
- * Reserved for later versions, and rejected as unknown keys until then:
- * `modelMap` (roadmap C-3) and `copyHookScripts` (roadmap C-4).
+ * Reserved for a later version, and rejected as an unknown key until then:
+ * `modelMap` (roadmap C-3).
  */
 
 import * as fs from 'node:fs/promises';
@@ -27,6 +27,7 @@ import {
   type Scope,
 } from './ir/types.js';
 import { formatRuleString, parseRuleString, splitMcpCanonical } from './ir/tools.js';
+import { SECRET_MODES, type SecretMode } from './secrets.js';
 import { pathExists, readTextIfExists } from './util/fs.js';
 import { parseJsonc } from './util/merge.js';
 
@@ -55,6 +56,8 @@ export interface ProjectConfig extends SourceOverrides {
   /** Absolute; written relative to the config file. */
   out?: string;
   options?: AdapterOptions;
+  secrets?: SecretMode;
+  copyHookScripts?: boolean;
 }
 
 /** Invalid configuration; the CLI reports it as bad usage (exit code 2). */
@@ -169,7 +172,7 @@ function renameMap(value: unknown, key: string): RenameMap {
   return result;
 }
 
-const CONFIG_KEYS = ['from', 'to', 'kinds', 'scope', 'src', 'out', 'options', 'ignore', 'rename'] as const;
+const CONFIG_KEYS = ['from', 'to', 'kinds', 'scope', 'src', 'out', 'options', 'secrets', 'copyHookScripts', 'ignore', 'rename'] as const;
 
 /** Validate a parsed config file. `src` and `out` stay relative; throws `ConfigError` naming the key. */
 export function validateConfig(value: unknown): ProjectConfig {
@@ -197,6 +200,12 @@ export function validateConfig(value: unknown): ProjectConfig {
         break;
       case 'options':
         config.options = adapterOptions(entry, key);
+        break;
+      case 'secrets':
+        config.secrets = oneOf(...SECRET_MODES)(entry, key);
+        break;
+      case 'copyHookScripts':
+        config.copyHookScripts = flag(entry, key);
         break;
       case 'ignore':
         config.ignore = listOf(ignorePattern)(entry, key);
@@ -278,6 +287,11 @@ function globToRegExp(pattern: string): RegExp {
     })
     .join('');
   return new RegExp(`^${source}(?:/.*)?$`, 's');
+}
+
+/** The path patterns among `patterns` that leave out `file`. */
+export function ignorePatternsFor(patterns: string[], file: string): string[] {
+  return patterns.filter((pattern) => !/^[a-z]+:/.test(pattern) && globToRegExp(pattern).test(file));
 }
 
 interface SourceItem {
@@ -457,6 +471,8 @@ export function starterConfig({ from, to }: StarterChoice): string {
   // "out": "converted",
   // "kinds": ["instructions", "rules", "skills", "commands", "agents", "mcp", "hooks", "permissions"],
   // "options": { "copilot": { "legacyPrompts": false }, "opencode": { "configVersion": 1 } },
+  // "secrets": "copy", // or "env", "strip"
+  // "copyHookScripts": false,
   // "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   // "rename": { "skills": { "old-name": "new-name" } },
 }

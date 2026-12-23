@@ -39,8 +39,9 @@ intermedia canónica (IR) y la escribe en el formato del harness de destino:
 - **Seguro por defecto.** Las escrituras se limitan a `--out`; los archivos
   existentes nunca se sobrescriben sin `--force`; los archivos de configuración
   compartidos se fusionan en profundidad; los secretos en `env`/`headers` de
-  MCP se enmascaran en previsualizaciones, JSON e informes (pero se copian tal
-  cual a los archivos de configuración de destino).
+  MCP se enmascaran en previsualizaciones, JSON e informes. Los archivos de
+  destino los reciben tal cual o, con [`--secrets env`](#secretos), como
+  referencias a variables de entorno.
 - **Un único binario autocontenido.** No necesita Node.js, npm ni Bun para
   ejecutarse.
 
@@ -445,10 +446,32 @@ Las escrituras se limitan a `--out`:
 Los valores de `env`, `environment`, `headers` y `http_headers` de MCP, y los
 valores bajo claves con nombres como `api-key`, `token`, `secret`, `password`,
 `authorization` o `credential`, se enmascaran como `***` en la salida de
-`inspect`, `--dry-run`, `--json` y `--report`. Se copian **tal cual** a los
-archivos de configuración de destino (el destino necesita los valores reales),
-y los mensajes de diagnóstico nunca incluyen valores secretos. Consulta
-[Seguridad y secretos](#seguridad-y-secretos).
+`inspect`, `--dry-run`, `--json` y `--report`, y los mensajes de diagnóstico
+nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
+
+`--secrets` decide qué reciben los archivos de configuración de destino:
+
+| Modo | Secretos literales |
+|---|---|
+| `copy` (por defecto) | Se copian tal cual |
+| `env` | Se sustituyen por la referencia que documenta el destino: `${VAR}`, `${env:VAR}`, `{env:VAR}` o campos de Codex como `bearer_token_env_var`. Los nombres que debes definir se imprimen como líneas `.env` sin valores (`variables` en `--json`) |
+| `strip` | Se dejan fuera, con un diagnóstico |
+
+- Los valores que ya son referencias se conservan. Un prefijo como `Bearer ` se
+  queda en el archivo y un valor por defecto literal (`${KEY:-abc}`) se elimina.
+- Si un destino no documenta sintaxis de variables, `env` deja fuera el valor y
+  lo avisa: todo en Cline, Roo Code y Zed, las cabeceras de Grok y la mayoría de
+  servidores MCP definidos dentro de un archivo de agente.
+- Un valor de `env` de MCP conserva su clave como nombre de variable; los demás
+  reciben `MCP_<SERVIDOR>_<CAMPO>`. Dos valores distintos nunca comparten nombre.
+- Todo valor literal de `env` o de una cabecera cuenta como secreto, salvo
+  booleanos, números cortos y ajustes estándar como `PATH` o `Content-Type`.
+- Los secretos en los argumentos o la URL de un servidor MCP se avisan, pero no
+  se reescriben.
+- Una fusión nunca borra un literal antiguo de un archivo de destino existente.
+  Una línea `NOTE` nombra cada clave que aún contiene uno.
+
+Usa el mismo modo en `check` y `convert`, o ponlo en el archivo de configuración.
 
 ## Harnesses compatibles
 
@@ -613,6 +636,9 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
 - **agents** → una skill o descartados con un diagnóstico por destino.
 - **hooks / permissions** → descartados con diagnósticos; `harness-bridge`
   nunca fabrica código de plugins ni hooks.
+- **servidores MCP desactivados** → se dejan fuera con un aviso cuando la
+  entrada del servidor no tiene forma de desactivarlo (Claude Code, Copilot,
+  Cursor, Gemini CLI, Grok), para que nunca salgan activados.
 - **configuración solo global** →
   `harness-bridge-out/<target>/<file>.snippet.json` bajo `--out` con una nota
   en el informe.
@@ -667,6 +693,8 @@ el resultado y el informe de pérdidas.
 | `--force` | Sobrescribe archivos existentes que no son de fusión |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
 | `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |
+| `--secrets <mode>` | Qué reciben los archivos de destino en lugar de los secretos literales de MCP: `copy` (por defecto), `env` o `strip`; consulta [Secretos](#secretos) |
+| `--copy-hook-scripts` | Copia los scripts que ejecutan los hooks a la carpeta de hooks del destino; consulta [Scripts de hooks](#scripts-de-hooks) (`--no-copy-hook-scripts` anula el ajuste de la configuración) |
 | `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
 | `--report <file>` | Escribe el informe Markdown (plan de archivos + diagnósticos, sin valores secretos) |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
@@ -674,6 +702,26 @@ el resultado y el informe de pérdidas.
 
 Opciones globales: `-V, --version` imprime la versión y `-h, --help` muestra la
 ayuda.
+
+#### Scripts de hooks
+
+Por defecto solo se avisa de los scripts a los que se refiere un hook. Con
+`--copy-hook-scripts`, los scripts que un comando ejecuta mediante una ruta
+relativa al proyecto (`.claude/hooks/lint.sh`,
+`python3 "$CLAUDE_PROJECT_DIR"/scripts/x.py`) se copian a la carpeta de hooks del
+destino, por ejemplo `.cursor/hooks/` o `.github/hooks/scripts/`. En el comando
+solo cambia esa ruta, y se conserva el bit de ejecución.
+
+- **Revisa cada script copiado.** Los harnesses envían entradas distintas a los
+  hooks y esperan otras salidas y códigos de salida; los scripts no se adaptan.
+- No se copian, pero se avisa: archivos fuera del directorio de origen (también
+  mediante un enlace simbólico), archivos que podrían contener secretos,
+  binarios, archivos de más de 1 MiB, los que coinciden con `ignore` y scripts
+  que usan archivos vecinos. En esos casos el comando conserva su ruta original.
+- Solo se copian las rutas que el comando ejecuta claramente, no sus argumentos
+  ni lo que haya dentro de `bash -c '...'`. Los hooks de usuario nunca se copian.
+- Los scripts con el mismo nombre y contenido comparten una copia; los distintos
+  reciben un sufijo. Los archivos existentes necesitan `--force`, como siempre.
 
 ### `check --from <id|auto> --to <id[,id...]>`
 
@@ -726,6 +774,8 @@ prioridad.
     "copilot": { "legacyPrompts": false },
     "opencode": { "configVersion": 1 }       // 1 o 2
   },
+  "secrets": "copy",                         // o "env", "strip"
+  "copyHookScripts": false,
   "ignore": [".claude/rules/private/**", "mcp:internal-*"],
   "rename": { "skills": { "deploy": "ship" } }
 }
@@ -748,7 +798,7 @@ prioridad.
   `WARNING`.
 - Las claves desconocidas, los tipos incorrectos y las rutas no seguras son
   errores de uso (salida `2`) que nombran la clave. No hay clave para `--force`.
-  `modelMap` y `copyHookScripts` están reservadas para versiones futuras.
+  `modelMap` está reservada para una versión futura.
 - `"scope": "user"` también necesita `--scope user` en la línea de comandos,
   salvo que se indique `src`: la configuración de un repositorio no puede
   decidir por sí sola leer tu carpeta personal.
@@ -1211,9 +1261,10 @@ El archivo se escribió en `/tmp/hb-user-out/.config/opencode/AGENTS.md`; tu
   comentarios que podrían contener secretos y no muestra nada de un archivo que
   no puede analizar con seguridad. Los errores de análisis nunca citan el
   archivo. No se reconocen secretos en otros lugares, como argumentos de
-  comandos, URLs o prosa. Los valores secretos reales se copian tal cual a los archivos de
-  configuración de destino (eso es precisamente la conversión), y los
-  diagnósticos nunca los imprimen.
+  comandos, URLs o prosa. Por defecto los valores secretos reales se copian tal
+  cual a los archivos de configuración de destino;
+  [`--secrets env` o `strip`](#secretos) lo evita. Los diagnósticos nunca los
+  imprimen.
 - **Binarios independientes seguros:** los binarios de release se compilan con
   los autocargadores del directorio de trabajo de Bun desactivados
   (`--no-compile-autoload-bunfig`, `--no-compile-autoload-dotenv`,
@@ -1278,14 +1329,14 @@ Roo Code se archivó el 2026-05-15. El adaptador `roo-code` sigue disponible
 como origen y destino, pero cada plan emite un diagnóstico de aviso indicando
 el archivo; hooks y permisos no tienen formato y se descartan.
 
-**¿Por qué no se copian los scripts de los hooks?**
-Los comandos de los hooks se conservan como cadenas de comando, pero los
-scripts referenciados por ruta relativa (por ejemplo `.claude/hooks/lint.sh`)
-no forman parte de la IR y no se copian. Una conversión entre harnesses emite
-un diagnóstico `lossy` por cada script referenciado. Copia el script tú mismo
-y ajusta la ruta: los contratos de stdin/stdout y los códigos de salida de los
-hooks cambian entre harnesses, así que copiarlo sin cambios normalmente sería
-engañar. Los destinos sin formato declarativo de hooks (por ejemplo OpenCode)
+**¿Por qué no se copian por defecto los scripts de los hooks?**
+Los comandos de los hooks se conservan como cadenas de comando, pero un script
+al que se refieren (por ejemplo `.claude/hooks/lint.sh`) suele necesitar
+cambios: los contratos de stdin/stdout y los códigos de salida de los hooks
+difieren entre harnesses. Una conversión entre harnesses emite un diagnóstico
+`lossy` por cada script referenciado. Usa
+[`--copy-hook-scripts`](#scripts-de-hooks) para copiarlos y ajustar las rutas, y
+después revísalos. Los destinos sin formato declarativo de hooks (por ejemplo OpenCode)
 descartan los hooks con un diagnóstico y nunca generan código de plugin.
 
 **¿Reescribe mis prompts con un LLM?**

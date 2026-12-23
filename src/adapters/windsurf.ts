@@ -51,6 +51,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
   registerPlaceholderCodec,
@@ -1028,6 +1029,7 @@ function parseMcpFile(
       if (mappedKeys.has(k)) continue;
       extraEntry[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extraEntry);
     setItemExtra(server, ADAPTER_ID, extraEntry);
     byName.set(name, server);
   }
@@ -1450,9 +1452,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       if (server.transport === 'stdio') {
         if (!server.command) {

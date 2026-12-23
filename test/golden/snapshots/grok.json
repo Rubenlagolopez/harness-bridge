@@ -639,8 +639,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in claude-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -913,8 +913,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in cline; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -923,6 +923,14 @@
           "item": "filesystem",
           "field": "timeoutMs",
           "message": "MCP server 'filesystem' has timeoutMs, which Cline MCP settings do not support; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "value",
+          "message": "MCP server 'filesystem' uses a variable reference that cline does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1042,7 +1050,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "659ec2030995381890d7df4300b5159f2704daf031c8c9b6dafbb96d6c65186e"
+          "sha256": "fedde4f23fd8eef03b1540730fc67d19ad41a497e4615e86b0879b7e17a29b52"
         },
         {
           "path": ".codex/hooks.json",
@@ -1187,16 +1195,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in codex; not carried over"
+          "field": "timeoutMs",
+          "message": "MCP server 'filesystem' timeoutMs mapped to Codex tool_timeout_sec (120s)"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "timeoutMs",
-          "message": "MCP server 'filesystem' timeoutMs mapped to Codex tool_timeout_sec (120s)"
+          "field": "value",
+          "message": "MCP server 'filesystem' uses a variable reference that codex does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1409,8 +1417,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in copilot; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1619,8 +1627,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in cursor; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which cursor does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1849,8 +1857,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in gemini-cli; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which gemini-cli does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2068,7 +2076,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "45e3ae6c0bd13a1a1098b32e82c707623cea5d87ae06f158d78fb297f07b3b2d"
+          "sha256": "88668642e38fd64f3d92e57dbbdc92c9aa12ad21783c142584b163a6aa486290"
         },
         {
           "path": ".kiro/skills/code-review/SKILL.md",
@@ -2199,14 +2207,6 @@
           "item": "userPromptSubmit",
           "field": "file",
           "message": "Field 'file' from grok is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -2455,8 +2455,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in opencode; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over"
         },
         {
           "level": "warn",
@@ -2753,8 +2753,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in roo-code; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which roo-code does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "value",
+          "message": "MCP server 'filesystem' uses a variable reference that roo-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -2979,8 +2987,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in windsurf; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which windsurf does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3289,8 +3297,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
-          "field": "startup_timeout_sec",
-          "message": "Field 'startup_timeout_sec' from grok is not representable in zed; not carried over"
+          "field": "startupTimeoutMs",
+          "message": "MCP server 'filesystem' has startupTimeoutMs (startup_timeout_sec in grok), which zed does not document; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "filesystem",
+          "field": "value",
+          "message": "MCP server 'filesystem' uses a variable reference that zed does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",

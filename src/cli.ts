@@ -6,8 +6,8 @@
  * check (same options as convert), init [dir].
  * Exit codes: 0 on success (even with warnings), 1 on runtime/IO/error diagnostics
  * and on drift (check), 2 on bad usage or an invalid config file.  MCP env/header
- * values are masked in inspect, dry-run, diff and JSON/report output, but copied
- * verbatim into target config files.
+ * values are masked in inspect, dry-run, diff and JSON/report output; `--secrets`
+ * decides what the target config files get.
  */
 
 import { Command, CommanderError } from 'commander';
@@ -33,6 +33,7 @@ import {
   maskPlannedContent,
   readHarnessDetailed,
   resolveSourceHarness,
+  SECRET_MODES,
   starterConfig,
   writePlannedFiles,
   type AdapterOptions,
@@ -48,6 +49,8 @@ import {
   type ProjectConfig,
   type RollbackResult,
   type Scope,
+  type SecretMode,
+  type SecretVariable,
 } from './index.js';
 import { VERSION } from './version.js';
 
@@ -93,6 +96,13 @@ function parseOpencodeConfig(raw: string | undefined): 1 | 2 | undefined {
   if (raw === 'v1') return 1;
   if (raw === 'v2') return 2;
   throw new UsageError(`Invalid --opencode-config '${raw}'. Expected 'v1' or 'v2'`);
+}
+
+function parseSecrets(raw: string | undefined): SecretMode | undefined {
+  if (raw === undefined) return undefined;
+  const mode = SECRET_MODES.find((m) => m === raw);
+  if (mode === undefined) throw new UsageError(`Invalid --secrets '${raw}'. Expected one of: ${SECRET_MODES.join(', ')}`);
+  return mode;
 }
 
 function parseFrom(raw: string): HarnessId | 'auto' {
@@ -194,6 +204,7 @@ interface ConvertMeta {
   kinds: ArtifactKind[];
   dryRun: boolean;
   force: boolean;
+  secrets: SecretMode;
   /** Config file in use, if any. */
   config?: string;
 }
@@ -205,6 +216,27 @@ function targetPath(target: ConvertTargetResult, index: number): string {
 
 function printWarnings(warnings: string[] | undefined): void {
   for (const warning of warnings ?? []) console.log(`WARNING config: ${warning}`);
+}
+
+/** The variables of all targets as `.env` lines without values, each after a comment that says where it is used. */
+function variableLines(targets: { id: HarnessId; variables?: SecretVariable[] }[]): string[] {
+  const byName = new Map<string, string[]>();
+  for (const { id, variables } of targets) {
+    for (const { name, usedBy, note } of variables ?? []) {
+      // Names come from the source files: a line break in one must not start a new line here.
+      const use = `# ${id}: ${usedBy.join(', ')}${note === undefined ? '' : ` (${note})`}`.replace(/[\r\n]+/g, ' ');
+      byName.set(name, [...(byName.get(name) ?? []), use]);
+    }
+  }
+  return [...byName].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([name, uses]) => [...uses, `${name}=`]);
+}
+
+function printVariables(targets: { id: HarnessId; variables?: SecretVariable[] }[]): void {
+  const lines = variableLines(targets);
+  if (lines.length === 0) return;
+  console.log('');
+  console.log('Environment variables the converted config needs (names only; set the values yourself):');
+  for (const line of lines) console.log(line);
 }
 
 /** One line on what happened to the already written files after a failed write. */
@@ -256,6 +288,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
     console.log(`Loss report (${target.id}):`);
     console.log(formatLossReport(allDiags));
   }
+  printVariables(result.targets);
 }
 
 function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
@@ -278,6 +311,7 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
         content: jsonFileContent(f.content),
       })),
       diagnostics: t.diagnostics,
+      ...(t.variables ? { variables: t.variables } : {}),
       write: t.write,
     })),
   };
@@ -297,8 +331,15 @@ function reportHeader(result: ConvertResult | CheckResult, meta: ConvertMeta, mo
   if (meta.config !== undefined) lines.push(`- Config: \`${meta.config}\``);
   lines.push(`- Mode: ${mode}`);
   lines.push('');
-  lines.push('_MCP env/header values are never included in this report; they are copied as-is into target config files._');
+  const handling: Record<SecretMode, string> = {
+    copy: 'they are copied as-is into target config files',
+    env: 'literal ones are replaced by references to environment variables, or left out',
+    strip: 'literal ones are left out of target config files',
+  };
+  lines.push(`_MCP env/header values are never included in this report; ${handling[meta.secrets]}._`);
   lines.push('');
+  const variables = variableLines(result.targets);
+  if (variables.length > 0) lines.push('## Environment variables to set', '', '```sh', ...variables, '```', '');
   if (result.warnings) lines.push(...result.warnings.map((w) => `- WARNING config: ${w}`), '');
   return lines;
 }
@@ -385,6 +426,7 @@ function printCheckHuman(result: CheckResult, meta: ConvertMeta): void {
     console.log(`Loss report (${target.id}):`);
     console.log(formatLossReport(allDiagnosticsFor(result.source, target)));
   }
+  printVariables(result.targets);
   console.log('');
   console.log(`Result: ${checkSummary(result)}`);
 }
@@ -476,9 +518,13 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
   const configVersion = parseOpencodeConfig(flagValue('opencodeConfig'));
   if (configVersion !== undefined) options.opencode = { ...options.opencode, configVersion };
 
+  const secrets = parseSecrets(flagValue('secrets')) ?? config.secrets ?? 'copy';
+
+  const copyHookScripts = typeof rawOpts.copyHookScripts === 'boolean' ? rawOpts.copyHookScripts : config.copyHookScripts;
+
   return {
-    conversion: { from, to, src, out, kinds, scope, options, ignore: config.ignore, rename: config.rename },
-    meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, config: file },
+    conversion: { from, to, src, out, kinds, scope, options, secrets, copyHookScripts, ignore: config.ignore, rename: config.rename },
+    meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, secrets, config: file },
   };
 }
 
@@ -607,6 +653,9 @@ function addConversionOptions(command: Command): Command {
     .option('--legacy-prompts', 'Copilot: write commands as legacy .github/prompts/*.prompt.md instead of skills')
     .option('--no-legacy-prompts', 'Copilot: write skills even if the config file asks for legacy prompts')
     .option('--opencode-config <version>', 'OpenCode config dialect: v1 (default) or v2')
+    .option('--secrets <mode>', 'literal MCP secrets: copy (default), env (reference environment variables) or strip (leave out)')
+    .option('--copy-hook-scripts', 'copy scripts that hook commands run into the hook folder of the target (default: only report them)')
+    .option('--no-copy-hook-scripts', 'do not copy hook scripts even if the config file asks for it')
     .option('--config <file>', `config file (default: ${CONFIG_FILE_NAMES.join(' or ')} in the current directory)`)
     .option('--no-config', 'ignore the config file')
     .option('--report <file>', 'write a markdown loss report')

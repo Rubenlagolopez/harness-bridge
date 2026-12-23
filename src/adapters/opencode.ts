@@ -43,6 +43,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
   formatRuleString,
@@ -1223,15 +1224,8 @@ async function readMcp(
       if (typeof entry.timeout === 'number' && Number.isFinite(entry.timeout) && entry.timeout >= 0) {
         server.timeoutMs = entry.timeout; // V1 single timeout (ms)
       } else if (isPlainObject(entry.timeout)) {
-        const candidate =
-          typeof entry.timeout.execution === 'number'
-            ? entry.timeout.execution
-            : typeof entry.timeout.startup === 'number'
-              ? entry.timeout.startup
-              : typeof entry.timeout.catalog === 'number'
-                ? entry.timeout.catalog
-                : undefined;
-        if (candidate !== undefined) server.timeoutMs = candidate;
+        // `startup` goes to startupTimeoutMs; `catalog` has no equivalent elsewhere.
+        if (typeof entry.timeout.execution === 'number') server.timeoutMs = entry.timeout.execution;
       }
     }
     const extra: Record<string, unknown> = {};
@@ -1240,6 +1234,7 @@ async function readMcp(
       extra[k] = v;
     }
     if (isPlainObject(entry.timeout)) extra.timeoutObject = entry.timeout;
+    promoteMcpFields(ADAPTER_ID, server, extra);
     setItemExtra(server, ADAPTER_ID, extra);
     servers.push(server);
   }
@@ -2117,9 +2112,9 @@ function plan(
   const mcpOut: Record<string, unknown> = {};
   let mcpAny = false;
   if (wantKind(kinds, 'mcp')) {
-    for (const server of bundle.mcpServers) {
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       if (server.transport === 'sse') {
         diagnostics.push(
           diag('warn', 'dropped', 'mcp', `OpenCode has no SSE MCP transport; server '${server.name}' dropped`, server.name),
@@ -2225,6 +2220,11 @@ function plan(
         } else if (server.timeoutMs !== undefined) {
           entry.timeout = server.timeoutMs;
         }
+        if (server.startupTimeoutMs !== undefined) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over`, server.name, 'startupTimeoutMs'),
+          );
+        }
       } else {
         entry = { ...sExtra };
         delete entry.timeoutObject;
@@ -2244,11 +2244,13 @@ function plan(
         if (server.enabled !== undefined) entry.disabled = !server.enabled;
         if (timeoutObject !== undefined) {
           entry.timeout = timeoutObject;
-        } else if (server.timeoutMs !== undefined) {
-          entry.timeout = { execution: server.timeoutMs };
-          diagnostics.push(
-            diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name, 'timeoutMs'),
-          );
+        } else if (server.timeoutMs !== undefined || server.startupTimeoutMs !== undefined) {
+          entry.timeout = stripUndefinedDeep({ startup: server.startupTimeoutMs, execution: server.timeoutMs });
+          if (server.timeoutMs !== undefined) {
+            diagnostics.push(
+              diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' timeoutMs mapped to OpenCode timeout.execution`, server.name, 'timeoutMs'),
+            );
+          }
         }
       }
       if ((server.includeTools && server.includeTools.length > 0) || (server.excludeTools && server.excludeTools.length > 0)) {

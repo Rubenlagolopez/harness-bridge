@@ -702,7 +702,7 @@
         },
         {
           "path": ".mcp.json",
-          "sha256": "13fe9300f8d6b9e51b41416a4786c74150119309b296f56ad9245cd0455a1c71"
+          "sha256": "060f902c6bebea0e892f73eafdf728391f5010486f13c843ff9a387c6dd93115"
         },
         {
           "path": "CLAUDE.md",
@@ -759,16 +759,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in claude-code; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that claude-code does not document expanding; left as literal text"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in claude-code; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which claude-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -777,6 +777,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in claude-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that claude-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1101,16 +1109,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in cline; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' has oauth.clientId (auth.CLIENT_ID in cursor), which cline does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in cline; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which cline does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1119,6 +1127,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in cline; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that cline does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1250,7 +1266,7 @@
         },
         {
           "path": ".codex/config.toml",
-          "sha256": "0aed37f3ab6d7f6d8455a793ee450a13480b4f1b09f46998d320536035be612e"
+          "sha256": "a2593e05511cfb38438679949955b36b980a4f9288f2616265630932217d3670"
         },
         {
           "path": ".codex/hooks.json",
@@ -1407,16 +1423,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in codex; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that codex does not document expanding; left as literal text"
         },
         {
           "level": "warn",
@@ -1425,6 +1433,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in codex; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that codex does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -1685,8 +1701,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Cursor MCP auth.CLIENT_SECRET for server 'docs' has no Copilot portable field; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that copilot does not document expanding; left as literal text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "docs",
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which copilot does not document; not carried over"
         },
         {
           "level": "warn",
@@ -1872,7 +1896,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "7be9514ed9b8fd1809fc780952642e0f73974a3d2c3a4db76e748c86718b5765"
+          "sha256": "90e26752b3662b50255c5d4bebcad7bbd1b94d11897c9eae51b9612607a9a129"
         },
         {
           "path": ".gemini/skills/react-patterns/SKILL.md",
@@ -2021,16 +2045,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in gemini-cli; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that gemini-cli does not document expanding; left as literal text"
         },
         {
           "level": "warn",
@@ -2039,6 +2055,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in gemini-cli; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that gemini-cli does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -2287,16 +2311,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in grok; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' has oauth.clientId (auth.CLIENT_ID in cursor), which grok does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in grok; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which grok does not document; not carried over"
         },
         {
           "level": "warn",
@@ -2396,7 +2420,7 @@
         },
         {
           "path": ".kiro/settings/mcp.json",
-          "sha256": "0cc4d8acc164a59a16e68d362b847d72ab9dcb2acf86556c3da0f64b167ea839"
+          "sha256": "80ec3e7c0eb524ec847acec7b58a792a5513cf64fdd868ffb8529edffdf2724b"
         },
         {
           "path": ".kiro/skills/react-patterns/SKILL.md",
@@ -2529,16 +2553,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in kiro; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that kiro does not document expanding; left as literal text"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in kiro; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which current Kiro versions only accept interactively; not carried over"
         },
         {
           "level": "warn",
@@ -2654,7 +2678,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "d6aab9b5a950d18147bf35c4f1f8e6863d42df733097fb72d3e1f20290c11dcc"
+          "sha256": "99692210fa42af88f83748a088b4bcaff69fecac817f03f2bf89fc16af064752"
         },
         {
           "path": "packages/web/AGENTS.md",
@@ -2807,16 +2831,8 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in opencode; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' uses a variable reference in oauth.clientId that opencode does not document expanding; left as literal text"
         },
         {
           "level": "warn",
@@ -3149,16 +3165,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in roo-code; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' has oauth.clientId (auth.CLIENT_ID in cursor), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in roo-code; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which roo-code does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3167,6 +3183,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in roo-code; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that roo-code does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",
@@ -3286,7 +3310,7 @@
         },
         {
           "path": ".devin/mcp_config.json",
-          "sha256": "5f64e74c7dd5f6ee6e7ed8b0937ea592e318f3c0b4e0b79a4b8a330b30325b4e"
+          "sha256": "66290bdebee5511c12ce5b555879d41167c4882c84c976ca48dc455ef15d9867"
         },
         {
           "path": ".devin/rules/always.md",
@@ -3397,22 +3421,6 @@
           "item": "userPromptSubmit:bash|read|write",
           "field": "matcher",
           "message": "Hook matcher 'bash|read|write' for event 'userPromptSubmit' is not carried over: windsurf does not document matcher support for 'UserPromptSubmit'; without the matcher the hook will run more often (on every 'UserPromptSubmit' occurrence)"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -3705,16 +3713,16 @@
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_ID",
-          "message": "Field 'auth.CLIENT_ID' from cursor is not representable in zed; not carried over"
+          "field": "oauth.clientId",
+          "message": "MCP server 'docs' has oauth.clientId (auth.CLIENT_ID in cursor), which zed does not document; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "mcp",
           "item": "docs",
-          "field": "auth.CLIENT_SECRET",
-          "message": "Field 'auth.CLIENT_SECRET' from cursor is not representable in zed; not carried over"
+          "field": "oauth.clientSecret",
+          "message": "MCP server 'docs' has oauth.clientSecret (auth.CLIENT_SECRET in cursor), which zed does not document; not carried over"
         },
         {
           "level": "warn",
@@ -3723,6 +3731,14 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in zed; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "mcp",
+          "item": "local-tools",
+          "field": "value",
+          "message": "MCP server 'local-tools' uses a variable reference that zed does not document expanding in env/headers; left as literal text"
         },
         {
           "level": "warn",

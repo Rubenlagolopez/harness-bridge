@@ -12,7 +12,9 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
 import { getAdapter, detectHarnesses, listAdapters, isHarnessId } from './adapters/registry.js';
-import { applySourceOverrides, type SourceOverrides } from './config.js';
+import { applySourceOverrides, ignorePatternsFor, type SourceOverrides } from './config.js';
+import { readHookScripts } from './hook-scripts.js';
+import { rewriteSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type WriteResult } from './util/fs.js';
 import { withoutSourceText } from './util/mask.js';
@@ -38,6 +40,7 @@ export * from './util/fs.js';
 export * from './util/diagnostics.js';
 export * from './adapters/registry.js';
 export * from './config.js';
+export { SECRET_MODES, type SecretMode, type SecretVariable } from './secrets.js';
 export { claudeCodeAdapter } from './adapters/claude-code.js';
 export { opencodeAdapter } from './adapters/opencode.js';
 export { agentsMdAdapter } from './adapters/agents-md.js';
@@ -91,11 +94,15 @@ export interface WriteHarnessOptions {
   force?: boolean;
   dryRun?: boolean;
   options?: AdapterOptions;
+  /** What to do with literal secrets; default `copy`. */
+  secrets?: SecretMode;
 }
 
 export interface WriteHarnessResult {
   files: PlannedFile[];
   diagnostics: Diagnostic[];
+  /** Environment variables the written config expects (`secrets: 'env'`). */
+  variables?: SecretVariable[];
   write?: WriteResult;
 }
 
@@ -104,15 +111,9 @@ export async function writeHarness(
   bundle: Bundle,
   opts: WriteHarnessOptions = {},
 ): Promise<WriteHarnessResult> {
-  const adapter = getAdapter(id);
-  const kinds = normalizeKinds(opts.kinds);
-  const plan = adapter.plan(bundle, { kinds, options: opts.options });
-  const outDir = opts.out ?? '.';
-  if (opts.dryRun) {
-    return { files: plan.files, diagnostics: plan.diagnostics };
-  }
-  const write = await writePlannedFiles(outDir, plan.files, { force: opts.force === true });
-  return { files: plan.files, diagnostics: plan.diagnostics, write };
+  const { id: _id, ...plan } = planTarget(getAdapter(id), bundle, normalizeKinds(opts.kinds), opts);
+  if (opts.dryRun) return plan;
+  return { ...plan, write: await writePlannedFiles(opts.out ?? '.', plan.files, { force: opts.force === true }) };
 }
 
 /** What to convert; shared by `convert` and `check`. */
@@ -124,6 +125,18 @@ export interface ConversionOptions extends SourceOverrides {
   kinds?: ArtifactKind[];
   scope?: Scope;
   options?: AdapterOptions;
+  /**
+   * What to do with literal secrets in MCP `env`/headers and similar fields:
+   * `copy` them (default), write a reference to an environment variable
+   * (`env`), or leave them out (`strip`).
+   */
+  secrets?: SecretMode;
+  /**
+   * Copy scripts that hook commands run through a project-relative path into
+   * the target's hook folder and point the commands to the copies.  Default:
+   * only report them.
+   */
+  copyHookScripts?: boolean;
 }
 
 export interface ConvertOptions extends ConversionOptions {
@@ -141,6 +154,8 @@ export interface ConvertTargetResult {
   id: HarnessId;
   files: PlannedFile[];
   diagnostics: Diagnostic[];
+  /** Environment variables the target config expects (`secrets: 'env'`); names only. */
+  variables?: SecretVariable[];
   write?: WriteResult;
   /** Dry run only: where each entry of `files` would really go. */
   preview?: CheckedFile[];
@@ -162,6 +177,7 @@ export interface CheckTargetResult {
   id: HarnessId;
   files: CheckedFile[];
   diagnostics: Diagnostic[];
+  variables?: SecretVariable[];
 }
 
 export interface CheckResult {
@@ -186,50 +202,31 @@ export async function resolveSourceHarness(from: HarnessId | 'auto', src: string
   throw new Error(`Multiple harnesses detected in '${src}' (${candidates.join(', ')}); pass --from explicitly`);
 }
 
-/**
- * Hook command handlers often point at script files inside the source tree
- * (e.g. `.claude/hooks/lint.sh`).  Script files are not part of the canonical
- * IR and are never copied, so converting makes those references dangle.
- * Return one lossy diagnostic per referenced file that exists in the source
- * tree, so the conversion report tells the user to copy/rewrite it.
- */
-async function hookScriptDiagnostics(bundle: Bundle, srcRoot: string): Promise<Diagnostic[]> {
-  const out: Diagnostic[] = [];
-  const seen = new Set<string>();
-  for (const hook of bundle.hooks) {
-    if (hook.type !== 'command' || !hook.command) continue;
-    const tokens = hook.command.split(/\s+/);
-    for (const raw of tokens) {
-      const token = raw.replace(/^["'`(]+|["'`),;]+$/g, '');
-      if (token.length === 0 || token.startsWith('-') || token.startsWith('/') || token.startsWith('~')) continue;
-      if (/[$*?{}|<>]/.test(token)) continue;
-      if (seen.has(token)) continue;
-      const abs = path.resolve(srcRoot, token);
-      const rel = path.relative(path.resolve(srcRoot), abs);
-      if (rel.startsWith('..') || path.isAbsolute(rel)) continue;
-      try {
-        const st = await fs.stat(abs);
-        if (!st.isFile()) continue;
-      } catch {
-        continue;
-      }
-      seen.add(token);
-      out.push({
-        level: 'warn',
-        code: 'lossy',
-        kind: 'hooks',
-        item: hook.event,
-        message: `Hook command references '${token}', a script file in the source tree; hook scripts are not copied — copy it to the target (and adjust the path) so the hook keeps working`,
-      });
-    }
-  }
-  return out;
-}
-
 interface PlannedTarget {
   id: HarnessId;
   files: PlannedFile[];
   diagnostics: Diagnostic[];
+  variables?: SecretVariable[];
+}
+
+/** Plan one target, applying the secrets mode. */
+function planTarget(
+  adapter: Adapter,
+  source: Bundle,
+  kinds: ArtifactKind[],
+  opts: { options?: AdapterOptions; secrets?: SecretMode },
+): PlannedTarget {
+  const mode = opts.secrets ?? 'copy';
+  const rewrite = rewriteSecrets(source, adapter.id, mode, kinds);
+  const plan = adapter.plan(rewrite.bundle, { kinds, options: opts.options });
+  if (mode === 'copy') return { id: adapter.id, files: plan.files, diagnostics: plan.diagnostics };
+  const { diagnostics, variables } = writtenRewrite(rewrite, plan);
+  return {
+    id: adapter.id,
+    files: plan.files.map((file) => (file.merge ? { ...file, reportLiteralSecrets: true } : file)),
+    diagnostics: [...plan.diagnostics, ...diagnostics],
+    ...(variables.length > 0 ? { variables } : {}),
+  };
 }
 
 /** Read the source and plan every target. Writes nothing. */
@@ -251,13 +248,25 @@ async function planConversion(
   const from = await resolveSourceHarness(opts.from, src);
   const source = await readBundle(getAdapter(from), src, scope, kinds);
   const warnings = applySourceOverrides(source, opts, kinds);
-  const scriptDiags = await hookScriptDiagnostics(source, src);
-  const targets = toList.map((id): PlannedTarget => {
-    const plan = getAdapter(id).plan(source, { kinds, options: opts.options });
-    if (id !== from) plan.diagnostics.push(...scriptDiags.map((d) => ({ ...d })));
-    return { id, files: plan.files, diagnostics: plan.diagnostics };
+  const ignoredScripts = new Set<string>();
+  const planScripts = await readHookScripts(source, src, {
+    copy: opts.copyHookScripts === true,
+    isIgnored: (rel) => {
+      const patterns = ignorePatternsFor(opts.ignore ?? [], rel);
+      for (const pattern of patterns) ignoredScripts.add(`ignore pattern '${pattern}' matched nothing`);
+      return patterns.length > 0;
+    },
   });
-  return { from, source, targets, ...(warnings.length > 0 ? { warnings } : {}) };
+  const sameTree = path.resolve(src) === path.resolve(opts.out ?? '.');
+  const targets = toList.map((id): PlannedTarget => {
+    const scripts = planScripts(id, sameTree);
+    const planned = planTarget(getAdapter(id), scripts.bundle, kinds, opts);
+    scripts.finish(planned);
+    return planned;
+  });
+  // A pattern that only matched a script did match something.
+  const unmatched = warnings.filter((warning) => !ignoredScripts.has(warning));
+  return { from, source, targets, ...(unmatched.length > 0 ? { warnings: unmatched } : {}) };
 }
 
 /** Compare every planned target with the output tree. */
@@ -296,7 +305,7 @@ export async function check(opts: CheckOptions): Promise<CheckResult> {
   const files = await compareTargets(opts.out ?? '.', planned, opts.diff === true);
   return {
     ...conversion,
-    targets: planned.map(({ id, diagnostics }, i) => ({ id, files: files[i] ?? [], diagnostics })),
+    targets: planned.map(({ files: _planned, ...target }, i) => ({ ...target, files: files[i] ?? [] })),
     inSync: files.flat().every((file) => file.status === 'in-sync'),
   };
 }

@@ -8,6 +8,22 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **MCP fields shared by several harnesses (C-5).** OAuth client settings,
+  startup timeouts, auto-approved tools and header helper commands now convert
+  between the harnesses that document them, in the right unit; the rest get one
+  diagnostic per field. New optional `McpServer` fields: `oauth`,
+  `startupTimeoutMs`, `autoApproveTools` and `headersHelper`.
+- **`--secrets copy|env|strip` (S-3)** and the config key `secrets`, for
+  `convert` and `check`. `env` writes the variable reference each target
+  documents and prints the names to set; `strip` leaves literal secrets out.
+  `copy` stays the default and changes nothing. A merge that keeps an old
+  literal secret in the target file says so.
+- **`--copy-hook-scripts` (C-4)** and the config key `copyHookScripts`: copy the
+  scripts that hook commands run into the hook folder of the target and adjust
+  the commands. Files outside the source, possible secrets, binaries, large
+  files and scripts that need their neighbours are reported instead.
+- `secrets`, `copyHookScripts`, `variables` and `PlannedFile.reportLiteralSecrets`
+  (all optional) and `SECRET_MODES` in the public API.
 - **`check` with `--diff` (W-2).** Compares what `convert` would write with the
   files on disk and writes nothing: exit `0` in sync, `1` drift or error, `2`
   bad usage. It uses the same preflight as `convert`, supports `--json` and
@@ -35,6 +51,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **A disabled MCP server no longer comes out enabled.** Claude Code, Copilot,
+  Cursor, Gemini CLI and Grok have no switch in the server entry, so the server
+  is left out with a warning. It used to be written and start.
+- Hook script warnings also cover paths behind a project directory variable,
+  such as `"$CLAUDE_PROJECT_DIR"/.claude/hooks/lint.sh`.
 - An existing `opencode.jsonc` is merged into instead of creating a second
   `opencode.json`. If both exist, `opencode.jsonc` is used and a note says so.
 - Empty and comment-only JSON/YAML config files are merged into; they used to
@@ -47,6 +68,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Servers listed in Claude Code `disabledMcpjsonServers`, in Gemini CLI
+  `mcp.excluded`, or missing from its `mcp.allowed` are read as disabled.
+- An OpenCode `startup` or `catalog` timeout is no longer converted into a
+  tool-call timeout, a Kiro `timeout` next to `requestTimeout` is no longer
+  lost, and a Kiro limit of `0` ("no limit") is no longer passed on as zero.
+- A variable reference in MCP `env`/headers that the target does not expand, and
+  an empty MCP tool allow list, are now diagnosed for every target.
 - TOML dates are no longer turned into empty tables or UTC timestamps when a
   merge touches them.
 - Parse-error diagnostics and merge conflicts no longer quote the broken file,

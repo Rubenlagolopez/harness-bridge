@@ -31,11 +31,14 @@ import {
   ALTERNATIVE_CONFIG_NAMES,
   appendMarkdown,
   mergeConfigText,
+  parseConfig,
   parseJsonc,
   plannedConfigError,
   type JsoncReadResult,
+  type MergeFormat,
 } from './merge.js';
 import { withoutSourceText } from './mask.js';
+import { leftoverSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -576,6 +579,13 @@ async function preflightFile(
   // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
   const changed = merged.text !== existingText;
   notes.push(...merged.notes);
+  if (file.reportLiteralSecrets && file.merge !== 'append-md') {
+    const [left, planned] = [merged.text, contentToString(file.content)].map((text) => parseConfig(file.merge as MergeFormat, text).value);
+    const paths = leftoverSecrets(left, planned, relPath.startsWith('.gemini/'));
+    if (paths.length > 0) {
+      notes.push(`the existing file still holds literal secrets that --secrets does not remove: ${paths.join(', ')}; delete them by hand`);
+    }
+  }
   if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
     notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
   }

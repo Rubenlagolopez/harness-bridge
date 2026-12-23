@@ -17,6 +17,7 @@ import {
   type HarnessId,
   type Hook,
   type McpServer,
+  type PlannedFile,
 } from '../src/index.js';
 import { hookItemName } from '../src/adapters/common.js';
 import {
@@ -219,8 +220,55 @@ function assertNoWholeItemDropped(presentItems: PresentItem[], planDiags: Diagno
   expect(failures, `whole-item dropped diagnostics for items present in target:\n${failures.join('\n')}`).toEqual([]);
 }
 
+/** Adapters may rewrite `${env:X}` / `${X}` references; the endpoint is the same. */
+const sameReferences = (value: string | undefined): string | undefined => value?.replaceAll('${env:', '${');
+
+/**
+ * C-5: transport and endpoint of every source MCP server survive exactly, or
+ * the server is dropped by name, or a diagnostic with that very `field` says
+ * what changed.  A disabled server never comes out enabled.
+ */
+function assertMcpServersSurvive(
+  source: Bundle,
+  target: Bundle,
+  planned: PlannedFile[],
+  planDiags: Diagnostic[],
+  failures: string[],
+): void {
+  for (const server of source.mcpServers) {
+    const own = planDiags.filter((d) => d.kind === 'mcp' && d.item === server.name);
+    const written = target.mcpServers.find((m) => m.name === server.name);
+    if (!written) {
+      if (own.some((d) => d.code === 'dropped' && d.level === 'warn' && d.field === undefined)) continue;
+      // Global-only settings go to a snippet that a project read does not see.
+      const snippet = planned.find((f) => f.path.startsWith('harness-bridge-out/') && String(f.content).includes(JSON.stringify(server.name)));
+      const endpoint = JSON.stringify(server.transport === 'stdio' ? server.command : server.url);
+      if (!snippet || !String(snippet.content).includes(endpoint)) failures.push(`mcp:${server.name} is neither written nor dropped`);
+      if (server.enabled === false && !/"disabled": true/.test(String(snippet?.content))) failures.push(`mcp:${server.name} lost enabled:false`);
+      continue;
+    }
+    const diagnosed = (field: string): boolean => own.some((d) => d.field === field);
+    if (written.transport !== server.transport && !diagnosed('transport')) failures.push(`mcp:${server.name} transport changed`);
+    if (sameReferences(written.command) !== sameReferences(server.command)) failures.push(`mcp:${server.name} command changed`);
+    if (sameReferences(written.url) !== sameReferences(server.url)) failures.push(`mcp:${server.name} url changed`);
+    if (JSON.stringify(written.args ?? []).replaceAll('${env:', '${') !== JSON.stringify(server.args ?? []).replaceAll('${env:', '${')) {
+      failures.push(`mcp:${server.name} args changed`);
+    }
+    if (server.enabled === false && written.enabled !== false) failures.push(`mcp:${server.name} is disabled but came out enabled`);
+    for (const field of ['startupTimeoutMs', 'autoApproveTools', 'headersHelper'] as const) {
+      const value = server[field];
+      if (value === undefined || JSON.stringify(value) === JSON.stringify(written[field]) || diagnosed(field)) continue;
+      failures.push(`mcp:${server.name} ${field} lost without diagnostic`);
+    }
+    for (const [key, value] of Object.entries(server.oauth ?? {})) {
+      const kept = JSON.stringify((written.oauth as Record<string, unknown> | undefined)?.[key]) === JSON.stringify(value);
+      if (!kept && !diagnosed(`oauth.${key}`)) failures.push(`mcp:${server.name} oauth.${key} lost without diagnostic`);
+    }
+  }
+}
+
 /** F-12: field-level assertions for skills, MCP servers and hooks. */
-function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnostic[]): void {
+function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnostic[], planned: PlannedFile[]): void {
   const failures: string[] = [];
 
   for (const skill of source.skills) {
@@ -294,6 +342,8 @@ function assertFieldFidelity(source: Bundle, target: Bundle, planDiags: Diagnost
       }
     }
   }
+
+  assertMcpServersSurvive(source, target, planned, planDiags, failures);
 
   for (const hook of source.hooks) {
     const matched = target.hooks.find(hookMatchesFor(hook));
@@ -468,7 +518,7 @@ describe('conversion matrix: every implemented source x every implemented target
 
           const presentItems = assertNoSilentLoss(source, target, plan.diagnostics);
           assertNoWholeItemDropped(presentItems, plan.diagnostics);
-          assertFieldFidelity(source, target, plan.diagnostics);
+          assertFieldFidelity(source, target, plan.diagnostics, plan.files);
           assertPlaceholderTokens(source, target, plan.diagnostics);
           assertPermissionRulesKnownOrDiagnosed(source, target, targetAdapter.id, plan.diagnostics);
 

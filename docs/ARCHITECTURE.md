@@ -27,6 +27,8 @@ src/
   cli.ts                  # commander entry
   index.ts                # public API: readHarness, writeHarness, convert, check
   config.ts               # project config file, ignore/rename, starter config
+  secrets.ts              # --secrets env|strip: rewrites the bundle before plan
+  hook-scripts.ts         # --copy-hook-scripts: finds, checks and copies hook scripts
   ir/types.ts             # canonical IR (section 3)
   ir/placeholders.ts      # argument/shell/file placeholder normalization
   ir/tools.ts             # canonical tool-name map per harness
@@ -35,9 +37,11 @@ src/
   util/fs.ts              # safe walk/read, atomic plan writer with rollback (no writes outside out dir)
   util/merge.ts           # format-preserving JSONC/YAML/TOML merges (pure text -> text)
   util/mask.ts            # secret masking for text we did not write (diffs, parser errors)
+  util/secret-values.ts   # tells literal secrets, plain settings and references apart
   util/diff.ts            # bounded unified diff
   util/diagnostics.ts     # Diagnostic type + collector
   adapters/<slug>.ts      # one adapter per harness
+  adapters/mcp.ts         # MCP fields several harnesses share
   adapters/registry.ts
 test/
   fixtures/<slug>/...     # realistic sample trees per harness (from research-final examples)
@@ -265,7 +269,8 @@ harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
 - Always print a loss report grouped by kind (counts + messages). Exit code 0
   on success even with warnings; 1 on errors; 2 on bad usage.
 - Secrets: never print env/header values from MCP configs in reports or
-  `inspect` output (mask as `***`), but copy them to the target config as-is.
+  `inspect` output (mask as `***`), but copy them to the target config as-is
+  unless `--secrets env|strip` asks otherwise.
   Text from files we did not write (diffs, parser errors) goes through
   `util/mask.ts`, which hides what it cannot parse.
 

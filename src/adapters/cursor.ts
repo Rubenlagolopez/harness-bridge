@@ -46,6 +46,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   cursorEnvSyntax,
   plainPlaceholderCodec,
@@ -471,6 +472,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     for (const [k, v] of Object.entries(entry)) {
       if (!mappedKeys.has(k)) extraEntry[k] = v;
     }
+    promoteMcpFields(ADAPTER_ID, server, extraEntry);
     setItemExtra(server, ADAPTER_ID, extraEntry);
     servers.push(server);
   }
@@ -988,17 +990,9 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   if (wantKind(kinds, 'mcp')) {
     const serversOut: Record<string, unknown> = {};
     let any = false;
-    for (const server of bundle.mcpServers) {
-      const copilotExtra = isPlainObject(server.extra?.copilot) ? (server.extra!.copilot as Record<string, unknown>) : undefined;
-      let mappedAuth: Record<string, unknown> | undefined;
-      const reportSkip: string[] = [];
-      if (copilotExtra && asString(copilotExtra.oauthClientId) !== undefined) {
-        mappedAuth = { CLIENT_ID: asString(copilotExtra.oauthClientId) };
-        reportSkip.push('oauthClientId');
-      }
-      reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics, reportSkip);
-      const sExtra = copyPlainObject(server.extra?.[ADAPTER_ID]);
-      if (mappedAuth !== undefined && sExtra.auth === undefined) sExtra.auth = mappedAuth;
+    for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics)) {
+      reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
+      const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);
       const entry: Record<string, unknown> = { ...sExtra };
       const tf = (v: string): string => cursorEnvSyntax(v);
       if (server.transport === 'stdio') {
@@ -1050,11 +1044,6 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       if (server.timeoutMs !== undefined) {
         diagnostics.push(
           diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has timeoutMs, which Cursor mcp.json does not support; not carried over`, server.name, 'timeoutMs'),
-        );
-      }
-      if (server.enabled === false) {
-        diagnostics.push(
-          diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has enabled:false, which Cursor mcp.json cannot express; server will be enabled`, server.name, 'enabled'),
         );
       }
       if (server.excludeTools && server.excludeTools.length > 0) {

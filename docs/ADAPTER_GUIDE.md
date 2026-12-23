@@ -365,6 +365,22 @@ registerPlaceholderCodec('myslug', myCodec);
 | `permissionDropDiagnostic(effect, rule, message)` | `warn`/`dropped` permission diagnostic; appends the deny/ask "weakens protection" note |
 | `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
 
+### `src/adapters/mcp.ts`
+
+MCP fields that at least two harnesses document with the same meaning are
+declared once in `FIELD_NAMES`. An adapter with MCP support
+
+- calls `promoteMcpFields(id, server, extra)` in `read`, right before
+  `setItemExtra`, which copies them into the IR (`extra` keeps the native
+  spelling for exact round trips);
+- loops over `portableMcpServers(id, bundle, diagnostics)` in `plan` and starts
+  each entry from `nativeMcpFields(id, bundle, server, diagnostics)`. Fields the
+  target does not document are diagnosed there.
+
+If a server entry cannot be switched off in your target, add it to
+`NO_DISABLED_SWITCH`: a disabled server must never come out enabled. An allow
+list, a deny list and an auto-approve list are three different things.
+
 ### `src/util/frontmatter.ts`
 
 - `parseFrontmatter(text)` -> `{ hasFrontmatter, data, body, error? }`.
@@ -516,6 +532,12 @@ and `--report` using `maskSecrets`/`maskBundleSecrets`/`maskPlannedContent`.
 Planned JSON config files are masked automatically; if you plan a non-JSON
 format that can contain secrets (e.g. TOML), extend `maskPlannedContent` or
 avoid embedding values in previews.
+
+`--secrets env|strip` rewrites the bundle before `plan` (`src/secrets.ts`), so
+`plan` must write `env`, `headers` and own `extra` values as it gets them. If
+your target documents variable references for MCP values, add its syntax to
+`REFERENCES` there; add its hook folder to `HOOK_FOLDERS` in
+`src/hook-scripts.ts`.
 
 ### Models and parse errors
 
