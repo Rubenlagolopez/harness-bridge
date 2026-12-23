@@ -17,7 +17,8 @@
  *    output tree.
  *  - `preflight` decides what each planned file would become without writing.
  *    `writePlannedFiles` (convert) and `comparePlannedFiles` (check, dry-run)
- *    both use it, so they cannot disagree.
+ *    both use it, so they cannot disagree.  Callers can inspect the result
+ *    (`PlanInspector`) and rule a file out before anything is written.
  */
 
 import { randomBytes } from 'node:crypto';
@@ -256,8 +257,24 @@ async function assertNoSymlinkEscape(realOutDir: string, target: string): Promis
 // Writer
 // ---------------------------------------------------------------------------
 
+/** What a planned file would become. */
+export interface InspectedFile {
+  /** Path that would really be written, relative to the output directory. */
+  path: string;
+  planned: string | Uint8Array;
+  /** The existing file, if there is one. */
+  before?: Uint8Array;
+  /** Content after overwriting or merging. */
+  after: string | Uint8Array;
+}
+
+/** A last look at a file before the run writes anything; returns why it must not be written, if so. */
+export type PlanInspector = (file: InspectedFile) => string | undefined;
+
 export interface WriteOptions {
   force?: boolean;
+  /** A refusal counts as an error: nothing of the plan is written. */
+  inspect?: PlanInspector;
 }
 
 export interface WrittenFile {
@@ -593,6 +610,7 @@ async function preflight(
   outAbs: string,
   files: PlannedFile[],
   pending: ReadonlyMap<string, FileSnapshot> = new Map(),
+  inspect?: PlanInspector,
 ): Promise<PreflightEntry[]> {
   const seen = new Set<string>();
   for (const file of files) {
@@ -601,7 +619,13 @@ async function preflight(
     seen.add(target);
   }
   const entries: PreflightEntry[] = [];
-  for (const file of files) entries.push(await preflightFile(outAbs, file, seen, pending));
+  for (const file of files) {
+    const entry = await preflightFile(outAbs, file, seen, pending);
+    const refused =
+      entry.write &&
+      inspect?.({ path: entry.path, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
+    entries.push(refused === undefined ? entry : { ...entry, error: refused, write: undefined });
+  }
   return entries;
 }
 
@@ -637,8 +661,13 @@ function wrongExecutableBit(file: PlannedFile, onDisk: FileSnapshot): string | u
  * Compare plans with the files under `outDir`; the read-only counterpart of
  * `writePlannedFiles` with `force`.  The plans are applied in order in memory,
  * so a path written by several of them is compared with its final content.
+ * `inspectors` holds the inspector of each plan.
  */
-export async function comparePlannedFiles(outDir: string, plans: PlannedFile[][]): Promise<FileComparison[][]> {
+export async function comparePlannedFiles(
+  outDir: string,
+  plans: PlannedFile[][],
+  inspectors: PlanInspector[] = [],
+): Promise<FileComparison[][]> {
   const outAbs = path.resolve(outDir);
   const realOut = await fs.realpath(outAbs).catch(() => undefined);
   const pending = new Map<string, FileSnapshot>();
@@ -646,7 +675,7 @@ export async function comparePlannedFiles(outDir: string, plans: PlannedFile[][]
   const lastPlan = new Map<string, number>();
   const planned: PreflightEntry[][] = [];
   for (const [index, files] of plans.entries()) {
-    const entries = await preflight(outAbs, files, pending);
+    const entries = await preflight(outAbs, files, pending, inspectors[index]);
     for (const entry of entries) {
       if (!entry.write) continue;
       const { target, data, mode, original } = entry.write;
@@ -715,7 +744,7 @@ export async function writePlannedFiles(
 
   // 1. Preflight. Nothing is written yet.
   const preflights: Preflight[] = [];
-  for (const { path: relPath, conflict, needsForce, error, write } of await preflight(outAbs, files)) {
+  for (const { path: relPath, conflict, needsForce, error, write } of await preflight(outAbs, files, undefined, opts.inspect)) {
     const refused = conflict ?? (opts.force === true ? undefined : needsForce);
     if (refused !== undefined) conflicts.push({ path: relPath, message: refused });
     else if (error !== undefined) errors.push({ path: relPath, message: error });

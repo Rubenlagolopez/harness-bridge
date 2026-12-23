@@ -261,6 +261,11 @@ while custom-agent `tools` use aliases (`execute`, `read`, …). Values in
 `fromCanonical` may contain `|`-separated alternatives; duplicates are removed
 automatically.
 
+**Events of other harnesses.** The registry removes a hook on `other:<name>`
+before `plan` when the source is another harness and `DOCUMENTED_EVENTS` of the
+target does not have `<name>`, with a `dropped` diagnostic. `plan` can therefore
+write `other:<name>` back as `<name>`.
+
 **Hook matcher semantics per event (F-08).** `registerEventMap` takes an
 optional third argument mapping canonical events to the subject their matcher
 is tested against (`MatcherSubject` in `src/ir/events.ts`). Populate it only
@@ -699,4 +704,9 @@ npm run build
         inputs, fallbacks and detect.
 14. [ ] `npm run typecheck && npm test` green (round-trip + matrix automatically
         include the new adapter).
-15. [ ] Smoke-test the CLI dry-run and real write; update README support matrix.
+15. [ ] Describe the files in `src/validate/rules/<slug>.ts` and, with hooks,
+        list the event names in `DOCUMENTED_EVENTS` (`src/ir/events.ts`). Every
+        rule cites its line in `docs/research-final/`; `error` is only for what
+        that line says the tool refuses, ignores or requires. An IR field you
+        add also goes into `src/explain-sample.ts`.
+16. [ ] Smoke-test the CLI dry-run and real write; update README support matrix.

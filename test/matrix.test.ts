@@ -11,6 +11,7 @@ import {
   parseFrontmatter,
   parseJsonc,
   parseRuleString,
+  validateContent,
   type ArtifactKind,
   type Bundle,
   type Diagnostic,
@@ -461,6 +462,10 @@ describe('conversion matrix: every implemented source x every implemented target
         try {
           await writePlan(out, plan.files);
           await validatePlannedFilesParse(out, plan.files);
+          const invalid = plan.files
+            .flatMap((f) => (typeof f.content === 'string' ? (validateContent(targetAdapter.id, f.path, f.content) ?? []) : []))
+            .filter((issue) => issue.level !== 'info');
+          expect(invalid, 'planned files do not follow the documented format').toEqual([]);
 
           const target = await targetAdapter.read(out, { scope: 'project', kinds: ALL });
           const badRead = target.diagnostics.filter((d) => d.level === 'error' || d.code === 'parse-error');

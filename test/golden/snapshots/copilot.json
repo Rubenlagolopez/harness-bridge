@@ -966,7 +966,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "0e4258ce0053f9797e069d93b58a8e5e918f6e5bcdb0fc830be7994166b80067"
+          "sha256": "81774415aa5a0b33435116596e8caf988926a53be6f9f89a60d6b3b47fa0edca"
         },
         {
           "path": ".claude/skills/deploy/SKILL.md",
@@ -998,6 +998,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Claude Code has no 'postToolUseFailure' event, so the hook would never run; dropped (its 'PostToolUseFailure' event may be what you want)"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -1101,22 +1109,6 @@
           "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -1275,10 +1267,6 @@
           "sha256": "c3748f21f419f0c4fdf0037fc738af15e0baea631c64128d2583e0c1ce44bdc9"
         },
         {
-          "path": ".cline/hooks/postToolUseFailure",
-          "sha256": "14b3d85fc67afe383176a8b44b5dfdd89375377a6bba1179f21d036011ef5f8b"
-        },
-        {
           "path": ".cline/rules/frontend-react.md",
           "sha256": "6a1b06907559b6c855c2c6604bff540c7c16707a00e5509fef49df2f0c1bdea0"
         },
@@ -1343,14 +1331,6 @@
           "item": "review-api-security",
           "field": null,
           "message": "Command 'review-api-security' converted to a Cline workflow at .cline/workflows/review-api-security.md (no documented workflow frontmatter; argument/placeholder substitution unavailable)"
-        },
-        {
-          "level": "warn",
-          "code": "approximated",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": null,
-          "message": "Hook for event 'other:postToolUseFailure' converted to a Cline file hook at .cline/hooks/postToolUseFailure; Cline's JSON stdin/stdout contract differs from copilot — verify the wrapper script"
         },
         {
           "level": "warn",
@@ -1423,6 +1403,14 @@
           "item": "notification:permission_prompt",
           "field": null,
           "message": "Hook event 'notification' has no Cline file-hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Cline has no 'postToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -1604,30 +1592,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "timeoutMs",
-          "message": "Hook timeout 15000ms for event 'other:postToolUseFailure' cannot be configured in Cline file hooks (host timeout applies); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in cline; not carried over"
@@ -1717,7 +1681,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "frontend-react",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'React component conventions' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1733,7 +1697,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "manual-checklist",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'manual-checklist' written as always-active"
         },
         {
@@ -1749,7 +1713,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "rpc-conventions",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'rpc-conventions' written as always-active"
         },
         {
@@ -1757,7 +1721,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "rpc-conventions",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'RPC service conventions and patterns for the backend' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1886,7 +1850,7 @@
         },
         {
           "path": ".codex/hooks.json",
-          "sha256": "076a42e3426fd947fd35d841262f8bbd67a575bc5862dc6e2f19934f60b1a9d5"
+          "sha256": "21887afebcbf3ae48c1624289851c055ed2e1ca36664cd318779dad4bbda45c2"
         },
         {
           "path": "AGENTS.md",
@@ -1949,6 +1913,14 @@
           "item": "notification:permission_prompt",
           "field": null,
           "message": "Hook event 'notification' has no Codex hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Codex has no 'postToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -2101,22 +2073,6 @@
           "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
         },
         {
           "level": "warn",
@@ -2840,7 +2796,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "6f6d808a26dac417f6ef35bd72a9ae049b834181a579c83a13146a52f4704317"
+          "sha256": "9a33a060076fb07cf77e95e94cf917ffc74363caccc3fa65169bc4435ec8c379"
         },
         {
           "path": ".gemini/skills/deploy/SKILL.md",
@@ -2911,6 +2867,14 @@
           "item": "notification:permission_prompt",
           "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'http' hook for event 'notification' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Gemini CLI has no 'postToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -3063,22 +3027,6 @@
           "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
@@ -3246,7 +3194,7 @@
         },
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "12cda40232c99d62832f60ee369ccc05d7250f46d1c9b5db88e5f0ade9f8dbe8"
+          "sha256": "460af229a80e6fd4d477b18bf2826c1f9f49f95c58094eb1b4190c6151345dc8"
         },
         {
           "path": ".grok/rules/frontend-react.md",
@@ -3349,6 +3297,14 @@
           "item": "rpc-conventions",
           "field": "activation",
           "message": "Rule 'rpc-conventions' uses description-driven activation; Grok Terminal UI loads all .grok/rules/*.md every session"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Grok (Cursor Terminal UI) has no 'postToolUseFailure' event, so the hook would never run; dropped (its 'PostToolUseFailure' event may be what you want)"
         },
         {
           "level": "warn",
@@ -3497,14 +3453,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "context7",
           "field": "oauthClientId",
@@ -3640,7 +3588,7 @@
         },
         {
           "path": ".kiro/hooks/harness-bridge.json",
-          "sha256": "57bdc11b5ce7fa53e2dd3f964ead0091ebc67051ba60f0432d8c12ea01a8ef43"
+          "sha256": "b6167ca83b3705bf365663592497b03513606cf54b1c10a4a61db3d328464a7e"
         },
         {
           "path": ".kiro/prompts/release-notes.md",
@@ -3703,6 +3651,14 @@
           "item": "notification:permission_prompt",
           "field": null,
           "message": "Hook event 'notification' has no Kiro hook trigger mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Kiro has no 'postToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -3863,22 +3819,6 @@
           "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -4974,7 +4914,7 @@
         },
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "34ca16eeff710207a7e75554bc42a8c3f0a10357f62821e5c0e48b56b323d58f"
+          "sha256": "701fdc953c1480299f106bd99add619e1741c437c26c43e53bd6b6a4fe6f45d5"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -5049,6 +4989,14 @@
           "item": "notification:permission_prompt",
           "field": null,
           "message": "Hook event 'notification' has no Devin hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "other:postToolUseFailure",
+          "field": null,
+          "message": "Windsurf / Devin Desktop has no 'postToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -5182,22 +5130,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "env.HOOK_DEBUG",
-          "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse",
           "field": "file",
           "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
@@ -5255,16 +5187,16 @@
           "code": "lossy",
           "kind": "rules",
           "item": "frontend-react",
-          "field": null,
-          "message": "Rule 'frontend-react' has multiple globs (src/components/**/*.tsx, packages/ui/**/*.tsx); combined into brace pattern '{src/components/**/*.tsx,packages/ui/**/*.tsx}' because Devin has a single globs string"
+          "field": "frontmatter.name",
+          "message": "Field 'frontmatter.name' from copilot is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "rules",
           "item": "frontend-react",
-          "field": "frontmatter.name",
-          "message": "Field 'frontmatter.name' from copilot is not representable in windsurf; not carried over"
+          "field": "globs",
+          "message": "Rule 'frontend-react' has multiple globs (src/components/**/*.tsx, packages/ui/**/*.tsx); combined into brace pattern '{src/components/**/*.tsx,packages/ui/**/*.tsx}' because Devin has a single globs string"
         },
         {
           "level": "warn",

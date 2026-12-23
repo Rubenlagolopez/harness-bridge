@@ -778,7 +778,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not representable as a Cline file hook (executable script only); dropped"
+          "message": "Cline has no 'PostToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -827,14 +827,6 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1100,7 +1092,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "Codex supports only command and mcp_tool hook handlers; 'http' hook for event 'other:PostToolUseFailure' dropped"
+          "message": "Codex has no 'PostToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -1141,14 +1133,6 @@
           "item": "explorer",
           "field": "disallowedTools",
           "message": "Agent disallowedTools (bash, edit, write) are not supported by Codex custom agents; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
@@ -1288,7 +1272,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "66833acb514d483c769e4bb7945759c3d3a9fdcba0865d8f0625e46397fe6c36"
+          "sha256": "0f3161a744f0238620245e221a1f6ed93e54c7e2394685368dff1b2f351cfa8d"
         },
         {
           "path": ".github/skills/code-review/SKILL.md",
@@ -1343,6 +1327,14 @@
         {
           "level": "warn",
           "code": "dropped",
+          "kind": "hooks",
+          "item": "other:PostToolUseFailure:edit|write",
+          "field": null,
+          "message": "GitHub Copilot has no 'PostToolUseFailure' event, so the hook would never run; dropped (its 'postToolUseFailure' event may be what you want)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
           "kind": "permissions",
           "item": "bash(git *)",
           "field": null,
@@ -1387,14 +1379,6 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "matcher",
-          "message": "Hook matcher 'edit|write' for event 'other:PostToolUseFailure' is not carried over: copilot does not document matcher support for 'PostToolUseFailure'; without the matcher the hook will run more often (on every 'PostToolUseFailure' occurrence)"
         },
         {
           "level": "warn",
@@ -1540,7 +1524,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "HTTP hook for event 'other:PostToolUseFailure' is not supported by Cursor hooks.json (only command/prompt handlers); dropped"
+          "message": "Cursor has no 'PostToolUseFailure' event, so the hook would never run; dropped (its 'postToolUseFailure' event may be what you want)"
         },
         {
           "level": "warn",
@@ -1573,14 +1557,6 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Permission rule 'webfetch(docs.github.com)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
@@ -1770,7 +1746,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "Gemini CLI supports only command hook handlers; 'http' hook for event 'other:PostToolUseFailure' dropped"
+          "message": "Gemini CLI has no 'PostToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -1803,14 +1779,6 @@
           "item": "explorer",
           "field": "disallowedTools",
           "message": "Agent disallowedTools (bash, edit, write) are not supported by Gemini CLI subagents; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
@@ -2110,7 +2078,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not supported by Kiro hooks (action.type command|agent only); dropped"
+          "message": "Kiro has no 'PostToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -2159,14 +2127,6 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'webfetch(docs.github.com)' (allow) was dropped"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -2866,7 +2826,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "5fd400e5da50d139fba34e01d7ebb4b29a34ac11c352b4493819a609c174b455"
+          "sha256": "8ec23c9978d433ff664b59f7bb2ed245fac49437c9ef1b9cf77f9a6f0286ab8f"
         },
         {
           "path": ".devin/hooks.v1.json",
@@ -2924,7 +2884,7 @@
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
           "field": null,
-          "message": "Hook handler type 'http' for event 'other:PostToolUseFailure' is not supported by Devin hooks (command|prompt only); dropped"
+          "message": "Windsurf / Devin Desktop has no 'PostToolUseFailure' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -2933,14 +2893,6 @@
           "item": "explorer",
           "field": "disallowedTools",
           "message": "Agent 'explorer' disallowedTools (bash, edit, write) are not representable in Devin subagents; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -3011,8 +2963,8 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
-          "field": "specifier",
-          "message": "Devin has no scoped edit permission matcher; specifier in 'edit(src/**/*.rs)' not carried over"
+          "field": "tool",
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(src/**/*.rs)' written as 'Write(src/**/*.rs)', which also covers new files"
         },
         {
           "level": "warn",

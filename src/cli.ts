@@ -3,9 +3,10 @@
  * harness-bridge CLI (spec section 8).
  *
  * Commands: list, detect [dir], inspect --from <id>, convert --from <id> --to <ids>,
- * check (same options as convert), init [dir].
+ * check (same options as convert), explain --from <id> --to <ids>, validate --for <id> [dir],
+ * init [dir].
  * Exit codes: 0 on success (even with warnings), 1 on runtime/IO/error diagnostics
- * and on drift (check), 2 on bad usage or an invalid config file.  MCP env/header
+ * and on drift (check) or an invalid file (validate), 2 on bad usage or an invalid config file.  MCP env/header
  * values are masked in inspect, dry-run, diff and JSON/report output, but copied
  * verbatim into target config files.
  */
@@ -22,6 +23,7 @@ import {
   ConfigError,
   convert,
   detectHarnesses,
+  explain,
   findConfigFile,
   formatLossReport,
   formatLossReportMarkdown,
@@ -35,6 +37,7 @@ import {
   readHarnessDetailed,
   resolveSourceHarness,
   starterConfig,
+  validateDirectory,
   writePlannedFiles,
   type AdapterOptions,
   type ArtifactKind,
@@ -45,10 +48,14 @@ import {
   type ConvertResult,
   type ConvertTargetResult,
   type Diagnostic,
+  type ExplainedKind,
+  type ExplainResult,
+  type Explanation,
   type HarnessId,
   type ProjectConfig,
   type RollbackResult,
   type Scope,
+  type ValidationIssue,
 } from './index.js';
 import { VERSION } from './version.js';
 
@@ -87,6 +94,16 @@ function parseTargets(raw: string): HarnessId[] {
     if (!isHarnessId(p)) throw new UsageError(`Unknown target harness '${p}'. Valid ids: ${listAdapters().map((a) => a.id).join(', ')}`);
   }
   return parts as HarnessId[];
+}
+
+/** `--via a,b --via c`: harnesses to pass through, in order. */
+function parseVia(raw: unknown): HarnessId[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const ids = raw.flatMap((value) => String(value).split(',')).map((id) => id.trim());
+  return ids.map((id) => {
+    if (!isHarnessId(id)) throw new UsageError(`Unknown harness '${id}' in --via. Valid ids: ${listAdapters().map((a) => a.id).join(', ')}`);
+    return id;
+  });
 }
 
 function parseOpencodeConfig(raw: string | undefined): 1 | 2 | undefined {
@@ -199,6 +216,7 @@ function allDiagnosticsFor(source: Bundle, target: { diagnostics: Diagnostic[] }
 function targetHasErrors(source: Bundle, target: ConvertTargetResult): boolean {
   if (allDiagnosticsFor(source, target).some((d) => d.level === 'error')) return true;
   if (target.write && (target.write.conflicts.length > 0 || target.write.errors.length > 0)) return true;
+  if (target.validation?.some((issue) => issue.level === 'error')) return true;
   return false;
 }
 
@@ -222,6 +240,25 @@ function printWarnings(warnings: string[] | undefined): void {
   for (const warning of warnings ?? []) console.log(`WARNING config: ${warning}`);
 }
 
+/** `file [key]: message`, with the place in the research that says so. */
+function validationLine(issue: ValidationIssue): string {
+  const key = issue.key === '' ? '' : ` [${issue.key}]`;
+  const existing = issue.existing ? ' (already there before the conversion)' : '';
+  return `${issue.level.toUpperCase()} ${issue.file}${key}: ${issue.message}${existing} (${issue.source})`;
+}
+
+function printValidation(target: { id: HarnessId; validation?: ValidationIssue[] }): void {
+  if (!target.validation) return;
+  console.log('');
+  console.log(`Validation (${target.id}):`);
+  for (const issue of target.validation) console.log(`  ${validationLine(issue)}`);
+}
+
+function reportValidation(target: { validation?: ValidationIssue[] }): string[] {
+  if (!target.validation) return [];
+  return ['### Validation', '', ...target.validation.map((issue) => `- ${validationLine(issue)}`), ''];
+}
+
 /** One line on what happened to the already written files after a failed write. */
 function rollbackSummary(rollback: RollbackResult): string {
   const counts = `${rollback.restored.length} file(s) restored, ${rollback.removed.length} created file(s) removed`;
@@ -230,10 +267,13 @@ function rollbackSummary(rollback: RollbackResult): string {
     : `INCOMPLETE: ${counts}, ${rollback.problems.length} file(s) could not be undone`;
 }
 
+/** `claude-code` or, with --via, `claude-code -> aider`. */
+const sourceChain = (result: { from: HarnessId; via?: HarnessId[] }): string => [result.from, ...(result.via ?? [])].join(' -> ');
+
 function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
   const targets = result.targets.map((t) => t.id).join(', ');
   console.log(
-    `Converting ${result.from} -> ${targets} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')}${meta.dryRun ? ', dry-run' : ''})`,
+    `Converting ${sourceChain(result)} -> ${targets} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')}${meta.dryRun ? ', dry-run' : ''})`,
   );
   printWarnings(result.warnings);
   for (const target of result.targets) {
@@ -266,6 +306,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
         for (const p of target.write.rollback.problems) console.log(`  ROLLBACK FAILED ${p.path}: ${p.message}`);
       }
     }
+    printValidation(target);
     const allDiags = allDiagnosticsFor(result.source, target);
     console.log('');
     console.log(`Loss report (${target.id}):`);
@@ -276,6 +317,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
 function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
   return {
     from: result.from,
+    ...(result.via ? { via: result.via } : {}),
     to: result.targets.map((t) => t.id),
     scope: meta.scope,
     src: meta.src,
@@ -293,6 +335,7 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
         content: jsonFileContent(f.content),
       })),
       diagnostics: t.diagnostics,
+      ...(t.validation ? { validation: t.validation } : {}),
       write: t.write,
     })),
   };
@@ -304,6 +347,7 @@ function reportHeader(result: ConvertResult | CheckResult, meta: ConvertMeta, mo
   lines.push('# harness-bridge conversion report');
   lines.push('');
   lines.push(`- From: \`${result.from}\``);
+  if (result.via) lines.push(`- Via: ${result.via.map((id) => `\`${id}\``).join(', ')}`);
   lines.push(`- To: ${result.targets.map((t) => `\`${t.id}\``).join(', ')}`);
   lines.push(`- Source: \`${meta.src}\``);
   lines.push(`- Output: \`${meta.out}\``);
@@ -356,6 +400,7 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
       }
       lines.push('');
     }
+    lines.push(...reportValidation(target));
     lines.push(reportLosses(result.source, target));
     lines.push('');
   }
@@ -381,7 +426,7 @@ function checkSummary(result: CheckResult): string {
 
 function printCheckHuman(result: CheckResult, meta: ConvertMeta): void {
   console.log(
-    `Checking ${result.from} -> ${result.targets.map((t) => t.id).join(', ')} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')})`,
+    `Checking ${sourceChain(result)} -> ${result.targets.map((t) => t.id).join(', ')} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')})`,
   );
   printWarnings(result.warnings);
   for (const target of result.targets) {
@@ -396,6 +441,7 @@ function printCheckHuman(result: CheckResult, meta: ConvertMeta): void {
     for (const f of target.files) {
       if (f.diff !== undefined) console.log(`\n${f.diff.trimEnd()}`);
     }
+    printValidation(target);
     console.log('');
     console.log(`Loss report (${target.id}):`);
     console.log(formatLossReport(allDiagnosticsFor(result.source, target)));
@@ -407,6 +453,7 @@ function printCheckHuman(result: CheckResult, meta: ConvertMeta): void {
 function buildCheckJson(result: CheckResult, meta: ConvertMeta): unknown {
   return {
     from: result.from,
+    ...(result.via ? { via: result.via } : {}),
     to: result.targets.map((t) => t.id),
     scope: meta.scope,
     src: meta.src,
@@ -437,9 +484,54 @@ function buildCheckReport(result: CheckResult, meta: ConvertMeta): string {
       const fence = '`'.repeat(longest + 1);
       lines.push(`${fence}diff`, f.diff.trimEnd(), fence, '');
     }
-    lines.push(reportLosses(result.source, target), '');
+    lines.push(...reportValidation(target), reportLosses(result.source, target), '');
   }
   return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Explain output
+// ---------------------------------------------------------------------------
+
+const RESULT_LABELS: Record<ExplainResult, string> = {
+  kept: 'kept',
+  partly: 'partly kept',
+  approximated: 'approximated',
+  lost: 'lost',
+  absent: '-',
+};
+
+function printExplainedKind(kind: ExplainedKind, from: HarnessId): void {
+  const width = Math.max(...ARTIFACT_KINDS.map((k) => k.length)) + 2;
+  const none = kind.result === 'absent' ? `  (${from} has none)` : '';
+  console.log(`  ${kind.kind.padEnd(width)}${RESULT_LABELS[kind.result]}${none}`);
+  if (kind.result === 'kept') return;
+  const kept = [kind.kept.items.join(', '), kind.kept.fields.join(', ')].filter((part) => part !== '');
+  if (kept.length > 0) console.log(`    = ${kept.join('; with ')}`);
+  for (const { what, why } of kind.approximated) console.log(`    ~ ${what.join(', ')}: ${why}`);
+  const allLost = kind.result === 'lost' && kind.lost.length === 1;
+  for (const { what, why } of kind.lost) console.log(`    - ${allLost ? 'everything' : what.join(', ')}: ${why}`);
+}
+
+function printExplanation({ from, targets }: Explanation): void {
+  if (targets.length > 1) {
+    const rows = [
+      ['', ...targets.map((t) => t.id)],
+      ...(targets[0]?.kinds ?? []).map(({ kind }, i) => [kind, ...targets.map((t) => RESULT_LABELS[t.kinds[i]?.result ?? 'absent'])]),
+    ];
+    const widths = rows[0]!.map((_, column) => Math.max(...rows.map((row) => (row[column] ?? '').length)));
+    for (const row of rows) console.log(row.map((cell, i) => cell.padEnd(widths[i] ?? 0)).join('  ').trimEnd());
+    console.log('');
+  }
+  for (const target of targets) {
+    console.log(`${from} -> ${target.id}`);
+    for (const kind of target.kinds) printExplainedKind(kind, from);
+    for (const note of target.notes) console.log(`  Note: ${note}`);
+    console.log('');
+  }
+  console.log('= kept   ~ approximated   - lost   (reasons are for the first name on the line)');
+  console.log(`This is a made-up project with everything that ${from} and other harnesses share. For your own files,`);
+  console.log('including settings that only one harness has, run `harness-bridge convert --dry-run`.');
 }
 
 // ---------------------------------------------------------------------------
@@ -496,7 +588,7 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
   const expandImports = typeof rawOpts.expandImports === 'boolean' ? rawOpts.expandImports : config.expandImports;
 
   return {
-    conversion: { from, to, src, out, kinds, scope, options, modelMap, expandImports, ignore: config.ignore, rename: config.rename },
+    conversion: { from, to, src, out, kinds, scope, options, modelMap, expandImports, via: parseVia(rawOpts.via), ignore: config.ignore, rename: config.rename },
     meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, config: file },
   };
 }
@@ -532,6 +624,35 @@ async function cmdCheck(rawOpts: Record<string, unknown>): Promise<void> {
   }
   const hasErrors = result.targets.some((t) => allDiagnosticsFor(result.source, t).some((d) => d.level === 'error'));
   process.exitCode = result.inSync && !hasErrors ? 0 : 1;
+}
+
+async function cmdExplain(rawOpts: Record<string, unknown>): Promise<void> {
+  const from = parseFrom(String(rawOpts.from));
+  if (from === 'auto') throw new UsageError("--from needs a harness id; 'auto' needs files to look at");
+  const to = [...new Set(parseTargets(String(rawOpts.to)))];
+  const kinds = parseKinds(rawOpts.kinds === undefined ? undefined : String(rawOpts.kinds));
+  const explanation = await explain({ from, to, kinds });
+  if (rawOpts.json) console.log(JSON.stringify(explanation, null, 2));
+  else printExplanation(explanation);
+}
+
+async function cmdValidate(dir: string, rawOpts: Record<string, unknown>): Promise<void> {
+  const id = parseFrom(String(rawOpts.for));
+  if (id === 'auto') throw new UsageError("--for needs a harness id; 'auto' is not supported");
+  const stat = await fs.stat(dir).catch(() => undefined);
+  if (!stat?.isDirectory()) throw new Error(`Directory '${dir}' does not exist or is not a directory`);
+  const { files, issues } = await validateDirectory(id, dir);
+  const count = (level: Diagnostic['level']): number => issues.filter((issue) => issue.level === level).length;
+  const summary = { errors: count('error'), warnings: count('warn'), info: count('info') };
+  if (rawOpts.json) {
+    console.log(JSON.stringify({ harness: id, dir, valid: summary.errors === 0, ...summary, files, issues }, null, 2));
+  } else {
+    console.log(`Validating ${id} files in ${dir}`);
+    if (files.length === 0) console.log('  (no files with a known format found)');
+    for (const issue of issues) console.log(`  ${validationLine(issue)}`);
+    console.log(`Result: ${files.length} file(s) checked, ${summary.errors} error(s), ${summary.warnings} warning(s), ${summary.info} note(s)`);
+  }
+  process.exitCode = summary.errors > 0 ? 1 : 0;
 }
 
 async function cmdInit(dir: string, rawOpts: Record<string, unknown>): Promise<void> {
@@ -619,6 +740,7 @@ function addConversionOptions(command: Command): Command {
   return command
     .option('--from <id>', 'source harness id (or "auto"); required unless set in the config file')
     .option('--to <ids>', 'target harness id(s), comma-separated; required unless set in the config file')
+    .option('--via <ids>', 'pass through other harnesses first, e.g. --via aider (repeatable or comma-separated); losses add up', collectOption)
     .option('--src <dir>', 'source directory (default "."; $HOME with --scope user)')
     .option('--out <dir>', 'output directory (default ".")')
     .option('--kinds <kinds>', 'comma-separated kinds (default all)')
@@ -697,6 +819,29 @@ function buildProgram(): Command {
     .option('--diff', 'print a unified diff of every file that differs (secrets masked)')
     .action(async (opts: Record<string, unknown>) => {
       await cmdCheck(opts);
+    });
+
+  program
+    .command('explain')
+    .description('Show what a conversion keeps, approximates and loses, without any files')
+    .requiredOption('--from <id>', 'source harness id')
+    .requiredOption('--to <ids>', 'target harness id(s), comma-separated')
+    .option('--kinds <kinds>', 'comma-separated kinds (default all)')
+    .option('--json', 'print machine-readable JSON')
+    .exitOverride()
+    .action(async (opts: Record<string, unknown>) => {
+      await cmdExplain(opts);
+    });
+
+  program
+    .command('validate')
+    .description('Check the files of a harness against its documented format; exits 1 if one is not valid')
+    .argument('[dir]', 'project directory', '.')
+    .requiredOption('--for <id>', 'harness id')
+    .option('--json', 'print machine-readable JSON')
+    .exitOverride()
+    .action(async (dir: string, opts: Record<string, unknown>) => {
+      await cmdValidate(dir, opts);
     });
 
   program

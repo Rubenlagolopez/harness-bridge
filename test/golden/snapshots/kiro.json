@@ -1585,7 +1585,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "api-design",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'api-design' written as always-active"
         },
         {
@@ -1593,7 +1593,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "api-design",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'REST API design patterns and conventions. Use when creating or modifying API endpoints.' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1601,7 +1601,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "security",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'Security baseline' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1609,7 +1609,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "troubleshooting-guide",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'troubleshooting-guide' written as always-active"
         },
         {
@@ -5167,7 +5167,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "typescript-conventions",
-          "field": null,
+          "field": "globs",
           "message": "Rule 'typescript-conventions' has multiple globs (src/**/*.ts, tests/**/*.ts); combined into brace pattern '{src/**/*.ts,tests/**/*.ts}' because Devin has a single globs string"
         },
         {

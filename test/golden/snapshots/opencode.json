@@ -5802,7 +5802,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "89b50afb8d44b714ef66cdb5cc1a06f6fb64e326ca026a3a22133dce57ca2737"
+          "sha256": "e3285b4ea0cccce3f4230c01c2b8c246e3f588a00284b10c02bac80785973158"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -6203,8 +6203,8 @@
           "code": "lossy",
           "kind": "permissions",
           "item": "edit(*.env)",
-          "field": "specifier",
-          "message": "Devin has no scoped edit permission matcher; specifier in 'edit(*.env)' not carried over"
+          "field": "tool",
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(*.env)' written as 'Write(*.env)', which also covers new files"
         },
         {
           "level": "warn",

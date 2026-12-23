@@ -314,7 +314,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+          "sha256": "1edde29a21f531a4bbc7d8f8e217c9d4976d4b2bce30a83eb70efc73cccf39d0"
         },
         {
           "path": ".claude/skills/legacy-skill/SKILL.md",
@@ -344,11 +344,11 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in claude-code; not carried over"
+          "field": null,
+          "message": "Claude Code has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -473,7 +473,7 @@
         },
         {
           "path": ".codex/hooks.json",
-          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+          "sha256": "1edde29a21f531a4bbc7d8f8e217c9d4976d4b2bce30a83eb70efc73cccf39d0"
         },
         {
           "path": "AGENTS.md",
@@ -531,11 +531,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in codex; not carried over"
+          "field": null,
+          "message": "Codex has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -563,7 +563,7 @@
         },
         {
           "path": ".github/hooks/hooks.json",
-          "sha256": "bcccea0d8ad1d9d686a38911e66b37a4f4c0768241ceda54386410a9cf319df4"
+          "sha256": "e2cfe32445f3ca8840b392cbdc77a332ceb00ab64fb83d9692446dcb4d9f3c15"
         },
         {
           "path": ".github/instructions/backend.instructions.md",
@@ -637,11 +637,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in copilot; not carried over"
+          "field": null,
+          "message": "GitHub Copilot has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -665,7 +665,7 @@
       "files": [
         {
           "path": ".cursor/hooks.json",
-          "sha256": "282d4f33eb563895c4b545dd9e4cb29bd32542452fc98db94e55172c0c6d3f69"
+          "sha256": "9556ec355c47de8ca2ae3cebbef3249a3121990d74fdf94477fb2c0b39606ab5"
         },
         {
           "path": ".cursor/rules/01-coding.mdc",
@@ -735,11 +735,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in cursor; not carried over"
+          "field": null,
+          "message": "Cursor has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -771,7 +771,7 @@
         },
         {
           "path": ".gemini/settings.json",
-          "sha256": "cbe99a477ff8fbf5b948e1a351c56451d3d80eac34221d4512668fcb823ff8aa"
+          "sha256": "fa591b032dc458022a6d3b05985f8149ec6955c6097b7eb02731829c96b3280a"
         },
         {
           "path": ".gemini/skills/legacy-skill/SKILL.md",
@@ -833,11 +833,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in gemini-cli; not carried over"
+          "field": null,
+          "message": "Gemini CLI has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -861,7 +861,7 @@
       "files": [
         {
           "path": ".grok/hooks/hooks.json",
-          "sha256": "2d76781b41ecce2fbc24f11b8d0e3d6c0486076f817cc220302f9617b9d59cea"
+          "sha256": "1edde29a21f531a4bbc7d8f8e217c9d4976d4b2bce30a83eb70efc73cccf39d0"
         },
         {
           "path": ".grok/rules/01-coding.md",
@@ -947,11 +947,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in grok; not carried over"
+          "field": null,
+          "message": "Grok (Cursor Terminal UI) has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -975,7 +975,7 @@
       "files": [
         {
           "path": ".kiro/hooks/harness-bridge.json",
-          "sha256": "656b9a68a9d35eb8bc10945eda540acd48b17e6e8e97eba87b0233ed3d8ca971"
+          "sha256": "7bec6f6fc1e0415f6a043b35f3ef8f9372a317de335b0da2cfa88978d405118e"
         },
         {
           "path": ".kiro/prompts/deploy.md",
@@ -1029,11 +1029,11 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in kiro; not carried over"
+          "field": null,
+          "message": "Kiro has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -1309,7 +1309,7 @@
       "files": [
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "9bd0ed67b3eb60e3cb2b32ee585aeb9bc01d82a13ee407d94abe098593b39ce6"
+          "sha256": "733db6d81c687003f94c12d4073aabc8f9ef67fddb7fda9380002487aec0121b"
         },
         {
           "path": ".devin/rules/01-coding.md",
@@ -1387,11 +1387,11 @@
         },
         {
           "level": "warn",
-          "code": "lossy",
+          "code": "dropped",
           "kind": "hooks",
           "item": "other:TaskResume",
-          "field": "script",
-          "message": "Field 'script' from cline is not representable in windsurf; not carried over"
+          "field": null,
+          "message": "Windsurf / Devin Desktop has no 'TaskResume' event, so the hook would never run; dropped"
         },
         {
           "level": "warn",
@@ -1414,7 +1414,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "backend",
-          "field": null,
+          "field": "globs",
           "message": "Rule 'backend' has multiple globs (src/api/**, src/server/**); combined into brace pattern '{src/api/**,src/server/**}' because Devin has a single globs string"
         },
         {
@@ -1422,7 +1422,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "frontend-rules",
-          "field": null,
+          "field": "globs",
           "message": "Rule 'frontend-rules' has multiple globs (src/components/**, src/hooks/**); combined into brace pattern '{src/components/**,src/hooks/**}' because Devin has a single globs string"
         }
       ]

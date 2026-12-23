@@ -628,6 +628,8 @@ Commands:
   inspect --from <id|auto> [--src <dir>] [--scope project|user] [--json]
   convert --from <id|auto> --to <id[,id...]> [options]
   check   --from <id|auto> --to <id[,id...]> [--diff] [options]
+  explain --from <id> --to <id[,id...]> [--kinds <kinds>] [--json]
+  validate --for <id> [dir] [--json]
   init    [dir] [--from <id>] [--to <ids>] [--force]
 ```
 
@@ -659,6 +661,7 @@ el resultado y el informe de pérdidas.
 |---|---|
 | `--from <id>` | ID del harness de origen, o `auto` para detectarlo (obligatorio salvo que esté en el [archivo de configuración](#archivo-de-configuración)) |
 | `--to <ids>` | ID del harness de destino o lista separada por comas (obligatorio salvo que esté en el archivo de configuración) |
+| `--via <ids>` | Pasa antes por otros harnesses: `--via cursor` ejecuta `--from` → Cursor → `--to`. Repetible o separado por comas. Las pérdidas se suman y el informe nombra el paso de cada una; ver [docs/CHAINING.md](docs/CHAINING.md) |
 | `--src <dir>` | Directorio de origen (por defecto `.`; `$HOME` cuando `--scope user`) |
 | `--out <dir>` | Directorio de salida (por defecto `.`) |
 | `--kinds <kinds>` | Subconjunto separado por comas de `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (por defecto todos) |
@@ -676,6 +679,11 @@ el resultado y el informe de pérdidas.
 
 Opciones globales: `-V, --version` imprime la versión y `-h, --help` muestra la
 ayuda.
+
+Antes de escribir, `convert` comprueba cada archivo que va a dejar, incluido el
+resultado de fusionar con el tuyo, con el formato documentado del destino (ver
+[`validate`](#validate---for-id-dir)). Un error detiene ese destino y no se
+escribe nada de él. Los problemas que ya estaban en tu archivo solo dan un aviso.
 
 ### `check --from <id|auto> --to <id[,id...]>`
 
@@ -707,6 +715,50 @@ error y `2` uso incorrecto. Cada archivo recibe un estado:
   deja el último, como tras `convert --force`.
 - No se detectan los artefactos que borraste del origen: `check` no sabe qué
   archivos existentes proceden de una conversión anterior.
+
+### `explain --from <id> --to <id[,id...]>`
+
+Muestra qué conserva, aproxima y pierde una conversión, y por qué, sin necesitar
+ningún archivo. Sirve para elegir un destino:
+
+```text
+$ harness-bridge explain --from claude-code --to codex,cursor --kinds rules,mcp
+       codex         cursor
+rules  approximated  kept
+mcp    partly kept   partly kept
+
+claude-code -> codex
+  rules         approximated
+    ~ always, by-description, by-hand: Rule 'always' has no native rule format in codex; ...
+  mcp           partly kept
+    = http-server, stdio-server; with transport, url, headers, command, args, env
+    ~ timeoutMs: MCP server 'http-server' timeoutMs mapped to Codex tool_timeout_sec (30s)
+    - sse-server: Codex supports only stdio and Streamable HTTP MCP transports; ...
+...
+```
+
+La respuesta sale de los adaptadores: un proyecto inventado que usa todos los
+campos comunes pasa por una conversión real, en memoria y en un directorio
+temporal. No cubre los ajustes que solo tiene un harness; `convert --dry-run`
+los muestra para tus propios archivos. OpenCode se explica en su formato V1, el
+predeterminado.
+
+### `validate --for <id> [dir]`
+
+Comprueba los archivos de un harness en `dir` (por defecto `.`) con su formato
+documentado: sintaxis de JSON, TOML, YAML y frontmatter, claves obligatorias,
+tipos y valores conocidos. Funciona sin conexión y nunca imprime un valor de un
+archivo.
+
+| Nivel | Significado | Código de salida |
+|---|---|---|
+| `ERROR` | Está documentado que la herramienta rechaza o ignora el archivo o la entrada, falta una clave obligatoria o una clave documentada tiene un tipo incorrecto | `1` |
+| `WARN` | Una clave o un valor que la documentación no incluye. Las herramientas cambian más rápido que este programa, así que nunca es un error | `0` |
+| `INFO` | Obsoleto o sin efecto, o una clave desconocida donde sabemos que nuestras notas están incompletas | `0` |
+
+Cada línea termina con el lugar de [docs/research-final](docs/research-final) que
+lo dice. No se comprueban los archivos sin esquema: instrucciones, `.rules` de
+Codex, scripts de hooks, workflows de Cline y prompts de Kiro.
 
 ### Archivo de configuración
 
@@ -791,8 +843,8 @@ harness de origen (Claude Code 4, Gemini CLI 5), 100 archivos y 1 MiB.
 | Código de salida | Significado |
 |---|---|
 | `0` | Éxito, aunque haya avisos (diagnósticos lossy/approximated/dropped) |
-| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error, conflictos/errores de escritura o diferencias encontradas por `check` |
-| `2` | Uso incorrecto: comando, ID de harness, tipo, ámbito u opción desconocidos, falta una opción obligatoria o el archivo de configuración no es válido |
+| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error, conflictos/errores de escritura, un archivo que no sería válido, diferencias encontradas por `check` o un error encontrado por `validate` |
+| `2` | Uso incorrecto: comando, ID de harness, tipo, ámbito u opción desconocidos, falta una opción obligatoria, una cadena de `--via` convierte un harness en sí mismo o el archivo de configuración no es válido |
 
 Ejemplos:
 
@@ -1276,8 +1328,8 @@ diagnósticos `dropped`/`lossy` en lugar de emitir una configuración no válida
 Mejor convierte directamente `A → C`: el harness intermedio `B` solo puede
 representar lo que admite su formato, así que los artefactos estructurados se
 aplanan, los fallbacks de marcadores se convierten en texto literal y las
-aproximaciones se acumulan. Cada paso conserva su propio informe; los
-diagnósticos intermedios no se arrastran a la siguiente ejecución. Consulta
+aproximaciones se acumulan. Si lo necesitas, `--via B` ejecuta los dos pasos en
+un solo comando y marca cada diagnóstico con su paso. Consulta
 [docs/CHAINING.md](docs/CHAINING.md) para ver las diferencias documentadas.
 
 **¿Windsurf o Devin?**
@@ -1489,7 +1541,7 @@ por defecto con la opción V2, soporte de marcadores por tipo de artefacto,
 sola vez con releases condicionadas, archivos de release con imágenes base
 fijadas por digest, el punto de entrada único `scripts/docker.sh` y el sandbox
 con harness reales. Queda pendiente la semántica de matchers por evento (F-08),
-la higiene del mapeo de permisos (F-09), validación de la salida (W-3), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
+la higiene del mapeo de permisos (F-09), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
 publicación en npm, firma de código/notarización y la primera ejecución real
 de CI/release tras subir el repositorio a GitHub.
 

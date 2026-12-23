@@ -381,3 +381,45 @@ describe('audit regression: permission mapping hygiene (F-09)', () => {
     }
   });
 });
+
+describe('found by comparing every source and target (W-3, W-4)', () => {
+  const rule = (globs: string): string => `---\nglobs: "${globs}"\nalwaysApply: false\n---\nBody\n`;
+
+  it('does not split a glob at the comma inside its braces', async () => {
+    const src = await makeTempDir('hb-braces-');
+    try {
+      await fs.mkdir(path.join(src, '.cursor', 'rules'), { recursive: true });
+      await fs.writeFile(path.join(src, '.cursor', 'rules', 'a.mdc'), rule('**/*.{ts,tsx}, docs/{a,{b,c}}/*.md'));
+      await fs.writeFile(path.join(src, '.cursor', 'rules', 'b.mdc'), rule('src/{a, lib/b'));
+      const { rules } = await getAdapter('cursor').read(src, { scope: 'project', kinds: ['rules'] });
+      expect(rules.map((r) => r.globs)).toEqual([['**/*.{ts,tsx}', 'docs/{a,{b,c}}/*.md'], ['src/{a', 'lib/b']]);
+      const bundle = emptyBundle('cursor', { rules });
+      const written = (id: string): string => String(getAdapter(id).plan(bundle, { kinds: ['rules'] }).files[0]!.content);
+      expect(written('claude-code')).toContain('- "**/*.{ts,tsx}"\n');
+      expect(written('cursor')).toContain('**/*.{ts,tsx}');
+    } finally {
+      await removeDir(src);
+    }
+  });
+
+  it('keeps the path of an edit rule for Windsurf instead of allowing every edit', () => {
+    const bundle = emptyBundle('claude-code', { permissions: { allow: ['edit(src/**)'], ask: [], deny: ['edit(secrets/**)', 'edit'] } });
+    const { files, diagnostics } = getAdapter('windsurf').plan(bundle, { kinds: ['permissions'] });
+    expect(JSON.parse(String(files[0]!.content))).toEqual({ permissions: { allow: ['Write(src/**)'], ask: [], deny: ['Write(secrets/**)', 'edit'] } });
+    expect(diagnostics.filter((d) => d.item === 'edit(src/**)')).toEqual([expect.objectContaining({ code: 'lossy', field: 'tool' })]);
+  });
+
+  it('names the field of a rule that Cline and Windsurf cannot express', () => {
+    const base = { scope: 'project' as const, body: 'Body' };
+    const bundle = emptyBundle('cursor', {
+      rules: [
+        { ...base, name: 'model', activation: 'model', description: 'When needed' },
+        { ...base, name: 'glob', activation: 'glob', globs: ['a/**', 'b/**'] },
+      ],
+    });
+    const fields = (id: string): unknown[] =>
+      getAdapter(id).plan(bundle, { kinds: ['rules'] }).diagnostics.filter((d) => d.kind === 'rules').map((d) => [d.item, d.field]);
+    expect(fields('cline')).toEqual([['model', 'description'], ['model', 'activation']]);
+    expect(fields('windsurf')).toEqual([['glob', 'globs']]);
+  });
+});

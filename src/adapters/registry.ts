@@ -4,7 +4,7 @@
  * so importing this registry is enough to initialise every map.
  */
 
-import { HARNESS_IDS, type Adapter, type HarnessId } from '../ir/types.js';
+import { HARNESS_IDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId } from '../ir/types.js';
 import { claudeCodeAdapter } from './claude-code.js';
 import { opencodeAdapter } from './opencode.js';
 import { agentsMdAdapter } from './agents-md.js';
@@ -19,17 +19,45 @@ import { kiroAdapter } from './kiro.js';
 import { rooCodeAdapter } from './roo-code.js';
 import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
+import { diag, hookItemName, wantKind } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
+import { DOCUMENTED_EVENTS } from '../ir/events.js';
 
 const registry = new Map<HarnessId, Adapter>();
+
+/**
+ * Take out the hooks on events that only the source harness has.  Adapters
+ * write `other:<name>` back as `<name>`, which in another harness would be a
+ * hook that never runs, without a word about it.
+ */
+function withoutForeignEvents(
+  target: Adapter,
+  bundle: Bundle,
+  kinds: ArtifactKind[],
+): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  const documented = DOCUMENTED_EVENTS[target.id];
+  if (!documented || bundle.source === target.id || !wantKind(kinds, 'hooks')) return { bundle, diagnostics: [] };
+  const diagnostics: Diagnostic[] = [];
+  const hooks = bundle.hooks.filter((hook) => {
+    const name = /^other:(.*)$/s.exec(hook.event)?.[1];
+    if (name === undefined || documented.includes(name)) return true;
+    const similar = documented.find((event) => event.toLowerCase() === name.toLowerCase());
+    const hint = similar === undefined ? '' : ` (its '${similar}' event may be what you want)`;
+    const message = `${target.displayName} has no '${name}' event, so the hook would never run; dropped${hint}`;
+    diagnostics.push(diag('warn', 'dropped', 'hooks', message, hookItemName(hook)));
+    return false;
+  });
+  return { bundle: diagnostics.length > 0 ? { ...bundle, hooks } : bundle, diagnostics };
+}
 
 /** Register an adapter together with the plan checks that are the same for every target. */
 function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
-    plan(bundle, opts) {
+    plan(source, opts) {
+      const { bundle, diagnostics } = withoutForeignEvents(adapter, source, opts.kinds);
       const plan = adapter.plan(bundle, opts);
-      plan.diagnostics.push(...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      plan.diagnostics.push(...diagnostics, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
       return plan;
     },
   });
