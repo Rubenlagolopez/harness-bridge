@@ -6707,7 +6707,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "api",
-          "field": null,
+          "field": "globs",
           "message": "Rule 'api' has multiple globs (src/api/**/*.ts, src/api/**/*.tsx); combined into brace pattern '{src/api/**/*.ts,src/api/**/*.tsx}' because Devin has a single globs string"
         },
         {
@@ -6723,7 +6723,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "testing",
-          "field": null,
+          "field": "globs",
           "message": "Rule 'testing' has multiple globs (tests/**, e2e/**); combined into brace pattern '{tests/**,e2e/**}' because Devin has a single globs string"
         },
         {

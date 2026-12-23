@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, C-6, C-7, W-3, W-4, S-4, X-1…X-5, R-1/R-2
+> **Still open:** F-13, C-7, S-4, X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
@@ -246,6 +246,12 @@ in the source, which would need a manifest of earlier conversions.
   with diff; no writes performed.
 
 ### W-3 — Output validation against published schemas  (M)
+**Status: done (v0.3)** — `src/validate/` with one description per harness and
+file kind, each rule citing its line in `docs/research-final/` (a test checks the
+citations). `harness-bridge validate --for <id> [dir]`; `convert`, `--dry-run` and
+`check` validate the final content of every file in the writer's preflight. No
+published schema is downloaded or bundled. Not covered: Starlark `.rules`, hook
+scripts, size limits. Tests in `test/unit/validate.test.ts` and the matrix.
 *New:* `src/validate/`, `test/unit/validate.test.ts`.
 
 - Validate planned JSON files against known schemas where published/possible
@@ -259,6 +265,11 @@ in the source, which would need a manifest of earlier conversions.
   all current fixtures validate clean.
 
 ### W-4 — `doctor` / loss preview  (S–M)
+**Status: done (v0.3)** — `harness-bridge explain`, in `src/explain.ts`. It runs a
+made-up project with every IR field (`src/explain-sample.ts`) through the real
+adapters instead of keeping capability tables. Tests in
+`test/unit/explain.test.ts` fail for an IR field the project lacks, and for a
+field that changes without a diagnostic.
 - `harness-bridge explain --from A --to B` produces a conversion preview: what
   maps, what is approximated, what is dropped, without needing a source tree
   (derived from `supports` + adapter capability tables); helpful for choosing
@@ -316,6 +327,9 @@ deleted.
 - Acceptance: full test suite green on ubuntu + macos + windows in CI.
 
 ### C-6 — Chained conversion helper  (S)
+**Status: done (v0.3)** — `--via` / `ConversionOptions.via` for `convert` and
+`check`, in `src/chain.ts`; `Diagnostic.stage` names the step. Not a config file
+key. Tests in `test/unit/via.test.ts`.
 *Files:* `src/index.ts`, docs/CHAINING.md.
 
 - `--via <harness>` explicitly runs A→B→C, merging both loss reports and

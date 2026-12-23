@@ -79,6 +79,8 @@ export interface Diagnostic {
    * diagnostics never carry a field.
    */
   field?: string;
+  /** Step of a chained conversion (`claude-code -> aider`), see `ConversionOptions.via`. */
+  stage?: string;
   message: string;
 }
 

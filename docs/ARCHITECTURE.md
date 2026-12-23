@@ -255,7 +255,9 @@ harness-bridge inspect --from <id> [--src dir] [--json]   # dump IR
 harness-bridge convert --from <id> --to <id[,id...]> [--src dir] [--out dir]
         [--kinds instructions,rules,skills,commands,agents,mcp,hooks,permissions]
         [--scope project|user] [--dry-run] [--force] [--report report.md] [--json]
-        [--legacy-prompts] [--opencode-config v1|v2]
+        [--legacy-prompts] [--opencode-config v1|v2] [--via <id[,id...]>]
+harness-bridge explain --from <id> --to <id[,id...]> [--kinds ...] [--json]   # preview without files
+harness-bridge validate --for <id> [dir] [--json]         # check files against the documented format
 ```
 
 - `--opencode-config` selects the OpenCode config dialect: `v1` (default;

@@ -111,6 +111,68 @@ export function fromCanonicalEvent(harnessId: HarnessId | string, event: Canonic
   return map[event as KnownCanonicalEvent];
 }
 
+/**
+ * Every event name a harness documents, with the lines in docs/research-final/.
+ * Used to validate files, and to decide whether an `other:<name>` event of
+ * another harness exists in the target.
+ */
+export const DOCUMENTED_EVENTS: Partial<Record<HarnessId, readonly string[]>> = {
+  // claude-code.md:570
+  'claude-code': [
+    'SessionStart', 'Setup', 'InstructionsLoaded', 'UserPromptSubmit', 'UserPromptExpansion', 'PreSkillShellCommand',
+    'MessageDisplay', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'PostToolBatch',
+    'PermissionDenied', 'Notification', 'SubagentStart', 'SubagentStop', 'TaskCreated', 'TaskCompleted', 'Stop',
+    'StopFailure', 'Interrupt', 'TeammateIdle', 'ConfigChange', 'CwdChanged', 'DirectoryAdded', 'FileChanged',
+    'WorktreeCreate', 'WorktreeRemove', 'PreCompact', 'PostCompact', 'PreModelSwitch', 'PostModelSwitch', 'SessionEnd',
+    'Elicitation', 'ElicitationResult',
+  ],
+  // codex.md:577
+  codex: [
+    'SessionStart', 'SessionEnd', 'SubagentStart', 'SubagentStop', 'PreToolUse', 'PermissionRequest', 'PostToolUse',
+    'PreModelRequest', 'PostModelRequest', 'PreCompact', 'PostCompact', 'UserPromptSubmit', 'Stop', 'Interrupt',
+  ],
+  // gemini-cli.md:392
+  'gemini-cli': [
+    'SessionStart', 'SessionEnd', 'BeforeAgent', 'AfterAgent', 'BeforeModel', 'AfterModel', 'BeforeToolSelection',
+    'BeforeTool', 'AfterTool', 'PreCompress', 'Notification',
+  ],
+  // github-copilot.md:451, and the aliases in line 453
+  copilot: [
+    'agentStop', 'errorOccurred', 'notification', 'permissionRequest', 'postToolUse', 'postToolUseFailure', 'preCompact',
+    'preToolUse', 'sessionEnd', 'sessionStart', 'subagentStart', 'subagentStop', 'userPromptSubmitted',
+    'userPromptTransformed', 'PreToolUse', 'SessionStart', 'Stop', 'SubagentStop',
+  ],
+  // cursor.md:453-455
+  cursor: [
+    'sessionStart', 'sessionEnd', 'preToolUse', 'postToolUse', 'postToolUseFailure', 'subagentStart', 'subagentStop',
+    'beforeShellExecution', 'afterShellExecution', 'beforeMCPExecution', 'afterMCPExecution', 'beforeReadFile',
+    'afterFileEdit', 'beforeSubmitPrompt', 'preCompact', 'stop', 'afterAgentResponse', 'afterAgentThought',
+    'beforeTabFileRead', 'afterTabFileEdit', 'workspaceOpen',
+  ],
+  // cursor.md:490 (Terminal UI)
+  grok: [
+    'SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure',
+    'PermissionDenied', 'Stop', 'StopFailure', 'Notification', 'SubagentStart', 'SubagentStop', 'PreCompact', 'PostCompact',
+  ],
+  // windsurf.md:323
+  windsurf: [
+    'PreToolUse', 'PostToolUse', 'PermissionRequest', 'UserPromptSubmit', 'Stop', 'PreCompact', 'PostCompaction',
+    'SessionStart', 'SessionTitle', 'SessionEnd',
+  ],
+  // cline.md:264
+  cline: [
+    'TaskStart', 'TaskResume', 'TaskCancel', 'TaskComplete', 'TaskError', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse',
+    'PreCompact', 'SessionShutdown', 'Notification',
+  ],
+  // kiro.md:432-438, 446
+  kiro: [
+    'PromptSubmit', 'UserPromptSubmit', 'AgentStop', 'Stop', 'SubagentStop', 'SessionStart', 'AgentSpawn', 'agentSpawn',
+    'SessionEnd', 'PreCompaction', 'PostCompaction', 'PreCompact', 'PostCompact', 'PreToolUse', 'PermissionRequest',
+    'PostToolUse', 'FileCreate', 'FileSave', 'FileDelete', 'PostFileSave', 'PreTaskExecution', 'PostTaskExecution',
+    'Manual', 'userTriggered',
+  ],
+};
+
 // Built-in map for the phase-1 reference adapter. New adapters call
 // registerEventMap() from their own module.
 registerEventMap(

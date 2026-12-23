@@ -238,12 +238,12 @@ function permissionRuleFromCanonical(
     return 'edit';
   }
   if (tool === 'edit') {
-    if (spec !== undefined) {
-      diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin has no scoped edit permission matcher; specifier in '${canonical}' not carried over`, canonical, 'specifier'),
-      );
-    }
-    return 'edit';
+    if (spec === undefined) return 'edit';
+    // A bare `edit` would allow (or deny) every file.
+    diagnostics.push(
+      diag('warn', 'lossy', 'permissions', `Devin matches paths of edits with Write(...) only; '${canonical}' written as 'Write(${spec})', which also covers new files`, canonical, 'tool'),
+    );
+    return formatRuleString('Write', spec);
   }
   if (tool === 'bash') return formatRuleString(spec !== undefined ? 'Exec' : 'exec', spec);
   if (tool === 'webfetch') {
@@ -337,6 +337,7 @@ function combineGlobs(ruleName: string, globs: string[], diagnostics: Diagnostic
         'rules',
         `Rule '${ruleName}' has multiple globs (${globs.join(', ')}); combined into brace pattern '${joined}' because Devin has a single globs string`,
         ruleName,
+        'globs',
       ),
     );
     return joined;
@@ -348,6 +349,7 @@ function combineGlobs(ruleName: string, globs: string[], diagnostics: Diagnostic
       'rules',
       `Rule '${ruleName}' has multiple globs with brace/comma characters; joined with commas (multi-glob support in Devin is UNVERIFIED)`,
       ruleName,
+      'globs',
     ),
   );
   return globs.join(',');

@@ -1225,7 +1225,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "api-design",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'API design rules' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1233,7 +1233,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "migrations",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'model' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'migrations' written as always-active"
         },
         {
@@ -1241,7 +1241,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "migrations",
-          "field": null,
+          "field": "description",
           "message": "Rule description 'Database migration rules' is not supported by Cline rules; omitted (rule body written)"
         },
         {
@@ -1249,7 +1249,7 @@
           "code": "lossy",
           "kind": "rules",
           "item": "release-manual",
-          "field": null,
+          "field": "activation",
           "message": "Rule activation 'manual' has no Cline equivalent (Cline supports always-active rules or paths globs); rule 'release-manual' written as always-active"
         },
         {

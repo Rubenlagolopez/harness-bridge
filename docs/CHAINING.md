@@ -11,6 +11,30 @@ The chained-conversion test suite (`test/unit/chained.test.ts`) runs every
 all planned JSON/TOML/YAML/Markdown files parse, and target re-reads are free of
 parse errors.
 
+## `--via`: both steps in one command
+
+```sh
+harness-bridge convert --from claude-code --via cursor --to opencode --dry-run
+```
+
+`--via` works in `convert` and `check`, can be repeated or take a list
+(`--via cursor,grok`), and gives the same files as separate conversions. What it
+adds:
+
+- Every diagnostic carries its step: `warn/lossy (claude-code -> cursor) [...]`
+  in text and Markdown, `stage` in JSON.
+- A warning per artifact kind that does not come out of a step as that kind,
+  for example everything but instructions with `--via aider`.
+- Plain `--model-map` entries apply once, in the last step; `cursor:sonnet=...`
+  applies when Cursor is in between.
+- The files in between exist only in a private temporary directory (mode 0700)
+  that is removed at the end, after an error and on Ctrl-C or `SIGTERM`. They
+  can hold your secrets, and a process that is killed with `SIGKILL` cannot
+  remove them.
+
+A chain that converts a harness to itself (`A -> A -> B`) is a usage error.
+`A -> B -> A` is allowed: it shows what survives in `B`.
+
 ## Observed differences (documented, not bugs)
 
 - **Structured artifacts flattened by an intermediate harness stay flat.**
@@ -30,9 +54,9 @@ parse errors.
   `B` are read as instructions by `C` (not rules). Commands converted to
   manual-only skills by `B` remain skills. Permissions approximated into
   another rule dialect may map differently again in `C`.
-- **Intermediate diagnostics are not carried into the next conversion.** Each
-  CLI run prints only its own source-read + plan diagnostics. When chaining,
-  keep the reports from every step to see where an item was lost or changed.
+- **Separate runs do not know about each other.** Each CLI run prints only its
+  own source-read + plan diagnostics. Use `--via`, or keep the reports from
+  every step, to see where an item was lost or changed.
 - **Same-harness steps are safe.** If `B` supports the artifact natively it
   round-trips (including extras), so `A -> B -> A` keeps everything `A -> B`
   could express.

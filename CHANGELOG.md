@@ -24,6 +24,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   files and scripts that need their neighbours are reported instead.
 - `secrets`, `copyHookScripts`, `variables` and `PlannedFile.reportLiteralSecrets`
   (all optional) and `SECRET_MODES` in the public API.
+- **Validation (W-3).** `harness-bridge validate --for <id> [dir]` checks the
+  files of a harness against its documented format (exit `0`/`1`/`2`, `--json`,
+  no values printed), and `convert` and `check` do the same with everything they
+  would write, merged files included. An error stops that target before anything
+  is written; problems that were already in your file only give a warning. Keys
+  and values that are not documented are never more than a warning.
+- **`explain` (W-4).** `harness-bridge explain --from A --to B[,C]` shows per
+  artifact kind what a conversion keeps, approximates and loses, and why, without
+  any files. It is derived from the adapters.
+- **`--via` (roadmap C-6)** for `convert` and `check`: `A -> B -> C` in one
+  command, with the step on every diagnostic and a warning when a step flattens a
+  whole artifact kind.
+- `validateContent`, `validateDirectory`, `explain`, and the optional
+  `ConversionOptions.via`, `Diagnostic.stage`, `validation` and
+  `WriteOptions.inspect` in the public API.
 - **`check` with `--diff` (W-2).** Compares what `convert` would write with the
   files on disk and writes nothing: exit `0` in sync, `1` drift or error, `2`
   bad usage. It uses the same preflight as `convert`, supports `--json` and
@@ -91,6 +106,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   lost, and a Kiro limit of `0` ("no limit") is no longer passed on as zero.
 - A variable reference in MCP `env`/headers that the target does not expand, and
   an empty MCP tool allow list, are now diagnosed for every target.
+- Hooks on events that only the source harness has (Cursor
+  `beforeShellExecution`, Cline `TaskResume`, ...) were written into the target
+  under that name, where they never run, without a diagnostic. They are now
+  dropped and reported.
+- Globs with a comma inside braces, such as `**/*.{ts,tsx}`, were split into two
+  broken globs when a rule or skill had its globs as one string.
+- Windsurf: `edit(src/**)` permission rules were written as `edit`, which allowed
+  (or denied) every edit. They are now `Write(src/**)`.
+- Cline and Windsurf rule diagnostics name the `field` that was lost.
 - TOML dates are no longer turned into empty tables or UTC timestamps when a
   merge touches them.
 - Parse-error diagnostics and merge conflicts no longer quote the broken file,

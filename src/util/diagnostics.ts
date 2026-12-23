@@ -102,7 +102,8 @@ export function formatLossReport(diagnostics: Diagnostic[]): string {
     for (const d of group.diagnostics) {
       const subject = [d.item, d.field].filter((v): v is string => v !== undefined && v.length > 0).join(' · ');
       const item = subject ? ` [${subject}]` : '';
-      lines.push(`    - ${d.level}/${d.code}${item}: ${d.message}`);
+      const stage = d.stage === undefined ? '' : ` (${d.stage})`;
+      lines.push(`    - ${d.level}/${d.code}${stage}${item}: ${d.message}`);
     }
   }
   return lines.join('\n');
@@ -129,7 +130,8 @@ export function formatLossReportMarkdown(diagnostics: Diagnostic[]): string {
       for (const d of group.diagnostics) {
         const subject = [d.item, d.field].filter((v): v is string => v !== undefined && v.length > 0).join(' · ');
         const item = subject ? ` **[${subject}]**` : '';
-        lines.push(`- \`${d.level}/${d.code}\`${item}: ${d.message}`);
+        const stage = d.stage === undefined ? '' : ` (${d.stage})`;
+        lines.push(`- \`${d.level}/${d.code}\`${stage}${item}: ${d.message}`);
       }
     }
     lines.push('');

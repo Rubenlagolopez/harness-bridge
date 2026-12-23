@@ -130,6 +130,19 @@ export interface StringListOptions {
   split?: 'comma' | 'whitespace' | 'comma-or-whitespace';
 }
 
+/** Split on commas and line breaks, but not inside the braces of a glob such as `*.{ts,tsx}`. */
+function splitOutsideBraces(text: string): string[] {
+  const parts = [''];
+  let depth = 0;
+  for (const char of text) {
+    if (char === '{') depth += 1;
+    else if (char === '}' && depth > 0) depth -= 1;
+    if (char === '\n' || (char === ',' && depth === 0)) parts.push('');
+    else parts[parts.length - 1] += char;
+  }
+  return depth === 0 ? parts : text.split(/[,\n]/);
+}
+
 export function asStringList(value: unknown, opts: StringListOptions = {}): string[] | undefined {
   if (Array.isArray(value)) {
     const out: string[] = [];
@@ -144,7 +157,7 @@ export function asStringList(value: unknown, opts: StringListOptions = {}): stri
     let parts: string[];
     if (split === 'whitespace') parts = value.split(/\s+/);
     else if (split === 'comma-or-whitespace') parts = value.split(/[\s,]+/);
-    else parts = value.split(/[,\n]/);
+    else parts = splitOutsideBraces(value);
     return parts.map((s) => s.trim()).filter((s) => s.length > 0);
   }
   return undefined;

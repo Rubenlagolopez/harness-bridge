@@ -623,7 +623,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
       const emptyPaths = rExtra.emptyPaths === true;
       if (rule.description !== undefined) {
         diagnostics.push(
-          diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' is not supported by Cline rules; omitted (rule body written)`, rule.name),
+          diag('warn', 'lossy', 'rules', `Rule description '${rule.description}' is not supported by Cline rules; omitted (rule body written)`, rule.name, 'description'),
         );
       }
       const fm: Record<string, unknown> = { ...extraFm };
@@ -647,6 +647,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
             'rules',
             `Rule activation '${rule.activation}' has no Cline equivalent (Cline supports always-active rules or paths globs); rule '${rule.name}' written as always-active`,
             rule.name,
+            'activation',
           ),
         );
         delete fm.paths;

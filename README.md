@@ -624,6 +624,8 @@ Commands:
   inspect --from <id|auto> [--src <dir>] [--scope project|user] [--json]
   convert --from <id|auto> --to <id[,id...]> [options]
   check   --from <id|auto> --to <id[,id...]> [--diff] [options]
+  explain --from <id> --to <id[,id...]> [--kinds <kinds>] [--json]
+  validate --for <id> [dir] [--json]
   init    [dir] [--from <id>] [--to <ids>] [--force]
 ```
 
@@ -655,6 +657,7 @@ result and loss report.
 |---|---|
 | `--from <id>` | Source harness id, or `auto` to detect it (required unless set in the [config file](#configuration-file)) |
 | `--to <ids>` | Target harness id or comma-separated list (required unless set in the config file) |
+| `--via <ids>` | Pass through other harnesses first: `--via cursor` runs `--from` → Cursor → `--to`. Repeatable or comma-separated. Losses add up, and the report names the step of each one; see [docs/CHAINING.md](docs/CHAINING.md) |
 | `--src <dir>` | Source directory (default `.`; `$HOME` when `--scope user`) |
 | `--out <dir>` | Output directory (default `.`) |
 | `--kinds <kinds>` | Comma-separated subset of `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (default all) |
@@ -673,6 +676,11 @@ result and loss report.
 | `-h`, `--help` | Show command help |
 
 Global options: `-V, --version` prints the version, `-h, --help` prints help.
+
+Before writing, `convert` checks every file it is about to leave, including the
+result of merging into yours, against the documented format of the target (see
+[`validate`](#validate---for-id-dir)). An error stops that target and nothing of
+it is written. Problems that were already in your file only give a warning.
 
 #### Hook scripts
 
@@ -723,6 +731,48 @@ Each file gets a status:
   with what the last one leaves, as after `convert --force`.
 - Artifacts you deleted from the source are not detected: `check` does not know
   which existing files came from an earlier conversion.
+
+### `explain --from <id> --to <id[,id...]>`
+
+Shows what a conversion keeps, approximates and loses, and why, without needing
+any files. Useful to choose a target:
+
+```text
+$ harness-bridge explain --from claude-code --to codex,cursor --kinds rules,mcp
+       codex         cursor
+rules  approximated  kept
+mcp    partly kept   partly kept
+
+claude-code -> codex
+  rules         approximated
+    ~ always, by-description, by-hand: Rule 'always' has no native rule format in codex; ...
+  mcp           partly kept
+    = http-server, stdio-server; with transport, url, headers, command, args, env
+    ~ timeoutMs: MCP server 'http-server' timeoutMs mapped to Codex tool_timeout_sec (30s)
+    - sse-server: Codex supports only stdio and Streamable HTTP MCP transports; ...
+...
+```
+
+The answer comes from the adapters: a made-up project that uses every shared
+field goes through a real conversion in memory and in a temporary directory.
+Settings that only one harness has are not covered; `convert --dry-run` reports
+those for your own files. OpenCode is explained in its default V1 format.
+
+### `validate --for <id> [dir]`
+
+Checks the files of a harness in `dir` (default `.`) against its documented
+format: JSON, TOML, YAML and frontmatter syntax, required keys, types and known
+values. It works offline and never prints a value from a file.
+
+| Level | Meaning | Exit code |
+|---|---|---|
+| `ERROR` | The tool is documented to refuse or ignore the file or entry, a required key is missing, or a documented key has the wrong type | `1` |
+| `WARN` | A key or value the documentation does not list. Tools change faster than this program, so this is never an error | `0` |
+| `INFO` | Deprecated or without effect, or an unknown key where our notes are known to be incomplete | `0` |
+
+Every line ends with the place in [docs/research-final](docs/research-final)
+that says so. Files without a schema are not checked: instructions, Codex
+`.rules`, hook scripts, Cline workflows and Kiro prompts.
 
 ### Configuration file
 
@@ -800,8 +850,8 @@ says why. Limits per instruction file: the source harness's import depth
 | Exit code | Meaning |
 |---|---|
 | `0` | Success, even when there are warnings (lossy/approximated/dropped diagnostics) |
-| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, write conflicts/errors, or drift found by `check` |
-| `2` | Bad usage: unknown command, harness id, kind, scope or option, a missing required flag, or an invalid config file |
+| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, write conflicts/errors, a file that would not be valid, drift found by `check`, or an error found by `validate` |
+| `2` | Bad usage: unknown command, harness id, kind, scope or option, a missing required flag, a `--via` chain that converts a harness to itself, or an invalid config file |
 
 Examples:
 
@@ -1272,9 +1322,9 @@ config.
 **What about chained conversions (`A → B → C`)?**
 Prefer direct `A → C`: the intermediate harness `B` can only represent what
 its format supports, so structured artifacts get flattened, placeholder
-fallbacks become literal text, and approximations accumulate. Each step keeps
-its own report; intermediate diagnostics are not carried into the next run.
-See [docs/CHAINING.md](docs/CHAINING.md) for the documented differences.
+fallbacks become literal text, and approximations accumulate. If you need it,
+`--via B` runs both steps in one command and labels every diagnostic with its
+step. See [docs/CHAINING.md](docs/CHAINING.md) for the documented differences.
 
 **Windsurf or Devin?**
 Windsurf is now Devin Desktop. The `windsurf` adapter reads legacy
@@ -1469,7 +1519,7 @@ with the V2 opt-in, per-kind placeholder support, skill `paths`, stricter
 matrix/golden tests, single-build CI with gated releases, release archives
 with digest-pinned base images, the `scripts/docker.sh` single entrypoint, and
 the real-harness sandbox. Remaining work includes matcher semantics per event
-(F-08), permission mapping hygiene (F-09), output validation (W-3), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
+(F-08), permission mapping hygiene (F-09), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
 signing/notarization, and the first real CI/release run after pushing to
 GitHub.
 
