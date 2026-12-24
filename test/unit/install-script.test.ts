@@ -278,7 +278,8 @@ describe.skipIf(process.platform === 'win32')('install.sh', () => {
       const server = await startServer(release.root);
       const installDir = path.join(release.root, 'bin');
       try {
-        const r = await runInstallScriptAsync(['--dir', installDir], {
+        const r = await runInstallScriptAsync(['--dir', `${installDir}/`], {
+          PATH: `${process.env.PATH}:${installDir}`,
           HB_UNAME_S: 'Linux',
           HB_UNAME_M: 'x86_64',
           HB_API_URL: `${server.baseUrl}/latest.json`,
@@ -287,6 +288,7 @@ describe.skipIf(process.platform === 'win32')('install.sh', () => {
         expect(r.stderr).toBe('');
         expect(r.status, r.stderr).toBe(0);
         expect(r.stdout).toContain('Installed harness-bridge 9.9.9-test');
+        expect(r.stdout).not.toContain('is not on your PATH'); // also with the `/` at the end
         await expect(fs.access(path.join(installDir, 'harness-bridge'), fsConstants.X_OK)).resolves.toBeUndefined();
       } finally {
         await server.close();

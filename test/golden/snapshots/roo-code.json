@@ -3154,7 +3154,7 @@
         },
         {
           "path": ".devin/skills/architecture/SKILL.md",
-          "sha256": "6c8a62bbda5914c3f740a66a45f22afe3b979348fa24e81a122ce1e65b716909"
+          "sha256": "d0412084410b6b0100513c9e174e725b1835133d7262b6e8bb79ac22243ab956"
         },
         {
           "path": ".devin/skills/code-review/SKILL.md",
@@ -3178,11 +3178,11 @@
         },
         {
           "path": ".devin/skills/review/SKILL.md",
-          "sha256": "474087536b76b7abf0ee6ee923b31f2ad597aa2cf9e24b5a87d62aa8f8c0ca27"
+          "sha256": "3a37e669e0c89ffb82eb87610e1bd32592dac70caa82cd84f305ed3f2dcd29ef"
         },
         {
           "path": ".devin/skills/team-deploy-check/SKILL.md",
-          "sha256": "af47b08b349dd280fd2b15f51f9118282f187845ddbca71a201385a45dfebf60"
+          "sha256": "cf7f4ade7775636de0f534c2a502105d3a6607fa032a4c8fdbcaa528022afd8d"
         },
         {
           "path": "AGENTS.md",

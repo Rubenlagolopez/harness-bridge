@@ -258,6 +258,8 @@ function portableRule({ source, mcpServers }: Bundle, effect: PermissionEffect, 
     const [, base, args] = /^([^\s:]+):(.+)$/s.exec(specifier) ?? [];
     if (base !== undefined) return [withPattern(`${base} ${args}`)];
   }
+  // Codex compares words, so its `*` is only a star; as a wildcard it would allow more.
+  if (source === 'codex' && effect === 'allow' && /[*?]/.test(specifier)) return undefined;
   const isPrefix = source === 'codex' || source === 'gemini-cli' || source === 'cursor' || source === 'windsurf';
   return [isPrefix && !specifier.endsWith('*') ? withPattern(`${specifier} *`) : rule];
 }
@@ -316,7 +318,7 @@ export interface PortablePermissions {
 }
 
 /** Harnesses where a rule without a pattern is only the default, which rules with a pattern override. */
-const BROAD_RULES_ARE_DEFAULTS = new Set<HarnessId>(['opencode', 'zed']);
+export const BROAD_RULES_ARE_DEFAULTS = new Set<HarnessId>(['opencode', 'zed']);
 
 /** Harnesses with separate permissions for editing a file and for writing a whole one. */
 const SEPARATE_WRITE = new Set<HarnessId>(['gemini-cli', 'zed']);

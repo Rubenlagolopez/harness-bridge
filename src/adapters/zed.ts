@@ -44,6 +44,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  mergeBundleExtra,
 } from './common.js';
 import { commandPattern, domainOf, WEAKENED, withoutPattern } from './permission-rules.js';
 import { mappedModel } from '../util/model-map.js';
@@ -636,6 +637,7 @@ async function readSettings(
       );
     } else {
       const servers: McpServer[] = [];
+      const extensionServers: Record<string, unknown> = {};
       for (const [name, entryRaw] of Object.entries(settings.context_servers)) {
         if (!isPlainObject(entryRaw)) {
           bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', `MCP server '${name}' is not an object; skipped`, name));
@@ -647,6 +649,12 @@ async function readSettings(
           bundle.diagnostics.push(
             diag('warn', 'parse-error', 'mcp', `Zed context server '${name}' has both command and url; skipped`, name),
           );
+          continue;
+        }
+        if (url === undefined && command === undefined && isPlainObject(entryRaw.settings)) {
+          // The extension supplies the command (zed.md:233).
+          extensionServers[name] = entryRaw;
+          bundle.diagnostics.push(diag('info', 'lossy', 'mcp', `Zed context server '${name}' belongs to an extension, which starts it; only Zed can use it`, name));
           continue;
         }
         if (url === undefined && command === undefined) {
@@ -703,6 +711,7 @@ async function readSettings(
         servers.push(server);
       }
       bundle.mcpServers.push(...sortByName(servers));
+      if (Object.keys(extensionServers).length > 0) mergeBundleExtra(bundle, ADAPTER_ID, { extensionServers });
     }
   }
 
@@ -978,7 +987,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
     ...bundle.commands,
     ...bundle.hooks,
   ];
-  const inferredScope: Scope = allScopedItems.some((i) => i.scope === 'user') ? 'user' : 'project';
+  const inferredScope: Scope = bundle.scope === 'user' || allScopedItems.some((i) => i.scope === 'user') ? 'user' : 'project';
   const primarySettingsRel = inferredScope === 'user' ? USER_SETTINGS : PROJECT_SETTINGS;
 
   // ---- instructions -------------------------------------------------------
@@ -1029,7 +1038,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               ins.name,
             ),
           );
-        } else if (ins.dir !== '') {
+        }
+        if (ins.dir !== '') {
           diagnostics.push(
             diag(
               'warn',
@@ -1396,6 +1406,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
   const serversProject: Record<string, unknown> = {};
   const serversUser: Record<string, unknown> = {};
   if (wantKind(kinds, 'mcp')) {
+    Object.assign(inferredScope === 'user' ? serversUser : serversProject, copyPlainObject(bundle.extra?.[ADAPTER_ID]?.extensionServers));
     for (const server of sortByName(portableMcpServers(ADAPTER_ID, bundle, diagnostics))) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       const sExtra = nativeMcpFields(ADAPTER_ID, bundle, server, diagnostics);

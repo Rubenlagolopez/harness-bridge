@@ -190,6 +190,14 @@ async function loadImport(spec: string, from: ImportingFile, run: ExpansionRun):
   }
 }
 
+/** The text of a file that `file` (relative to `root`) names by path, with the same limits as an import. */
+export async function readNamedFile(source: HarnessId, scope: Scope, root: string, file: string, spec: string): Promise<{ file: string; text: string } | { problem: string }> {
+  const real = await fs.realpath(root);
+  const run: ExpansionRun = { source, target: source, scope, root: real, maxDepth: 1, files: 0, bytes: 0, report: () => undefined };
+  const loaded = await loadImport(spec, { dir: path.join(real, path.dirname(file)), label: file, stack: [] }, run);
+  return 'problem' in loaded ? loaded : { file: path.relative(real, loaded.file).split(path.sep).join('/'), text: loaded.text };
+}
+
 /** Expanded content of one import, or undefined when the reference stays as text. */
 async function importedContent(spec: string, from: ImportingFile, run: ExpansionRun): Promise<string | undefined> {
   const loaded = await loadImport(spec.replaceAll('\\ ', ' '), from, run);

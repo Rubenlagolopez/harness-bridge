@@ -153,6 +153,31 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   never ran. What cannot be translated is reported. MCP tools are named as Cursor
   and Kiro expect. Hooks switched off with `disableAllHooks` are left out instead of
   starting to run.
+- **Codex rules.** Text in strings and docstrings of a `.rules` file is no longer
+  read as a rule, a `#` in a string no longer hides the rule after it, and an
+  argument with spaces (`"fix bug"`) stays one argument. A literal `*` no longer
+  becomes a wildcard that allows more. When a rule cannot be read, other harnesses
+  get no `allow` rule that it may have limited.
+- **Roo Code modes without tool groups** (`groups: []`, `groups: [mcp]`) no longer
+  come out with all tools. Copilot `tools: ["*"]` means all tools everywhere;
+  Roo Code and Zed used to get none.
+- Kiro hooks with `enabled: false`, Copilot hook files with `disableAllHooks` and
+  hooks switched off in Gemini CLI `hooksConfig` no longer start to run elsewhere.
+- A Copilot hook for PowerShell, for Bash or with `exec` stays that way in Copilot;
+  elsewhere the arguments of `exec` are kept and the lost limit is reported.
+- Kiro hooks on a group of tools (`write`) also run for the other tools of that
+  group, and matchers on subagent types are no longer changed into tool names.
+- **`--scope user`** writes permissions to the user file of OpenCode, Zed and Devin,
+  also when there is nothing else to write.
+- A Kiro agent whose prompt is a `file://` address gets the text of that file.
+  OpenCode agents in `.opencode/mode(s)`, its fallback to `~/.claude/CLAUDE.md`, a
+  Gemini CLI skill directly in the skills folder and Zed servers of an extension
+  are no longer lost.
+- Commands become Devin skills that only the user can start, `is_background` is
+  kept between Cursor and Grok, OpenCode V2 `references` is written as V1
+  `reference`, and a rule for `src/../app/**` no longer lands in `src`.
+- Loss reports no longer list notes of harness-bridge itself as lost fields, and
+  say when a shell command ends up in a code block that does not run.
 - **Nothing is lost in silence.** Items whose names become equal (`a/b.md` and
   `a-b.md`, or two Chinese names) no longer overwrite each other. Symbolic links in
   harness folders, `.claude/settings.local.json`, MCP servers in `~/.claude.json`,

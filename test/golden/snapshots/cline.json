@@ -1329,7 +1329,7 @@
         },
         {
           "path": ".devin/skills/deploy/SKILL.md",
-          "sha256": "a0892f7ffcf8fcfed90f37f01ef99fbf52f75b6475e061c15a6c5c7d76f8bc70"
+          "sha256": "c6d67a0ce750411bca28c27cf99c61cdfac2285cfb86b2e0a5ccf2b9e290505a"
         },
         {
           "path": ".devin/skills/legacy-skill/SKILL.md",
@@ -1353,7 +1353,7 @@
         },
         {
           "path": ".devin/skills/release/SKILL.md",
-          "sha256": "1991ee7169077dc3f577cfc8e6c58e9b29506748cbac2c0fc2ffc0d2849c932b"
+          "sha256": "cd6ab0604894a82ede8c376c742e283419ff2b731b30d75bc2a5a809fa57d12e"
         },
         {
           "path": "AGENTS.md",

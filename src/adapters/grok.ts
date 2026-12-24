@@ -47,12 +47,12 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { domainOf, WEAKENED, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   bareEnvSyntax,
-  hasCursorBuiltinVar,
   plainPlaceholderCodec,
   planSurfaceAgents,
   readSurfaceAgents,
@@ -68,7 +68,6 @@ import {
   parseRuleString,
   registerToolMap,
   splitMcpCanonical,
-  toCanonicalMatcher,
   type ToolContext,
 } from '../ir/tools.js';
 import {
@@ -789,7 +788,7 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
             sourcePath,
           };
           if (matcherRaw !== undefined && matcherRaw.length > 0) {
-            hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw, CTX_EMPTY);
+            hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw, CTX_EMPTY);
           }
           if (typeof entryRaw.timeout === 'number' && Number.isFinite(entryRaw.timeout)) {
             hook.timeoutMs = Math.round(entryRaw.timeout * 1000);
@@ -1229,25 +1228,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' uses includeTools/excludeTools, which Grok config.toml does not support; not carried over`, server.name, 'includeTools/excludeTools'),
         );
       }
-      const allText = [
-        server.command ?? '',
-        ...(server.args ?? []),
-        ...Object.values(server.env ?? {}),
-        server.url ?? '',
-        ...Object.values(server.headers ?? {}),
-      ];
-      if (allText.some((v) => hasCursorBuiltinVar(v))) {
-        diagnostics.push(
-          diag(
-            'warn',
-            'lossy',
-            'mcp',
-            `MCP server '${server.name}' uses Cursor variable syntax (\${workspaceFolder}/\${userHome}) that Grok config.toml does not document supporting; left as literal text`,
-            server.name,
-            'value',
-          ),
-        );
-      }
       serversOut[server.name] = entry;
       any = true;
     }
@@ -1305,13 +1285,13 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
         continue;
       }
-      if (hook.type === 'prompt') {
+      if (hook.type !== 'command' && hook.type !== 'http') {
         diagnostics.push(
           diag(
             'warn',
             'dropped',
             'hooks',
-            `Prompt hook for event '${hook.event}' is not supported by Grok Terminal UI hooks (only command/http); dropped`,
+            `${hook.type === 'prompt' ? 'Prompt' : hook.type} hook for event '${hook.event}' is not supported by Grok Terminal UI hooks (only command/http); dropped`,
             hookItemName(hook),
           ),
         );

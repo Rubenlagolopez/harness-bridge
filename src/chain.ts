@@ -47,6 +47,7 @@ function inScope(bundle: Bundle, scope: Scope): Bundle {
   const all = <T extends { scope: Scope }>(items: T[]): T[] => items.map((item) => ({ ...item, scope }));
   return {
     ...bundle,
+    scope,
     instructions: all(bundle.instructions),
     rules: all(bundle.rules),
     skills: all(bundle.skills),

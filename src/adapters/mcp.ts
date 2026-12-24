@@ -9,6 +9,7 @@
  * `nativeMcpFields`; whatever the target cannot hold is diagnosed there.
  */
 
+import { cursorEnvSyntax } from './cursor-shared.js';
 import type { Bundle, Diagnostic, HarnessId, McpOAuth, McpServer } from '../ir/types.js';
 import { copyPlainObject, diag, isPlainObject } from './common.js';
 import { isHarnessVariable } from './harness-variables.js';
@@ -121,7 +122,7 @@ const HANDLED_REFERENCES: Partial<Record<HarnessId, readonly RegExp[]>> = {
   windsurf: [BRACES, ENV_BRACES, FILE_BRACES],
   kiro: [BRACES, ENV_BRACES, FILE_BRACES],
 };
-/** The same for OAuth settings, which no adapter converts. */
+/** The same for OAuth settings, which are only converted for Cursor. */
 const OAUTH_REFERENCES: Partial<Record<HarnessId, readonly RegExp[]>> = {
   'gemini-cli': [BRACES],
   opencode: [OPENCODE_BRACES],
@@ -330,8 +331,9 @@ export function nativeMcpFields(
   const { scopes, ...oauth } = server.oauth ?? {};
   // Cursor requires CLIENT_ID in its `auth` object; without it the block is invalid.
   const usable = isRemote && !(targetId === 'cursor' && oauth.clientId === undefined);
-  for (const [key, value] of Object.entries(oauth)) {
-    if (value === undefined) continue; // left out by --secrets
+  for (const [key, original] of Object.entries(oauth)) {
+    if (original === undefined) continue; // left out by --secrets
+    const value = targetId === 'cursor' && typeof original === 'string' ? cursorEnvSyntax(original) : original;
     const path = names.oauth?.[key as keyof typeof oauth];
     const nativeName = sourceNames.oauth?.[key as keyof typeof oauth];
     if (targetId === 'kiro' && key === 'clientSecret') {

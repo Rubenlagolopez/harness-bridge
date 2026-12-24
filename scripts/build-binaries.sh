@@ -73,6 +73,7 @@ human_size() {
 }
 
 mkdir -p "$OUT_DIR"
+OUT_DIR=$(cd "$OUT_DIR" && pwd) # zip runs in another folder
 # Drop binaries/archives from earlier builds so SHA256SUMS only lists this run's output.
 rm -f "$OUT_DIR"/harness-bridge-* "$OUT_DIR/SHA256SUMS"
 

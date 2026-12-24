@@ -199,7 +199,9 @@ glob, list, webfetch, websearch, task, todo, notebook, skill`) plus
   - `toCanonicalRule(harness, rawRule, ctx?)` / `fromCanonicalRule(...)`
     (splits `tool(specifier)`)
   - `toCanonicalMatcher(harness, matcher, ctx?)` / `fromCanonicalMatcher(...)`
-    (simple `|`/`,` tool lists; regexes pass through)
+    (simple `|`/`,` tool lists; regexes pass through). Read hooks with
+    `readHookMatcher(harness, event, matcher, ctx?)`, which leaves matchers alone
+    that are not about tools, such as the type of a subagent
   - `canonicalToolList(harness, value, kind, itemName, diagnostics, ctx?)` and
     `harnessToolList(harness, tools, kind, itemName, diagnostics, ctx)` for
     allowed-tools/agent tool lists (handles YAML arrays and space/comma strings,
@@ -461,8 +463,9 @@ Writer (`writePlannedFiles(outDir, files, { force })`) guarantees:
   `item.extra[harnessId]`. Recommended shape for markdown frontmatter is
   `{ frontmatter: { ...unknownFields } }` so foreign-extra reporting is
   granular. Internal location hints (e.g. Claude's `file`, OpenCode's `file`,
-  skill `dirName`) may also live there; list them in `skipKeys` when calling
-  `reportForeignExtras` if they are not real user fields.
+  skill `dirName`) may also live there; `reportForeignExtras` knows them and
+  does not report them as lost fields. Add new ones to `INTERNAL_HINTS` in
+  `src/adapters/common.ts`.
 - **Bundle-level**: `bundle.extra[harnessId]` holds top-level config/settings
   keys with no IR home (e.g. Claude `$schema`/`permissions.defaultMode`,
   OpenCode `$schema`/`policies`/`mcp.timeout`). Restore them when writing to the
@@ -538,8 +541,9 @@ Code conventions (T-4/F-12/R-1):
   rules also say they weaken protection. Duplicate mapped rules are removed
   per effect (first wins) without letting allow swallow deny.
 - Internal location hints in `extra` (`file`, `instructionsEntry`, `dirName`,
-  `frontmatterName`, `originalName`, `fileName`) are not user fields; skip
-  them in `reportForeignExtras` so they never show up as lost fields.
+  `frontmatterName`, `originalName`, `fileName`) are not user fields;
+  `reportForeignExtras` never reports them as lost fields. The ones that hold a
+  name say which name was written instead, unless the adapter does so itself.
 - `reportForeignExtras` and `reportForeignBundleExtras` report foreign
   unmapped fields as field-level `lossy` with `field` (never a whole-item
   drop).

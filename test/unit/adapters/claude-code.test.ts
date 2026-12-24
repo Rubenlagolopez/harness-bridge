@@ -327,7 +327,7 @@ describe('claude-code adapter — plan', () => {
     const ocBundle = await readFixture('opencode');
     const plan = claudeCodeAdapter.plan(ocBundle, { kinds: ALL });
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.field === 'config.policies' && d.message.includes('policies'))).toBe(true);
-    expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.message.includes('instructionsEntry'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.code === 'lossy' && /instructions '.*' from opencode were not read/.test(d.message))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode'))).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'model' && d.kind === 'agents')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'agents' && d.message.includes('mode') && d.item === 'reviewer')).toBe(false);

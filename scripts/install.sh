@@ -194,6 +194,7 @@ EOF
 fi
 
 ASSET="harness-bridge-$PLATFORM.tar.gz"
+[ "$INSTALL_DIR" = / ] || INSTALL_DIR=${INSTALL_DIR%/} # or the PATH check below fails
 DEST="$INSTALL_DIR/$BIN_NAME"
 
 # ---------------------------------------------------------------------------

@@ -54,6 +54,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { commandPrefix, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
@@ -69,7 +70,6 @@ import {
   isMcpCanonical,
   parseRuleString,
   registerToolMap,
-  toCanonicalMatcher,
   toCanonicalTool,
   type ToolContext,
 } from '../ir/tools.js';
@@ -818,7 +818,7 @@ function parseDevinHookMap(
           scope,
           sourcePath,
         };
-        if (matcherRaw !== undefined) hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw, CTX_EMPTY);
+        if (matcherRaw !== undefined) hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw, CTX_EMPTY);
         if (typeRaw === 'command') {
           const cmd = asString(handlerRaw.command);
           if (cmd === undefined || cmd.length === 0) {
@@ -1138,7 +1138,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
     ...bundle.mcpServers,
     ...bundle.hooks,
   ];
-  const useUserLayout = allItems.some((i) => i.scope === 'user');
+  const useUserLayout = bundle.scope === 'user' || allItems.some((i) => i.scope === 'user');
 
   diagnostics.push(
     diag(
@@ -1164,7 +1164,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const hint = asString(ins.extra?.[ADAPTER_ID]?.file);
       let rel: string;
       if (hint && safeRelFile(hint)) {
-        rel = hint;
+        rel = hint === '.windsurf/global_rules.md' ? '.devin/global_rules.md' : hint;
       } else if (ins.scope === 'user') {
         rel = '.config/devin/AGENTS.md';
       } else if (ins.dir) {
@@ -1233,8 +1233,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             diag('warn', 'lossy', 'rules', `Rule '${rule.name}' has glob activation without globs; written as trigger: glob without globs`, rule.name, 'globs'),
           );
         }
-      } else {
-        delete fm.globs;
       }
       if (rule.description !== undefined) fm.description = rule.description;
       else delete fm.description;
@@ -1352,7 +1350,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       const base = cmd.scope === 'user' ? '.config/devin/skills' : '.devin/skills';
       const target = `${base}/${safeName}/SKILL.md`;
-      const fm: Record<string, unknown> = { name: safeName };
+      // Devin skills can otherwise be started by the model too (windsurf.md:148).
+      const fm: Record<string, unknown> = { name: safeName, triggers: ['user'] };
       const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, windsurfPlaceholders, 'commands', cmd, diagnostics);
       const rawDesc = cmd.description ?? firstNonEmptyLine(bodyText);
       fm.description = rawDesc.length > 0 ? rawDesc : `Converted command '${cmd.name}'`;

@@ -147,7 +147,7 @@ function readListFromConfig(
   bundle: Bundle,
 ): string[] {
   const raw = config.read;
-  if (raw === undefined) return [];
+  if (raw === undefined || raw === null) return [];
   const entries: string[] = [];
   if (typeof raw === 'string') {
     const t = raw.trim();

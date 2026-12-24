@@ -34,6 +34,7 @@ import {
   getToolMap,
   isMcpCanonical,
   parseRuleString,
+  toCanonicalMatcher,
   toCanonicalTool,
   type ParsedRule,
   type ToolContext,
@@ -208,10 +209,17 @@ export function setItemExtra(
   target.extra[harnessId] = clean as Record<string, unknown>;
 }
 
+/** One word of a command as it is typed in a shell. */
+export const shellWord = (word: string): string => (word === '' || /[\s"'\\$`|&;<>()]/.test(word) ? `"${word.replace(/["\\$`]/g, '\\$&')}"` : word);
+
+/** Notes of the adapters about how an item was written, which are no fields of the user. */
+const INTERNAL_HINTS = new Set(['file', 'instructionsEntry', 'fileName', 'commandKey', 'rawMatcher']);
+/** The same, but they hold a name of the user that differs from the one that is written. */
+const NAME_HINTS = new Set(['dirName', 'frontmatterName', 'originalName']);
+
 /**
- * Emit a `dropped` diagnostic for every foreign harness extra field that the
- * target cannot re-emit.  `skipKeys` lists internal markers (e.g. location
- * hints) that are not real lost fields.
+ * Emit a diagnostic for every foreign harness extra field that the target
+ * cannot re-emit.  `skipKeys` lists fields the adapter reports itself.
  */
 export function reportForeignExtras(
   targetId: HarnessId,
@@ -226,7 +234,15 @@ export function reportForeignExtras(
     if (harness === targetId) continue;
     if (!isPlainObject(fields)) continue;
     for (const [key, value] of Object.entries(fields)) {
-      if (skipKeys.includes(key)) continue;
+      if (skipKeys.includes(key) || INTERNAL_HINTS.has(key)) continue;
+      if (key === 'unreadEntry') {
+        out.push(diag('warn', 'lossy', kind, `The instructions '${String(value)}' from ${harness} were not read, so ${targetId} does not get them`, itemName, 'body'));
+        continue;
+      }
+      if (NAME_HINTS.has(key)) {
+        out.push(diag('warn', 'lossy', kind, `The name '${String(value)}' from ${harness} is written as '${itemName}' in ${targetId}`, itemName, 'name'));
+        continue;
+      }
       if (isPlainObject(value) && Object.keys(value).length > 0) {
         for (const sub of Object.keys(value)) {
           out.push(
@@ -290,6 +306,7 @@ export function reportForeignBundleExtras(
     if (harness === targetId) continue;
     if (!isPlainObject(fields)) continue;
     for (const [key, value] of Object.entries(fields)) {
+      if (key === 'hooksFiles') continue; // a note about `disableAllHooks`, reported with the hooks
       if (isPlainObject(value) && Object.keys(value).length > 0) {
         for (const sub of Object.keys(value)) {
           out.push(
@@ -335,9 +352,10 @@ export function simpleDirPrefix(globs: string[]): string | null {
     if (norm.length === 0 || norm.startsWith('/') || /^[A-Za-z]:/.test(norm)) return null;
     if (!/[*?[\]{}]/.test(norm)) return null;
     const segs = norm.split('/');
+    if (segs.includes('..')) return null;
     const literal: string[] = [];
     for (const seg of segs) {
-      if (seg === '' || seg === '..' || /[*?[\]{}]/.test(seg)) break;
+      if (seg === '' || /[*?[\]{}]/.test(seg)) break;
       literal.push(seg);
     }
     if (literal.length === 0) return null;
@@ -557,6 +575,21 @@ export function hookItemName(hook: Hook): string {
   return `${hook.event}${hook.matcher ? `:${hook.matcher}` : ''}`;
 }
 
+/** False for events whose matcher is about something else: `shell` is a type of subagent in Cursor, not the tool. */
+export function matchesToolNames(harness: HarnessId, event: string): boolean {
+  const support = getEventMatcherSupport(harness);
+  if (!support) return true;
+  // Cursor tests the text of the command on `beforeShellExecution` (cursor.md:457).
+  if (!isKnownCanonicalEvent(event)) return !/ShellExecution$/.test(event);
+  const tested = support[event];
+  return tested === undefined || tested === 'toolName' || tested === 'fileEditTool';
+}
+
+/** The canonical form of a matcher that was read from `harness`. */
+export function readHookMatcher(harness: HarnessId, event: string, matcher: string, ctx?: ToolContext): string {
+  return matchesToolNames(harness, event) ? toCanonicalMatcher(harness, matcher, ctx) : matcher;
+}
+
 /**
  * Resolve a hook's matcher for a target harness (F-08).
  *
@@ -581,7 +614,7 @@ export function resolveHookMatcher(
 ): string | undefined {
   if (hook.matcher === undefined) return undefined;
   if (targetId === sourceId) {
-    return fromCanonicalMatcher(targetId, hook.matcher, ctx);
+    return matchesToolNames(targetId, hook.event) ? fromCanonicalMatcher(targetId, hook.matcher, ctx) : hook.matcher;
   }
   const matchesEverything = ['', '*', '.*'].includes(hook.matcher.trim());
   const eventKnown = isKnownCanonicalEvent(hook.event);
@@ -622,6 +655,7 @@ export function resolveHookMatcher(
     );
     return undefined;
   }
+  if (!matchesToolNames(targetId, hook.event)) return hook.matcher;
   const unknown: string[] = [];
   const written = fromCanonicalMatcher(targetId, hook.matcher, ctx, unknown);
   if (targetSupport === 'toolName' && unknown.length > 0 && !matchesEverything && !hasSameMcpNames(sourceId, targetId, unknown)) {
@@ -858,7 +892,7 @@ export function harnessToolList(
 export function renderPlaceholders(
   targetId: HarnessId,
   sourceId: HarnessId,
-  codec: Pick<PlaceholderCodec, 'supports' | 'fromCanonical'>,
+  codec: Pick<PlaceholderCodec, 'supports' | 'fromCanonical'> & Partial<Pick<PlaceholderCodec, 'toCanonical'>>,
   kind: 'skills' | 'commands',
   item: Skill | Command,
   diagnostics: Diagnostic[],
@@ -898,6 +932,14 @@ export function renderPlaceholders(
   if (mapped.size > 0) {
     const list = [...mapped].map(([raw, native]) => `${raw} as ${native}`).join(', ');
     report('approximated', `${targetId} has no named arguments; written by position: ${list}. Missing or extra arguments may be handled differently`);
+  }
+  if (targetId !== sourceId && supported.includes('shell') && codec.toCanonical) {
+    // Gemini CLI also runs commands inside a code block.
+    const live = codec.toCanonical(body, { arguments: declared });
+    for (const raw of new Set(findCanonicalPlaceholders(item.body).filter(({ token }) => token.type === 'shell').map(({ token }) => token.raw))) {
+      if (live.includes(raw) || codec.fromCanonical(raw).diagnostics.length > 0) continue;
+      report('lossy', `${raw} is inside a code block, where ${targetId} may show the command instead of running it`);
+    }
   }
   if (targetId !== sourceId && declared.length > 0) reportUnresolvedArguments(targetId, item, declared, supported.includes('argname'), report);
   return body;

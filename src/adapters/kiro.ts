@@ -45,6 +45,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
@@ -62,7 +63,6 @@ import {
   parseRuleString,
   registerMatcherMap,
   registerToolMap,
-  toCanonicalMatcher,
   toCanonicalTool,
   type ToolContext,
 } from '../ir/tools.js';
@@ -83,6 +83,7 @@ import {
   walkDirs,
   walkFiles,
 } from '../util/fs.js';
+import { readNamedFile } from '../util/imports.js';
 import type {
   Adapter,
   Agent,
@@ -110,6 +111,7 @@ const CTX_EMPTY: ToolContext = {};
 
 registerToolMap('kiro', {
   toCanonical: {
+    '*': '*',
     read_file: 'read',
     read_code: 'read',
     read: 'read',
@@ -141,6 +143,7 @@ registerToolMap('kiro', {
     subagent: 'task',
   },
   fromCanonical: {
+    '*': '*',
     read: 'read_file',
     write: 'fs_write',
     edit: 'str_replace',
@@ -196,9 +199,6 @@ registerToolMap('kiro', {
   },
 });
 
-// `@server/tool` with the wildcards `*` and `?` (kiro.md:506).
-registerMatcherMap('kiro', { toCanonical: {}, fromCanonical: {}, isGlob: true });
-
 registerEventMap(
   'kiro',
   {
@@ -233,6 +233,13 @@ const KIRO_TAG_EXPANSIONS: Record<string, string[]> = {
   web: ['webfetch', 'websearch'],
   subagent: ['task'],
 };
+
+// `@server/tool` with the wildcards `*` and `?` (kiro.md:506).
+registerMatcherMap('kiro', {
+  toCanonical: Object.fromEntries(Object.entries(KIRO_TAG_EXPANSIONS).map(([tag, tools]) => [tag, tools.join('|')])),
+  fromCanonical: {},
+  isGlob: true,
+});
 
 function kiroPlaceholderToCanonicalText(chunk: string): string {
   return scanDollarPlaceholders(chunk, (text, index) => {
@@ -580,14 +587,17 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
   bundle.commands.push(...sortByName(commands));
 }
 
-async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+async function readAgents(root: string, scope: Scope, bundle: Bundle, ctx: ToolContext): Promise<void> {
   const dir = path.join(root, '.kiro', 'agents');
   const files = await walkFiles(dir);
   const byName = new Map<string, Agent>();
   const taken = new Map<string, string>();
-  for (const rel of files) {
+  const promptFiles = new Set<string>();
+  // JSON first: the Markdown files it uses as prompts are no agents of their own.
+  const jsonFirst = [...files.filter((f) => /\.json$/i.test(f)), ...files.filter((f) => /\.md$/i.test(f))];
+  for (const rel of jsonFirst) {
     const lower = rel.toLowerCase();
-    if (!lower.endsWith('.md') && !lower.endsWith('.json')) continue;
+    if (promptFiles.has(`.kiro/agents/${rel}`)) continue;
     const sourcePath = `.kiro/agents/${rel}`;
     const abs = path.join(dir, ...rel.split('/'));
     const base = path.posix.basename(rel);
@@ -610,6 +620,17 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
       data = res.value;
       const prompt = asString(data.prompt);
       body = prompt !== undefined ? trimBody(prompt) : '';
+      if (body.startsWith('file://')) {
+        const loaded = await readNamedFile(ADAPTER_ID, scope, root, sourcePath, body.slice('file://'.length));
+        if ('text' in loaded) {
+          promptFiles.add(loaded.file);
+          body = trimBody(loaded.text);
+        } else {
+          bundle.diagnostics.push(
+            diag('warn', 'lossy', 'agents', `The prompt '${body}' of agent '${rel}' was not read: ${loaded.problem}; the agent only has this address as its prompt`, rel, 'prompt'),
+          );
+        }
+      }
     } else {
       const text = (await readTextIfExists(abs)) ?? '';
       const parsed = parseFrontmatter(text);
@@ -638,11 +659,11 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
     const model = asString(data.model);
     if (model !== undefined) agent.model = model;
     if (data.tools !== undefined) {
-      const tools = kiroToolsToCanonical(data.tools, 'agents', name, bundle.diagnostics, CTX_EMPTY);
+      const tools = kiroToolsToCanonical(data.tools, 'agents', name, bundle.diagnostics, ctx);
       if (tools !== undefined) agent.tools = tools;
     }
     if (data.excludedTools !== undefined) {
-      const excluded = kiroToolsToCanonical(data.excludedTools, 'agents', name, bundle.diagnostics, CTX_EMPTY);
+      const excluded = kiroToolsToCanonical(data.excludedTools, 'agents', name, bundle.diagnostics, ctx);
       if (excluded !== undefined) agent.disallowedTools = excluded;
     }
     const mappedKeys = new Set(['name', 'description', 'model', 'tools', 'excludedTools']);
@@ -757,7 +778,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
   bundle.mcpServers.push(...sortByName(servers));
 }
 
-async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+async function readHooks(root: string, scope: Scope, bundle: Bundle, ctx: ToolContext): Promise<void> {
   const dir = path.join(root, '.kiro', 'hooks');
   const files = (await walkFiles(dir)).filter((f) => f.toLowerCase().endsWith('.json'));
   const hooks: Hook[] = [];
@@ -840,12 +861,14 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
       }
       const matcherRaw = asString(hookRaw.matcher);
       if (matcherRaw !== undefined && matcherRaw.length > 0) {
-        hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw, CTX_EMPTY);
+        hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw, ctx);
       }
       if (typeof hookRaw.timeout === 'number' && Number.isFinite(hookRaw.timeout)) {
         hook.timeoutMs = Math.round(hookRaw.timeout * 1000);
       }
       const extraData: Record<string, unknown> = { name: rawName };
+      // A tag stands for more tools than the names it is translated to.
+      if (matcherRaw?.split(/[|,]/).some((part) => Object.hasOwn(KIRO_TAG_EXPANSIONS, part.trim()))) extraData.rawMatcher = matcherRaw;
       const description = asString(hookRaw.description);
       if (description !== undefined) extraData.description = description;
       if (typeof hookRaw.enabled === 'boolean') extraData.enabled = hookRaw.enabled;
@@ -863,6 +886,12 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
   bundle.hooks.push(...hooks);
 }
 
+/** `mcp_<server>_<tool>` can only be split with the names of the servers at hand. */
+async function readServerNames(root: string): Promise<ToolContext> {
+  const { value } = await readJsoncIfExists(path.join(root, '.kiro', 'settings', 'mcp.json'));
+  return { mcpServers: isPlainObject(value) && isPlainObject(value.mcpServers) ? Object.keys(value.mcpServers) : [] };
+}
+
 async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle> {
   const bundle = createBundle(ADAPTER_ID);
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
@@ -871,9 +900,10 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
   if (wantKind(kinds, 'rules')) await readRules(root, scope, bundle);
   if (wantKind(kinds, 'skills')) await readSkills(root, scope, bundle);
   if (wantKind(kinds, 'commands')) await readCommands(root, scope, bundle);
-  if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle);
+  const ctx = wantKind(kinds, 'agents') || wantKind(kinds, 'hooks') ? await readServerNames(root) : CTX_EMPTY;
+  if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle, ctx);
   if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle);
-  if (wantKind(kinds, 'hooks')) await readHooks(root, scope, bundle);
+  if (wantKind(kinds, 'hooks')) await readHooks(root, scope, bundle, ctx);
   return bundle;
 }
 
@@ -995,7 +1025,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         delete fm.description;
       }
       const content = serializeFrontmatter(fm, rule.body.trim());
-      if (inclusion === 'always' || inclusion === 'auto') {
+      if (inclusion === 'always') {
         alwaysTotal += content.length;
         if (content.length > 40000) {
           diagnostics.push(
@@ -1331,7 +1361,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       def.name = asString(hExtra.name) ?? `${toKebab(eventForName, 'hook')}-hook`;
       if (hExtra.description !== undefined) def.description = hExtra.description;
       def.trigger = eventName;
-      const matcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
+      const matcher = asString(hExtra.rawMatcher) ?? resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
       if (matcher !== undefined && matcher.length > 0) {
         def.matcher = matcher;
       }

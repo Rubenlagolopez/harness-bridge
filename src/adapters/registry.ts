@@ -5,7 +5,7 @@
  */
 
 import * as path from 'node:path';
-import { HARNESS_IDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type PlannedFile } from '../ir/types.js';
+import { HARNESS_IDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type Hook, type PlannedFile } from '../ir/types.js';
 import { claudeCodeAdapter } from './claude-code.js';
 import { opencodeAdapter } from './opencode.js';
 import { agentsMdAdapter } from './agents-md.js';
@@ -21,11 +21,12 @@ import { rooCodeAdapter } from './roo-code.js';
 import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
 import { renameServerReferences } from '../config.js';
-import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, wantKind } from './common.js';
+import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, shellWord, wantKind } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
 import { portablePermissions } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import { parseRuleString } from '../ir/tools.js';
+import { asStringList } from '../util/frontmatter.js';
 import { readingNotes, statSafe } from '../util/fs.js';
 
 const registry = new Map<HarnessId, Adapter>();
@@ -120,15 +121,62 @@ function withWholeDisallowedTools(target: HarnessId, bundle: Bundle): Bundle {
   return { ...bundle, agents };
 }
 
-/** Hooks that Claude Code has switched off would run in a harness without that switch, as disabled MCP servers would. */
-function withoutDisabledHooks(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
-  const settings = bundle.extra?.['claude-code']?.settings;
-  if (bundle.source !== 'claude-code' || target === 'claude-code' || !wantKind(kinds, 'hooks') || !isPlainObject(settings) || settings.disableAllHooks !== true) {
-    return { bundle, diagnostics: [] };
+/** Harnesses that document `*` for all tools of an agent; elsewhere no list says the same. */
+const ALL_TOOLS_WILDCARD = new Set<HarnessId>(['copilot', 'gemini-cli', 'kiro']);
+
+function withAllTools(target: HarnessId, bundle: Bundle): Bundle {
+  if (bundle.source === target || ALL_TOOLS_WILDCARD.has(target) || !bundle.agents.some((agent) => agent.tools?.includes('*'))) return bundle;
+  return { ...bundle, agents: bundle.agents.map((agent) => (agent.tools?.includes('*') ? { ...agent, tools: undefined } : agent)) };
+}
+
+/** Where the source harness has switched `hook` off, or undefined when it runs. */
+function switchedOffIn({ source, extra }: Bundle, hook: Hook): string | undefined {
+  const own = hook.extra?.[source] ?? {};
+  const settings = extra?.[source]?.settings;
+  if (source === 'claude-code') return isPlainObject(settings) && settings.disableAllHooks === true ? '.claude/settings.json (disableAllHooks)' : undefined;
+  if (source === 'kiro') return own.enabled === false ? `${hook.sourcePath ?? 'its file'} (enabled: false)` : undefined;
+  if (source === 'copilot') {
+    const files = extra?.copilot?.hooksFiles;
+    const file = isPlainObject(files) ? files[String(own.file)] : undefined;
+    return isPlainObject(file) && file.disableAllHooks === true ? `${String(own.file)} (disableAllHooks)` : undefined;
   }
-  const diagnostics = bundle.hooks.map((hook) =>
-    diag('warn', 'dropped', 'hooks', `Hooks are switched off in .claude/settings.json (disableAllHooks); left out so that it does not run in ${target}`, hookItemName(hook)));
-  return { bundle: { ...bundle, hooks: [] }, diagnostics };
+  if (source !== 'gemini-cli' || !isPlainObject(settings) || !isPlainObject(settings.hooksConfig)) return undefined;
+  const { enabled, disabled } = settings.hooksConfig;
+  return enabled === false || (Array.isArray(disabled) && disabled.includes(own.name ?? hook.command)) ? '.gemini/settings.json (hooksConfig)' : undefined;
+}
+
+/** Hooks that are switched off would run in a harness without that switch, as disabled MCP servers would. */
+function withoutDisabledHooks(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  if (bundle.source === target || !wantKind(kinds, 'hooks')) return { bundle, diagnostics: [] };
+  const diagnostics: Diagnostic[] = [];
+  const hooks = bundle.hooks.filter((hook) => {
+    const place = switchedOffIn(bundle, hook);
+    if (place === undefined) return true;
+    diagnostics.push(diag('warn', 'dropped', 'hooks', `Hook is switched off in ${place}; left out so that it does not run in ${target}`, hookItemName(hook)));
+    return false;
+  });
+  return { bundle: diagnostics.length > 0 ? { ...bundle, hooks } : bundle, diagnostics };
+}
+
+/** Copilot hooks can have a command per system, or a program with a list of arguments; elsewhere there is one command line. */
+function withOneCommand(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  if (bundle.source !== 'copilot' || target === 'copilot' || !wantKind(kinds, 'hooks')) return { bundle, diagnostics: [] };
+  const diagnostics: Diagnostic[] = [];
+  const hooks = bundle.hooks.map((hook) => {
+    const { commandKey, ...own } = hook.extra?.copilot ?? {};
+    if (typeof commandKey !== 'string') return hook;
+    delete own[commandKey];
+    let command = hook.command;
+    if (commandKey === 'exec') {
+      command = [command ?? '', ...(asStringList(own.args) ?? [])].map(shellWord).join(' ');
+      delete own.args;
+    } else {
+      const shell = commandKey === 'powershell' ? 'PowerShell' : 'Bash';
+      diagnostics.push(diag('warn', 'approximated', 'hooks', `The command of this hook is only for ${shell} in Copilot; ${target} runs it on every system`, hookItemName(hook), 'command'));
+    }
+    return { ...hook, command, extra: { ...hook.extra, copilot: own } };
+  });
+  return { bundle: { ...bundle, hooks }, diagnostics };
 }
 
 /** `CLAUDE.md` is often a copy of or a link to `AGENTS.md`; a harness that reads both must not give the text twice. */
@@ -181,6 +229,7 @@ function register(adapter: Adapter): void {
       const notes = { links: new Set<string>(), notUtf8: new Set<string>() };
       const bundle = await readingNotes.run(notes, () => adapter.read(root, opts));
       bundle.diagnostics.push(...readingDiagnostics(root, notes));
+      if (opts.scope === 'user') bundle.scope = 'user';
       separateNames(bundle);
       resolveServerNames(bundle);
       await readExecutableBits(root, bundle);
@@ -190,11 +239,12 @@ function register(adapter: Adapter): void {
     plan(source, opts) {
       const unique = withoutRepeatedInstructions(adapter.id, source, opts.kinds);
       const enabled = withoutDisabledHooks(adapter.id, unique.bundle, opts.kinds);
-      const events = withoutForeignEvents(adapter, enabled.bundle, opts.kinds);
+      const commands = withOneCommand(adapter.id, enabled.bundle, opts.kinds);
+      const events = withoutForeignEvents(adapter, commands.bundle, opts.kinds);
       const rules = wantKind(opts.kinds, 'permissions') && adapter.supports.permissions !== 'none'
         ? portablePermissions(adapter.id, events.bundle, opts, adapter.plan)
         : { bundle: events.bundle, diagnostics: [], origins: new Map<string, string>() };
-      const bundle = withWholeDisallowedTools(adapter.id, rules.bundle);
+      const bundle = withAllTools(adapter.id, withWholeDisallowedTools(adapter.id, rules.bundle));
       const plan = adapter.plan(bundle, opts);
       writeExecutableBits(bundle, plan.files);
       // One rule can be read as several, such as `edit(x)` for `read(x)`: when they are all lost, say it once.
@@ -209,7 +259,7 @@ function register(adapter: Adapter): void {
       }
       const reported = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions').map((d) => d.item));
       const translations = rules.diagnostics.filter((d) => d.level !== 'info' || !reported.has(d.item));
-      plan.diagnostics.push(...unique.diagnostics, ...enabled.diagnostics, ...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      plan.diagnostics.push(...unique.diagnostics, ...enabled.diagnostics, ...commands.diagnostics, ...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
       plan.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, (dir) => plan.files.some((file) => file.path.startsWith(`${dir}/`))));
       return plan;
     },

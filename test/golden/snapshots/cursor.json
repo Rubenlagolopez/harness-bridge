@@ -1908,14 +1908,6 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "approximated",
-          "kind": "agents",
-          "item": "security-auditor",
-          "field": "disallowedTools",
-          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) approximated as readonly: true for Cursor"
-        },
-        {
-          "level": "warn",
           "code": "model",
           "kind": "agents",
           "item": "security-auditor",
@@ -2218,7 +2210,7 @@
       "files": [
         {
           "path": ".grok/agents/security-auditor.md",
-          "sha256": "76a8fec83cb59fc5631d440f4063f2ae0a2422341b385c22a838dbf4952d2055"
+          "sha256": "01d996cf7b51082ed19197ab0c8fdfc40be0cf496ed3737bc8a1f70df425d043"
         },
         {
           "path": ".grok/agents/test-writer.md",
@@ -2305,14 +2297,6 @@
         {
           "level": "warn",
           "code": "approximated",
-          "kind": "agents",
-          "item": "security-auditor",
-          "field": "disallowedTools",
-          "message": "Agent 'security-auditor' disallowedTools (bash, edit, write) approximated as readonly: true for Grok (Terminal UI)"
-        },
-        {
-          "level": "warn",
-          "code": "approximated",
           "kind": "rules",
           "item": "backend-api",
           "field": "activation",
@@ -2369,14 +2353,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "agents",
-          "item": "security-auditor",
-          "field": "is_background",
-          "message": "Field 'is_background' from cursor is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse",
           "field": "failClosed",
@@ -2421,14 +2397,6 @@
           "item": "local-tools",
           "field": "envFile",
           "message": "Field 'envFile' from cursor is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "mcp",
-          "item": "local-tools",
-          "field": "value",
-          "message": "MCP server 'local-tools' uses Cursor variable syntax (${workspaceFolder}/${userHome}) that Grok config.toml does not document supporting; left as literal text"
         },
         {
           "level": "warn",

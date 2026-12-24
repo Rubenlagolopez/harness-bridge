@@ -55,8 +55,9 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
-import { commandPrefix } from './permission-rules.js';
+import { BROAD_RULES_ARE_DEFAULTS, commandPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
@@ -68,7 +69,6 @@ import {
   formatRuleString,
   fromCanonicalTool,
   registerToolMap,
-  toCanonicalMatcher,
   toCanonicalRule,
   toCanonicalTool,
   type ToolContext,
@@ -120,6 +120,7 @@ import type {
 
 registerToolMap('gemini-cli', {
   toCanonical: {
+    '*': '*',
     run_shell_command: 'bash',
     read_file: 'read',
     read_many_files: 'read',
@@ -135,6 +136,7 @@ registerToolMap('gemini-cli', {
     activate_skill: 'skill',
   },
   fromCanonical: {
+    '*': '*',
     read: 'read_file',
     write: 'write_file',
     edit: 'replace',
@@ -413,10 +415,11 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     const files = await walkFiles(source.abs);
     const skillFiles = files.filter((rel) => {
       const segs = rel.split('/');
-      return segs.length === 2 && segs[1] === 'SKILL.md';
+      return rel === 'SKILL.md' || (segs.length === 2 && segs[1] === 'SKILL.md');
     });
     for (const rel of skillFiles) {
-      const folderName = rel.split('/')[0] ?? '';
+      const inRoot = rel === 'SKILL.md'; // the skills folder itself is the skill (gemini-cli.md:109)
+      const folderName = inRoot ? 'skills' : (rel.split('/')[0] ?? '');
       if (folderName.length === 0) continue;
       const sourcePath = `${source.label}/${rel}`;
       const text = (await readTextIfExists(path.join(source.abs, ...rel.split('/')))) ?? '';
@@ -459,14 +462,14 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
         extraFm[k] = v;
       }
       const extra: Record<string, unknown> = { frontmatter: extraFm };
-      if (folderName !== name) extra.dirName = folderName;
-      if (rawName !== folderName) extra.frontmatterName = rawName;
+      if (!inRoot && folderName !== name) extra.dirName = folderName;
+      if (inRoot ? rawName !== name : rawName !== folderName) extra.frontmatterName = rawName;
       setItemExtra(skill, ADAPTER_ID, extra);
 
       const prefix = `${folderName}/`;
       const supporting: SkillFile[] = [];
       for (const f of files) {
-        if (!f.startsWith(prefix)) continue;
+        if (inRoot || !f.startsWith(prefix)) continue;
         const inner = f.slice(prefix.length);
         if (inner === 'SKILL.md') continue;
         if (!safeRelFile(inner)) continue;
@@ -870,7 +873,7 @@ function readHooks(
           scope,
           sourcePath: '.gemini/settings.json',
         };
-        if (matcherRaw !== undefined) hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw, ctx);
+        if (matcherRaw !== undefined) hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw, ctx);
         if (typeof handlerRaw.timeout === 'number' && Number.isFinite(handlerRaw.timeout)) {
           hook.timeoutMs = handlerRaw.timeout;
         }
@@ -1622,7 +1625,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             key: (mappedRule) => `${String(mappedRule.toolName)}\u0000${String(mappedRule.commandPrefix ?? '')}`,
           },
         );
-        policyRules.push(...mappedRules.map((policy) => (foreign ? { ...policy, priority: priorities[effect] } : policy)));
+        const isDefault = (policy: Record<string, unknown>): boolean => policy.toolName === '*' && BROAD_RULES_ARE_DEFAULTS.has(bundle.source);
+        policyRules.push(...mappedRules.map((policy) => (foreign ? { ...policy, priority: isDefault(policy) ? 1 : priorities[effect] } : policy)));
       }
       if (policyRules.length > 0) {
         const content = stringifyToml({ rule: policyRules });

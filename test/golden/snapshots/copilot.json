@@ -299,14 +299,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in agents-md; not carried over"
         },
@@ -321,58 +313,10 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "context7",
           "field": "oauthClientId",
           "message": "Field 'oauthClientId' from copilot is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
@@ -761,14 +705,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in aider; not carried over"
         },
@@ -779,46 +715,6 @@
           "item": "other:postToolUseFailure",
           "field": "env.HOOK_DEBUG",
           "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in aider; not carried over"
         },
         {
           "level": "warn",
@@ -843,14 +739,6 @@
           "item": "context7",
           "field": "oauthClientId",
           "message": "Field 'oauthClientId' from copilot is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in aider; not carried over"
         },
         {
           "level": "warn",
@@ -1099,48 +987,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -1149,14 +997,6 @@
           "item": "local-tools",
           "field": "includeTools/excludeTools",
           "message": "MCP server 'local-tools' uses includeTools/excludeTools, which Claude Code does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -1569,24 +1409,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1600,33 +1424,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "sessionEnd",
           "field": "timeoutMs",
           "message": "Hook timeout 5000ms for event 'sessionEnd' cannot be configured in Cline file hooks (host timeout applies); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1659,14 +1459,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' uses includeTools, which Cline does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -2055,56 +1847,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in codex; not carried over"
         },
         {
           "level": "warn",
@@ -2591,14 +2335,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in cursor; not carried over"
         },
@@ -2614,49 +2350,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:edit|bash",
           "field": "matcher",
           "message": "Hook matcher 'edit|bash' for event 'preToolUse' approximated as 'Write|Shell' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
@@ -2665,14 +2361,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' has a tools allowlist (list_files, read_file), which Cursor mcp.json does not support; not carried over (consider permissions.json mcpAllowlist)"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
@@ -3001,56 +2689,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in gemini-cli; not carried over"
         },
         {
           "level": "warn",
@@ -3445,14 +3085,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "rules",
           "item": "frontend-react",
           "field": "description",
@@ -3785,48 +3417,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -3835,14 +3427,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' uses includeTools, which Kiro does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -4227,14 +3811,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in opencode; not carried over"
         },
@@ -4249,58 +3825,10 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
           "field": "includeTools/excludeTools",
           "message": "MCP server 'local-tools' uses includeTools/excludeTools, which OpenCode does not support; not carried over (use permission rules instead)"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
@@ -4637,14 +4165,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in roo-code; not carried over"
         },
@@ -4655,46 +4175,6 @@
           "item": "other:postToolUseFailure",
           "field": "env.HOOK_DEBUG",
           "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
@@ -4727,14 +4207,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' includeTools (list_files, read_file) are not supported by Roo Code MCP config; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
@@ -4914,7 +4386,7 @@
         },
         {
           "path": ".devin/skills/review-api-security/SKILL.md",
-          "sha256": "b4757512a1a9dda47a67f4e67452178164a9208a130a7bfbac4652efeff49336"
+          "sha256": "28a13080902aae5b6bebacb96478f72ddcc381a578592e12227b8d28bafa79d8"
         },
         {
           "path": "AGENTS.md",
@@ -5075,48 +4547,8 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -5125,14 +4557,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' uses includeTools, which Devin does not support; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -5501,14 +4925,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "notification:permission_prompt",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "notification:permission_prompt",
           "field": "headers.Authorization",
           "message": "Field 'headers.Authorization' from copilot is not representable in zed; not carried over"
         },
@@ -5519,46 +4935,6 @@
           "item": "other:postToolUseFailure",
           "field": "env.HOOK_DEBUG",
           "message": "Field 'env.HOOK_DEBUG' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:postToolUseFailure",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:edit|bash",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionEnd",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from copilot is not representable in zed; not carried over"
         },
         {
           "level": "warn",
@@ -5591,14 +4967,6 @@
           "item": "local-tools",
           "field": "includeTools",
           "message": "MCP server 'local-tools' includeTools (list_files, read_file) are not supported by Zed context_servers; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "hooksFiles..github/hooks/audit.json",
-          "field": "hooksFiles..github/hooks/audit.json",
-          "message": "Config field 'hooksFiles..github/hooks/audit.json' from copilot is not representable in zed; not carried over"
         },
         {
           "level": "warn",

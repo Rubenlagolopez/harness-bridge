@@ -81,10 +81,6 @@ export function bareEnvSyntax(value: string): string {
   return value.replace(/\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}/g, (_match, name: string) => `\${${name}}`);
 }
 
-export function hasCursorBuiltinVar(value: string): boolean {
-  return /\$\{(?:workspaceFolder|workspaceFolderBasename|userHome|pathSeparator)\}/.test(value);
-}
-
 export function mapStrings(values: string[], fn: (v: string) => string): string[];
 export function mapStrings(values: Record<string, string>, fn: (v: string) => string): Record<string, string>;
 export function mapStrings(
@@ -173,7 +169,9 @@ export function planSurfaceAgents(
 ): void {
   const readOnlyTools = new Set(['read', 'grep', 'glob', 'list', 'webfetch', 'websearch']);
   for (const agent of bundle.agents) {
-    reportForeignExtras(cfg.adapterId, 'agents', agent.name, agent.extra, diagnostics);
+    // Cursor and Grok have the same fields for agents.
+    const fromSurface = bundle.source === 'cursor' || bundle.source === 'grok';
+    reportForeignExtras(cfg.adapterId, 'agents', agent.name, agent.extra, diagnostics, fromSurface ? ['is_background'] : []);
     const aExtra = isPlainObject(agent.extra?.[cfg.adapterId]) ? agent.extra![cfg.adapterId]! : {};
     const extraFm = copyPlainObject(aExtra.frontmatter);
     const safeName = toKebab(agent.name, 'agent');
@@ -232,7 +230,7 @@ export function planSurfaceAgents(
       const disallowed = new Set(agent.disallowedTools.map((t) => parseRuleString(t).tool));
       if (['bash', 'edit', 'write'].every((t) => disallowed.has(t))) {
         readonly = true;
-        diagnostics.push(
+        if (!fromSurface) diagnostics.push(
           diag(
             'warn',
             'approximated',
@@ -262,7 +260,7 @@ export function planSurfaceAgents(
     }
     if (readonly === true) fm.readonly = true;
     else delete fm.readonly;
-    if (aExtra.is_background === true) fm.is_background = true;
+    if (agent.extra?.cursor?.is_background === true || agent.extra?.grok?.is_background === true) fm.is_background = true;
     else delete fm.is_background;
 
     const content = serializeFrontmatter(fm, agent.body.trim());

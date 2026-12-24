@@ -246,14 +246,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
           "item": "grep-code",
           "field": "body",
           "message": "Plain AGENTS.md / Agent Skills files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
@@ -628,14 +620,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
           "item": "grep-code",
           "field": "body",
           "message": "Aider read-only context files have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
@@ -951,8 +935,8 @@
           "code": "lossy",
           "kind": "commands",
           "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in claude-code; not carried over"
+          "field": "body",
+          "message": "{{SHELL:git diff --staged}} is inside a code block, where claude-code may show the command instead of running it"
         },
         {
           "level": "warn",
@@ -1363,14 +1347,6 @@
           "item": "git-commit",
           "field": "description",
           "message": "Command description 'Generates a Git commit message based on staged changes.' is not representable in Cline workflows (no documented frontmatter); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1850,14 +1826,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
           "item": "grep-code",
           "field": "body",
           "message": "Codex skills have no placeholder substitution syntax; {{ARGS}} replaced with readable text"
@@ -2215,14 +2183,6 @@
           "item": "git-commit",
           "field": "body",
           "message": "Copilot agent skills have no placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in copilot; not carried over"
         },
         {
           "level": "warn",
@@ -2629,14 +2589,6 @@
           "item": "git-commit",
           "field": "body",
           "message": "Cursor has no documented placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
@@ -3134,14 +3086,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
           "item": "grep-code",
           "field": "body",
           "message": "Grok (Cursor Terminal UI) has no documented placeholder substitution syntax; {{ARGS}} replaced with readable text"
@@ -3483,14 +3427,6 @@
           "item": "git-commit",
           "field": "description",
           "message": "Command description 'Generates a Git commit message based on staged changes.' is not representable in Kiro CLI prompts (no documented frontmatter); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -3911,8 +3847,8 @@
           "code": "lossy",
           "kind": "commands",
           "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in opencode; not carried over"
+          "field": "body",
+          "message": "{{SHELL:git diff --staged}} is inside a code block, where opencode may show the command instead of running it"
         },
         {
           "level": "warn",
@@ -4260,14 +4196,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
           "item": "grep-code",
           "field": "body",
           "message": "Roo Code has no placeholder substitution syntax; {{ARGS}} replaced with readable text"
@@ -4482,15 +4410,15 @@
         },
         {
           "path": ".devin/skills/git-commit/SKILL.md",
-          "sha256": "ab18cbc6d9552aa07ab463a64d8561df4fcd14d4bf005ad4af9ac9b5cb643841"
+          "sha256": "e047e3fb2d6e3bfd2e46c36a48a352d0df8c6f5e6dbda9db03b9ffc570c0122d"
         },
         {
           "path": ".devin/skills/grep-code/SKILL.md",
-          "sha256": "f6886978faaeed308ac095bfac40e31d6de8cdd4192a0663a4e2a057db6ff63f"
+          "sha256": "d2eb6426e0fdfa9ca4dd13937fb6078fc46cccfe30c78a70466d561d37eaa9f2"
         },
         {
           "path": ".devin/skills/review/SKILL.md",
-          "sha256": "e20beb260aeb062f7342aa8d094bef9bc5dbc99cbcaf73fc39ebd5848da5250c"
+          "sha256": "649964a5af7a872ff0640b65d018500c205a9559b78d656cd284271f36b03ea8"
         },
         {
           "path": "AGENTS.md",
@@ -4637,14 +4565,6 @@
           "item": "git-commit",
           "field": "body",
           "message": "Devin/Windsurf documents no command/skill placeholder syntax; {{SHELL:git diff --staged}} replaced with readable text"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -5063,14 +4983,6 @@
           "item": "git-commit",
           "field": "body",
           "message": "Zed skills/instructions have no argument placeholder substitution syntax; {{SHELL:git diff --staged}} replaced with readable text"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "commands",
-          "item": "git-commit",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in zed; not carried over"
         },
         {
           "level": "warn",

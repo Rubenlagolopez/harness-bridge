@@ -50,6 +50,8 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
+  shellWord,
 } from './common.js';
 import { commandPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
@@ -65,7 +67,6 @@ import {
   formatRuleString,
   parseRuleString,
   registerToolMap,
-  toCanonicalMatcher,
   type ToolContext,
 } from '../ir/tools.js';
 import {
@@ -226,6 +227,7 @@ function safeRelPathNoExt(rel: string): boolean {
 function splitShellWords(input: string): string[] {
   const out: string[] = [];
   let cur = '';
+  let quoted = false; // `""` is a word too
   let quote: string | null = null;
   let i = 0;
   while (i < input.length) {
@@ -247,13 +249,15 @@ function splitShellWords(input: string): string[] {
     }
     if (ch === '"' || ch === "'") {
       quote = ch;
+      quoted = true;
       i += 1;
       continue;
     }
     if (/\s/.test(ch)) {
-      if (cur.length > 0) {
+      if (cur.length > 0 || quoted) {
         out.push(cur);
         cur = '';
+        quoted = false;
       }
       i += 1;
       continue;
@@ -266,7 +270,7 @@ function splitShellWords(input: string): string[] {
     cur += ch;
     i += 1;
   }
-  if (cur.length > 0) out.push(cur);
+  if (cur.length > 0 || quoted) out.push(cur);
   return out;
 }
 
@@ -363,6 +367,15 @@ async function readInstructions(
   const namesSafe = names.filter((n) => !n.includes('/') && !n.includes('\\') && n !== '.' && n !== '..');
   const instructions: Instruction[] = [];
 
+  // If the override file exists as well, Codex ignores AGENTS.md.
+  const reportShadowed = async (dir: string, rel: string): Promise<void> => {
+    const shadowedRel = joinPath(dir, 'AGENTS.md');
+    if ((await readTextIfExists(path.join(root, ...shadowedRel.split('/')))) === undefined) return;
+    bundle.diagnostics.push(
+      diag('warn', 'lossy', 'instructions', `Instruction file '${shadowedRel}' is ignored because '${rel}' takes precedence in Codex`, shadowedRel),
+    );
+  };
+
   if (scope === 'user') {
     for (const name of namesSafe) {
       const rel = `.codex/${name}`;
@@ -383,6 +396,7 @@ async function readInstructions(
       };
       setItemExtra(ins, ADAPTER_ID, { file: rel });
       instructions.push(ins);
+      if (name === 'AGENTS.override.md') await reportShadowed('.codex', rel);
       break;
     }
   } else {
@@ -404,20 +418,7 @@ async function readInstructions(
           continue;
         }
         if (name === 'AGENTS.override.md') {
-          // If the override file exists as well, Codex ignores AGENTS.md.
-          const shadowedRel = joinPath(dir, 'AGENTS.md');
-          const shadowed = await readTextIfExists(path.join(root, ...shadowedRel.split('/')));
-          if (shadowed !== undefined) {
-            bundle.diagnostics.push(
-              diag(
-                'warn',
-                'lossy',
-                'instructions',
-                `Instruction file '${shadowedRel}' is ignored because '${rel}' takes precedence in Codex`,
-                shadowedRel,
-              ),
-            );
-          }
+          await reportShadowed(dir, rel);
         }
         const ins: Instruction = {
           name: kebabFromPath(rel, false),
@@ -815,7 +816,7 @@ function readHookGroups(
         scope,
         sourcePath,
       };
-      if (matcherRaw !== undefined) hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw);
+      if (matcherRaw !== undefined) hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw);
       const mapped = new Set(['type', 'timeout']);
       if (typeRaw === 'command') {
         mapped.add('command');
@@ -951,6 +952,8 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
           `.codex/rules/${rel}`,
         ),
       );
+      // Any of them may have been a `forbidden` rule.
+      permissions.unread = ['bash'];
     }
     parsed.rules.forEach((rule, index) => {
       const item = `.codex/rules/${rel}#${index + 1}`;
@@ -967,7 +970,7 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
         return;
       }
       for (const words of commands) {
-        const canonical = formatRuleString('bash', words.join(' '));
+        const canonical = formatRuleString('bash', words.map(shellWord).join(' '));
         permissions[effect].push(canonical);
         mappedRules += 1;
         const metaEntry: Record<string, unknown> = { rule: canonical };
@@ -1518,7 +1521,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             const command =
               bundle.source === ADAPTER_ID ? parsed.specifier : commandPrefix(effect, rule, parsed.specifier, 'Codex', diagnostics);
             if (command === undefined) return undefined;
-            const built = buildPrefixPattern(command);
+            // Rules from Codex itself are literal words already.
+            const built: ReturnType<typeof buildPrefixPattern> =
+              bundle.source === ADAPTER_ID ? { pattern: splitShellWords(command), approximated: false } : buildPrefixPattern(command);
             if (!built.pattern) {
               diagnostics.push(
                 permissionDropDiagnostic(

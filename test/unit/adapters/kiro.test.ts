@@ -305,7 +305,7 @@ describe('kiro adapter — read', () => {
       expect(spawned).toMatchObject({ event: 'sessionStart', timeoutMs: 2000 });
       expect(spawned.extra?.kiro?.name).toBe('agent-spawn');
       const compaction = b.hooks.find((h) => h.type === 'prompt')!;
-      expect(compaction).toMatchObject({ event: 'preCompact', prompt: 'Summarize', matcher: 'bash' });
+      expect(compaction).toMatchObject({ event: 'preCompact', prompt: 'Summarize', matcher: 'shell' });
       const perm = b.hooks.find((h) => h.command === 'echo perm')!;
       expect(perm.event).toBe('other:PermissionRequest');
       expect(b.diagnostics.some((d) => d.code === 'dropped' && d.message.includes('http'))).toBe(true);

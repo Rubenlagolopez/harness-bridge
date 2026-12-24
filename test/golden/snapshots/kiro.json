@@ -144,7 +144,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Hook for event 'preToolUse' has no equivalent in agents-md; dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in agents-md"
         },
         {
           "level": "warn",
@@ -327,22 +327,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in agents-md; not carried over"
         },
@@ -542,7 +526,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Hook for event 'preToolUse' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in aider"
         },
         {
           "level": "warn",
@@ -732,22 +716,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "sessionStart",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in aider; not carried over"
@@ -878,7 +846,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "fa578a8fb1da147c85a6838571870c122d8dced2932bf6f89d0f5ff3a8e07ae7"
+          "sha256": "18bf2c504f4a7afe1b9c159b7f54b8eaf9d8b72f9cdb094572969ff8e4ff9fba"
         },
         {
           "path": ".claude/skills/deploy-service/SKILL.md",
@@ -910,6 +878,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "field": null,
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in claude-code"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1035,22 +1011,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in claude-code; not carried over"
         },
@@ -1290,7 +1250,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Hook handler type 'prompt' for event 'preToolUse' is not representable as a Cline file hook (executable script only); dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in cline"
         },
         {
           "level": "warn",
@@ -1459,22 +1419,6 @@
           "item": "preToolUse:bash",
           "field": "timeoutMs",
           "message": "Hook timeout 10000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1804,7 +1748,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in codex"
         },
         {
           "level": "warn",
@@ -1979,22 +1923,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in codex; not carried over"
         },
@@ -2266,7 +2194,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'preToolUse' (preToolUse) dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in copilot"
         },
         {
           "level": "warn",
@@ -2448,22 +2376,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "sessionStart",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in copilot; not carried over"
@@ -2578,7 +2490,7 @@
         },
         {
           "path": ".cursor/hooks.json",
-          "sha256": "05cdaf29b90795fa6532e36db0b461d213e2bb1c98dcb4f2c6b29b2b23166598"
+          "sha256": "fb79fcc5550b7f1690561dbf0f57e4d7a8df313c3362821fd587ae5169ce8367"
         },
         {
           "path": ".cursor/mcp.json",
@@ -2665,6 +2577,14 @@
           "item": "review",
           "field": null,
           "message": "Command 'review' converted to a Cursor skill at .cursor/skills/review/SKILL.md with disable-model-invocation: true (Cursor migrates commands to skills)"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "field": null,
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in cursor"
         },
         {
           "level": "warn",
@@ -2839,22 +2759,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in cursor; not carried over"
         },
@@ -3078,7 +2982,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'preToolUse' dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in gemini-cli"
         },
         {
           "level": "warn",
@@ -3221,22 +3125,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in gemini-cli; not carried over"
         },
@@ -3492,7 +3380,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Prompt hook for event 'preToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in grok"
         },
         {
           "level": "warn",
@@ -3667,22 +3555,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in grok; not carried over"
         },
@@ -4056,7 +3928,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "OpenCode has no declarative hook configuration; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped (reimplement as an OpenCode plugin hook)"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in opencode"
         },
         {
           "level": "warn",
@@ -4183,22 +4055,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in opencode; not carried over"
         },
@@ -4410,7 +4266,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Roo Code has no lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in roo-code"
         },
         {
           "level": "warn",
@@ -4600,22 +4456,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "sessionStart",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in roo-code; not carried over"
@@ -4786,7 +4626,7 @@
         },
         {
           "path": ".devin/hooks.v1.json",
-          "sha256": "828aa3471ef5e9648ad482e8b85a38dce4597043ee7333525f3c7bf28cddb744"
+          "sha256": "e0a76e0f3fb18d96ff7f435032e4c0ad4ea93cb3b352a18e9a4b974b7fd1f04f"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -4822,7 +4662,7 @@
         },
         {
           "path": ".devin/skills/deploy/SKILL.md",
-          "sha256": "983b49e7d601db81e38cbaf61ffeff3ddfae024f218baaaef0e349d8516d766a"
+          "sha256": "65093dd65c3b621a76f31134e79dd2a7069a3b594055432f2cca308be95e9271"
         },
         {
           "path": ".devin/skills/pr-review/SKILL.md",
@@ -4838,7 +4678,7 @@
         },
         {
           "path": ".devin/skills/review/SKILL.md",
-          "sha256": "d823ae2478071ba61fc00191f24a30051d40769fca31ea27cbd4ff6dda482cfc"
+          "sha256": "ae1cd55753835876f09539c5e68ed21f6a8318ee03da715474fbe2190bcecf99"
         },
         {
           "path": "AGENTS.md",
@@ -4881,6 +4721,14 @@
           "item": "fileSave:\\.(ts|tsx)$",
           "field": null,
           "message": "Hook event 'fileSave' has no Devin hook mapping; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "hooks",
+          "item": "preToolUse:write",
+          "field": null,
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in windsurf"
         },
         {
           "level": "warn",
@@ -5047,30 +4895,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "matcher",
-          "message": "Hook matcher 'write' for event 'preToolUse': 'write' cannot be translated to windsurf tool names and stays as it is; the hook may never run, so check the matcher"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in windsurf; not carried over"
         },
@@ -5350,7 +5174,7 @@
           "kind": "hooks",
           "item": "preToolUse:write",
           "field": null,
-          "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'preToolUse' (prompt handler) cannot be converted and was dropped"
+          "message": "Hook is switched off in .kiro/hooks/pre-tool-guard.json (enabled: false); left out so that it does not run in zed"
         },
         {
           "level": "warn",
@@ -5533,22 +5357,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "name",
-          "message": "Field 'name' from kiro is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
-          "field": "enabled",
-          "message": "Field 'enabled' from kiro is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in zed; not carried over"
         },

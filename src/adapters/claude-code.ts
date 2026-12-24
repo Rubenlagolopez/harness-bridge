@@ -40,6 +40,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { domainPattern, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
@@ -55,7 +56,6 @@ import {
   isMcpCanonical,
   parseRuleString,
   registerToolMap,
-  toCanonicalMatcher,
   toCanonicalRule,
   type ToolContext,
 } from '../ir/tools.js';
@@ -735,7 +735,7 @@ async function readSettings(root: string, scope: Scope, bundle: Bundle, kinds: A
               scope,
               sourcePath: '.claude/settings.json',
             };
-            if (matcherRaw !== undefined) hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcherRaw);
+            if (matcherRaw !== undefined) hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcherRaw);
             if (typeRaw === 'command') {
               const cmd = asString(handlerRaw.command);
               if (cmd !== undefined) hook.command = cmd;
@@ -841,7 +841,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
   if (wantKind(kinds, 'commands')) await readCommands(root, scope, bundle);
   if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle);
   if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle);
-  await readSettings(root, scope, bundle, kinds);
+  if (wantKind(kinds, 'hooks') || wantKind(kinds, 'permissions')) await readSettings(root, scope, bundle, kinds);
   if (scope === 'project') await reportLocalSettings(root, bundle, kinds);
 
   return bundle;
@@ -1153,6 +1153,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           continue;
         }
         handler.url = hook.url;
+      } else if (hook.type === 'mcp_tool') {
+        diagnostics.push(diag('warn', 'dropped', 'hooks', `mcp_tool hook for '${hook.event}' is not converted to Claude Code; dropped`, hookItemName(hook)));
+        continue;
       } else {
         if (!hook.prompt) {
           diagnostics.push(diag('warn', 'dropped', 'hooks', `Prompt hook for '${hook.event}' has no prompt; dropped`, hookItemName(hook)));

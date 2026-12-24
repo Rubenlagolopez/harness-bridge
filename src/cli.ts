@@ -928,7 +928,7 @@ async function main(): Promise<void> {
         return;
       }
       // Commander already prints its error message to stderr unless output was suppressed.
-      if (err.message && !/^(error:|warning:)/i.test(err.message)) {
+      if (err.code !== 'commander.help' && err.message && !/^(error:|warning:)/i.test(err.message)) {
         console.error(err.message);
       }
       process.exitCode = 2;

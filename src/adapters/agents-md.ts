@@ -318,7 +318,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   // ---- skills -------------------------------------------------------------
   if (wantKind(kinds, 'skills')) {
     for (const skill of bundle.skills) {
-      reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics);
+      reportForeignExtras(ADAPTER_ID, 'skills', skill.name, skill.extra, diagnostics, ['dirName']);
       reportSkillPathsDropped(ADAPTER_ID, skill, diagnostics);
       if (skill.scope === 'user') {
         diagnostics.push(
@@ -434,7 +434,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   // ---- agents: no equivalent -> dropped -----------------------------------
   if (wantKind(kinds, 'agents')) {
     for (const agent of bundle.agents) {
-      reportForeignExtras(ADAPTER_ID, 'agents', agent.name, agent.extra, diagnostics);
+      reportForeignExtras(ADAPTER_ID, 'agents', agent.name, agent.extra, diagnostics, ['originalName']);
       diagnostics.push(
         diag(
           'warn',

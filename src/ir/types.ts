@@ -86,6 +86,8 @@ export interface Diagnostic {
 
 export interface Bundle {
   source: HarnessId;
+  /** `user` when the files of the user were read; permissions and settings have no scope of their own. */
+  scope?: Scope;
   instructions: Instruction[];
   rules: Rule[];
   skills: Skill[];

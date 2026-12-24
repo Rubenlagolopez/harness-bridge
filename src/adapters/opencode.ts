@@ -694,8 +694,13 @@ async function readInstructions(
       }
     }
   } else {
-    const rel = '.config/opencode/AGENTS.md';
-    const text = await readTextIfExists(path.join(root, '.config', 'opencode', 'AGENTS.md'));
+    // The second one is only used without the first (opencode.md:50).
+    let rel = '.config/opencode/AGENTS.md';
+    let text = await readTextIfExists(path.join(root, ...rel.split('/')));
+    if (text === undefined) {
+      rel = '.claude/CLAUDE.md';
+      text = await readTextIfExists(path.join(root, ...rel.split('/')));
+    }
     if (text !== undefined) {
       instructions.push({
         name: kebabFromPath(rel, false),
@@ -725,14 +730,17 @@ async function readInstructions(
           dir: '',
           body: '',
         };
+        let isRead = false;
         if (isUrl(entry)) {
           bundle.diagnostics.push(
             diag('warn', 'unverified', 'instructions', `Remote instructions entry '${entry}' was not fetched; body left empty`, name),
           );
         } else if (isSimpleLocalPath(entry)) {
           const text = await readTextIfExists(path.join(root, ...entry.split('/')));
-          if (text !== undefined) ins.body = text;
-          else
+          if (text !== undefined) {
+            ins.body = text;
+            isRead = true;
+          } else
             bundle.diagnostics.push(
               diag('warn', 'unverified', 'instructions', `Instructions file '${entry}' was not found; body left empty`, name),
             );
@@ -745,7 +753,7 @@ async function readInstructions(
             diag('warn', 'unverified', 'instructions', `Glob instructions entry '${entry}' was not expanded; body left empty`, name),
           );
         }
-        setItemExtra(ins, ADAPTER_ID, { instructionsEntry: entry });
+        setItemExtra(ins, ADAPTER_ID, { instructionsEntry: entry, ...(isRead ? {} : { unreadEntry: entry }) });
         instructions.push(ins);
       }
     }
@@ -994,12 +1002,15 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
     if (unique !== name) bundle.diagnostics.push(renamedDiagnostic('agents', name, unique, sourcePath));
     return unique;
   };
-  const dirs =
+  const dirs: { abs: string; label: string; mode?: 'primary' }[] =
     scope === 'user'
       ? [{ abs: path.join(root, '.config', 'opencode', 'agents'), label: '.config/opencode/agents' }]
       : [
           { abs: path.join(root, '.opencode', 'agent'), label: '.opencode/agent' },
           { abs: path.join(root, '.opencode', 'agents'), label: '.opencode/agents' },
+          // V1 folders whose agents are primary agents (opencode.md:357).
+          { abs: path.join(root, '.opencode', 'mode'), label: '.opencode/mode', mode: 'primary' as const },
+          { abs: path.join(root, '.opencode', 'modes'), label: '.opencode/modes', mode: 'primary' as const },
         ];
   for (const dir of dirs) {
     const files = (await walkFiles(dir.abs)).filter((f) => f.toLowerCase().endsWith('.md'));
@@ -1034,6 +1045,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
         );
         extraFm.mode = data.mode;
       }
+      if (dir.mode !== undefined) agent.mode = dir.mode;
       const modelParsed = parseOpencodeModel(data.model);
       const variant = asString(data.variant);
       let modelValue = modelParsed.model;
@@ -1441,7 +1453,6 @@ const V1_TOP_LEVEL_KEYS = new Set([
   'snapshot',
   'instructions',
   'skills',
-  'references',
   'reference',
   'agent',
   'mode',
@@ -1518,6 +1529,10 @@ function sanitizeConfigExtraForV1(
     }
     if (k === 'snapshots' && typeof v === 'boolean') {
       out.snapshot = v;
+      continue;
+    }
+    if (k === 'references') {
+      out.reference = v;
       continue;
     }
     if (k === 'media' && isPlainObject(v)) {
@@ -1663,7 +1678,7 @@ function plan(
     ...bundle.mcpServers,
     ...bundle.hooks,
   ];
-  const useUserLayout = allItems.some((i) => i.scope === 'user');
+  const useUserLayout = bundle.scope === 'user' || allItems.some((i) => i.scope === 'user');
   const configPath = useUserLayout ? '.config/opencode/opencode.json' : 'opencode.json';
   const projectPrefix = (scope: Scope, base: string): string =>
     scope === 'user' ? `.config/opencode/${base}` : `.opencode/${base}`;

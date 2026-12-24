@@ -342,25 +342,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in agents-md; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so agents-md does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in agents-md; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so agents-md does not get them"
         },
         {
           "level": "warn",
@@ -892,9 +884,25 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
+          "item": "config-docs-guidelines",
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so aider does not get them"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
           "item": "config-https-example-com-instructions",
           "field": null,
           "message": "Multiple instructions (agents-md, packages-web-agents-md, tools-claude-md, config-contributing, config-docs-guidelines, config-https-example-com-instructions) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "config-https-example-com-instructions",
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so aider does not get them"
         },
         {
           "level": "warn",
@@ -1290,25 +1298,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in claude-code; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so claude-code does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in claude-code; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so claude-code does not get them"
         },
         {
           "level": "warn",
@@ -1816,25 +1816,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cline; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so cline does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cline; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so cline does not get them"
         },
         {
           "level": "warn",
@@ -2386,25 +2378,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in codex; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so codex does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in codex; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so codex does not get them"
         },
         {
           "level": "warn",
@@ -2900,25 +2884,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in copilot; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in copilot; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so copilot does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in copilot; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so copilot does not get them"
         },
         {
           "level": "warn",
@@ -3434,25 +3410,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cursor; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so cursor does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in cursor; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so cursor does not get them"
         },
         {
           "level": "warn",
@@ -3920,25 +3888,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in gemini-cli; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so gemini-cli does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in gemini-cli; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so gemini-cli does not get them"
         },
         {
           "level": "warn",
@@ -4442,25 +4402,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in grok; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in grok; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so grok does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in grok; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so grok does not get them"
         },
         {
           "level": "warn",
@@ -4916,25 +4868,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in kiro; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so kiro does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in kiro; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so kiro does not get them"
         },
         {
           "level": "warn",
@@ -5620,14 +5564,6 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
           "field": null,
           "message": "Multiple instructions (agents-md, packages-web-agents-md, tools-claude-md, config-contributing, config-docs-guidelines, config-https-example-com-instructions) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
@@ -5637,8 +5573,8 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in roo-code; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so roo-code does not get them"
         },
         {
           "level": "warn",
@@ -5653,8 +5589,8 @@
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in roo-code; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so roo-code does not get them"
         },
         {
           "level": "warn",
@@ -5882,7 +5818,7 @@
         },
         {
           "path": ".devin/skills/audit/SKILL.md",
-          "sha256": "cc1fd169bd10bc10006d898394ebd86d3d69d9abfae6b1aad53f5804190e61fe"
+          "sha256": "4a7ffeebd1556a4ec84a65c6606a635592aabdc3e21cdf7b8db124dbba637ea8"
         },
         {
           "path": ".devin/skills/code-review/SKILL.md",
@@ -5890,7 +5826,7 @@
         },
         {
           "path": ".devin/skills/compare/SKILL.md",
-          "sha256": "918e59cbfad062c140c1f22cc1cb796024b01883a426d69620bdb6b7e6f24fa5"
+          "sha256": "88bda35f23b5104e83e4ae5a23ce945ba5c609c121866f936970b98bc95ff0fa"
         },
         {
           "path": ".devin/skills/git-release/SKILL.md",
@@ -5910,7 +5846,7 @@
         },
         {
           "path": ".devin/skills/team-deploy/SKILL.md",
-          "sha256": "c099d2162db9e89250cc9236e3fb5a4aab10f5cab9417db31c6f323304a45ba0"
+          "sha256": "df0e4910dfd3092811ca079b157316f953aaff301039f0260c68128c1cac27d9"
         },
         {
           "path": "AGENTS.md",
@@ -6194,25 +6130,17 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
-          "item": "config-contributing",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
           "item": "config-docs-guidelines",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in windsurf; not carried over"
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so windsurf does not get them"
         },
         {
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
           "item": "config-https-example-com-instructions",
-          "field": "instructionsEntry",
-          "message": "Field 'instructionsEntry' from opencode is not representable in windsurf; not carried over"
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so windsurf does not get them"
         },
         {
           "level": "warn",
@@ -6760,9 +6688,25 @@
           "level": "warn",
           "code": "lossy",
           "kind": "instructions",
+          "item": "config-docs-guidelines",
+          "field": "body",
+          "message": "The instructions 'docs/guidelines/*.md' from opencode were not read, so zed does not get them"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
           "item": "config-https-example-com-instructions",
           "field": null,
           "message": "Multiple instructions (agents-md, packages-web-agents-md, tools-claude-md, config-contributing, config-docs-guidelines, config-https-example-com-instructions) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "instructions",
+          "item": "config-https-example-com-instructions",
+          "field": "body",
+          "message": "The instructions 'https://example.com/instructions.md' from opencode were not read, so zed does not get them"
         },
         {
           "level": "warn",

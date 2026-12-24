@@ -28,6 +28,15 @@ function isIdentChar(ch: string): boolean {
   return /[A-Za-z0-9_]/.test(ch);
 }
 
+/** The index after the string that starts at `start`, which may have triple quotes. */
+function endOfString(text: string, start: number): number {
+  const quote = text[start]!;
+  const closing = text.startsWith(quote.repeat(3), start) ? quote.repeat(3) : quote;
+  let i = start + closing.length;
+  while (i < text.length && !text.startsWith(closing, i)) i += text[i] === '\\' ? 2 : 1;
+  return Math.min(i + closing.length, text.length);
+}
+
 /** Find the matching `)` for an opening `(` in `text` starting at `openIdx`. */
 function findMatchingParen(text: string, openIdx: number): { end: number; inner: string } | undefined {
   let depth = 0;
@@ -39,20 +48,7 @@ function findMatchingParen(text: string, openIdx: number): { end: number; inner:
       continue;
     }
     if (ch === '"' || ch === "'") {
-      const quote = ch;
-      i += 1;
-      while (i < text.length) {
-        const c = text[i]!;
-        if (c === '\\') {
-          i += 2;
-          continue;
-        }
-        if (c === quote) {
-          i += 1;
-          break;
-        }
-        i += 1;
-      }
+      i = endOfString(text, i);
       continue;
     }
     if (ch === '(') depth += 1;
@@ -80,24 +76,9 @@ function splitTopLevelCommas(text: string): string[] {
       continue;
     }
     if (ch === '"' || ch === "'") {
-      const quote = ch;
-      cur += ch;
-      i += 1;
-      while (i < text.length) {
-        const c = text[i]!;
-        cur += c;
-        if (c === '\\') {
-          if (i + 1 < text.length) {
-            cur += text[i + 1]!;
-            i += 2;
-            continue;
-          }
-          i += 1;
-          continue;
-        }
-        i += 1;
-        if (c === quote) break;
-      }
+      const end = endOfString(text, i);
+      cur += text.slice(i, end);
+      i = end;
       continue;
     }
     if (ch === '(' || ch === '[' || ch === '{') depth += 1;
@@ -162,14 +143,16 @@ class ValueParser {
 
   private parseString(): { value: unknown; ok: boolean } {
     const quote = this.text[this.pos]!;
-    this.pos += 1;
+    const closing = this.text.startsWith(quote.repeat(3), this.pos) ? quote.repeat(3) : quote;
+    this.pos += closing.length;
     let out = '';
     while (this.pos < this.text.length) {
-      const c = this.text[this.pos]!;
-      this.pos += 1;
-      if (c === quote) {
+      if (this.text.startsWith(closing, this.pos)) {
+        this.pos += closing.length;
         return { value: out, ok: true };
       }
+      const c = this.text[this.pos]!;
+      this.pos += 1;
       if (c === '\\') {
         if (this.pos >= this.text.length) return { value: undefined, ok: false };
         const esc = this.text[this.pos]!;
@@ -190,7 +173,7 @@ class ValueParser {
         }
         continue;
       }
-      if (c === '\n') return { value: undefined, ok: false };
+      if (c === '\n' && closing === quote) return { value: undefined, ok: false };
       out += c;
     }
     return { value: undefined, ok: false };
@@ -346,6 +329,10 @@ export function parsePrefixRules(text: string): PrefixRuleParseResult {
     }
     if (ch === '#') {
       while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      i = endOfString(text, i);
       continue;
     }
     if (isIdentStart(ch)) {

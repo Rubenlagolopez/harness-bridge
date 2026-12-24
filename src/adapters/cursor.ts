@@ -46,6 +46,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { commandPattern, widened } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
@@ -65,7 +66,6 @@ import {
   registerMatcherMap,
   registerToolMap,
   splitMcpCanonical,
-  toCanonicalMatcher,
   type ToolContext,
 } from '../ir/tools.js';
 import {
@@ -559,7 +559,7 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
       };
       const matcher = asString(entryRaw.matcher);
       if (matcher !== undefined && matcher.length > 0) {
-        hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcher, CTX_EMPTY);
+        hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcher, CTX_EMPTY);
       }
       if (typeof entryRaw.timeout === 'number' && Number.isFinite(entryRaw.timeout)) {
         hook.timeoutMs = Math.round(entryRaw.timeout * 1000);
@@ -1113,13 +1113,13 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
         continue;
       }
-      if (hook.type === 'http') {
+      if (hook.type !== 'command' && hook.type !== 'prompt') {
         diagnostics.push(
           diag(
             'warn',
             'dropped',
             'hooks',
-            `HTTP hook for event '${hook.event}' is not supported by Cursor hooks.json (only command/prompt handlers); dropped`,
+            `${hook.type === 'http' ? 'HTTP' : hook.type} hook for event '${hook.event}' is not supported by Cursor hooks.json (only command/prompt handlers); dropped`,
             hookItemName(hook),
           ),
         );
@@ -1147,7 +1147,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (hook.timeoutMs !== undefined) entry.timeout = hook.timeoutMs / 1000;
       const mappedMatcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
       if (mappedMatcher !== undefined) {
-        if (mappedMatcher !== hook.matcher && toCanonicalMatcher(ADAPTER_ID, mappedMatcher, ctx) !== hook.matcher) {
+        if (mappedMatcher !== hook.matcher && readHookMatcher(ADAPTER_ID, hook.event, mappedMatcher, ctx) !== hook.matcher) {
           diagnostics.push(
             diag(
               'warn',

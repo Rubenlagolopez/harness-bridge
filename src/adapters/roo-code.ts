@@ -613,7 +613,7 @@ async function readModes(root: string, scope: Scope, bundle: Bundle): Promise<vo
       body: trimBody(roleDefinition),
       mode: 'primary',
     };
-    if (tools.length > 0) agent.tools = tools;
+    agent.tools = tools; // also when empty: such a mode has none of these tools
 
     const extra: Record<string, unknown> = {};
     if (slugRaw !== name) extra.slug = slugRaw;
@@ -1114,6 +1114,7 @@ const TOOL_TO_ROO_GROUP: Record<string, string> = {
   edit: 'edit',
   write: 'edit',
   bash: 'command',
+  task: 'modes',
 };
 
 function buildMode(

@@ -720,7 +720,7 @@
           "kind": "hooks",
           "item": "postToolUse:write|edit",
           "field": null,
-          "message": "Prompt hook for 'postToolUse' has no prompt; dropped"
+          "message": "mcp_tool hook for 'postToolUse' is not converted to Claude Code; dropped"
         },
         {
           "level": "warn",
@@ -1732,7 +1732,7 @@
           "kind": "hooks",
           "item": "postToolUse:write|edit",
           "field": null,
-          "message": "Prompt hook for event 'postToolUse' has no prompt; dropped"
+          "message": "mcp_tool hook for event 'postToolUse' is not supported by Cursor hooks.json (only command/prompt handlers); dropped"
         },
         {
           "level": "warn",
@@ -2320,7 +2320,7 @@
           "kind": "hooks",
           "item": "postToolUse:write|edit",
           "field": null,
-          "message": "HTTP hook for event 'postToolUse' has no url; dropped"
+          "message": "mcp_tool hook for event 'postToolUse' is not supported by Grok Terminal UI hooks (only command/http); dropped"
         },
         {
           "level": "warn",

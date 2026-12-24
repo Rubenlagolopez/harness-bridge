@@ -162,41 +162,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in agents-md; not carried over"
         },
         {
           "level": "warn",
@@ -424,41 +392,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in aider; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in aider; not carried over"
         },
         {
           "level": "warn",
@@ -599,14 +535,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
           "field": "matcher",
           "message": "Hook matcher 'edit|write' for event 'other:PostToolUseFailure' is not carried over: claude-code does not document matcher support for 'PostToolUseFailure'; without the matcher the hook will run more often (on every 'PostToolUseFailure' occurrence)"
         },
@@ -617,30 +545,6 @@
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in claude-code; not carried over"
         },
         {
           "level": "warn",
@@ -849,14 +753,6 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
           "field": "matcher",
           "message": "Hook matcher 'bash' for event 'preToolUse' is not carried over: cline does not document matcher support for 'PreToolUse'; without the matcher the hook will run more often (on every 'PreToolUse' occurrence)"
         },
@@ -867,22 +763,6 @@
           "item": "preToolUse:bash",
           "field": "timeoutMs",
           "message": "Hook timeout 15000ms for event 'preToolUse' cannot be configured in Cline file hooks (host timeout applies); not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cline; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cline; not carried over"
         },
         {
           "level": "warn",
@@ -1157,30 +1037,6 @@
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in codex; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in codex; not carried over"
         },
         {
           "level": "warn",
@@ -1552,14 +1408,6 @@
         },
         {
           "level": "warn",
-          "code": "approximated",
-          "kind": "agents",
-          "item": "explorer",
-          "field": "disallowedTools",
-          "message": "Agent 'explorer' disallowedTools (bash, edit, write) approximated as readonly: true for Cursor"
-        },
-        {
-          "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "other:PostToolUseFailure:edit|write",
@@ -1605,30 +1453,6 @@
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cursor; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in cursor; not carried over"
         },
         {
           "level": "warn",
@@ -1831,30 +1655,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in gemini-cli; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "filesystem",
           "field": "startupTimeoutMs",
@@ -2012,14 +1812,6 @@
       "diagnostics": [
         {
           "level": "warn",
-          "code": "approximated",
-          "kind": "agents",
-          "item": "explorer",
-          "field": "disallowedTools",
-          "message": "Agent 'explorer' disallowedTools (bash, edit, write) approximated as readonly: true for Grok (Terminal UI)"
-        },
-        {
-          "level": "warn",
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
@@ -2175,30 +1967,6 @@
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in kiro; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in kiro; not carried over"
         },
         {
           "level": "warn",
@@ -2414,41 +2182,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in opencode; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in opencode; not carried over"
         },
         {
           "level": "warn",
@@ -2696,41 +2432,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in roo-code; not carried over"
         },
         {
           "level": "warn",
@@ -2973,30 +2677,6 @@
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in windsurf; not carried over"
         },
         {
           "level": "warn",
@@ -3264,41 +2944,9 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "failClosed",
           "message": "Field 'failClosed' from grok is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "preToolUse:bash",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "sessionStart",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in zed; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "userPromptSubmit",
-          "field": "file",
-          "message": "Field 'file' from grok is not representable in zed; not carried over"
         },
         {
           "level": "warn",

@@ -21,7 +21,7 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 IN_CONTAINER=0
-if [ "${HB_IN_SANDBOX:-0}" = "1" ] || [ -f /.dockerenv ]; then
+if [ "${HB_IN_SANDBOX:-0}" = "1" ] || [ -d /opt/hb-sandbox ]; then # as in runner.mjs; /.dockerenv is there in every container
   IN_CONTAINER=1
 fi
 

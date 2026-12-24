@@ -1528,7 +1528,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "63b7e82ba7760e9c7fe1c70c6d96e29c470d264cebf780a25474f0b2ec5adebe"
+          "sha256": "56c5d1707e155ec256b5ddf13473a351e56b429523cea339a4bbaa18e89ab6e2"
         },
         {
           "path": ".gemini/settings.json",
@@ -1560,6 +1560,14 @@
           "level": "info",
           "code": "approximated",
           "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (ask) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
           "item": "bash(*)",
           "field": null,
           "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
@@ -1587,14 +1595,6 @@
           "item": "disabled-server",
           "field": null,
           "message": "MCP server 'disabled-server' has enabled:false, which a gemini-cli server entry cannot express; left out so that it does not start: add it by hand together with an entry in `mcp.excluded` (.gemini/settings.json) to keep it disabled"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "*(*)",
-          "field": null,
-          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

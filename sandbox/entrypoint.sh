@@ -23,12 +23,15 @@ ensure_home() {
     "$XDG_STATE_HOME" "$HOME/.cache/hb-sandbox"
 }
 
-# Load NAN_API_KEY from /run/secrets/nan.env only when not already in env.
+# Load NAN_API_KEY from /run/secrets/nan.env, unless the env has another key.
+# `docker --env-file` passes the same line on with its quotes, so a key in
+# quotes is read from the file again.
 # Accepts `NAN_API_KEY=...` (optionally `export `, optional quotes/CRLF).
 load_key_from_secret_file() {
-  if [ -n "${NAN_API_KEY:-}" ]; then
-    return 0
-  fi
+  case "${NAN_API_KEY:-}" in
+    ''|\"*|\'*) ;;
+    *) return 0 ;;
+  esac
   [ -r /run/secrets/nan.env ] || return 0
   while IFS= read -r line || [ -n "$line" ]; do
     line=$(printf '%s' "$line" | tr -d '\r')

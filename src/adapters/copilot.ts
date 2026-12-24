@@ -58,6 +58,7 @@ import {
   toKebab,
   trimBody,
   wantKind,
+  readHookMatcher,
 } from './common.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
@@ -71,7 +72,6 @@ import {
   parseRuleString,
   registerMatcherMap,
   registerToolMap,
-  toCanonicalMatcher,
   type ToolContext,
 } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
@@ -117,6 +117,7 @@ import type {
 
 registerToolMap('copilot', {
   toCanonical: {
+    '*': '*',
     Read: 'read',
     read: 'read',
     NotebookRead: 'read',
@@ -157,6 +158,7 @@ registerToolMap('copilot', {
     update_todo: 'todo',
   },
   fromCanonical: {
+    '*': '*',
     read: 'read',
     write: 'Write',
     edit: 'edit',
@@ -939,7 +941,7 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
         };
         const matcher = asString(entryRaw.matcher);
         if (matcher !== undefined && matcher.length > 0) {
-          hook.matcher = toCanonicalMatcher(ADAPTER_ID, matcher, CTX_EMPTY);
+          hook.matcher = readHookMatcher(ADAPTER_ID, hook.event, matcher, CTX_EMPTY);
         }
         const timeoutSec =
           typeof entryRaw.timeoutSec === 'number' && Number.isFinite(entryRaw.timeoutSec)
@@ -948,9 +950,10 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
               ? entryRaw.timeout
               : undefined;
         if (timeoutSec !== undefined) hook.timeoutMs = Math.round(timeoutSec * 1000);
+        let commandKey: string | undefined;
         if (typeRaw === 'command') {
-          const cmd =
-            asString(entryRaw.command) ?? asString(entryRaw.bash) ?? asString(entryRaw.powershell) ?? asString(entryRaw.exec);
+          commandKey = ['command', 'bash', 'powershell', 'exec'].find((key) => asString(entryRaw[key]) !== undefined);
+          const cmd = commandKey === undefined ? undefined : asString(entryRaw[commandKey]);
           if (cmd === undefined) {
             bundle.diagnostics.push(
               diag('warn', 'parse-error', 'hooks', `Command hook for event '${eventRaw}' in ${sourcePath} has no command; skipped`, eventRaw),
@@ -983,6 +986,8 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
           if (mappedKeys.has(k)) continue;
           extraEntry[k] = v;
         }
+        // Written back as `command`, it would run on every system.
+        if (commandKey !== undefined && commandKey !== 'command') extraEntry.commandKey = commandKey;
         setItemExtra(hook, ADAPTER_ID, extraEntry);
         hooks.push(hook);
       }
@@ -1243,14 +1248,17 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             'warn',
             'lossy',
             'commands',
-            `Command name '${cmd.name}' normalized to '${safeName}' for ${legacyPrompts ? 'prompt file' : 'skill directory'} path`,
+            `Command name '${cmd.name}' normalized to '${safeName}' for ${legacyPrompts && cmd.scope !== 'user' ? 'prompt file' : 'skill directory'} path`,
             cmd.name,
             'name',
           ),
         );
       }
 
-      if (legacyPrompts) {
+      if (legacyPrompts && cmd.scope === 'user') {
+        diagnostics.push(diag('warn', 'approximated', 'commands', `Command '${cmd.name}' written as a skill: prompt files of the user have no documented folder`, cmd.name));
+      }
+      if (legacyPrompts && cmd.scope !== 'user') {
         // Legacy VS Code Local prompt files (`.prompt.md`); deprecated and not
         // read by the Copilot harness, Copilot CLI or GitHub.com.
         const fm: Record<string, unknown> = { ...extraFm };
@@ -1280,8 +1288,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           delete fm.tools;
         }
         const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, copilotPromptPlaceholders, 'commands', cmd, diagnostics);
-        const base = cmd.scope === 'user' ? '.copilot/prompts' : '.github/prompts';
-        const rel = `${base}/${safeName}.prompt.md`;
+        const rel = `.github/prompts/${safeName}.prompt.md`;
         const content = serializeFrontmatter(fm, bodyText.trim());
         filesMapPut(files, { path: rel, content });
         diagnostics.push(
@@ -1614,6 +1621,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       const entryExtra = copyPlainObject(hExtra);
       delete entryExtra.file;
+      delete entryExtra.commandKey;
       const entry: Record<string, unknown> = { ...entryExtra };
       entry.type = hook.type;
       if (hook.type === 'command') {
@@ -1623,7 +1631,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           );
           continue;
         }
-        entry.command = hook.command;
+        entry[asString(hExtra.commandKey) ?? 'command'] = hook.command;
       } else if (hook.type === 'http') {
         if (!hook.url) {
           diagnostics.push(

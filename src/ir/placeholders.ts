@@ -449,6 +449,7 @@ export const openCodePlaceholders: PlaceholderCodec = {
           return placeholderFallback(token);
         case 'shell': {
           if (token.command.includes('`') || token.command.includes('\n')) {
+            diagnostics.push({ code: 'lossy', message: 'OpenCode cannot run a shell command with more than one line or a backtick; written as a code block that does not run' });
             const fence = token.command.includes('`') ? '````' : '```';
             return fence + '\n' + token.command + '\n' + fence;
           }
