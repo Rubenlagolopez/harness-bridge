@@ -24,6 +24,7 @@ import { stringify as stringifyToml } from 'smol-toml';
 import {
   ALL_KINDS,
   canonicalToolList,
+  claimName,
   copyPlainObject,
   createBundle,
   diag,
@@ -40,6 +41,7 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renamedDiagnostic,
   renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -77,6 +79,7 @@ import {
   toCanonicalEvent,
 } from '../ir/events.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -103,6 +106,7 @@ import type {
   Hook,
   Instruction,
   McpServer,
+  Permissions,
   PlannedFile,
   PlanOptions,
   Scope,
@@ -151,6 +155,7 @@ registerToolMap('gemini-cli', {
       return `mcp:${m[1]}:${m[2]}`;
     },
     fromCanonical(server: string, tool: string): string {
+      if (server === '*' && tool === '*') return 'mcp_*';
       return `mcp_${server}_${tool}`;
     },
   },
@@ -208,9 +213,9 @@ function geminiToCanonicalText(text: string): string {
       }
       if (closed !== -1) {
         const inner = text.slice(i + 2, closed);
-        if (/[{}]/.test(inner)) {
-          // Nested braces (e.g. !{grep -r {{args}} .}): canonical tokens cannot
-          // nest, so preserve the block literally for same-harness round-trip.
+        if (inner.includes('{{args}}') || (ch === '@' && /[{}]/.test(inner))) {
+          // Canonical tokens cannot nest (e.g. !{grep -r {{args}} .}), so
+          // preserve the block literally for same-harness round-trip.
           out += text.slice(i, closed + 1);
         } else if (ch === '!') {
           out += `{{SHELL:${inner}}}`;
@@ -403,6 +408,7 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
     { abs: path.join(root, '.agents', 'skills'), label: '.agents/skills' },
   ];
   const byName = new Map<string, Skill>();
+  const taken = new Map<string, string>();
   for (const source of roots) {
     const files = await walkFiles(source.abs);
     const skillFiles = files.filter((rel) => {
@@ -436,7 +442,9 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
         );
         continue;
       }
-      const name = toKebab(rawName, 'skill');
+      const kebab = toKebab(rawName, 'skill');
+      const name = claimName(taken, kebab, rawName);
+      if (name !== kebab) bundle.diagnostics.push(renamedDiagnostic('skills', kebab, name, sourcePath));
       const skill: Skill = {
         name,
         scope,
@@ -513,6 +521,10 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
         diag('warn', 'parse-error', 'commands', `Command '${name}' is missing required string 'prompt'; skipped`, name),
       );
       continue;
+    }
+    const [nested] = /[!@]\{[^{}]*\{\{args\}\}[^{}]*\}/.exec(prompt) ?? [];
+    if (nested !== undefined) {
+      bundle.diagnostics.push(diag('warn', 'lossy', 'commands', `Command '${name}' has arguments inside a block, '${nested}', which only Gemini CLI fills in; left as text`, name, 'body'));
     }
     const cmd: Command = {
       name,
@@ -719,7 +731,7 @@ function readMcp(scope: Scope, settings: Record<string, unknown>, bundle: Bundle
       server.command = command!;
       used.add('command');
       if (entry.args !== undefined) {
-        const args = asStringList(entry.args, { split: 'comma' });
+        const args = asArguments(entry.args);
         if (args && args.length > 0) server.args = args;
         used.add('args');
       }
@@ -883,7 +895,7 @@ async function readPermissions(
   bundle: Bundle,
   ctx: ToolContext,
 ): Promise<void> {
-  const permissions = { allow: [] as string[], ask: [] as string[], deny: [] as string[] };
+  const permissions: Permissions = { allow: [], ask: [], deny: [] };
   let mappedRules = 0;
   const policiesRoot = path.join(root, '.gemini', 'policies');
   const files = (await walkFiles(policiesRoot)).filter((f) => f.toLowerCase().endsWith('.toml'));
@@ -953,30 +965,19 @@ async function readPermissions(
         );
         return;
       }
-      if (rule.commandRegex !== undefined) {
-        bundle.diagnostics.push(
-          diag(
-            'warn',
-            'dropped',
-            'permissions',
-            `Policy rule for '${rawTools.join(', ')}' uses commandRegex (RE2), which cannot be represented in canonical permission rules; dropped`,
-            rawTools[0] ?? itemBase,
-          ),
-        );
-        return;
-      }
-      if (rule.argsPattern !== undefined) {
-        bundle.diagnostics.push(
-          diag(
-            'warn',
-            'dropped',
-            'permissions',
-            `Policy rule for '${rawTools.join(', ')}' uses argsPattern (RE2), which cannot be represented in canonical permission rules; dropped`,
-            rawTools[0] ?? itemBase,
-          ),
-        );
-        return;
-      }
+      const effect: 'allow' | 'ask' | 'deny' =
+        decisionRaw === 'allow' ? 'allow' : decisionRaw === 'ask_user' ? 'ask' : 'deny';
+      const toCanonicalName = (rawTool: string): string =>
+        mcpName !== undefined && !rawTool.startsWith('mcp_') ? `mcp:${mcpName}:${rawTool}` : toCanonicalTool(ADAPTER_ID, rawTool, ctx).name;
+      const drop = (why: string): void => {
+        bundle.diagnostics.push(permissionDropDiagnostic(effect, rawTools[0] ?? itemBase, `Policy rule for '${rawTools.join(', ')}' (${decisionRaw}) ${why}; dropped`));
+        if (effect !== 'allow') permissions.unread = [...(permissions.unread ?? []), ...rawTools.map(toCanonicalName)];
+      };
+      if (rule.commandRegex !== undefined) return drop('uses commandRegex (RE2), which cannot be represented in canonical permission rules');
+      if (rule.argsPattern !== undefined) return drop('uses argsPattern (RE2), which cannot be represented in canonical permission rules');
+      // An `allow` for one mode or subagent must not become one for all.
+      const conditions = ['modes', 'subagent', 'interactive', 'toolAnnotations'].filter((field) => rule[field] !== undefined);
+      if (effect === 'allow' && conditions.length > 0) return drop(`only applies under a condition (${conditions.join(', ')}), which cannot be represented in canonical permission rules`);
       let prefixes: string[] | undefined;
       if (rule.commandPrefix !== undefined) {
         if (typeof rule.commandPrefix === 'string') prefixes = [rule.commandPrefix];
@@ -1006,8 +1007,6 @@ async function readPermissions(
       ]) {
         if (rule[field] !== undefined) ignoredFields.push(field);
       }
-      const effect: 'allow' | 'ask' | 'deny' =
-        decisionRaw === 'allow' ? 'allow' : decisionRaw === 'ask_user' ? 'ask' : 'deny';
       let firstRuleString: string | undefined;
       for (const rawTool of rawTools) {
         let canonicalTool: string;
@@ -1354,7 +1353,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         }
       }
       if (agent.tools !== undefined) {
-        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
+        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools', bundle.source === ADAPTER_ID ? 'keep' : 'whole');
       }
       if (isPlainObject(aExtra.mcpServers)) fm.mcpServers = aExtra.mcpServers;
       if (agent.model !== undefined) {
@@ -1576,7 +1575,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           diagnostics,
           {
             ctx,
-            roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+            roundTrip: foreign
+              ? undefined
+              : { keepUnknown: ({ tool, specifier }) => ({ toolName: tool, ...(specifier === undefined ? {} : { commandPrefix: specifier }), decision }) },
             mapRule: (parsed, rule) => {
               const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
               if (!conv.known) {

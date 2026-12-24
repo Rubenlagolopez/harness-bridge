@@ -107,7 +107,7 @@ describe('writePlannedFiles', () => {
           content: JSON.stringify({ permissions: [{ action: 'new', resource: '*', effect: 'deny' }], mcp: { servers: { a: { type: 'local' } } } }),
         },
       ]);
-      expect(res.written).toEqual([{ path: 'opencode.json', action: 'merged' }]);
+      expect(res.written).toEqual([{ path: 'opencode.json', action: 'merged', notes: [expect.stringMatching(/list permissions was replaced.*1 of 1/)] }]);
       const merged = JSON.parse(await fs.readFile(path.join(out, 'opencode.json'), 'utf8'));
       expect(merged.$schema).toBe('x');
       expect(merged.model).toBe('keep-me');

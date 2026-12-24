@@ -93,3 +93,18 @@ export function leftoverSecrets(merged: unknown, planned: unknown, bareDollar: b
     return leftoverSecrets(value, planned[key], bareDollar).map((path) => `${key}.${path}`);
   });
 }
+
+/** Key paths of literal secrets in `existing` that `merged` replaces with something else. */
+export function replacedSecrets(existing: unknown, merged: unknown, bareDollar: boolean): string[] {
+  if (!isObject(existing) || !isObject(merged)) return [];
+  return Object.entries(existing).flatMap(([key, value]) => {
+    const isSecret = (name: string, own: unknown): boolean =>
+      (typeof own === 'string' || typeof own === 'number') && classifyValue(name, String(own), bareDollar).kind !== 'safe';
+    const next = merged[key];
+    if (SECRET_OBJECT_KEYS.has(key) && isObject(value)) {
+      return Object.keys(value).flatMap((name) => (isSecret(name, value[name]) && (!isObject(next) || next[name] !== value[name]) ? [`${key}.${name}`] : []));
+    }
+    if (isSecretField(key, value)) return isSecret(key, value) && next !== value ? [key] : [];
+    return replacedSecrets(value, next, bareDollar).map((path) => `${key}.${path}`);
+  });
+}

@@ -104,7 +104,11 @@ describe('JSON/JSONC merges edit in place', () => {
       long: [3],
     });
     expect(text).toBe('{\n  "flat": ["c"],\n  "long": [\n    3\n  ]\n}\n');
-    expect(notes).toEqual(['1 comment(s) inside replaced values were not kept']);
+    expect(notes).toEqual([
+      'the list flat was replaced; entries lost because the converted config does not have them: 2 of 2',
+      'the list long was replaced; entries lost because the converted config does not have them: 2 of 2',
+      '1 comment(s) inside replaced values were not kept',
+    ]);
   });
 
   it.each([

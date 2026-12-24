@@ -76,6 +76,7 @@ import {
 } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -770,7 +771,7 @@ async function readMcpFile(root: string, bundle: Bundle, opts: McpFileOptions): 
     const server: McpServer = { name, scope: opts.scope, sourcePath: opts.rel, transport };
     if (transport === 'stdio') {
       server.command = maybeTransform(command!);
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args.map(maybeTransform);
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) {
@@ -1190,7 +1191,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (skill.disableModelInvocation !== undefined) fm['disable-model-invocation'] = skill.disableModelInvocation;
       else delete fm['disable-model-invocation'];
       if (skill.allowedTools !== undefined) {
-        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools').join(' ');
+        fm['allowed-tools'] = harnessToolList(ADAPTER_ID, skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools', bundle.source === ADAPTER_ID ? 'keep' : 'none').join(' ');
       } else {
         delete fm['allowed-tools'];
       }
@@ -1274,7 +1275,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           delete fm.model;
         }
         if (cmd.allowedTools !== undefined) {
-          fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
+          fm.tools = harnessToolList(ADAPTER_ID, cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools', bundle.source === ADAPTER_ID ? 'keep' : 'whole');
         } else {
           delete fm.tools;
         }
@@ -1391,7 +1392,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
       }
       if (agent.tools !== undefined) {
-        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools');
+        fm.tools = harnessToolList(ADAPTER_ID, agent.tools, 'agents', agent.name, diagnostics, ctx, 'tools', bundle.source === ADAPTER_ID ? 'keep' : 'whole');
       } else if (agent.disallowedTools !== undefined && agent.disallowedTools.length > 0) {
         const disallowed = new Set(agent.disallowedTools.map((t) => parseRuleString(t).tool));
         if (['bash', 'edit', 'write'].every((t) => disallowed.has(t))) {

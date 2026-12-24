@@ -22,6 +22,7 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  claimName,
   copyPlainObject,
   createBundle,
   diag,
@@ -31,6 +32,7 @@ import {
   kebabFromPath,
   permissionDropDiagnostic,
   plannedFileMap,
+  renamedDiagnostic,
   renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -53,6 +55,7 @@ import {
 import { registerToolMap } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
 import {
+  asArguments,
   asString,
   asStringList,
   asStringRecord,
@@ -383,13 +386,15 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
       ? ['.cline/workflows', 'Documents/Cline/Workflows']
       : ['.cline/workflows', '.clinerules/workflows'];
   const byName = new Map<string, Command>();
+  const taken = new Map<string, string>();
   for (const dir of dirs) {
     const absRoot = path.join(root, ...dir.split('/'));
     const files = (await walkFiles(absRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
     for (const rel of files) {
-      const name = kebabFromPath(rel);
-      if (byName.has(name)) continue;
       const sourcePath = `${dir}/${rel}`;
+      const name = claimName(taken, kebabFromPath(rel), rel);
+      if (byName.has(name)) continue;
+      if (name !== kebabFromPath(rel)) bundle.diagnostics.push(renamedDiagnostic('commands', kebabFromPath(rel), name, sourcePath));
       const text = (await readTextIfExists(path.join(absRoot, ...rel.split('/')))) ?? '';
       const cmd: Command = {
         name,
@@ -500,7 +505,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
         continue;
       }
       server = { name, scope, sourcePath: rel, transport: 'stdio', command };
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;

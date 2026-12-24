@@ -25,6 +25,7 @@ import {
   isPlainObject,
   joinPath,
   kebabFromPath,
+  normalizeMcpPart,
   permissionDropDiagnostic,
   planPermissionEffect,
   plannedFileMap,
@@ -60,6 +61,7 @@ import {
 } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -134,7 +136,8 @@ registerToolMap('claude-code', {
       return `mcp:${m[1]}:${m[2]}`;
     },
     fromCanonical(server: string, tool: string): string {
-      return `mcp__${server.replace(/[^A-Za-z0-9_-]/g, '_')}__${tool}`;
+      if (server === '*' && tool === '*') return 'mcp__*';
+      return `mcp__${normalizeMcpPart(server)}__${tool}`;
     },
   },
 });
@@ -216,6 +219,10 @@ function claudeRuleFromCanonical(
         `${conv.notes[0] ?? `No Claude Code equivalent for canonical tool '${parsed.tool}'`}; rule '${canonical}' dropped`,
       ),
     );
+    return undefined;
+  }
+  if (foreign && effect === 'allow' && parsed.tool.startsWith('mcp:*:')) {
+    diagnostics.push(permissionDropDiagnostic(effect, item, `Permission rule '${item}' (allow): Claude Code only allows MCP tools of a named server; dropped`)); // claude-code.md:656
     return undefined;
   }
   let spec = parsed.specifier;
@@ -419,12 +426,8 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
       if (!mappedKeys.has(k)) extraFm[k] = v;
     }
     const fmName = asString(data.name);
-    if (fmName !== undefined && fmName !== folderName && fmName !== name) {
-      extraFm.frontmatterName = fmName;
-    } else if (fmName !== undefined && folderName && fmName !== folderName) {
-      extraFm.frontmatterName = fmName;
-    }
-    setItemExtra(skill, ADAPTER_ID, { ...(skill.extra?.[ADAPTER_ID] ?? {}), frontmatter: extraFm });
+    const frontmatterName = fmName === folderName ? undefined : fmName;
+    setItemExtra(skill, ADAPTER_ID, { ...(skill.extra?.[ADAPTER_ID] ?? {}), frontmatter: extraFm, frontmatterName });
 
     // Supporting files in the same skill directory, excluding SKILL.md.
     const dirRel = skillDirRel === '.' ? '' : skillDirRel;
@@ -570,7 +573,15 @@ async function readDisabledServers(root: string, bundle: Bundle): Promise<Set<st
 }
 
 async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void> {
-  if (scope === 'user') return; // user-scope MCP lives in ~/.claude.json; not read here
+  if (scope === 'user') {
+    // Its values stay unread: the file also holds the account.
+    const { value } = await readJsonStrictIfExists(path.join(root, '.claude.json'));
+    const count = isPlainObject(value) && isPlainObject(value.mcpServers) ? Object.keys(value.mcpServers).length : 0;
+    if (count > 0) {
+      bundle.diagnostics.push(diag('warn', 'dropped', 'mcp', `The ${count} MCP server(s) in ~/.claude.json are not converted; add them to the target by hand`, '.claude.json'));
+    }
+    return;
+  }
   const filePath = path.join(root, '.mcp.json');
   const res = await readJsonStrictIfExists(filePath);
   if (!res.exists) return;
@@ -623,7 +634,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     const server: McpServer = { name, scope, sourcePath: '.mcp.json', transport };
     if (disabled.has(name)) server.enabled = false;
     if (command !== undefined) server.command = command;
-    const args = asStringList(entry.args, { split: 'comma' });
+    const args = asArguments(entry.args);
     if (args !== undefined && args.length > 0) server.args = args;
     const env = asStringRecord(entry.env);
     if (env !== undefined && Object.keys(env).length > 0) server.env = env;
@@ -776,7 +787,8 @@ async function readSettings(root: string, scope: Scope, bundle: Bundle, kinds: A
         for (const rawRule of rawList) {
           if (typeof rawRule !== 'string') continue;
           const conv = toCanonicalRule(ADAPTER_ID, rawRule, CTX_EMPTY);
-          if (!conv.known) {
+          // `mcp__github` and `mcp__*` are rules for whole servers.
+          if (!conv.known && !/^mcp__[^()]+$/.test(rawRule)) {
             bundle.diagnostics.push(
               diag('warn', 'lossy', 'permissions', conv.notes[0] ?? `Unknown permission tool in '${rawRule}' passed through`, rawRule),
             );
@@ -798,6 +810,26 @@ async function readSettings(root: string, scope: Scope, bundle: Bundle, kinds: A
   }
 }
 
+/** The personal settings of one user are not converted; say so when that loses hooks or rules. */
+async function reportLocalSettings(root: string, bundle: Bundle, kinds: ArtifactKind[]): Promise<void> {
+  const rel = '.claude/settings.local.json';
+  const { value } = await readJsonStrictIfExists(path.join(root, '.claude', 'settings.local.json'));
+  if (!isPlainObject(value)) return;
+  if (wantKind(kinds, 'hooks') && isPlainObject(value.hooks) && Object.keys(value.hooks).length > 0) {
+    bundle.diagnostics.push(diag('warn', 'dropped', 'hooks', `The hooks in ${rel} (${Object.keys(value.hooks).join(', ')}) are personal settings and are not converted`, rel));
+  }
+  if (!wantKind(kinds, 'permissions') || !isPlainObject(value.permissions)) return;
+  const permissions = value.permissions;
+  const counts = (['allow', 'ask', 'deny'] as const).flatMap((effect) => {
+    const rules = permissions[effect];
+    return Array.isArray(rules) && rules.length > 0 ? [[effect, rules.length] as const] : [];
+  });
+  if (counts.length === 0) return;
+  const strictest = counts.at(-1)![0];
+  const message = `The permission rules in ${rel} (${counts.map(([effect, count]) => `${count} ${effect}`).join(', ')}) are personal settings and are not converted`;
+  bundle.diagnostics.push(permissionDropDiagnostic(strictest, rel, message));
+}
+
 async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] }): Promise<Bundle> {
   const bundle = createBundle(ADAPTER_ID);
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
@@ -810,6 +842,7 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
   if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle);
   if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle);
   await readSettings(root, scope, bundle, kinds);
+  if (scope === 'project') await reportLocalSettings(root, bundle, kinds);
 
   return bundle;
 }
@@ -817,6 +850,14 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // ---------------------------------------------------------------------------
 // Plan
 // ---------------------------------------------------------------------------
+
+/** The file an item of our own came from, unless it was renamed since; its normalized name may belong to two files. */
+function ownPath(bundle: Bundle, folder: string, item: { name: string; sourcePath?: string }): string | undefined {
+  const rel = item.sourcePath;
+  if (bundle.source !== ADAPTER_ID || !rel?.startsWith(`${folder}/`) || !safeRelFile(rel)) return undefined;
+  const name = kebabFromPath(rel.slice(folder.length + 1));
+  return item.name === name || (item.name.startsWith(`${name}-`) && /^\d+$/.test(item.name.slice(name.length + 1))) ? rel : undefined;
+}
 
 function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
@@ -895,7 +936,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (rule.activation === 'glob' && rule.globs && rule.globs.length > 0) fm.paths = rule.globs;
       else delete fm.paths;
       const content = serializeFrontmatter(fm, rule.body.trim());
-      filesMapPut(files, { path: `.claude/rules/${safeName}.md`, content });
+      filesMapPut(files, { path: ownPath(bundle, '.claude/rules', rule) ?? `.claude/rules/${safeName}.md`, content });
     }
   }
 
@@ -981,7 +1022,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       }
       const bodyText = renderPlaceholders(ADAPTER_ID, bundle.source, claudeCodePlaceholders, 'commands', cmd, diagnostics);
       const content = serializeFrontmatter(fm, bodyText.trim());
-      filesMapPut(files, { path: `.claude/commands/${safeName}.md`, content });
+      filesMapPut(files, { path: ownPath(bundle, '.claude/commands', cmd) ?? `.claude/commands/${safeName}.md`, content });
     }
   }
 
@@ -1139,7 +1180,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const mapped = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
           ctx,
-          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (_parsed, rule) => rule } : undefined,
           mapRule: (_parsed, rule) => claudeRuleFromCanonical(rule, effect, ctx, diagnostics, rule, bundle.source !== ADAPTER_ID),
           key: (mappedRule) => mappedRule,
         });

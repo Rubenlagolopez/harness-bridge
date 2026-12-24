@@ -410,6 +410,10 @@ list, a deny list and an auto-approve list are three different things.
 
 ### `src/util/fs.ts` (read helpers + writer)
 
+The registry reports links that `walkFiles` skips and files that are not UTF-8,
+gives items with equal names different ones, and carries the executable bit of
+skill files; adapters need no code for that.
+
 Read helpers (never throw on missing files): `pathExists`, `isDirectory`,
 `readTextIfExists`, `readBytesIfExists`, `readJsoncIfExists` (comments/trailing
 commas, returns `{exists, value, errors}`), `readJsonStrictIfExists` (use for

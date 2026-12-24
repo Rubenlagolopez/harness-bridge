@@ -1292,7 +1292,7 @@
         },
         {
           "path": ".github/skills/code-review/SKILL.md",
-          "sha256": "4d1c1143d7387d2e33992ad8bddc26557e89c6321a5b5d3e13ae55b57289760b"
+          "sha256": "d57adc001002b1e3e690976ae0752e83d014090c431488b457e60ea1a5926641"
         },
         {
           "path": ".github/skills/code-review/references/checklist.md",
@@ -1304,7 +1304,7 @@
         },
         {
           "path": ".github/skills/release-notes/SKILL.md",
-          "sha256": "9050b4026fbcbd97769165f003e522f9e88ad4c6043aeffd994b76806bc3d733"
+          "sha256": "9df0f0e91056c5a49e2bfd5ce15779b21f35b2d748bef35a9c502edc16db64f6"
         },
         {
           "path": ".mcp.json",
@@ -1433,6 +1433,14 @@
           "code": "lossy",
           "kind": "skills",
           "item": "code-review",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(git diff *)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "code-review",
           "field": "compatibility",
           "message": "Skill compatibility 'Requires git' is not supported by Copilot skills; not carried over"
         },
@@ -1459,6 +1467,14 @@
           "item": "code-review",
           "field": "paths",
           "message": "Skill 'code-review' paths scoping (src/**/*.ts, src/**/*.tsx) is not representable in copilot; paths not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "release-notes",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(git log *)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",
@@ -1779,14 +1795,6 @@
           "item": "edit(src/**/*.rs)",
           "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "edit(src/**/*.rs)",
-          "field": null,
-          "message": "Permission rule 'write(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

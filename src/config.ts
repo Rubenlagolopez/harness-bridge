@@ -25,6 +25,7 @@ import {
 } from './ir/types.js';
 import { formatRuleString, parseRuleString, splitMcpCanonical } from './ir/tools.js';
 import { SECRET_MODES, type SecretMode } from './secrets.js';
+import { normalizeMcpPart } from './adapters/common.js';
 import { pathExists, readTextIfExists } from './util/fs.js';
 import { parseJsonc } from './util/merge.js';
 
@@ -347,7 +348,7 @@ function applyIgnore(bundle: Bundle, patterns: string[]): Set<string> {
 }
 
 /** Where adapters remember the original name or location of an item to restore it. */
-const LOCATION_HINTS = ['dirName', 'file', 'fileName', 'name', 'originalName', 'profileId', 'slug'];
+const LOCATION_HINTS = ['dirName', 'file', 'fileName', 'frontmatterName', 'name', 'originalName', 'profileId', 'slug'];
 
 function withoutLocationHints(extra: Base['extra']): Base['extra'] {
   if (!extra) return undefined;
@@ -384,8 +385,14 @@ function renameItems<T extends Base>(kind: RenamableKind, items: T[], names: Map
 }
 
 /** Follow a renamed MCP server into `mcp:<server>:<tool>` references. */
-function renameServerInRule(rule: string, servers: Map<string, string>): string {
+function renameServerInRule(rule: string, servers: ReadonlyMap<string, string>): string {
   const { tool, specifier } = parseRuleString(rule);
+  // Claude Code's rule for a whole server has no tool: `mcp__github`.
+  const [, whole] = /^mcp__((?:(?!__)[^*])+)$/.exec(tool) ?? [];
+  if (whole !== undefined) {
+    const [, renamed] = [...servers].find(([name]) => normalizeMcpPart(name) === whole) ?? [];
+    return renamed === undefined ? rule : formatRuleString(`mcp__${normalizeMcpPart(renamed)}`, specifier);
+  }
   const reference = splitMcpCanonical(tool);
   const name = reference && servers.get(reference.server);
   return reference && name !== undefined ? formatRuleString(`mcp:${name}:${reference.tool}`, specifier) : rule;
@@ -408,8 +415,13 @@ function applyRename(bundle: Bundle, rename: RenameMap): Set<string> {
 
   // Permission rules and tool lists name MCP servers: a deny rule that still
   // used the old name would silently stop working.
-  const servers = names('mcp');
-  if (servers.size === 0) return found;
+  renameServerReferences(bundle, names('mcp'));
+  return found;
+}
+
+/** Replace names of MCP servers in permission rules, tool lists and hooks. */
+export function renameServerReferences(bundle: Bundle, servers: ReadonlyMap<string, string>): void {
+  if (servers.size === 0) return;
   const update = (rules: string[]): string[] => rules.map((rule) => renameServerInRule(rule, servers));
   for (const item of [...bundle.skills, ...bundle.commands]) {
     if (item.allowedTools) item.allowedTools = update(item.allowedTools);
@@ -424,9 +436,8 @@ function applyRename(bundle: Bundle, rename: RenameMap): Set<string> {
   }
   if (bundle.permissions) {
     const { allow, ask, deny } = bundle.permissions;
-    bundle.permissions = { allow: update(allow), ask: update(ask), deny: update(deny) };
+    bundle.permissions = { ...bundle.permissions, allow: update(allow), ask: update(ask), deny: update(deny) };
   }
-  return found;
 }
 
 /**

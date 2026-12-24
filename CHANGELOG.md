@@ -127,6 +127,43 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Merging into your files.** Lists that lose entries of yours (hooks, deny
+  rules) and OpenCode permissions that get weaker are named in a `NOTE`. A broad
+  OpenCode rule such as `"*": "allow"` is added before your own stricter patterns,
+  which it used to switch off. An MCP server with another command or URL is
+  replaced as a whole: the new one used to get your headers and variables.
+- **`--secrets env` no longer overwrites the only copy of a secret.** Converting
+  Claude Code to Copilot in place replaced the values in `.mcp.json`, which both
+  use; that now needs `--force`.
+- Secrets in MCP arguments and URLs (`--token x`, `?api_key=x`) are masked in
+  `inspect`, `--dry-run`, `--json` and `--diff`.
+- **Permissions.** Claude Code rules for a whole MCP server (`mcp__github`) are
+  converted, a `Read` deny also blocks edits as it does there, and rules for
+  unknown tools are kept in a same-harness conversion. Codex rules with
+  alternatives (`["git", ["push", "fetch"]]`) are read; they were dropped, and the
+  `allow` they limited stayed. When an `ask` or `deny` rule cannot be read (Gemini
+  CLI regular expressions, some Zed ones), the `allow` rules it may limit are left
+  out. A Gemini CLI `allow` for one mode or subagent no longer becomes general.
+- An agent whose tools have no Roo Code group no longer gets all groups, and tool
+  patterns that Roo Code, Gemini CLI and Copilot lists cannot hold are reported.
+  A pattern in Claude Code `disallowedTools` removes the whole tool, as it does
+  there.
+- **Hook matchers.** `Edit|Write|MultiEdit` is translated as far as possible; one
+  unknown name used to leave all of it in the words of the source, so that the hook
+  never ran. What cannot be translated is reported. MCP tools are named as Cursor
+  and Kiro expect. Hooks switched off with `disableAllHooks` are left out instead of
+  starting to run.
+- **Nothing is lost in silence.** Items whose names become equal (`a/b.md` and
+  `a-b.md`, or two Chinese names) no longer overwrite each other. Symbolic links in
+  harness folders, `.claude/settings.local.json`, MCP servers in `~/.claude.json`,
+  files that are not UTF-8 and OpenCode prompts that refer to a file are reported.
+- Converting in place no longer adds the same rules to `AGENTS.md` in every run, and
+  Claude Code to Claude Code keeps files in subfolders where they are.
+- Shell commands with braces (`docker inspect --format '{{.State}}'`) are no longer
+  cut, `@types/node` in inline code is no longer taken for a file, empty MCP
+  arguments are kept, and scripts of skills stay executable.
+- Rules, tool lists and hooks follow `rename.mcp` for `mcp__server` and for server
+  names with dots or spaces.
 - `--out` can be a root folder such as `/` or `D:\`.
 - OpenCode agents keep the pattern of `Bash(git *)` in their tool lists instead
   of getting the whole tool, and a dropped V1 `deny` pattern says that protection

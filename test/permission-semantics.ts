@@ -65,7 +65,8 @@ const byStrictness = (lists: Partial<Record<'allow' | 'ask' | 'deny', string[]>>
 const claudeRule = (rule: string): Matcher => {
   const [tool, pattern] = split(rule);
   return (use) => {
-    if (tool.startsWith('mcp__')) return use.tool === 'mcp' && pattern === undefined && glob(tool.slice(5), use.value.replace(':', '__'));
+    // `mcp__github` is the whole server (claude-code.md:514, 656).
+    if (tool.startsWith('mcp__')) return use.tool === 'mcp' && pattern === undefined && (glob(tool.slice(5), use.value.replace(':', '__')) || use.value.startsWith(`${tool.slice(5)}:`));
     const names: Partial<Record<string, Use['tool'][]>> = {
       Bash: ['bash'], Read: ['read'], Edit: ['edit', 'write'], Write: ['write'], Grep: ['grep'], WebFetch: ['webfetch'], WebSearch: ['websearch'],
     };
@@ -76,6 +77,12 @@ const claudeRule = (rule: string): Matcher => {
     if (tool === 'WebSearch') return false; // takes no pattern (claude-code.md:852)
     return glob(path(pattern), path(use.value), true);
   };
+};
+
+/** A read deny also blocks edits (claude-code.md:852). */
+const claude = (lists: { allow?: string[]; ask?: string[]; deny?: string[] }) => {
+  const deny = lists.deny ?? [];
+  return byStrictness({ ...lists, deny: [...deny, ...deny.filter((rule) => /^Read\b/.test(rule)).map((rule) => rule.replace('Read', 'Edit'))] }, claudeRule);
 };
 
 const grokRule = (rule: string): Matcher => {
@@ -204,7 +211,7 @@ export function decide(id: HarnessId, files: Files): (use: Use) => Decision {
   type Lists = { allow?: string[]; ask?: string[]; deny?: string[] };
   switch (id) {
     case 'claude-code':
-      return byStrictness(json<{ permissions?: Lists }>('.claude/settings.json').permissions ?? {}, claudeRule);
+      return claude(json<{ permissions?: Lists }>('.claude/settings.json').permissions ?? {});
     case 'windsurf':
       return devin(json<{ permissions?: Lists }>('.devin/config.json').permissions ?? {});
     case 'grok':

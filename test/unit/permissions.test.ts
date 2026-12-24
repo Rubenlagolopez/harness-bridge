@@ -175,7 +175,7 @@ describe('permissions are never wider after a conversion', () => {
   it('one rule at a time, with every effect and kind of pattern', () => {
     const rules = [
       'bash', 'bash(git push)', 'bash(git push *)', 'bash(git push:*)', 'bash(npm run test*)', 'bash(git * main)', 'bash(* -rf /)', 'read', 'read(src/**)', 'read(./.env)',
-      'edit', 'edit(src/**)', 'edit(src/*)', 'write', 'write(secrets/**)', 'grep', 'grep(src/**)', 'webfetch', 'webfetch(domain:example.com)', 'websearch', 'mcp:docs:*', 'mcp:docs:search',
+      'edit', 'edit(src/**)', 'edit(src/*)', 'write', 'write(secrets/**)', 'grep', 'grep(src/**)', 'webfetch', 'webfetch(domain:example.com)', 'websearch', 'mcp:docs:*', 'mcp:docs:search', 'mcp__docs', 'mcp__*',
     ];
     const problems: string[] = [];
     let strict = 0;

@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { hookItemName, isPlainObject, wantKind } from './adapters/common.js';
 import type { ArtifactKind, Base, Bundle, Diagnostic, HarnessId, McpServer, PlannedFile } from './ir/types.js';
 import { makeDiagnostic } from './util/diagnostics.js';
-import { SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './util/mask.js';
+import { secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './util/mask.js';
 import { classifyValue, isSecretField } from './util/secret-values.js';
 
 export const SECRET_MODES = ['copy', 'env', 'strip'] as const;
@@ -287,15 +287,9 @@ function commandLineWarnings(bundle: Bundle, mode: SecretMode): Diagnostic[] {
   const isLiteral = (value: string): boolean => value !== '' && classifyValue('secret', value).kind !== 'safe';
   return bundle.mcpServers.flatMap((server) => {
     const args = server.args ?? [];
-    const suspicious = args.some((arg, i) => {
-      const [, name = '', value] = /^-{0,2}([\w.-]+)[=:](.*)$/s.exec(arg) ?? [];
-      if (value !== undefined) return SECRET_VALUE_KEYS.test(name) && isLiteral(value);
-      const next = args[i + 1];
-      return /^--?[\w-]+$/.test(arg) && SECRET_VALUE_KEYS.test(arg) && next !== undefined && !next.startsWith('-') && isLiteral(next);
-    });
-    const url = server.url ?? '';
-    const query = [...url.matchAll(/[?&]([^=&#]+)=([^&#]*)/g)].some(([, key = '', value = '']) => SECRET_VALUE_KEYS.test(key) && isLiteral(value));
-    const places = [suspicious ? 'args' : '', query || /^\w+:\/\/[^/@\s]*:[^/@\s]+@/.test(url) ? 'url' : ''].filter((place) => place !== '');
+    const inArgs = args.some((_, i) => isLiteral(secretArgument(args, i) ?? ''));
+    const inUrl = secretsInUrl(server.url ?? '').some(isLiteral);
+    const places = [inArgs ? 'args' : '', inUrl ? 'url' : ''].filter((place) => place !== '');
     if (places.length === 0) return [];
     const message = `MCP server '${server.name}' may hold a secret in its ${places.join(' and ')}; --secrets ${mode} only covers env and headers, so it was copied as it is`;
     return [makeDiagnostic('warn', 'unverified', 'mcp', message, server.name)];

@@ -330,7 +330,7 @@
         },
         {
           "path": ".github/skills/pdf-processing/SKILL.md",
-          "sha256": "3af032ee14e80696c8cb9f502760b29f361e3277cd5d5bcc43e891cb68c2cc47"
+          "sha256": "8f74d720f52973a9dc0cd083179eb68d08130543d10989138b51010453d21dd8"
         },
         {
           "path": ".github/skills/pdf-processing/assets/template.txt",
@@ -350,6 +350,22 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(git:*)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "pdf-processing",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(jq:*)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
         {
           "level": "warn",
           "code": "lossy",

@@ -2684,7 +2684,7 @@
           "kind": "hooks",
           "item": "preToolUse:write|edit",
           "field": "matcher",
-          "message": "Hook matcher 'write|edit' for event 'preToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+          "message": "Hook matcher 'write|edit' for event 'preToolUse' approximated as 'Write' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)"
         },
         {
           "level": "warn",
@@ -4685,6 +4685,14 @@
           "item": "preToolUse:write|edit",
           "field": "description",
           "message": "Field 'description' from gemini-cli is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "field": "matcher",
+          "message": "Hook matcher 'write|edit' for event 'preToolUse': 'write' cannot be translated to windsurf tool names and stays as it is; for that part the hook may never run, so check the matcher"
         },
         {
           "level": "warn",

@@ -412,7 +412,13 @@ cuando existe).
   claves, la indentación, los finales de línea y las anclas YAML, y solo
   cambian las entradas afectadas. Los comentarios TOML no se pueden conservar:
   un archivo TOML modificado se vuelve a serializar y una línea `NOTE` lo
-  indica. Si nada cambia, el archivo queda idéntico byte a byte.
+  indica. Si nada cambia, el archivo queda idéntico byte a byte. Una línea
+  `NOTE` nombra también cada lista que pierde entradas tuyas y cada permiso de
+  OpenCode que se debilita. Un servidor MCP con otro comando u otra URL se
+  sustituye entero, para que tus credenciales no acaben en él.
+- **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
+  archivos que el harness de origen también lee, como `AGENTS.md`; un aviso lo
+  indica.
 - **Destinos existentes que no son de fusión** se informan como `CONFLICT` y se
   aborta toda la escritura de ese destino (código de salida `1`) salvo que
   pases `--force`. Los destinos de fusión se fusionan aunque no pases
@@ -445,7 +451,8 @@ también cubre `git push --force`. Por eso, entre harnesses:
 - Las herramientas que una skill aprueba solo para algunos comandos
   (`Bash(git log *)`) se dejan fuera en Devin, que solo puede aprobarlos todos.
 
-Dentro del mismo harness, las reglas se escriben tal como estaban.
+Dentro del mismo harness, las reglas se escriben tal como estaban, salvo que las
+de OpenCode se agrupan por efecto.
 
 ### Confinamiento al directorio de salida
 
@@ -491,6 +498,8 @@ nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
   se reescriben.
 - Una fusión nunca borra un literal antiguo de un archivo de destino existente.
   Una línea `NOTE` nombra cada clave que aún contiene uno.
+- El archivo del que salen los secretos no se reescribe sin `--force`: Copilot y
+  Claude Code comparten `.mcp.json`, y puede contener la única copia.
 
 Usa el mismo modo en `check` y `convert`, o ponlo en el archivo de configuración.
 
@@ -911,7 +920,8 @@ prioridad.
   valores por defecto de las opciones.
 - `ignore` deja fuera artefactos del origen e informa de cada uno como `info`.
   Cada entrada es un glob de ruta (`*`, `**`, `?`; un directorio incluye su
-  contenido) o `<tipo>:<glob del nombre>`; los hooks se nombran por su evento.
+  contenido) o `<tipo>:<glob del nombre>`; los hooks se nombran por su evento, como
+  en el informe (`hooks:preToolUse`).
   Selecciona artefactos, no partes de un archivo: para dejar fuera los permisos
   usa `kinds`.
 - `rename` asigna nombres nuevos a `rules`, `skills`, `commands`, `agents` y
@@ -1403,8 +1413,9 @@ El archivo se escribió en `/tmp/hb-user-out/.config/opencode/AGENTS.md`; tu
   inspección. `check --diff` enmascara también el archivo del disco, oculta los
   comentarios que podrían contener secretos y no muestra nada de un archivo que
   no puede analizar con seguridad. Los errores de análisis nunca citan el
-  archivo. No se reconocen secretos en otros lugares, como argumentos de
-  comandos, URLs o prosa. Por defecto los valores secretos reales se copian tal
+  archivo. También se enmascaran los argumentos y parámetros de URL con nombre de
+  secreto (`--token x`, `?api_key=x`). No se reconocen secretos en otros lugares,
+  como comandos de hooks o prosa. Por defecto los valores secretos reales se copian tal
   cual a los archivos de configuración de destino;
   [`--secrets env` o `strip`](#secretos) lo evita. Los diagnósticos nunca los
   imprimen.

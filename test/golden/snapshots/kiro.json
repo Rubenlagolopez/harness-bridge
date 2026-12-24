@@ -5063,6 +5063,14 @@
           "code": "lossy",
           "kind": "hooks",
           "item": "preToolUse:write",
+          "field": "matcher",
+          "message": "Hook matcher 'write' for event 'preToolUse': 'write' cannot be translated to windsurf tool names and stays as it is; the hook may never run, so check the matcher"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
+          "item": "preToolUse:write",
           "field": "name",
           "message": "Field 'name' from kiro is not representable in windsurf; not carried over"
         },

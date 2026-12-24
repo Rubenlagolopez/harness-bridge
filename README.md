@@ -395,7 +395,11 @@ include `field` when present).
   indentation, line endings and YAML anchors are kept, and only the changed
   entries are rewritten. TOML comments cannot be kept: a changed TOML file is
   re-serialized and a `NOTE` line says so. If nothing changes, the file stays
-  byte-identical.
+  byte-identical. A `NOTE` also names every list that lost entries of yours and
+  every OpenCode permission that got weaker. An MCP server whose command or URL
+  differs is replaced as a whole, so that your credentials do not go to it.
+- **Converting in place** (`--out .`, the default) can change files that the
+  source harness reads as well, such as `AGENTS.md`; a warning says so.
 - **Existing non-merge targets** are reported as `CONFLICT` and the whole
   write for that target is aborted (exit code `1`) unless you pass `--force`.
   Merge targets are merged even without `--force`.
@@ -426,7 +430,8 @@ covers `git push --force`. So between harnesses:
 - Tools approved in a skill for some commands only (`Bash(git log *)`) are left
   out for Devin, which can only approve all commands.
 
-Within one harness, rules are written back as they were.
+Within one harness, rules are written back as they were, except that OpenCode
+rules are grouped by effect.
 
 ### Out-dir confinement
 
@@ -470,6 +475,8 @@ under keys named like `api-key`, `token`, `secret`, `password`,
   rewritten.
 - Merging never deletes an old literal from an existing target file. A `NOTE`
   names every key that still holds one.
+- The file that the secrets come from is not rewritten without `--force`: Copilot
+  and Claude Code share `.mcp.json`, and it may hold the only copy.
 
 Use the same mode for `check` and `convert`, or set it in the config file.
 
@@ -873,7 +880,8 @@ they use (to stderr with `--json`), and command line flags override it.
   apply.
 - `ignore` leaves source artifacts out and reports each one as `info`. An entry
   is a path glob (`*`, `**`, `?`; a directory covers its content) or
-  `<kind>:<name glob>`; hooks are named by their event. It selects artifacts,
+  `<kind>:<name glob>`; hooks are named by their event as in the report
+  (`hooks:preToolUse`). It selects artifacts,
   not parts of a file: use `kinds` to leave permissions out.
 - `rename` maps old to new names for `rules`, `skills`, `commands`, `agents`
   and `mcp`. Permission rules and tool lists that name a renamed MCP server,
@@ -1348,8 +1356,9 @@ real `~/.config/opencode/` is untouched.
   shown as a byte placeholder/base64 without inspection. `check --diff` masks
   the file on disk too, hides comments that may hold secrets, and prints
   nothing of a file it cannot parse safely. Parse errors never quote the file.
-  Secrets in other places, such as command arguments, URLs or prose, are not
-  recognized. By default real secret values are copied verbatim into target
+  Arguments and URL parameters with a secret name (`--token x`, `?api_key=x`)
+  are masked too. Secrets in other places, such as hook commands or prose, are
+  not recognized. By default real secret values are copied verbatim into target
   config files; [`--secrets env` or `strip`](#secrets) avoids that. Diagnostics
   never print them.
 - **Safe standalone binaries:** release binaries are compiled with Bun's

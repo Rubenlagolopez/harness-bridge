@@ -182,6 +182,10 @@ export interface MatcherMap {
   toCanonical: Record<string, string>;
   /** Values may contain `|`-separated alternatives (e.g. `bash|powershell`). */
   fromCanonical: Record<string, string>;
+  /** Name of an MCP tool in matchers, where it differs from the one in tool lists. */
+  mcpFromCanonical?: (server: string, tool: string) => string;
+  /** `*` is a wildcard in the matchers of this harness, not a part of a regular expression. */
+  isGlob?: boolean;
 }
 
 const matcherMaps = new Map<string, MatcherMap>();
@@ -200,7 +204,8 @@ function dedupeParts(parts: string[]): string[] {
 
 /**
  * Convert a harness hook tool matcher to canonical form.
- * Simple `|`/`,`-separated tool lists are mapped; complex regexes pass through.
+ * Simple `|`/`,`-separated tool lists are mapped, and names nobody knows stay
+ * in them as they are; complex regexes pass through.
  */
 export function toCanonicalMatcher(harnessId: HarnessId | string, matcher: string, ctx?: ToolContext): string {
   const map = toolMaps.get(harnessId);
@@ -210,6 +215,7 @@ export function toCanonicalMatcher(harnessId: HarnessId | string, matcher: strin
   const parts = matcher.split(/[|,]/).map((p) => p.trim());
   if (parts.some((p) => p.length === 0)) return matcher;
   const converted: string[] = [];
+  let known = 0;
   for (const part of parts) {
     if (part === '*') {
       converted.push('*');
@@ -218,41 +224,67 @@ export function toCanonicalMatcher(harnessId: HarnessId | string, matcher: strin
     const direct = matcherMap?.toCanonical[part];
     if (direct !== undefined) {
       converted.push(direct);
+      known += 1;
       continue;
     }
     if (!map) return matcher;
     const conv = toCanonicalTool(harnessId, part, ctx);
-    if (!conv.known) return matcher;
+    if (conv.known) known += 1;
+    // Only a plain name can stay next to the others, and not one that means something else here.
+    else if (!/^[\w-]+$/.test(part) || (CANONICAL_TOOLS as readonly string[]).includes(part)) return matcher;
     converted.push(conv.name);
   }
-  return dedupeParts(converted).join('|');
+  return known === 0 && !parts.includes('*') ? matcher : dedupeParts(converted).join('|');
 }
 
-/** Convert a canonical hook matcher back to harness form. */
-export function fromCanonicalMatcher(harnessId: HarnessId | string, matcher: string, ctx?: ToolContext): string {
+/**
+ * Convert a canonical hook matcher back to harness form.  `unknown` collects
+ * the parts that are no canonical tool names and are written as they are.
+ */
+export function fromCanonicalMatcher(harnessId: HarnessId | string, matcher: string, ctx?: ToolContext, unknown: string[] = []): string {
   const map = toolMaps.get(harnessId);
   const matcherMap = matcherMaps.get(harnessId);
-  if (!map && !matcherMap) return matcher;
+  const asIs = (): string => {
+    unknown.splice(0, unknown.length, matcher);
+    return matcher;
+  };
+  if (!map && !matcherMap) return asIs();
   if (matcher === '' || matcher === '*') return matcher;
   const parts = matcher.split(/[|,]/).map((p) => p.trim());
-  if (parts.some((p) => p.length === 0)) return matcher;
+  if (parts.some((p) => p.length === 0)) return asIs();
   const converted: string[] = [];
+  let known = 0;
   for (const part of parts) {
     if (part === '*') {
       converted.push('*');
       continue;
     }
+    const mcp = splitMcpCanonical(part);
+    const mcpName = matcherMap?.mcpFromCanonical ?? map?.mcp?.fromCanonical;
+    if (mcp && mcpName) {
+      // Matchers are regular expressions, and `*` stands for any server or tool.
+      const [server, tool] = [mcp.server, mcp.tool].map((name) => (name === '.*' ? '*' : name)) as [string, string];
+      let name = mcpName(server, tool);
+      if (!matcherMap?.isGlob && tool === '*') name = name.replace(/\*$/, '.*');
+      if (!matcherMap?.isGlob && server === '*') name = name.replace(/(?<!\.)\*/, '.*');
+      converted.push(name);
+      known += 1;
+      continue;
+    }
     const direct = matcherMap?.fromCanonical[part];
     if (direct !== undefined) {
       converted.push(...direct.split('|'));
+      known += 1;
       continue;
     }
-    if (!map) return matcher;
+    if (!map) return asIs();
     const conv = fromCanonicalTool(harnessId, part, ctx);
-    if (!conv.known) return matcher;
+    if (conv.known) known += 1;
+    else if (/^[\w-]+$/.test(part)) unknown.push(part);
+    else return asIs();
     converted.push(conv.name);
   }
-  return dedupeParts(converted).join('|');
+  return known === 0 && !parts.includes('*') ? asIs() : dedupeParts(converted).join('|');
 }
 
 // ---------------------------------------------------------------------------
@@ -262,6 +294,7 @@ export function fromCanonicalMatcher(harnessId: HarnessId | string, matcher: str
 // ---------------------------------------------------------------------------
 
 function normalizeOpenCodeMcpPart(server: string): string {
+  if (server === '*') return server;
   return server.replace(/[^A-Za-z0-9_-]/g, '_');
 }
 

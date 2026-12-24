@@ -50,6 +50,7 @@ import {
 } from '../ir/placeholders.js';
 import { isMcpCanonical, parseRuleString, registerToolMap } from '../ir/tools.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -761,7 +762,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     const server: McpServer = { name, scope, sourcePath: '.roo/mcp.json', transport };
     if (transport === 'stdio') {
       if (command !== undefined) server.command = command;
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;
@@ -1176,6 +1177,11 @@ function buildMode(
     const group = TOOL_TO_ROO_GROUP[parsed.tool];
     if (group) {
       addGroup(group);
+      if (parsed.specifier !== undefined) {
+        diagnostics.push(
+          diag('warn', 'lossy', 'agents', `Agent '${agent.name}' tool '${tool}' written as the whole Roo '${group}' group; '(${parsed.specifier})' is not carried over`, agent.name, 'tools'),
+        );
+      }
     } else {
       diagnostics.push(
         diag('warn', 'lossy', 'agents', `Tool '${tool}' has no Roo Code mode group equivalent; not carried over`, agent.name, 'tools'),
@@ -1195,7 +1201,7 @@ function buildMode(
     if (typeof og === 'string') addGroup(og);
   }
 
-  if (groups.length === 0) {
+  if (groups.length === 0 && agent.tools === undefined) {
     addGroup('read');
     addGroup('edit');
     addGroup('command');

@@ -163,6 +163,12 @@ export function asStringList(value: unknown, opts: StringListOptions = {}): stri
   return undefined;
 }
 
+/** Command line arguments: every entry counts, also an empty one or one with spaces around it. */
+export function asArguments(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return asStringList(value);
+  return value.flatMap((item: unknown) => asString(item) ?? []);
+}
+
 export function asStringRecord(value: unknown): Record<string, string> | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out: Record<string, string> = {};

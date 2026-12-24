@@ -62,12 +62,14 @@ import {
   toCanonicalEvent,
 } from '../ir/events.js';
 import {
+  registerMatcherMap,
   registerToolMap,
   splitMcpCanonical,
   toCanonicalMatcher,
   type ToolContext,
 } from '../ir/tools.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -158,6 +160,9 @@ registerToolMap('cursor', {
     },
   },
 });
+
+// Hook matchers name an MCP tool without its server (cursor.md:457).
+registerMatcherMap('cursor', { toCanonical: {}, fromCanonical: {}, mcpFromCanonical: (_server, tool) => `MCP:${tool}` });
 
 registerEventMap(
   'cursor',
@@ -461,7 +466,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     const server: McpServer = { name, scope, sourcePath: rel, transport };
     if (transport === 'stdio') {
       server.command = command!;
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;
@@ -1142,13 +1147,13 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       if (hook.timeoutMs !== undefined) entry.timeout = hook.timeoutMs / 1000;
       const mappedMatcher = resolveHookMatcher(ADAPTER_ID, bundle.source, hook, diagnostics, ctx);
       if (mappedMatcher !== undefined) {
-        if (toCanonicalMatcher(ADAPTER_ID, mappedMatcher, ctx) !== hook.matcher) {
+        if (mappedMatcher !== hook.matcher && toCanonicalMatcher(ADAPTER_ID, mappedMatcher, ctx) !== hook.matcher) {
           diagnostics.push(
             diag(
               'warn',
               'lossy',
               'hooks',
-              `Hook matcher '${hook.matcher}' for event '${hook.event}' approximated as '${mappedMatcher}' in Cursor hooks.json (Cursor collapses edit/write tool names)`,
+              `Hook matcher '${hook.matcher}' for event '${hook.event}' approximated as '${mappedMatcher}' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)`,
               hookItemName(hook),
               'matcher',
             ),

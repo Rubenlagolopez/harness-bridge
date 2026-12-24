@@ -25,6 +25,26 @@ export const SECRET_OBJECT_KEYS: ReadonlySet<string> = new Set(['env', 'environm
 /** Keys whose value is secret. */
 export const SECRET_VALUE_KEYS = /(api[_-]?key|token|secret|passw(?:or)?d|authorization|credentials?)/i;
 
+/** The value of argument `i` when its name marks it as a secret: `--token x`, `--token=x`, `API_KEY=x`. */
+export function secretArgument(args: readonly unknown[], i: number): string | undefined {
+  const [previous, arg] = [args[i - 1], args[i]];
+  if (typeof arg !== 'string') return undefined;
+  const [, name = '', value] = /^-{0,2}([\w.-]+)[=:](.*)$/s.exec(arg) ?? [];
+  if (value !== undefined && SECRET_VALUE_KEYS.test(name)) return value;
+  return typeof previous === 'string' && /^--?[\w-]+$/.test(previous) && SECRET_VALUE_KEYS.test(previous) && !arg.startsWith('-') ? arg : undefined;
+}
+
+/** Secrets in a URL: query parameters with a secret name, and a password before the host. */
+export function secretsInUrl(url: string): string[] {
+  if (!/^\w+:\/\//.test(url)) return [];
+  const query = [...url.matchAll(/[?&]([^=&#]+)=([^&#]*)/g)].flatMap(([, key = '', value = '']) => (SECRET_VALUE_KEYS.test(key) ? [value] : []));
+  const [, password] = /^\w+:\/\/[^/@\s]*:([^/@\s]+)@/.exec(url) ?? [];
+  return [...query, ...(password === undefined ? [] : [password])].filter((value) => value !== '');
+}
+
+/** Lists of command line arguments. */
+export const isArgumentList = (key: string | undefined): boolean => key === 'args' || key === 'command';
+
 const MASK = '***';
 /** Any word that marks a secret, for text whose structure is unknown. */
 const SECRET_HINT = new RegExp(`${SECRET_VALUE_KEYS.source}|\\b(?:env|environment|http_?headers|headers)\\b`, 'i');
@@ -72,9 +92,10 @@ function hideSecrets(tree: Tree, secrets: Map<string, string>): void {
     visited.set(current.node, states.add(secrecy));
     const { children, value } = current;
     if (children) {
-      for (const [key, child] of children) {
+      const args = isArgumentList(keyPath.split('.').at(-1)) ? children.map(([, child]) => child.value) : [];
+      for (const [i, [key, child]] of children.entries()) {
         const next: Secrecy =
-          secrecy === 'all' || SECRET_OBJECT_KEYS.has(key)
+          secrecy === 'all' || SECRET_OBJECT_KEYS.has(key) || secretArgument(args, i) !== undefined
             ? 'all'
             : secrecy === 'named' || SECRET_VALUE_KEYS.test(key)
               ? 'named'
@@ -84,7 +105,7 @@ function hideSecrets(tree: Tree, secrets: Map<string, string>): void {
       return;
     }
     const named = (typeof value === 'string' && !PERMISSION_VALUES.has(value)) || typeof value === 'number';
-    if (secrecy === 'all' || (secrecy === 'named' && named)) {
+    if (secrecy === 'all' || (secrecy === 'named' && named) || (typeof value === 'string' && secretsInUrl(value).length > 0)) {
       secrets.set(keyPath, String(value));
       current.hide();
     }

@@ -2640,7 +2640,7 @@
           "kind": "hooks",
           "item": "preToolUse:edit|bash",
           "field": "matcher",
-          "message": "Hook matcher 'edit|bash' for event 'preToolUse' approximated as 'Write|Shell' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+          "message": "Hook matcher 'edit|bash' for event 'preToolUse' approximated as 'Write|Shell' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)"
         },
         {
           "level": "warn",

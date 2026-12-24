@@ -31,6 +31,7 @@ import {
   formatRuleString,
   fromCanonicalMatcher,
   fromCanonicalTool,
+  getToolMap,
   isMcpCanonical,
   parseRuleString,
   toCanonicalTool,
@@ -174,8 +175,9 @@ export function firstNonEmptyLine(body: string): string {
   return '';
 }
 
-/** MCP server/tool identifier part used by harnesses whose MCP names cannot contain punctuation. */
+/** MCP server/tool identifier part used by harnesses whose MCP names cannot contain punctuation; `*` (any server) stays. */
 export function normalizeMcpPart(server: string): string {
+  if (server === '*') return server;
   return server.replace(/[^A-Za-z0-9_-]/g, '_');
 }
 
@@ -524,6 +526,20 @@ export function sortByName<T extends { name: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
+/**
+ * The name for an item: `name`, or `name-2`, ... when a different item has it.
+ * `id` tells items apart; a second one with the same id is meant to replace the first.
+ */
+export function claimName(taken: Map<string, string>, name: string, id: string): string {
+  let unique = name;
+  for (let i = 2; taken.has(unique) && taken.get(unique) !== id; i += 1) unique = `${name}-${i}`;
+  taken.set(unique, id);
+  return unique;
+}
+
+export const renamedDiagnostic = (kind: ArtifactKind, name: string, unique: string, sourcePath: string | undefined): Diagnostic =>
+  diag('warn', 'lossy', kind, `The name of ${sourcePath ?? 'an item'} becomes '${name}', which another one already has; renamed to '${unique}'`, unique, 'name');
+
 /** root instruction file body merge helper (multiple root instructions -> one file). */
 export function mergeInstructionBodies(bodies: string[]): string {
   return bodies
@@ -606,7 +622,30 @@ export function resolveHookMatcher(
     );
     return undefined;
   }
-  return fromCanonicalMatcher(targetId, hook.matcher, ctx);
+  const unknown: string[] = [];
+  const written = fromCanonicalMatcher(targetId, hook.matcher, ctx, unknown);
+  if (targetSupport === 'toolName' && unknown.length > 0 && !matchesEverything && !hasSameMcpNames(sourceId, targetId, unknown)) {
+    const names = unknown.map((name) => `'${name}'`).join(', ');
+    const all = written === hook.matcher && unknown[0] === hook.matcher;
+    diagnostics.push(
+      diag(
+        'warn',
+        'lossy',
+        'hooks',
+        `Hook matcher '${hook.matcher}' for event '${hook.event}': ${names} cannot be translated to ${targetId} tool names and stays as it is; ${all ? 'the hook may never run' : 'for that part the hook may never run'}, so check the matcher`,
+        hookItemName(hook),
+        'matcher',
+      ),
+    );
+  }
+  return written;
+}
+
+/** True for patterns such as `mcp__.*` between two harnesses that name MCP tools alike. */
+function hasSameMcpNames(sourceId: HarnessId, targetId: HarnessId, matchers: string[]): boolean {
+  const [source, target] = [sourceId, targetId].map((id) => getToolMap(id)?.mcp?.fromCanonical('\0', 'tool'));
+  const prefix = source?.split('\0')[0] ?? '';
+  return prefix !== '' && source === target && matchers.every((matcher) => matcher.startsWith(prefix) && !matcher.includes('|'));
 }
 
 /** Extra wording for dropped deny/ask permission rules (F-09). */
@@ -761,7 +800,12 @@ export function canonicalToolList(
   return out;
 }
 
-/** Convert canonical tool names (or `tool(spec)` strings) to harness names. */
+/**
+ * Convert canonical tool names (or `tool(spec)` strings) to harness names.
+ * `patterns`: what to do with `bash(git diff *)` where a list only takes names.
+ * `whole`: write the tool alone.  `none`: leave it out, for lists of approved
+ * tools, where the tool alone would approve more.
+ */
 export function harnessToolList(
   harnessId: HarnessId | string,
   tools: string[],
@@ -770,10 +814,19 @@ export function harnessToolList(
   diagnostics: Diagnostic[],
   ctx?: ToolContext,
   field?: string,
+  patterns: 'keep' | 'whole' | 'none' = 'keep',
 ): string[] {
   const out: string[] = [];
   for (const token of tools) {
     const parsed = parseRuleString(token);
+    if (parsed.specifier !== undefined && patterns === 'none') {
+      diagnostics.push(diag('warn', 'lossy', kind, `allowedTools entry '${token}' left out: ${harnessId} tool lists have no patterns, so it would approve every use of '${parsed.tool}'`, itemName, field));
+      continue;
+    }
+    if (parsed.specifier !== undefined && patterns === 'whole') {
+      diagnostics.push(diag('warn', 'lossy', kind, `Tool '${token}' written without '(${parsed.specifier})': ${harnessId} tool lists have no patterns, so every use of '${parsed.tool}' is available`, itemName, field));
+      delete parsed.specifier;
+    }
     const conv = fromCanonicalTool(harnessId, parsed.tool, ctx);
     if (!conv.known) {
       diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, itemName, field));

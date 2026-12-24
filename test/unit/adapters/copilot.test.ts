@@ -489,7 +489,10 @@ describe('copilot adapter — plan', () => {
     const deploy = parseFrontmatter(
       plan.files.find((f) => f.path === '.github/skills/deploy/SKILL.md')!.content as string,
     );
-    expect(deploy.data['allowed-tools']).toBe('execute(git status) execute(npm run build) read');
+    // Patterns are not documented for this space-separated list (github-copilot.md:168) and unknown names are
+    // ignored, so `execute(git status)` approved nothing; `execute` alone would approve every command.
+    expect(deploy.data['allowed-tools']).toBe('read');
+    expect(plan.diagnostics.filter((d) => d.item === 'deploy' && d.field === 'allowedTools')).toHaveLength(2);
     expect(deploy.data['disable-model-invocation']).toBe(true);
     expect(deploy.body).toContain('Deploy the user\'s arguments');
     expect(plan.diagnostics.some((d) => d.code === 'lossy' && d.kind === 'skills' && d.item === 'deploy')).toBe(true);

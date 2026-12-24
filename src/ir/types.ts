@@ -136,6 +136,8 @@ export interface SkillFile {
   /** path relative to the skill directory (e.g. `scripts/run.sh`) */
   path: string;
   content: Uint8Array;
+  /** Set when the file can be run; the copy gets mode 0755. */
+  executable?: boolean;
 }
 
 export interface Skill extends Base {
@@ -243,6 +245,12 @@ export interface Permissions {
   allow: string[];
   ask: string[];
   deny: string[];
+  /**
+   * What `ask` and `deny` rules that could not be read may have covered, as
+   * rules without a pattern.  Another harness gets no `allow` rule that they
+   * may have limited.
+   */
+  unread?: string[];
 }
 
 export interface PlannedFile {
@@ -265,6 +273,8 @@ export interface PlannedFile {
    * reports literal secrets that the existing file still holds.
    */
   reportLiteralSecrets?: boolean;
+  /** Set when the conversion reads from this very file: secrets that are replaced in it would be gone. */
+  isSource?: boolean;
 }
 
 /** Adapter-scoped plan options, keyed by harness id (e.g. `{ copilot: { legacyPrompts: true } }`). */

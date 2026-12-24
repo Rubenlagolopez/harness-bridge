@@ -4,7 +4,8 @@
  * so importing this registry is enough to initialise every map.
  */
 
-import { HARNESS_IDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId } from '../ir/types.js';
+import * as path from 'node:path';
+import { HARNESS_IDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type PlannedFile } from '../ir/types.js';
 import { claudeCodeAdapter } from './claude-code.js';
 import { opencodeAdapter } from './opencode.js';
 import { agentsMdAdapter } from './agents-md.js';
@@ -19,10 +20,13 @@ import { kiroAdapter } from './kiro.js';
 import { rooCodeAdapter } from './roo-code.js';
 import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
-import { diag, hookItemName, wantKind } from './common.js';
+import { renameServerReferences } from '../config.js';
+import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, wantKind } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
 import { portablePermissions } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
+import { parseRuleString } from '../ir/tools.js';
+import { readingNotes, statSafe } from '../util/fs.js';
 
 const registry = new Map<HarnessId, Adapter>();
 
@@ -65,29 +69,147 @@ function userDirDiagnostics(adapter: Adapter, kinds: ArtifactKind[], applies: (d
   return [diag('warn', 'unverified', kinds[0] ?? 'instructions', message)];
 }
 
+/**
+ * Two files can get the same normalized name (`a/b.md` and `a-b.md`, or any two
+ * names in Chinese).  Targets name files after it, so one would replace the other.
+ */
+function separateNames(bundle: Bundle): void {
+  for (const kind of ['rules', 'skills', 'commands', 'agents'] as const) {
+    const taken = new Map<string, string>();
+    for (const [i, item] of bundle[kind].entries()) {
+      const { name } = item;
+      item.name = claimName(taken, name, String(i));
+      if (item.name !== name) bundle.diagnostics.push(renamedDiagnostic(kind, name, item.name, item.sourcePath));
+    }
+  }
+}
+
+/**
+ * Rules spell the server `my.server` as `my_server` in some harnesses.  Use its
+ * real name, which others need; the adapters that want the other one make it.
+ */
+function resolveServerNames(bundle: Bundle): void {
+  const names = new Set(bundle.mcpServers.map((server) => server.name));
+  const real = [...names].filter((name) => !names.has(normalizeMcpPart(name))).map((name) => [normalizeMcpPart(name), name] as const);
+  const isUnique = (part: string): boolean => real.filter(([other]) => other === part).length === 1;
+  renameServerReferences(bundle, new Map(real.filter(([part]) => isUnique(part))));
+}
+
+/** Remember which supporting files of a skill can be run; the adapters only read their content. */
+async function readExecutableBits(root: string, bundle: Bundle): Promise<void> {
+  for (const skill of bundle.skills) {
+    if (skill.sourcePath === undefined) continue;
+    for (const file of skill.files) {
+      const st = await statSafe(path.join(root, path.posix.dirname(skill.sourcePath), file.path));
+      if (st?.isFile() && (Number(st.mode) & 0o100) !== 0) file.executable = true;
+    }
+  }
+}
+
+/** Set the mode of the planned files that are executable files of a skill. */
+function writeExecutableBits(bundle: Bundle, files: PlannedFile[]): void {
+  const executable = new Set(bundle.skills.flatMap((skill) => skill.files.filter((file) => file.executable).map((file) => file.content)));
+  for (const file of files) if (typeof file.content !== 'string' && executable.has(file.content)) file.mode ??= 0o755;
+}
+
+/** In Claude Code a pattern in `disallowedTools` removes the whole tool (claude-code.md:390); elsewhere it would only limit it. */
+function withWholeDisallowedTools(target: HarnessId, bundle: Bundle): Bundle {
+  if (bundle.source !== 'claude-code' || target === 'claude-code' || !bundle.agents.some((agent) => agent.disallowedTools)) return bundle;
+  const agents = bundle.agents.map((agent) =>
+    agent.disallowedTools ? { ...agent, disallowedTools: [...new Set(agent.disallowedTools.map((tool) => parseRuleString(tool).tool))] } : agent);
+  return { ...bundle, agents };
+}
+
+/** Hooks that Claude Code has switched off would run in a harness without that switch, as disabled MCP servers would. */
+function withoutDisabledHooks(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  const settings = bundle.extra?.['claude-code']?.settings;
+  if (bundle.source !== 'claude-code' || target === 'claude-code' || !wantKind(kinds, 'hooks') || !isPlainObject(settings) || settings.disableAllHooks !== true) {
+    return { bundle, diagnostics: [] };
+  }
+  const diagnostics = bundle.hooks.map((hook) =>
+    diag('warn', 'dropped', 'hooks', `Hooks are switched off in .claude/settings.json (disableAllHooks); left out so that it does not run in ${target}`, hookItemName(hook)));
+  return { bundle: { ...bundle, hooks: [] }, diagnostics };
+}
+
+/** `CLAUDE.md` is often a copy of or a link to `AGENTS.md`; a harness that reads both must not give the text twice. */
+function withoutRepeatedInstructions(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  if (bundle.source === target || !wantKind(kinds, 'instructions')) return { bundle, diagnostics: [] };
+  const seen = new Map<string, string>();
+  const diagnostics: Diagnostic[] = [];
+  const instructions = bundle.instructions.filter((item) => {
+    const key = JSON.stringify([item.dir, item.scope, item.body.replaceAll('\r\n', '\n').trim()]);
+    const first = seen.get(key);
+    if (item.body.trim() === '' || first === undefined) {
+      seen.set(key, item.sourcePath ?? item.name);
+      return true;
+    }
+    diagnostics.push(diag('info', 'dropped', 'instructions', `${item.sourcePath ?? item.name} has the same text as ${first}; written once`, item.name));
+    return false;
+  });
+  return { bundle: diagnostics.length > 0 ? { ...bundle, instructions } : bundle, diagnostics };
+}
+
+const LINK_KINDS: [folder: RegExp, kind: ArtifactKind][] = [
+  [/\/(?:rules|steering|instructions)(?:\/|$)/, 'rules'],
+  [/\/skills?(?:\/|$)/, 'skills'],
+  [/\/(?:commands?|prompts|workflows)(?:\/|$)/, 'commands'],
+  [/\/agents?(?:\/|$)/, 'agents'],
+  [/\/hooks(?:\/|$)/, 'hooks'],
+  [/\/policies(?:\/|$)/, 'permissions'],
+];
+
+/**
+ * The links in harness folders that were passed over, and the files that lost
+ * bytes.  Links may lead out of the project, so they are not followed.
+ */
+function readingDiagnostics(root: string, { links, notUtf8 }: { links: ReadonlySet<string>; notUtf8: ReadonlySet<string> }): Diagnostic[] {
+  const relative = (files: ReadonlySet<string>): string[] => [...files].map((file) => path.relative(root, file).split(path.sep).join('/')).sort();
+  const kindOf = (rel: string): ArtifactKind => LINK_KINDS.find(([folder]) => folder.test(`/${rel}`))?.[1] ?? 'instructions';
+  return [
+    ...relative(links)
+      .filter((rel) => rel.startsWith('.'))
+      .map((rel) => diag('warn', 'dropped', kindOf(rel), `'${rel}' is a symbolic link; links are not followed, so what it leads to is not converted`, rel)),
+    ...relative(notUtf8).map((rel) => diag('warn', 'lossy', kindOf(rel), `${rel} is not valid UTF-8; the characters that cannot be read were replaced`, rel, 'encoding')),
+  ];
+}
+
 /** Register an adapter together with the plan checks that are the same for every target. */
 function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
     async read(root, opts) {
-      const bundle = await adapter.read(root, opts);
+      const notes = { links: new Set<string>(), notUtf8: new Set<string>() };
+      const bundle = await readingNotes.run(notes, () => adapter.read(root, opts));
+      bundle.diagnostics.push(...readingDiagnostics(root, notes));
+      separateNames(bundle);
+      resolveServerNames(bundle);
+      await readExecutableBits(root, bundle);
       bundle.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, () => opts.scope === 'user'));
       return bundle;
     },
     plan(source, opts) {
-      const events = withoutForeignEvents(adapter, source, opts.kinds);
+      const unique = withoutRepeatedInstructions(adapter.id, source, opts.kinds);
+      const enabled = withoutDisabledHooks(adapter.id, unique.bundle, opts.kinds);
+      const events = withoutForeignEvents(adapter, enabled.bundle, opts.kinds);
       const rules = wantKind(opts.kinds, 'permissions') && adapter.supports.permissions !== 'none'
         ? portablePermissions(adapter.id, events.bundle, opts, adapter.plan)
         : { bundle: events.bundle, diagnostics: [], origins: new Map<string, string>() };
-      const { bundle } = rules;
+      const bundle = withWholeDisallowedTools(adapter.id, rules.bundle);
       const plan = adapter.plan(bundle, opts);
+      writeExecutableBits(bundle, plan.files);
+      // One rule can be read as several, such as `edit(x)` for `read(x)`: when they are all lost, say it once.
+      const lost = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions' && d.code === 'dropped').map((d) => d.item));
+      plan.diagnostics = plan.diagnostics.filter((d) => {
+        const origin = d.kind === 'permissions' && d.code === 'dropped' && d.item !== undefined ? rules.origins.get(d.item) : undefined;
+        return origin === undefined || origin === d.item || !lost.has(origin);
+      });
       for (const d of plan.diagnostics) {
         // Name permission rules as they are in the source.
         if (d.kind === 'permissions' && d.item !== undefined) d.item = rules.origins.get(d.item) ?? d.item;
       }
       const reported = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions').map((d) => d.item));
       const translations = rules.diagnostics.filter((d) => d.level !== 'info' || !reported.has(d.item));
-      plan.diagnostics.push(...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      plan.diagnostics.push(...unique.diagnostics, ...enabled.diagnostics, ...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
       plan.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, (dir) => plan.files.some((file) => file.path.startsWith(`${dir}/`))));
       return plan;
     },

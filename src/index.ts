@@ -20,6 +20,7 @@ import { readHookScripts } from './hook-scripts.js';
 import { rewriteSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type PlanInspector, type WriteResult } from './util/fs.js';
+import { makeDiagnostic } from './util/diagnostics.js';
 import { withoutSourceText } from './util/mask.js';
 import { expandInstructionImports } from './util/imports.js';
 import { validateChange, type ValidationIssue } from './validate/index.js';
@@ -272,6 +273,28 @@ function planTarget(
   };
 }
 
+/**
+ * In place, an instruction file such as AGENTS.md can be source and target.
+ * What the conversion adds to it, such as rules, is part of the source in the
+ * next run: leave the file alone when it already holds that.
+ */
+function appendOnce(source: Bundle, files: PlannedFile[]): Diagnostic[] {
+  const normalized = (text: string): string => text.replaceAll('\r\n', '\n').trim();
+  return files.flatMap((file) => {
+    const instruction = source.instructions.find((item) => item.sourcePath === file.path);
+    if (!instruction || file.merge || typeof file.content !== 'string') return [];
+    const [own, planned] = [normalized(instruction.body), normalized(file.content)];
+    const at = planned.indexOf(own);
+    if (own === '' || own === planned || at < 0) return [];
+    if ([planned.slice(0, at), planned.slice(at + own.length)].every((added) => own.includes(added.trim()))) {
+      file.content = instruction.body;
+      return [];
+    }
+    const message = `${source.source} also reads ${file.path}: what is added to it here, it gets twice; use another --out to keep the source as it is`;
+    return [makeDiagnostic('warn', 'approximated', 'instructions', message, file.path)];
+  });
+}
+
 /** `<id>:<model>` entries for one harness; the plain ones wait for the last step, or they would apply twice. */
 function ownModels(modelMap: Record<string, string> | undefined, id: HarnessId): Record<string, string> {
   return Object.fromEntries(Object.entries(modelMap ?? {}).filter(([name]) => name.startsWith(`${id}:`)));
@@ -322,6 +345,11 @@ async function planConversion(
     const own = scripts && via.length === 0 ? scripts.bundle : bundle;
     const expanded = opts.expandImports ? await expandInstructionImports(own, src, id) : undefined;
     const planned = planTarget(getAdapter(id), expanded?.bundle ?? own, stepKinds, stepOpts);
+    if (sameTree) {
+      const read = new Set(source.mcpServers.map((server) => server.sourcePath));
+      for (const file of planned.files) if (read.has(file.path)) file.isSource = true;
+      planned.diagnostics.push(...appendOnce(source, planned.files));
+    }
     if (expanded) planned.diagnostics.push(...expanded.diagnostics);
     scripts?.finish(planned);
     return planned;

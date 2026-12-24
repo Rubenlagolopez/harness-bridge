@@ -74,6 +74,7 @@ import {
   toCanonicalEvent,
 } from '../ir/events.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -101,6 +102,7 @@ import type {
   Hook,
   Instruction,
   McpServer,
+  Permissions,
   PlannedFile,
   PlanOptions,
   Scope,
@@ -688,7 +690,7 @@ function readMcp(config: Record<string, unknown>, scope: Scope, bundle: Bundle):
       server.command = command!;
       used.add('command');
       if (entry.args !== undefined) {
-        const args = asStringList(entry.args, { split: 'comma' });
+        const args = asArguments(entry.args);
         if (args && args.length > 0) server.args = args;
         used.add('args');
       }
@@ -922,11 +924,14 @@ async function readHooks(
   }
 }
 
+/** Commands one prefix_rule may stand for. */
+const MAX_ALTERNATIVES = 100;
+
 async function readPermissions(root: string, scope: Scope, bundle: Bundle): Promise<void> {
   const rulesRoot = path.join(root, '.codex', 'rules');
   const files = (await walkFiles(rulesRoot)).filter((f) => f.toLowerCase().endsWith('.rules'));
   if (files.length === 0) return;
-  const permissions = { allow: [] as string[], ask: [] as string[], deny: [] as string[] };
+  const permissions: Permissions = { allow: [], ask: [], deny: [] };
   const meta: { allow: Record<string, unknown>[]; ask: Record<string, unknown>[]; deny: Record<string, unknown>[] } = {
     allow: [],
     ask: [],
@@ -949,30 +954,29 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
     }
     parsed.rules.forEach((rule, index) => {
       const item = `.codex/rules/${rel}#${index + 1}`;
-      if (rule.pattern.some((p) => Array.isArray(p))) {
-        bundle.diagnostics.push(
-          diag(
-            'warn',
-            'dropped',
-            'permissions',
-            `prefix_rule alternation pattern ${JSON.stringify(rule.pattern)} is not representable as a canonical permission rule; dropped`,
-            item,
-          ),
-        );
-        return;
-      }
-      const strings = rule.pattern as string[];
-      const specifier = strings.join(' ');
-      const canonical = formatRuleString('bash', specifier);
       const decision = rule.decision ?? 'allow';
       const effect = decision === 'allow' ? 'allow' : decision === 'prompt' ? 'ask' : 'deny';
-      permissions[effect].push(canonical);
-      mappedRules += 1;
-      const metaEntry: Record<string, unknown> = { rule: canonical };
-      if (rule.justification !== undefined) metaEntry.justification = rule.justification;
-      if (rule.match !== undefined) metaEntry.match = rule.match;
-      if (rule.not_match !== undefined) metaEntry.not_match = rule.not_match;
-      if (Object.keys(metaEntry).length > 1) meta[effect].push(metaEntry);
+      // `["git", ["push", "fetch"]]` is a rule for `git push` and one for `git fetch`.
+      const commands = rule.pattern.reduce<string[][]>(
+        (starts, words) => starts.slice(0, MAX_ALTERNATIVES + 1).flatMap((start) => (Array.isArray(words) ? words : [words]).map((word) => [...start, word])),
+        [[]],
+      );
+      if (commands.length > MAX_ALTERNATIVES) {
+        bundle.diagnostics.push(permissionDropDiagnostic(effect, item, `prefix_rule in ${item} has more than ${MAX_ALTERNATIVES} alternatives; dropped`));
+        if (effect !== 'allow') permissions.unread = ['bash'];
+        return;
+      }
+      for (const words of commands) {
+        const canonical = formatRuleString('bash', words.join(' '));
+        permissions[effect].push(canonical);
+        mappedRules += 1;
+        const metaEntry: Record<string, unknown> = { rule: canonical };
+        if (rule.justification !== undefined) metaEntry.justification = rule.justification;
+        // Examples are for the rule as a whole and may not fit one alternative.
+        if (commands.length === 1 && rule.match !== undefined) metaEntry.match = rule.match;
+        if (rule.not_match !== undefined) metaEntry.not_match = rule.not_match;
+        if (Object.keys(metaEntry).length > 1) meta[effect].push(metaEntry);
+      }
     });
   }
   if (mappedRules > 0) {

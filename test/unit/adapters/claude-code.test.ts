@@ -273,7 +273,9 @@ describe('claude-code adapter — plan', () => {
       expect(paths).toContain('.claude/skills/deploy/SKILL.md');
       expect(paths).toContain('.claude/skills/deploy/scripts/deploy.sh');
       expect(paths).toContain('.claude/commands/review.md');
-      expect(paths).toContain('.claude/commands/frontend-component.md');
+      // It used to become `frontend-component.md`: another command name, and in place a second copy next to the original.
+      expect(paths).toContain('.claude/commands/frontend/component.md');
+      expect(paths).toContain('.claude/rules/nested/security.md');
       expect(paths).toContain('.claude/agents/code-reviewer.md');
       expect(paths).toContain('.claude/agents/security-auditor.md');
       expect(paths).toContain('.mcp.json');

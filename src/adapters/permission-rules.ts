@@ -17,7 +17,7 @@
 
 import { formatRuleString, parseRuleString, splitMcpCanonical } from '../ir/tools.js';
 import type { Bundle, Diagnostic, HarnessId, Permissions, PlanOptions } from '../ir/types.js';
-import { diag, permissionDropDiagnostic, type PermissionEffect } from './common.js';
+import { diag, normalizeMcpPart, permissionDropDiagnostic, type PermissionEffect } from './common.js';
 
 export const EFFECTS = ['allow', 'ask', 'deny'] as const satisfies readonly PermissionEffect[];
 export const WEAKENED = 'weakens protection';
@@ -223,9 +223,20 @@ export function crossingGlob(effect: PermissionEffect, rule: string, target: str
   return undefined;
 }
 
-/** What `rule` of `source` means as canonical globs; undefined when that cannot be said. */
-function portableRule(source: HarnessId, effect: PermissionEffect, rule: string): string[] | undefined {
+/** What `rule` of a bundle means as canonical globs; undefined when that cannot be said. */
+function portableRule({ source, mcpServers }: Bundle, effect: PermissionEffect, rule: string): string[] | undefined {
   const { tool, specifier } = parseRuleString(rule);
+  if (source === 'claude-code' && /^mcp__/.test(tool) && specifier === undefined) {
+    // `mcp__github` is every tool of a server and `mcp__*` every tool of every server.
+    const part = tool.slice(5);
+    const name = mcpServers.find((server) => server.name === part || normalizeMcpPart(server.name) === part)?.name ?? part;
+    return [part.includes('*') ? 'mcp:*:*' : `mcp:${name}:*`];
+  }
+  // Claude Code: what must not be read must not be edited either (claude-code.md:852).
+  if (source === 'claude-code' && tool === 'read' && effect === 'deny') {
+    const pattern = specifier === '*' || specifier === '**' ? undefined : specifier;
+    return [formatRuleString('read', pattern), formatRuleString('edit', pattern)];
+  }
   if (specifier === undefined || splitMcpCanonical(tool)) return [rule];
   const withPattern = (pattern: string): string => formatRuleString(tool, pattern);
   // `*` as the whole pattern says the same as no pattern.
@@ -310,6 +321,9 @@ const BROAD_RULES_ARE_DEFAULTS = new Set<HarnessId>(['opencode', 'zed']);
 /** Harnesses with separate permissions for editing a file and for writing a whole one. */
 const SEPARATE_WRITE = new Set<HarnessId>(['gemini-cli', 'zed']);
 
+/** Harnesses with a documented rule for the tools of every MCP server. */
+const ANY_MCP_TOOL = new Set<HarnessId>(['claude-code', 'gemini-cli', 'windsurf']);
+
 /** 0 for `*`, 1 for a whole tool, 2 with a pattern. */
 function specificity(rule: string): number {
   const { tool, specifier } = parseRuleString(rule);
@@ -338,13 +352,15 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
   if (!bundle.permissions || bundle.source === targetId) return { bundle, diagnostics: [], origins };
   const diagnostics: Diagnostic[] = [];
   const permissions: Permissions = { allow: [], ask: [], deny: [] };
+  const unread = [...(bundle.permissions.unread ?? [])];
   for (const effect of EFFECTS) {
     for (const rule of bundle.permissions[effect]) {
-      const portable = portableRule(bundle.source, effect, rule);
+      const portable = portableRule(bundle, effect, rule);
       if (!portable) {
         diagnostics.push(
           permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this ${bundle.source} pattern has no equivalent as a glob; dropped`),
         );
+        if (effect !== 'allow') unread.push(parseRuleString(rule).tool);
         continue;
       }
       permissions[effect].push(...portable);
@@ -353,6 +369,31 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       // Zed ignores case unless told otherwise.
       const note = bundle.source === 'zed' && effect !== 'allow' && portable[0] !== parseRuleString(rule).tool ? ', which may tell upper from lower case' : '';
       diagnostics.push(diag('info', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) read as ${portable.map((p) => `'${p}'`).join(', ')}${note}`, rule));
+    }
+  }
+
+  permissions.allow = permissions.allow.filter((allow) => {
+    const tool = unread.find((rule) => rulesOverlap(allow, rule));
+    if (tool === undefined) return true;
+    diagnostics.push(widened(origins.get(allow) ?? allow, `an 'ask' or 'deny' rule for '${tool}' that may limit it could not be converted`));
+    return false;
+  });
+
+  // `mcp:*:*` in a harness that has no name for "every MCP tool" would be a rule for nothing.
+  if (!ANY_MCP_TOOL.has(targetId)) {
+    for (const effect of EFFECTS) {
+      permissions[effect] = permissions[effect].filter((rule) => {
+        if (rule !== 'mcp:*:*') return true;
+        const name = origins.get(rule) ?? rule;
+        diagnostics.push(permissionDropDiagnostic(effect, name, `Permission rule '${name}' (${effect}): ${targetId} has no rule for the tools of every MCP server; dropped`));
+        if (effect === 'allow') return false;
+        permissions.allow = permissions.allow.filter((allow) => {
+          if (!rulesOverlap(allow, rule)) return true;
+          diagnostics.push(widened(origins.get(allow) ?? allow, `${targetId} cannot express '${name}' (${effect}), which limits it`));
+          return false;
+        });
+        return false;
+      });
     }
   }
 

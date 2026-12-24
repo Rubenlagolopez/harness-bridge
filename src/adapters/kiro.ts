@@ -19,6 +19,7 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  claimName,
   copyPlainObject,
   createBundle,
   diag,
@@ -30,6 +31,7 @@ import {
   kebabFromPath,
   permissionDropDiagnostic,
   plannedFileMap,
+  renamedDiagnostic,
   renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -58,6 +60,7 @@ import {
   formatRuleString,
   fromCanonicalTool,
   parseRuleString,
+  registerMatcherMap,
   registerToolMap,
   toCanonicalMatcher,
   toCanonicalTool,
@@ -65,6 +68,7 @@ import {
 } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
 import {
+  asArguments,
   asString,
   asStringList,
   asStringRecord,
@@ -191,6 +195,9 @@ registerToolMap('kiro', {
     },
   },
 });
+
+// `@server/tool` with the wildcards `*` and `?` (kiro.md:506).
+registerMatcherMap('kiro', { toCanonical: {}, fromCanonical: {}, isGlob: true });
 
 registerEventMap(
   'kiro',
@@ -577,6 +584,7 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
   const dir = path.join(root, '.kiro', 'agents');
   const files = await walkFiles(dir);
   const byName = new Map<string, Agent>();
+  const taken = new Map<string, string>();
   for (const rel of files) {
     const lower = rel.toLowerCase();
     if (!lower.endsWith('.md') && !lower.endsWith('.json')) continue;
@@ -616,8 +624,10 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
     }
     const rawName = asString(data.name);
     const identifier = rawName && rawName.trim().length > 0 ? rawName.trim() : derived;
-    const name = toKebab(identifier, 'agent');
+    const kebab = toKebab(identifier, 'agent');
+    const name = claimName(taken, kebab, identifier);
     if (byName.has(name)) continue;
+    if (name !== kebab) bundle.diagnostics.push(renamedDiagnostic('agents', kebab, name, sourcePath));
     const agent: Agent = {
       name,
       scope,
@@ -698,7 +708,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
         continue;
       }
       server = { name, scope, sourcePath: rel, transport: 'stdio', command };
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;

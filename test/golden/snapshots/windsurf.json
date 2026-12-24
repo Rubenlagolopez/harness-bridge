@@ -1492,14 +1492,6 @@
           "kind": "permissions",
           "item": "write(./config/**)",
           "field": null,
-          "message": "Permission rule 'edit(./config/**)' (ask) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping an ask rule weakens protection"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "write(./config/**)",
-          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) uses tool 'write', which Codex .rules execpolicy cannot represent; dropped; dropping an ask rule weakens protection"
         },
         {
@@ -2012,14 +2004,6 @@
           "kind": "permissions",
           "item": "write(./config/**)",
           "field": null,
-          "message": "Permission rule 'edit(./config/**)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "write(./config/**)",
-          "field": null,
           "message": "Permission rule 'write(./config/**)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
@@ -2044,7 +2028,7 @@
           "kind": "hooks",
           "item": "postToolUse:edit",
           "field": "matcher",
-          "message": "Hook matcher 'edit' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+          "message": "Hook matcher 'edit' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)"
         },
         {
           "level": "warn",
@@ -2291,14 +2275,6 @@
           "item": "read(./.env.*)",
           "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
-        },
-        {
-          "level": "warn",
-          "code": "dropped",
-          "kind": "permissions",
-          "item": "write(./config/**)",
-          "field": null,
-          "message": "Permission rule 'edit(./config/**)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

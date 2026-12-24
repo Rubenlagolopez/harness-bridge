@@ -63,9 +63,9 @@ import {
   type ToolContext,
 } from '../ir/tools.js';
 import {
+  asArguments,
   asBoolean,
   asString,
-  asStringList,
   asStringRecord,
   parseFrontmatter,
   serializeFrontmatter,
@@ -667,7 +667,7 @@ async function readSettings(
           if (headers !== undefined && Object.keys(headers).length > 0) server.headers = headers;
         } else {
           server.command = command;
-          const args = asStringList(entryRaw.args, { split: 'comma' });
+          const args = asArguments(entryRaw.args);
           if (args !== undefined && args.length > 0) server.args = args;
           const env = asStringRecord(entryRaw.env);
           if (env !== undefined && Object.keys(env).length > 0) server.env = env;
@@ -1488,6 +1488,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const tp: Record<string, unknown> = {};
       const defaultForEffect = (effect: 'allow' | 'ask' | 'deny'): 'allow' | 'confirm' | 'deny' =>
         effect === 'allow' ? 'allow' : effect === 'ask' ? 'confirm' : 'deny';
+      const patternField = (effect: 'allow' | 'ask' | 'deny'): 'always_allow' | 'always_confirm' | 'always_deny' =>
+        effect === 'allow' ? 'always_allow' : effect === 'ask' ? 'always_confirm' : 'always_deny';
       interface ZedPattern {
         pattern: string;
         case_sensitive?: true;
@@ -1526,7 +1528,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           perms[effect],
           diagnostics,
           {
-            roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+            roundTrip: foreign
+              ? undefined
+              : {
+                  keepUnknown: ({ tool, specifier }) =>
+                    specifier === undefined || specifier === '*'
+                      ? { kind: 'toolDefault', zedKey: tool, value: defaultForEffect(effect) }
+                      : { kind: 'pattern', zedKey: tool, field: patternField(effect), pattern: specifier, caseSensitive: false },
+                },
             extraTools: ['*'],
             mapRule: (parsed, rule) => {
               if (parsed.tool === '*') {
@@ -1584,7 +1593,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                 diagnostics.push(permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this pattern has no Zed equivalent; dropped`));
                 return undefined;
               }
-              const field = effect === 'allow' ? 'always_allow' : effect === 'ask' ? 'always_confirm' : 'always_deny';
+              const field = patternField(effect);
               diagnostics.push(
                 diag(
                   'warn',

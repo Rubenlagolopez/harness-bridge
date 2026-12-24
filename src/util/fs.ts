@@ -21,6 +21,7 @@
  *    (`PlanInspector`) and rule a file out before anything is written.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes } from 'node:crypto';
 import { constants as fsConstants, type Dirent } from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -42,7 +43,7 @@ import {
 } from './merge.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
-import { leftoverSecrets } from './secret-values.js';
+import { leftoverSecrets, replacedSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -79,7 +80,9 @@ export async function isFile(p: string): Promise<boolean> {
 
 export async function readTextIfExists(p: string): Promise<string | undefined> {
   try {
-    const text = await fs.readFile(p, 'utf8');
+    const bytes = await fs.readFile(p);
+    const text = bytes.toString('utf8');
+    if (text.includes('\uFFFD') && !Buffer.from(text, 'utf8').equals(bytes)) readingNotes.getStore()?.notUtf8.add(p);
     // Strip a leading UTF-8 BOM so JSON/TOML/YAML/frontmatter parsers see
     // clean text (many editors save Windows/UTF-8-BOM files).
     return text.startsWith('\uFEFF') ? text.slice(1) : text;
@@ -144,6 +147,9 @@ export interface WalkOptions {
   skipDirs?: string[];
 }
 
+/** Collects what reading passes over during a call of `run`: links that `walkFiles` does not follow, and files that are not UTF-8. */
+export const readingNotes = new AsyncLocalStorage<{ links: Set<string>; notUtf8: Set<string> }>();
+
 const DEFAULT_SKIP_DIRS = ['.git', 'node_modules'];
 
 /** Recursively list files under `root` as sorted POSIX relative paths. */
@@ -159,7 +165,10 @@ export async function walkFiles(root: string, opts: WalkOptions = {}): Promise<s
     }
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
-      if (entry.isSymbolicLink()) continue;
+      if (entry.isSymbolicLink()) {
+        if (!skip.has(entry.name)) readingNotes.getStore()?.links.add(path.join(dirAbs, entry.name));
+        continue;
+      }
       const childRel = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
         if (skip.has(entry.name)) continue;
@@ -622,6 +631,14 @@ async function preflightFile(
     const paths = leftoverSecrets(left, planned, relPath.startsWith('.gemini/'));
     if (paths.length > 0) {
       notes.push(`the existing file still holds literal secrets that --secrets does not remove: ${paths.join(', ')}; delete them by hand`);
+    }
+  }
+  if (file.isSource && file.reportLiteralSecrets && file.merge !== 'append-md') {
+    const [before, after] = [existingText, merged.text].map((text) => parseConfig(file.merge as MergeFormat, text).value);
+    const paths = replacedSecrets(before, after, relPath.startsWith('.gemini/')).join(', ');
+    if (paths !== '') {
+      entry.needsForce = `the secrets come from this file, and these would be replaced in it: ${paths}; keep their values somewhere else and use --force, or choose another --out`;
+      notes.push(`literal secrets of the source were replaced: ${paths}; their values are no longer in this file`);
     }
   }
   if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {

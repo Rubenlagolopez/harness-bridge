@@ -1045,7 +1045,7 @@
           "sha256": "26241255aad8f0f5c1c9ca463384dc491230d4693b75ffea220628f4451caed6"
         },
         {
-          "path": ".claude/commands/frontend-component.md",
+          "path": ".claude/commands/frontend/component.md",
           "sha256": "8dd50916c6b4d1efa9b5e94162ef46db55f87e5c78eca3d888830eb4583eb410"
         },
         {
@@ -1057,7 +1057,7 @@
           "sha256": "3841309be3d38f5973607f86066b4abb2ef4d7beab1f62d3e446552875a341d8"
         },
         {
-          "path": ".claude/rules/nested-security.md",
+          "path": ".claude/rules/nested/security.md",
           "sha256": "1d59f8258148d42f5096cd6bceb116392e26af288d21fb59254b1559d153860d"
         },
         {
@@ -2292,7 +2292,7 @@
         },
         {
           "path": ".github/skills/deploy/SKILL.md",
-          "sha256": "0478b0520d7dbc6b8c89d16ab6081b7e4af419b50b2ddb5e1369a794c7581940"
+          "sha256": "3457020cf903b849c063f88f403fe89c560a48d3137a2990e4bdff54ba829ce2"
         },
         {
           "path": ".github/skills/deploy/references/runbook.md",
@@ -2629,6 +2629,22 @@
           "code": "lossy",
           "kind": "skills",
           "item": "deploy",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(git status)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(npm run build)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
           "field": "body",
           "message": "Copilot agent skills have no placeholder substitution syntax; {{ARG:1}} replaced with readable text"
         },
@@ -2766,7 +2782,7 @@
         },
         {
           "path": ".github/prompts/review.prompt.md",
-          "sha256": "229e4045094c4dc3f1fea067eda86a93e7a092b01e33f8b40680c0ac2861318a"
+          "sha256": "b85c90564b64059b16d2bed25e547d5df1203c39c650aa1e9913550bcc3abc21"
         },
         {
           "path": ".github/skills/changelog/SKILL.md",
@@ -2774,7 +2790,7 @@
         },
         {
           "path": ".github/skills/deploy/SKILL.md",
-          "sha256": "0478b0520d7dbc6b8c89d16ab6081b7e4af419b50b2ddb5e1369a794c7581940"
+          "sha256": "3457020cf903b849c063f88f403fe89c560a48d3137a2990e4bdff54ba829ce2"
         },
         {
           "path": ".github/skills/deploy/references/runbook.md",
@@ -2959,6 +2975,14 @@
           "code": "lossy",
           "kind": "commands",
           "item": "review",
+          "field": "allowedTools",
+          "message": "Tool 'bash(git diff *)' written without '(git diff *)': copilot tool lists have no patterns, so every use of 'bash' is available"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "commands",
+          "item": "review",
           "field": "body",
           "message": "Copilot prompt files have no placeholder syntax for {{ARG:1}}; replaced with readable text"
         },
@@ -3089,6 +3113,22 @@
           "item": "changelog",
           "field": "body",
           "message": "Copilot agent skills have no placeholder substitution syntax; {{SHELL:git diff HEAD}} replaced with readable text"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(git status)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "skills",
+          "item": "deploy",
+          "field": "allowedTools",
+          "message": "allowedTools entry 'bash(npm run build)' left out: copilot tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",
@@ -3482,7 +3522,7 @@
           "kind": "hooks",
           "item": "postToolUse:edit|write",
           "field": "matcher",
-          "message": "Hook matcher 'edit|write' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor collapses edit/write tool names)"
+          "message": "Hook matcher 'edit|write' for event 'postToolUse' approximated as 'Write' in Cursor hooks.json (Cursor has one name for edit and write, and leaves out the server of an MCP tool)"
         },
         {
           "level": "warn",
@@ -4160,7 +4200,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "e71603b28e175ab2e400246fa3804a083482421fadb49b28f262938a48de1b1c"
+          "sha256": "5e3582e55447f28f9782db9683813f9eca04fbd023b0f82143d1c654336f34c0"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -4216,6 +4256,30 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
+          "message": "Permission rule 'read(./.env)' (deny) read as 'read(./.env)', 'edit(./.env)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
+          "message": "Permission rule 'read(./.env.*)' (deny) read as 'read(./.env.*)', 'edit(./.env.*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./secrets/**)",
+          "field": null,
+          "message": "Permission rule 'read(./secrets/**)' (deny) read as 'read(./secrets/**)', 'edit(./secrets/**)'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -5048,7 +5112,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "d2f1d804ba07735a66159f45e64d23a398cf513c28dbd1119e28bf00c090a8c8"
+          "sha256": "d2aa7c777fdc7e6c66093bda1045f5b55387bb2a01a8082395110b07cee15fde"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -5070,6 +5134,14 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
+          "message": "Permission rule 'edit(./.env)' (deny) written as 'edit(.env)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) written as 'read(.env)', the OpenCode spelling"
         },
         {
@@ -5078,7 +5150,23 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
+          "message": "Permission rule 'edit(./.env.*)' (deny) written as 'edit(.env.*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) written as 'read(.env.*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./secrets/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./secrets/**)' (deny) written as 'edit(secrets/*)', the OpenCode spelling"
         },
         {
           "level": "info",
@@ -5522,7 +5610,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "92fadfc1d941dfe4eaf65b866389594c474e6ef7b29ff5930a91ba34ec7aa31f"
+          "sha256": "b92e813043ad0d71050842d6fe21b1161a31345ee305196137eda28379262983"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -5544,6 +5632,14 @@
           "kind": "permissions",
           "item": "read(./.env)",
           "field": null,
+          "message": "Permission rule 'edit(./.env)' (deny) written as 'edit(.env)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
           "message": "Permission rule 'read(./.env)' (deny) written as 'read(.env)', the OpenCode spelling"
         },
         {
@@ -5552,7 +5648,23 @@
           "kind": "permissions",
           "item": "read(./.env.*)",
           "field": null,
+          "message": "Permission rule 'edit(./.env.*)' (deny) written as 'edit(.env.*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) written as 'read(.env.*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./secrets/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./secrets/**)' (deny) written as 'edit(secrets/*)', the OpenCode spelling"
         },
         {
           "level": "info",
@@ -6490,7 +6602,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "8e1ea752c7b63676d230c5311e5e0d70784261678fdfae80c5dee16a70917ba3"
+          "sha256": "ab8eca2a4809bd3c9a0d3493e56f0aae71a0f86b9b1487b384429f30a0720c6d"
         },
         {
           "path": ".devin/hooks.v1.json",
@@ -6714,6 +6826,14 @@
           "level": "warn",
           "code": "lossy",
           "kind": "hooks",
+          "item": "postToolUse:edit|write",
+          "field": "matcher",
+          "message": "Hook matcher 'edit|write' for event 'postToolUse': 'write' cannot be translated to windsurf tool names and stays as it is; for that part the hook may never run, so check the matcher"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "hooks",
           "item": "preToolUse:bash",
           "field": "if",
           "message": "Field 'if' from claude-code is not representable in windsurf; not carried over"
@@ -6773,6 +6893,30 @@
           "item": "permissions.defaultMode",
           "field": "permissions.defaultMode",
           "message": "Config field 'permissions.defaultMode' from claude-code is not representable in windsurf; not carried over"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": "tool",
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(./.env)' written as 'Write(./.env)', which also covers new files"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": "tool",
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(./.env.*)' written as 'Write(./.env.*)', which also covers new files"
+        },
+        {
+          "level": "warn",
+          "code": "lossy",
+          "kind": "permissions",
+          "item": "read(./secrets/**)",
+          "field": "tool",
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(./secrets/**)' written as 'Write(./secrets/**)', which also covers new files"
         },
         {
           "level": "warn",
@@ -6980,7 +7124,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "092fa96bd1bd7e1fb20427a4480363d1d5e07e2c6777cb29217ec957c18409ee"
+          "sha256": "01bcea1bed76a393345b6ba4192ac8348ffe7c99242079787611ebc1c1ba2d5f"
         },
         {
           "path": "AGENTS.md",
@@ -7027,6 +7171,46 @@
           "item": "bash(npm run *)",
           "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run( .*)?$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
+          "message": "Permission rule 'edit(./.env)' (deny) approximated as Zed tool_permissions.tools['edit_file'].always_deny regex '(?s)(^|/)\\.env$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
+          "message": "Permission rule 'write(./.env)' (deny) approximated as Zed tool_permissions.tools['write_file'].always_deny regex '(?s)(^|/)\\.env$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
+          "message": "Permission rule 'edit(./.env.*)' (deny) approximated as Zed tool_permissions.tools['edit_file'].always_deny regex '(?s)(^|/)\\.env\\.[^/]*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
+          "message": "Permission rule 'write(./.env.*)' (deny) approximated as Zed tool_permissions.tools['write_file'].always_deny regex '(?s)(^|/)\\.env\\.[^/]*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./secrets/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./secrets/**)' (deny) approximated as Zed tool_permissions.tools['edit_file'].always_deny regex '(?s)(^|/)secrets/.*$'"
         },
         {
           "level": "warn",

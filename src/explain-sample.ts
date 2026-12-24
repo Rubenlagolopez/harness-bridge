@@ -30,7 +30,7 @@ const skills: Sample<Skill>[] = [
     name: 'full-skill',
     description: 'Prepare a release',
     body: 'Release {{ARGNAME:version}} on {{ARG:2}} for {{ARGS}}.\n\n{{SHELL:git log -5}}\n\nSee {{FILE:docs/release.md}} and {{INPUT:notes}}.',
-    files: [{ path: 'scripts/check.sh', content: Buffer.from('#!/bin/sh\nexit 0\n') }],
+    files: [{ path: 'scripts/check.sh', content: Buffer.from('#!/bin/sh\nexit 0\n'), executable: true }],
     paths: ['docs/**'],
     allowedTools: ['read', 'bash(git log *)'],
     arguments: ['version', 'channel'],

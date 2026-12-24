@@ -3,7 +3,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { ArtifactKind, Bundle, Diagnostic, DiagnosticCode, DiagnosticLevel } from '../ir/types.js';
 import { ARTIFACT_KINDS } from '../ir/types.js';
 import { parseFrontmatter, serializeFrontmatter } from './frontmatter.js';
-import { SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './mask.js';
+import { isArgumentList, secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './mask.js';
 
 /** Convenience constructor for a diagnostic. */
 export function makeDiagnostic(
@@ -154,7 +154,7 @@ export function maskSecrets<T>(value: T): T {
 
 function maskSecretsInner(value: unknown, parentKey: string | undefined, inSecret: boolean): unknown {
   if (Array.isArray(value)) {
-    return value.map((v) => maskSecretsInner(v, parentKey, inSecret));
+    return value.map((v, i) => (isArgumentList(parentKey) && secretArgument(value, i) !== undefined ? '***' : maskSecretsInner(v, parentKey, inSecret)));
   }
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -169,7 +169,7 @@ function maskSecretsInner(value: unknown, parentKey: string | undefined, inSecre
     }
     return out;
   }
-  if (typeof value === 'string' && (inSecret || (parentKey !== undefined && SECRET_VALUE_KEYS.test(parentKey)))) {
+  if (typeof value === 'string' && (inSecret || (parentKey !== undefined && SECRET_VALUE_KEYS.test(parentKey)) || secretsInUrl(value).length > 0)) {
     return '***';
   }
   return value;

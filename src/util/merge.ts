@@ -44,6 +44,7 @@ import {
   type ToStringOptions,
   type YAMLMap,
 } from 'yaml';
+import { rulesOverlap } from '../adapters/permission-rules.js';
 import { withoutSourceText } from './mask.js';
 
 export type MergeFormat = 'json' | 'toml' | 'yaml';
@@ -101,6 +102,36 @@ export function deepMerge(existing: unknown, incoming: unknown): unknown {
     return out;
   }
   return cloneValue(incoming);
+}
+
+// ---------------------------------------------------------------------------
+// What a merge takes away from the user
+// ---------------------------------------------------------------------------
+
+const EFFECT_RANK: Record<string, number> = { allow: 0, ask: 1, deny: 2 };
+
+/**
+ * Lists are replaced, so entries the user added are gone, and a permission can
+ * get weaker.  Say where; the entries may hold secrets and are not quoted.
+ */
+function replacedNotes(existing: unknown, merged: unknown, path: string[] = []): string[] {
+  const where = path.join('.');
+  if (Array.isArray(existing)) {
+    // The command line of a server or hook that is written again is one value.
+    if (path.at(-1) === 'command' || path.at(-1) === 'args') return [];
+    const kept = Array.isArray(merged) ? merged : [merged];
+    const gone = existing.filter((entry) => !kept.some((other) => isDeepStrictEqual(other, entry))).length;
+    return gone === 0 ? [] : [`the list ${where} was replaced; entries lost because the converted config does not have them: ${gone} of ${existing.length}`];
+  }
+  if (isPlainObject(existing) && isPlainObject(merged)) {
+    return Object.entries(existing).flatMap(([key, value]) => (Object.hasOwn(merged, key) ? replacedNotes(value, merged[key], [...path, key]) : []));
+  }
+  if (path[0] !== 'permission' || isDeepStrictEqual(existing, merged)) return [];
+  const strictest = (value: unknown): number =>
+    isPlainObject(value) ? Math.max(-1, ...Object.values(value).map(strictest)) : (EFFECT_RANK[String(value)] ?? -1);
+  if (isPlainObject(existing)) return [`the rules in ${where} were replaced by '${String(merged)}'`];
+  const isWeaker = strictest(existing) > (isPlainObject(merged) ? strictest(merged['*']) : strictest(merged));
+  return isWeaker ? [`${where} was '${String(existing)}' and is now ${isPlainObject(merged) ? 'a list of patterns' : `'${String(merged)}'`}`] : [];
 }
 
 // ---------------------------------------------------------------------------
@@ -301,6 +332,28 @@ function insertProperties(
   edits.push({ offset: contentEnd, length: close - contentEnd, content: inserted + closing });
 }
 
+/** `*` and `?` of an OpenCode pattern; both cross every character. */
+function covers(pattern: string, text: string): boolean {
+  const source = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^]*').replace(/\?/g, '[^]');
+  return new RegExp(`^${source}$`).test(text) || (pattern.endsWith(' *') && pattern.slice(0, -2) === text);
+}
+
+/**
+ * OpenCode permissions are ordered, the last match wins (opencode.md:979).  A
+ * broad rule that is added after the user's own exceptions would switch them
+ * off: return the first existing key it has to come before.
+ */
+function firstException(path: string[], existing: Record<string, unknown>, merged: Record<string, unknown>, key: string): string | undefined {
+  if (path[0] !== 'permission' || path.length > 2 || typeof merged[key] === 'object') return undefined;
+  const isEffect = (value: unknown): value is string => typeof value === 'string' && Object.hasOwn(EFFECT_RANK, value);
+  return Object.keys(existing).find((other) => {
+    const [added, own] = [merged[key], merged[other]];
+    if (!isEffect(added) || !isEffect(own)) return covers(key, other);
+    // A stricter rule that covers the new one, such as `"*": "deny"`, is the default that the new one is an exception to.
+    return EFFECT_RANK[own]! > EFFECT_RANK[added]! && !covers(other, key) && rulesOverlap(`bash(${key})`, `bash(${other})`);
+  });
+}
+
 function collectJsonEdits(
   text: string,
   object: JsonNode,
@@ -308,17 +361,25 @@ function collectJsonEdits(
   merged: Record<string, unknown>,
   style: JsonStyle,
   edits: Edit[],
+  path: string[] = [],
 ): void {
   const added: [string, unknown][] = [];
   for (const [key, value] of Object.entries(merged)) {
     const current = Object.hasOwn(existing, key) ? existing[key] : undefined;
     const node = findProperty(object, key)?.children?.[1];
-    if (!node) {
+    const before = node ? undefined : firstException(path, existing, merged, key);
+    if (before !== undefined) {
+      const { offset } = findProperty(object, before)!;
+      const isOwnLine = startsLine(text, offset);
+      const indent = isOwnLine ? leadingWhitespaceOfLine(text, offset) : '';
+      const space = style.spaced || isOwnLine ? ' ' : '';
+      edits.push({ offset, length: 0, content: `${JSON.stringify(key)}:${space}${JSON.stringify(value)},${isOwnLine ? style.eol + indent : space}` });
+    } else if (!node) {
       added.push([key, value]);
     } else if (isDeepStrictEqual(current, value)) {
       continue;
-    } else if (node.type === 'object' && isPlainObject(current) && isPlainObject(value)) {
-      collectJsonEdits(text, node, current, value, style, edits);
+    } else if (node.type === 'object' && isPlainObject(current) && isPlainObject(value) && Object.keys(current).every((name) => Object.hasOwn(value, name))) {
+      collectJsonEdits(text, node, current, value, style, edits, [...path, key]);
     } else {
       const wasInline = !text.slice(node.offset, node.offset + node.length).includes('\n');
       const isFlat = !Array.isArray(value) || value.every((v) => v === null || typeof v !== 'object');
@@ -574,6 +635,49 @@ export type MergeOutcome =
 
 const REWRITTEN_NOTE = 'could not be edited in place, so it was re-serialized; its comments and formatting were not kept';
 
+const SERVER_MAPS = ['mcpServers', 'mcp_servers', 'context_servers', 'mcp', 'servers'];
+
+/** Where an MCP server entry leads to; undefined for other values. */
+function endpointOf(entry: unknown): unknown[] | undefined {
+  if (!isPlainObject(entry)) return undefined;
+  const url = entry.url ?? entry.httpUrl ?? entry.serverUrl;
+  if (typeof url === 'string') return [url];
+  if (Array.isArray(entry.command)) return entry.command as unknown[];
+  return typeof entry.command === 'string' ? [entry.command, ...(Array.isArray(entry.args) ? (entry.args as unknown[]) : [])] : undefined;
+}
+
+/**
+ * Take the servers out of `existing` that are another one in `incoming`: mixed
+ * with it, the user's headers and variables would go to the new server.
+ */
+function withoutOtherServers(existing: Record<string, unknown>, incoming: Record<string, unknown>, notes: string[], path: string[] = []): Record<string, unknown> {
+  const result = { ...existing };
+  for (const key of SERVER_MAPS) {
+    const [own, theirs] = [existing[key], incoming[key]];
+    if (!isPlainObject(own) || !isPlainObject(theirs)) continue;
+    const servers = key === 'mcp' ? withoutOtherServers(own, theirs, notes, [...path, key]) : { ...own };
+    for (const [name, entry] of Object.entries(theirs)) {
+      const [before, after] = [endpointOf(own[name]), endpointOf(entry)];
+      if (!before || !after || isDeepStrictEqual(before, after)) continue;
+      delete servers[name];
+      notes.push(`${[...path, key, name].join('.')} had another command or URL and was replaced as a whole`);
+    }
+    result[key] = servers;
+  }
+  return result;
+}
+
+/** The OpenCode shorthand `"bash": "deny"` is `{ "*": "deny" }`. */
+const asRules = (value: unknown): unknown => (typeof value === 'string' && Object.hasOwn(EFFECT_RANK, value) ? { '*': value } : value);
+
+/** Write shorthands in `value` out where `other` has patterns, so that neither replaces the other. */
+function alignPermissions(value: Record<string, unknown>, other: Record<string, unknown>): Record<string, unknown> {
+  if (!isPlainObject(value.permission) && !isPlainObject(other.permission)) return value;
+  const [own, theirs] = [asRules(value.permission), asRules(other.permission)];
+  if (!isPlainObject(own) || !isPlainObject(theirs)) return value;
+  return { ...value, permission: Object.fromEntries(Object.entries(own).map(([tool, rules]) => [tool, isPlainObject(theirs[tool]) ? asRules(rules) : rules])) };
+}
+
 /** Merge planned config text into the text of an existing config file. */
 export function mergeConfigText(format: MergeFormat, existingText: string, plannedText: string): MergeOutcome {
   const plannedError = plannedConfigError(format, plannedText);
@@ -601,23 +705,28 @@ export function mergeConfigText(format: MergeFormat, existingText: string, plann
     };
   }
   const existing = parsed.value;
+  const serverNotes: string[] = [];
+  const base = format === 'yaml' ? existing : withoutOtherServers(existing, incoming, serverNotes);
 
   if (format === 'toml') {
+    const value = deepMerge(base, incoming) as Record<string, unknown>;
     const before = serialize('toml', existing);
-    const after = serialize('toml', deepMerge(existing, incoming) as Record<string, unknown>);
+    const after = serialize('toml', value);
     if (after === before) return done(body);
     const lossless = body.trim() === '' || withEol(before, eol).trim() === body.trim();
     return done(
       withEol(after, eol),
-      lossless ? [] : ['TOML was re-serialized to merge the changes; its comments and original formatting were not kept'],
+      lossless ? [...serverNotes, ...replacedNotes(base, value)] : [...serverNotes, ...replacedNotes(base, value), 'TOML was re-serialized to merge the changes; its comments and original formatting were not kept'],
     );
   }
 
   const merged =
-    format === 'yaml' ? mergeYamlValues(existing, incoming) : (deepMerge(existing, incoming) as Record<string, unknown>);
+    format === 'yaml'
+      ? mergeYamlValues(existing, incoming)
+      : (deepMerge(alignPermissions(base, incoming), alignPermissions(incoming, existing)) as Record<string, unknown>);
   if (isDeepStrictEqual(existing, merged)) return done(body);
 
-  const notes: string[] = [];
+  const notes = [...serverNotes, ...replacedNotes(base, merged)];
   let edited: string | undefined;
   try {
     if (format === 'json') {
@@ -638,7 +747,7 @@ export function mergeConfigText(format: MergeFormat, existingText: string, plann
     edited = undefined; // a construct the editors cannot handle: re-serialize below
   }
   if (edited === undefined || !isDeepStrictEqual(parseConfig(format, edited).value, merged)) {
-    return done(withEol(serialize(format, merged), eol), [REWRITTEN_NOTE]);
+    return done(withEol(serialize(format, merged), eol), [...serverNotes, ...replacedNotes(base, merged), REWRITTEN_NOTE]);
   }
   const lost = countComments(format, body) - countComments(format, edited);
   if (lost > 0) notes.push(`${lost} comment(s) inside replaced values were not kept`);

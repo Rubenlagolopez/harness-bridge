@@ -362,6 +362,12 @@ describe('audit regression: permission mapping hygiene (F-09)', () => {
     });
     for (const adapter of implementedAdapters()) {
       const plan = adapter.plan(bundle, { kinds: ['permissions'] });
+      if (adapter.id === bundle.source) {
+        // It is a rule of this harness, only unknown to us: leaving it out would delete a deny rule of the user.
+        const { permissions } = JSON.parse(String(plan.files[0]!.content)) as { permissions: unknown };
+        expect(permissions).toEqual({ allow: [], ask: [unknownRule], deny: [unknownRule] });
+        continue;
+      }
       const emitted = plan.files
         .map((f) => (typeof f.content === 'string' ? f.content : Buffer.from(f.content).toString('utf8')))
         .join('\n');

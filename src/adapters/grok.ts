@@ -72,6 +72,7 @@ import {
   type ToolContext,
 } from '../ir/tools.js';
 import {
+  asArguments,
   asBoolean,
   asString,
   asStringList,
@@ -614,7 +615,7 @@ function readMcpFromConfig(config: Record<string, unknown>, scope: Scope, bundle
     const server: McpServer = { name, scope, sourcePath: '.grok/config.toml', transport };
     if (transport === 'stdio') {
       server.command = command!;
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;
@@ -1259,7 +1260,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const tokens = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
           ctx,
-          roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
+          roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (_parsed, rule) => rule } : undefined,
           mapRule: (_parsed, rule) => canonicalRuleToGrokCompact(rule, effect, diagnostics, bundle.source !== ADAPTER_ID),
           key: (token) => token,
         });

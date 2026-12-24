@@ -27,6 +27,7 @@ import * as path from 'node:path';
 import {
   ALL_KINDS,
   canonicalToolList,
+  claimName,
   copyPlainObject,
   createBundle,
   diag,
@@ -40,6 +41,7 @@ import {
   permissionDropDiagnostic,
   plannedFileMap,
   planPermissionEffect,
+  renamedDiagnostic,
   renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -73,7 +75,7 @@ import {
 } from '../ir/tools.js';
 import { fromCanonicalEvent, registerEventMap, toCanonicalEvent } from '../ir/events.js';
 import {
-  asBoolean,
+  asArguments,
   asString,
   asStringList,
   asStringRecord,
@@ -618,6 +620,7 @@ const AGENT_DIR_VARIANTS = ['AGENT.md', 'AGENTS.md', 'agent.md', 'agents.md'];
 async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<void> {
   const sourceDirs = scope === 'user' ? ['.config/devin/agents'] : ['.devin/agents', '.agents/agents'];
   const byName = new Map<string, Agent>();
+  const taken = new Map<string, string>();
   for (const source of sourceDirs) {
     const absRoot = path.join(root, ...source.split('/'));
     const files = (await walkFiles(absRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
@@ -655,8 +658,10 @@ async function readAgents(root: string, scope: Scope, bundle: Bundle): Promise<v
       const data = parsed.data;
       const rawName = asString(data.name);
       const identifier = rawName && rawName.trim().length > 0 ? rawName.trim() : c.derived;
-      const name = toKebab(identifier, 'agent');
+      const kebab = toKebab(identifier, 'agent');
+      const name = claimName(taken, kebab, identifier);
       if (byName.has(name)) continue;
+      if (name !== kebab) bundle.diagnostics.push(renamedDiagnostic('agents', kebab, name, sourcePath));
       const agent: Agent = {
         name,
         scope,
@@ -692,11 +697,12 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
       ? ['.codeium/windsurf/global_workflows', '.devin/workflows']
       : ['.devin/workflows', '.windsurf/workflows'];
   const byName = new Map<string, Command>();
+  const taken = new Map<string, string>();
   for (const dir of dirs) {
     const absRoot = path.join(root, ...dir.split('/'));
     const files = (await walkFiles(absRoot)).filter((f) => f.toLowerCase().endsWith('.md'));
     for (const rel of files) {
-      const name = kebabFromPath(rel);
+      const name = claimName(taken, kebabFromPath(rel), rel);
       if (byName.has(name)) {
         if (dir === '.windsurf/workflows') {
           bundle.diagnostics.push(
@@ -706,6 +712,7 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
         continue;
       }
       const sourcePath = `${dir}/${rel}`;
+      if (name !== kebabFromPath(rel)) bundle.diagnostics.push(renamedDiagnostic('commands', kebabFromPath(rel), name, sourcePath));
       const text = (await readTextIfExists(path.join(absRoot, ...rel.split('/')))) ?? '';
       const parsed = parseFrontmatter(text);
       if (parsed.error) {
@@ -1006,7 +1013,7 @@ function parseMcpFile(
         continue;
       }
       server = { name, scope, sourcePath: rel, transport: 'stdio', command };
-      const args = asStringList(entry.args, { split: 'comma' });
+      const args = asArguments(entry.args);
       if (args !== undefined && args.length > 0) server.args = args;
       const env = asStringRecord(entry.env);
       if (env !== undefined && Object.keys(env).length > 0) server.env = env;

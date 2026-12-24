@@ -17,6 +17,7 @@
 import * as path from 'node:path';
 import {
   ALL_KINDS,
+  claimName,
   copyPlainObject,
   createBundle,
   diag,
@@ -32,6 +33,7 @@ import {
   plannedFileMap,
   planPermissionEffect,
   planRulesAsInstructionSections,
+  renamedDiagnostic,
   renderPlaceholders,
   reportForeignBundleExtras,
   reportForeignExtras,
@@ -856,6 +858,13 @@ async function readSkills(root: string, scope: Scope, bundle: Bundle): Promise<v
 
 async function readCommands(root: string, scope: Scope, config: Record<string, unknown>, bundle: Bundle): Promise<void> {
   const byName = new Map<string, Command>();
+  // The same id in another folder or in the config replaces the command; another id with the same name does not.
+  const taken = new Map<string, string>();
+  const claim = (name: string, id: string, sourcePath: string): string => {
+    const unique = claimName(taken, name, id);
+    if (unique !== name) bundle.diagnostics.push(renamedDiagnostic('commands', name, unique, sourcePath));
+    return unique;
+  };
   const dirs =
     scope === 'user'
       ? [{ abs: path.join(root, '.config', 'opencode', 'commands'), label: '.config/opencode/commands' }]
@@ -866,7 +875,7 @@ async function readCommands(root: string, scope: Scope, config: Record<string, u
   for (const dir of dirs) {
     const files = (await walkFiles(dir.abs)).filter((f) => f.toLowerCase().endsWith('.md'));
     for (const rel of files) {
-      const name = kebabFromPath(rel);
+      const name = claim(kebabFromPath(rel), rel.replace(/\.md$/i, ''), `${dir.label}/${rel}`);
       const text = (await readTextIfExists(path.join(dir.abs, ...rel.split('/')))) ?? '';
       const parsed = parseFrontmatter(text);
       if (parsed.error) {
@@ -925,7 +934,7 @@ async function readCommands(root: string, scope: Scope, config: Record<string, u
         );
         continue;
       }
-      const name = toKebab(id, 'command');
+      const name = claim(toKebab(id, 'command'), id, `${sourceLabel}.${id}`);
       const cmd: Command = {
         name,
         scope,
@@ -977,6 +986,14 @@ function parseOpencodeModel(
 
 async function readAgents(root: string, scope: Scope, config: Record<string, unknown>, bundle: Bundle): Promise<void> {
   const byName = new Map<string, Agent>();
+  // As for commands: only the same id replaces an agent.
+  const taken = new Map<string, string>();
+  const claim = (id: string, sourcePath: string): string => {
+    const name = toKebab(id, 'agent');
+    const unique = claimName(taken, name, id);
+    if (unique !== name) bundle.diagnostics.push(renamedDiagnostic('agents', name, unique, sourcePath));
+    return unique;
+  };
   const dirs =
     scope === 'user'
       ? [{ abs: path.join(root, '.config', 'opencode', 'agents'), label: '.config/opencode/agents' }]
@@ -992,7 +1009,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
       const data = parsed.data;
       const fmName = asString(data.name);
       const rawId = rel.replace(/\.(md|markdown)$/i, '');
-      const name = toKebab(fmName ?? rawId, 'agent');
+      const name = claim(fmName ?? rawId, `${dir.label}/${rel}`);
       if (parsed.error) {
         bundle.diagnostics.push(
           diag('warn', 'parse-error', 'agents', `Agent '${name}' has invalid frontmatter: ${parsed.error}`, name),
@@ -1037,7 +1054,7 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
   }
 
   const applyConfigAgent = (id: string, entryRaw: Record<string, unknown>, sourceLabel: string, forcePrimary: boolean): void => {
-    const name = toKebab(id, 'agent');
+    const name = claim(id, `${sourceLabel}.${id}`);
     const existing = byName.get(name);
     const agent: Agent = existing ?? {
       name,
@@ -1055,6 +1072,10 @@ async function readAgents(root: string, scope: Scope, config: Record<string, unk
     if (description !== undefined) agent.description = description;
     const bodyText = asString(entryRaw.system) ?? asString(entryRaw.prompt);
     if (bodyText !== undefined) agent.body = trimBody(bodyText);
+    const [, promptFile] = /^\{file:([^}]+)\}$/.exec(agent.body) ?? [];
+    if (promptFile !== undefined) {
+      bundle.diagnostics.push(diag('warn', 'unverified', 'agents', `The prompt of agent '${name}' is a reference to the file '${promptFile}', which only OpenCode follows; copy its text by hand`, name));
+    }
     const mode = asString(entryRaw.mode);
     if (mode === 'primary' || mode === 'subagent' || mode === 'all') {
       agent.mode = mode;

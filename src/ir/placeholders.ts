@@ -77,6 +77,17 @@ const CANONICAL_TOKEN_RE = new RegExp(
   'gu',
 );
 
+/** End of a shell command, which may hold braces itself (`docker inspect --format '{{.State}}'`): the first `}}` outside of them. */
+function shellCommandEnd(text: string, from: number): number | undefined {
+  let depth = 0;
+  for (let i = from; i < text.length; i += 1) {
+    if (text[i] === '{') depth += 1;
+    else if (text[i] === '}' && depth > 0) depth -= 1;
+    else if (text[i] === '}' && text[i + 1] === '}') return i;
+  }
+  return undefined; // unbalanced: the first `}}` has to do
+}
+
 export interface CanonicalMatch {
   start: number;
   end: number;
@@ -90,12 +101,17 @@ export function findCanonicalPlaceholders(text: string): CanonicalMatch[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     let token: CanonicalPlaceholder;
+    let end = re.lastIndex;
     if (m[0] === '{{ARGS}}') {
       token = { type: 'args', raw: m[0] };
     } else if (m[1] !== undefined) {
       token = { type: 'arg', index: Number(m[1]), raw: m[0] };
     } else if (m[2] !== undefined) {
-      token = { type: 'shell', command: m[2], raw: m[0] };
+      const start = m.index + '{{SHELL:'.length;
+      const commandEnd = shellCommandEnd(text, start) ?? start + m[2].length;
+      end = commandEnd + 2;
+      re.lastIndex = end;
+      token = { type: 'shell', command: text.slice(start, commandEnd), raw: text.slice(m.index, end) };
     } else if (m[3] !== undefined) {
       token = { type: 'file', path: m[3], raw: m[0] };
     } else if (m[4] !== undefined) {
@@ -105,7 +121,7 @@ export function findCanonicalPlaceholders(text: string): CanonicalMatch[] {
     } else {
       continue;
     }
-    matches.push({ start: m.index, end: m.index + m[0].length, token });
+    matches.push({ start: m.index, end, token });
   }
   return matches;
 }
@@ -334,13 +350,15 @@ function claudeTransformText(chunk: string, named: RegExp | undefined): string {
     }
     return undefined;
   });
-  // @path file references (at line start or after whitespace). Avoid emails and @mentions.
-  return withDollars.replace(/(^|\s)@([A-Za-z0-9._~/-]+)/g, (m, pre: string, path: string) => {
+  // @path file references (at line start or after whitespace). Avoid emails, @mentions and
+  // code spans, where `@types/node` is a package (claude-code.md:64).
+  return withDollars.replace(/`[^`\n]*`|(^|\s)@([A-Za-z0-9._~/-]+)/g, (m, pre?: string, path?: string) => {
+    if (path === undefined) return m;
     const trailing = /[.,;:!?]+$/.exec(path);
     const punct = trailing ? trailing[0] : '';
     const clean = path.slice(0, path.length - punct.length);
     if (!/[./~]/.test(clean)) return m;
-    return `${pre}{{FILE:${clean}}}${punct}`;
+    return `${pre ?? ''}{{FILE:${clean}}}${punct}`;
   });
 }
 
