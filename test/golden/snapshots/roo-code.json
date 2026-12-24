@@ -229,14 +229,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "agents-md",
-          "field": "file",
-          "message": "Field 'file' from roo-code is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
           "field": "alwaysAllow",

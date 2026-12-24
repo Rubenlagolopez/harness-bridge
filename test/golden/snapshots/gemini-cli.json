@@ -333,22 +333,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "gemini-md",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "packages-api-gemini-md",
-          "field": "file",
-          "message": "Field 'file' from gemini-cli is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "local-tools",
           "field": "description",
@@ -834,7 +818,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "a14c936238221c7c4179b522b86cbecc3db4f5ebff11e5e542b4f49daaf3e455"
+          "sha256": "67f0339eb808aaad8e2ebae3b836df4a5a57c0c56cfb38994d18f6fd23fc66fb"
         },
         {
           "path": ".claude/skills/code-reviewer/SKILL.md",
@@ -866,6 +850,46 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "field": null,
+          "message": "Permission rule 'bash(git)' (ask) read as 'bash(git *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "field": null,
+          "message": "Permission rule 'bash(npm publish)' (ask) read as 'bash(npm publish *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1696,6 +1720,46 @@
         },
         {
           "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Codex command prefix 'git status'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "field": null,
+          "message": "Permission rule 'bash(git *)' (ask) written as the Codex command prefix 'git'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "field": null,
+          "message": "Permission rule 'bash(npm publish *)' (ask) written as the Codex command prefix 'npm publish'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Codex command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Codex command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
           "code": "dropped",
           "kind": "mcp",
           "item": "events-sse",
@@ -2374,7 +2438,7 @@
         },
         {
           "path": ".cursor/permissions.json",
-          "sha256": "0b43b7d10ffab4219229b7ee010ebc180b05dc9ead88e4493d0db2a5ee50a7c6"
+          "sha256": "65cdb3e4758a08e1b5ecf9536e4b0f156a82015b81b708e63bbb655aadf4959d"
         },
         {
           "path": ".cursor/skills/code-reviewer/SKILL.md",
@@ -2414,6 +2478,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -2458,9 +2530,17 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) left out: cursor cannot fully express 'bash(git)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(git *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2468,7 +2548,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(npm publish *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2476,7 +2556,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2484,7 +2564,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2862,7 +2942,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "a829d61b41429194824b3dca1561a7cf92c5ecfef642680d27e7b2fb0d87bbae"
+          "sha256": "e2ed96ea97a90fef77f9e79e16e5d1082557e8ac39deda0331bbb3e9a89c9029"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2906,6 +2986,46 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "field": null,
+          "message": "Permission rule 'bash(git)' (ask) read as 'bash(git *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "field": null,
+          "message": "Permission rule 'bash(npm publish)' (ask) read as 'bash(npm publish *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -3618,7 +3738,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "8891bcb681a3afae34f0fdd8f0a60336d54f29a321ccc2e5047779f824e4c2c8"
+          "sha256": "9c8e06795aa25fee9316bc3822951f6ea8103cfab05e6f305a8109de88c279b0"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -3626,6 +3746,46 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "field": null,
+          "message": "Permission rule 'bash(git)' (ask) read as 'bash(git *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "field": null,
+          "message": "Permission rule 'bash(npm publish)' (ask) read as 'bash(npm publish *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -4294,7 +4454,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "b3cbbf524d1e87ed93d346dc6837e547acd1a38885f1e15c4b2ada35c9b5c2b5"
+          "sha256": "a536d201cc5968e560d304b247ea129658ac2e51ac12d05dbe9d7727e9ba1537"
         },
         {
           "path": ".devin/hooks.v1.json",
@@ -4351,6 +4511,14 @@
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "commands",
@@ -4373,6 +4541,46 @@
           "item": "review",
           "field": null,
           "message": "Command 'review' converted to a Devin skill at .devin/skills/review/SKILL.md; Devin Local has no workflows/custom commands (Cascade workflows are legacy)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git)",
+          "field": null,
+          "message": "Permission rule 'bash(git *)' (ask) written as the Devin command prefix 'git'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm publish)",
+          "field": null,
+          "message": "Permission rule 'bash(npm publish *)' (ask) written as the Devin command prefix 'npm publish'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Devin command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Devin command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) left out: it would be an exception to 'bash(git)' (ask) in Devin"
         },
         {
           "level": "warn",
@@ -4664,7 +4872,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "f473ac93cfb2d6eecd3e327d66c07b109f42579c8fcb24740c83df7ecdf79fd7"
+          "sha256": "e2395ee1733419328f9f372434d6853e61c1b69b4f2e51f7938058123d4a6f82"
         },
         {
           "path": "AGENTS.md",
@@ -4702,7 +4910,7 @@
           "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
-          "message": "Permission rule 'bash(git status)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status$'"
+          "message": "Permission rule 'bash(git status *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status( .*)?$'"
         },
         {
           "level": "warn",
@@ -4710,7 +4918,7 @@
           "kind": "permissions",
           "item": "bash(git)",
           "field": null,
-          "message": "Permission rule 'bash(git)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^git$'"
+          "message": "Permission rule 'bash(git *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '(?s)^git(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -4718,7 +4926,7 @@
           "kind": "permissions",
           "item": "bash(npm publish)",
           "field": null,
-          "message": "Permission rule 'bash(npm publish)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^npm publish$'"
+          "message": "Permission rule 'bash(npm publish *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '(?s)^npm publish(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -4726,7 +4934,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^rm -rf(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -4734,7 +4942,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^rm -rf(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -4767,6 +4975,14 @@
           "item": "stop:stop",
           "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'stop' (command handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:docs:*",
+          "field": null,
+          "message": "Permission rule 'mcp:docs:*' (allow): Zed documents keys for single MCP tools only, no wildcards; dropped"
         },
         {
           "level": "warn",

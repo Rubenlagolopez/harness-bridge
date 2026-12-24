@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fixtureDir, listFilesRel, makeTempDir, removeDir, runCli } from '../helpers.js';
@@ -137,7 +138,7 @@ describe('CLI', () => {
   });
 
   it('convert --json returns masked machine-readable output', () => {
-    const out = path.join('/tmp', `hb-cli-json-${Date.now()}`);
+    const out = path.join(os.tmpdir(), `hb-cli-json-${Date.now()}`);
     const r = runCli([
       'convert',
       '--from',
@@ -211,7 +212,7 @@ describe('CLI', () => {
   });
 
   it('convert --from auto resolves the detected source harness', () => {
-    const out = path.join('/tmp', `hb-cli-auto-${Date.now()}`);
+    const out = path.join(os.tmpdir(), `hb-cli-auto-${Date.now()}`);
     const r = runCli([
       'convert',
       '--from',

@@ -269,7 +269,7 @@ function plan(bundle: Bundle, opts: { kinds: ArtifactKind[] }): { files: Planned
   const pending = new Map<string, PendingInstructionFile>();
   if (wantKind(kinds, 'instructions')) {
     for (const ins of bundle.instructions) {
-      reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics);
+      reportForeignExtras(ADAPTER_ID, 'instructions', ins.name, ins.extra, diagnostics, ['file']);
       if (ins.scope === 'user') {
         diagnostics.push(
           diag('warn', 'unverified', 'instructions', `AGENTS.md defines no standard user-global file; instruction '${ins.name}' written to AGENTS.md under --out`, ins.name),

@@ -48,6 +48,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { domainOf, WEAKENED, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   bareEnvSyntax,
@@ -333,22 +334,12 @@ function canonicalRuleToGrokCompact(
   rule: string,
   effect: 'allow' | 'ask' | 'deny',
   diagnostics: Diagnostic[],
+  foreign: boolean,
 ): string | undefined {
   const parsed = parseRuleString(rule);
   const mcpParts = splitMcpCanonical(parsed.tool);
   if (mcpParts) {
-    if (parsed.specifier !== undefined) {
-      diagnostics.push(
-        diag(
-          'warn',
-          'lossy',
-          'permissions',
-          `Grok MCPTool(...) permissions cannot carry a parenthesised specifier; '${rule}' written without '(${parsed.specifier})'`,
-          rule,
-          'specifier',
-        ),
-      );
-    }
+    if (parsed.specifier !== undefined && !withoutPattern(effect, rule, 'Grok', diagnostics)) return undefined;
     return `MCPTool(${normalizeMcpPart(mcpParts.server)}__${mcpParts.tool})`;
   }
   const map: Record<string, string> = {
@@ -382,6 +373,14 @@ function canonicalRuleToGrokCompact(
       ),
     );
     return undefined;
+  }
+  if (foreign && parsed.tool === 'webfetch' && parsed.specifier !== undefined) {
+    const pattern = domainOf(parsed.specifier) ?? parsed.specifier;
+    const risk = effect === 'allow' ? '' : `; if it does not match, this ${WEAKENED}`;
+    diagnostics.push(
+      diag('warn', 'unverified', 'permissions', `Permission rule '${rule}' (${effect}) written as 'WebFetch(${pattern})', but Grok does not document what WebFetch patterns match${risk}`, rule),
+    );
+    return formatRuleString(harnessName, pattern);
   }
   return formatRuleString(harnessName, parsed.specifier);
 }
@@ -1261,7 +1260,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         const tokens = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
           ctx,
           roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
-          mapRule: (_parsed, rule) => canonicalRuleToGrokCompact(rule, effect, diagnostics),
+          mapRule: (_parsed, rule) => canonicalRuleToGrokCompact(rule, effect, diagnostics, bundle.source !== ADAPTER_ID),
           key: (token) => token,
         });
         if (tokens.length > 0) permOut[effect] = tokens;

@@ -36,6 +36,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`--via` (roadmap C-6)** for `convert` and `check`: `A -> B -> C` in one
   command, with the step on every diagnostic and a warning when a step flattens a
   whole artifact kind.
+- **`convert --no-validate`** and `ConvertOptions.validate`: write without the
+  checks of W-3. The output, `--json` (`validationSkipped`) and `--report` say
+  so. There is no config key, so a repository cannot switch the checks off.
+- **Generated README tables (roadmap C-7).** `npm run docs:notes` writes the
+  support matrix and a table of what each target loses, taken from `explain`; a
+  test fails when they are out of date.
+- **Windows and macOS (roadmap S-4).** Names Windows cannot have are an error
+  there and a note elsewhere; names that differ only in case get a note, and are
+  never written over each other. CI runs the test suite on both systems.
 - `validateContent`, `validateDirectory`, `explain`, and the optional
   `ConversionOptions.via`, `Diagnostic.stage`, `validation` and
   `WriteOptions.inspect` in the public API.
@@ -78,6 +87,25 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Permission rules never allow more after a conversion.** An `allow` rule that
+  would get wider in the target, or whose limiting `ask`/`deny` rule is lost, is
+  left out with a warning. For example `Bash(git status)` became a prefix rule in
+  Codex, Gemini CLI, Cursor and Devin, which allowed every command that starts
+  with it. `ask` and `deny` may get wider, and are reported.
+- Permission rules are translated between exact commands, prefixes, globs and
+  Zed's regular expressions. Before, a Codex or Gemini CLI `rm -rf` deny only
+  matched that exact text in Claude Code, OpenCode, Grok and Zed, and Zed
+  expressions were copied as globs, so both had no effect.
+- Zed: a `webfetch(domain:x)` rule matches that host and its subdomains only,
+  with a warning that Zed does not document what `fetch` patterns are compared
+  with. `mcp:server:*` rules are dropped instead of written under a key that is
+  not documented. A bare `deny` is no longer undercut by an `allow` pattern.
+- Gemini CLI policies get a `priority`, so that `deny` wins over `ask` and `ask`
+  over `allow`.
+- Devin: a tool that a skill approves for some commands only is left out of
+  `allowed-tools`, which would approve all of them.
+- `convert` and `check` no longer treat CRLF line endings in the output as a
+  difference, and keep them when a text file changes.
 - **A disabled MCP server no longer comes out enabled.** Claude Code, Copilot,
   Cursor, Gemini CLI and Grok have no switch in the server entry, so the server
   is left out with a warning. It used to be written and start.
@@ -99,6 +127,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `--out` can be a root folder such as `/` or `D:\`.
+- OpenCode agents keep the pattern of `Bash(git *)` in their tool lists instead
+  of getting the whole tool, and a dropped V1 `deny` pattern says that protection
+  is weakened.
+- Zed to Zed: a permission pattern without regular expression syntax, such as
+  `git status`, is written back as it was instead of as `^git status$`.
+- `explain` covers the MCP fields of C-5.
+- `docs/research-final` is part of the Docker test image, which the tests need.
 - Servers listed in Claude Code `disabledMcpjsonServers`, in Gemini CLI
   `mcp.excluded`, or missing from its `mcp.allowed` are read as disabled.
 - An OpenCode `startup` or `catalog` timeout is no longer converted into a

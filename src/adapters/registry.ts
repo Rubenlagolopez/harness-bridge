@@ -21,6 +21,7 @@ import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
 import { diag, hookItemName, wantKind } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
+import { portablePermissions } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 
 const registry = new Map<HarnessId, Adapter>();
@@ -50,14 +51,44 @@ function withoutForeignEvents(
   return { bundle: diagnostics.length > 0 ? { ...bundle, hooks } : bundle, diagnostics };
 }
 
+/** User settings that Windows keeps outside `~/.config` (docs/research-final/zed.md:35, windsurf.md:387). */
+const WINDOWS_USER_DIRS: Partial<Record<HarnessId, { posix: string; windows: string }>> = {
+  zed: { posix: '.config/zed', windows: '%APPDATA%\\Zed' },
+  windsurf: { posix: '.config/devin', windows: '%APPDATA%\\devin' },
+};
+
+/** On Windows, say that the user files are read from and written to another folder than the tool uses. */
+function userDirDiagnostics(adapter: Adapter, kinds: ArtifactKind[], applies: (dir: string) => boolean): Diagnostic[] {
+  const dirs = WINDOWS_USER_DIRS[adapter.id];
+  if (!dirs || process.platform !== 'win32' || !applies(dirs.posix)) return [];
+  const message = `On Windows ${adapter.displayName} keeps its user files in ${dirs.windows}, but harness-bridge only knows ~/${dirs.posix}; copy the files by hand`;
+  return [diag('warn', 'unverified', kinds[0] ?? 'instructions', message)];
+}
+
 /** Register an adapter together with the plan checks that are the same for every target. */
 function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
+    async read(root, opts) {
+      const bundle = await adapter.read(root, opts);
+      bundle.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, () => opts.scope === 'user'));
+      return bundle;
+    },
     plan(source, opts) {
-      const { bundle, diagnostics } = withoutForeignEvents(adapter, source, opts.kinds);
+      const events = withoutForeignEvents(adapter, source, opts.kinds);
+      const rules = wantKind(opts.kinds, 'permissions') && adapter.supports.permissions !== 'none'
+        ? portablePermissions(adapter.id, events.bundle, opts, adapter.plan)
+        : { bundle: events.bundle, diagnostics: [], origins: new Map<string, string>() };
+      const { bundle } = rules;
       const plan = adapter.plan(bundle, opts);
-      plan.diagnostics.push(...diagnostics, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      for (const d of plan.diagnostics) {
+        // Name permission rules as they are in the source.
+        if (d.kind === 'permissions' && d.item !== undefined) d.item = rules.origins.get(d.item) ?? d.item;
+      }
+      const reported = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions').map((d) => d.item));
+      const translations = rules.diagnostics.filter((d) => d.level !== 'info' || !reported.has(d.item));
+      plan.diagnostics.push(...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      plan.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, (dir) => plan.files.some((file) => file.path.startsWith(`${dir}/`))));
       return plan;
     },
   });

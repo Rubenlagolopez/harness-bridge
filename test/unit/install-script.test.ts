@@ -145,7 +145,8 @@ async function startServer(rootDir: string): Promise<{ baseUrl: string; close: (
   };
 }
 
-describe('install.sh', () => {
+// The script is for Linux and macOS.
+describe.skipIf(process.platform === 'win32')('install.sh', () => {
   it('--help exits 0 and prints usage with the published repository slug', () => {
     const r = runInstallScript(['--help']);
     expect(r.status, r.stderr).toBe(0);

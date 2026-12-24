@@ -307,7 +307,7 @@ describe('zed adapter — plan', () => {
 
     // Permissions: bash/terminal patterns approximated, read rules dropped by item name.
     expect(settings.agent.tool_permissions.tools.terminal.always_confirm).toEqual([
-      { pattern: '^git push .*$' },
+      { pattern: '(?s)^git push(\\s.*)?$' },
     ]);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'read(./src/**)' && d.code === 'dropped')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'bash(npm run *)' && d.code === 'approximated')).toBe(true);

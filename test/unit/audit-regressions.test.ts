@@ -95,7 +95,7 @@ describe('audit regression: Claude Code permissions', () => {
     expect(file).toBeDefined();
     const settings = JSON.parse(file!.content as string) as { permissions: Record<string, string[]> };
     expect(settings.permissions.allow).toEqual(['Bash(git status *)']);
-    expect(settings.permissions.ask).toEqual(['Read(*.env)']);
+    expect(settings.permissions.ask).toEqual(['Read(**/*.env)']);
     expect(settings.permissions.deny).toEqual(['Bash(git push *)']);
     const dropped = plan.diagnostics.filter((d) => d.kind === 'permissions' && d.code === 'dropped');
     expect(dropped.map((d) => d.item).sort()).toEqual(['*', 'external_directory(*)']);

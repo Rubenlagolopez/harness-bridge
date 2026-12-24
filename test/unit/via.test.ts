@@ -16,6 +16,7 @@ import {
 } from '../../src/index.js';
 import { withTempTree } from '../../src/util/temp-tree.js';
 import { ALL, fixtureDir, listFilesRel, makeTempDir, PROJECT_ROOT, readFixture, removeDir, runCli, writePlan } from '../helpers.js';
+import { prepareSecretFixture, SENTINELS } from '../secret-fixtures.js';
 
 const posix = process.platform !== 'win32';
 
@@ -26,7 +27,8 @@ beforeEach(async () => {
   dir = await makeTempDir('hb-via-');
   [out, tmp] = [path.join(dir, 'out'), path.join(dir, 'tmp')];
   await fs.mkdir(tmp);
-  vi.stubEnv('TMPDIR', tmp);
+  // The second one is for Windows.
+  for (const name of ['TMPDIR', 'TEMP']) vi.stubEnv(name, tmp);
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -128,6 +130,94 @@ describe('convert with via', () => {
     await expect(check(claude(['cursor', 'cursor'], 'opencode'))).rejects.toThrow(ConfigError);
     await expect(convert(claude(['nope' as HarnessId], 'opencode'))).rejects.toThrow("Unknown harness id 'nope'");
     await expect(fs.access(out)).rejects.toThrow();
+  });
+});
+
+describe('secrets in a chain', () => {
+  const leaks = (text: string): string[] => SENTINELS.filter((secret) => text.includes(secret));
+
+  it('are written by copy only, whatever harness is in between', async () => {
+    const copied = new Set<HarnessId>();
+    for (const from of ['claude-code', 'codex', 'opencode', 'kiro'] as const) {
+      const src = await prepareSecretFixture(from);
+      try {
+        for (const { id } of implementedAdapters()) {
+          if (id === from) continue;
+          const to = (['cursor', 'copilot', 'codex', 'zed'] as const).filter((target) => target !== id);
+          for (const secrets of ['copy', 'env', 'strip'] as const) {
+            const label = `${from} -> ${id} (${secrets})`;
+            const { targets } = await convert({ from, via: [id], to: [...to], src, out, secrets, dryRun: true });
+            for (const target of targets) {
+              const files = target.files.map((f) => String(f.content)).join('\n');
+              if (secrets !== 'copy') expect(leaks(files), `${label} -> ${target.id} files`).toEqual([]);
+              else if (leaks(files).length > 0) copied.add(id);
+              expect(leaks(JSON.stringify([target.diagnostics, target.variables, target.preview, target.validation])), label).toEqual([]);
+              for (const { name } of target.variables ?? []) expect(files, `${label}: ${name}`).toContain(name);
+              // Only the last step decides, so only that one talks about it.
+              const about = target.diagnostics.filter((d) => /replaced by environment variables|values left out/.test(d.message));
+              expect(stages(about).every((stage) => stage === `${id} -> ${target.id}`), label).toBe(true);
+              if (secrets === 'copy') expect(about).toEqual([]);
+            }
+          }
+        }
+      } finally {
+        await removeDir(src);
+      }
+    }
+    // The check above would prove nothing if no secret came through at all.
+    expect(copied.size).toBeGreaterThan(8);
+    expect(await leftovers()).toEqual([]);
+  }, 120_000);
+
+  it.each(['copy', 'env', 'strip'] as const)('do not show up in any output with --secrets %s', async (secrets) => {
+    const src = await prepareSecretFixture('claude-code');
+    try {
+      const report = path.join(dir, 'report.md');
+      const args = ['--from', 'claude-code', '--via', 'kiro', '--to', 'cursor', '--src', src, '--out', out, '--secrets', secrets, '--no-config'];
+      const dry = runCli(['convert', ...args, '--dry-run', '--report', report]);
+      const json = runCli(['convert', ...args, '--json']);
+      expect([dry.status, json.status], dry.stderr + json.stderr).toEqual([0, 0]);
+      const config = await fs.readFile(path.join(out, '.cursor', 'mcp.json'), 'utf8');
+      expect(leaks(config).length > 0).toBe(secrets === 'copy');
+      expect(config.includes('${env:API_KEY}')).toBe(secrets === 'env');
+      await fs.rm(path.join(out, '.cursor', 'mcp.json'));
+      const diff = runCli(['check', ...args, '--diff']);
+      expect(diff.status).toBe(1);
+
+      const markdown = await fs.readFile(report, 'utf8');
+      const texts = [dry.stdout, dry.stderr, json.stdout, json.stderr, diff.stdout, diff.stderr, markdown];
+      expect(leaks(texts.join('\n'))).toEqual([]);
+      for (const text of [dry.stdout, diff.stdout, markdown]) expect(/^API_KEY=$/m.test(text)).toBe(secrets === 'env');
+      const variables = (JSON.parse(json.stdout) as { targets: { variables?: { name: string }[] }[] }).targets[0]!.variables ?? [];
+      expect(variables.some((v) => v.name === 'API_KEY')).toBe(secrets === 'env');
+      expect(await leftovers()).toEqual([]);
+    } finally {
+      await removeDir(src);
+    }
+  });
+
+  it('cannot be combined with copying hook scripts', async () => {
+    const both = claude(['cursor'], 'opencode', { copyHookScripts: true });
+    await expect(convert(both)).rejects.toThrow(ConfigError);
+    await expect(check(both)).rejects.toThrow('hook scripts cannot be copied in a chain');
+    const args = ['--from', 'claude-code', '--via', 'cursor', '--to', 'codex', '--src', fixtureDir('claude-code'), '--out', out];
+    const flag = runCli(['convert', ...args, '--copy-hook-scripts']);
+    expect(flag).toMatchObject({ status: 2, stderr: expect.stringContaining('--no-copy-hook-scripts') });
+    await expect(fs.access(out)).rejects.toThrow();
+
+    // The config file asks for the scripts, so the message has to name a way out that works.
+    const config = path.join(dir, '.harness-bridge.json');
+    await fs.writeFile(config, '{ "copyHookScripts": true }');
+    expect(runCli(['convert', ...args, '--config', config]).status).toBe(2);
+    expect(runCli(['convert', ...args, '--config', config, '--no-copy-hook-scripts']).status).toBe(0);
+    expect(await leftovers()).toEqual([]);
+  });
+
+  it('report the hook scripts once, at the first step', async () => {
+    const { targets } = await convert(claude(['cursor', 'grok'], 'codex', { dryRun: true }));
+    const scripts = targets[0]!.diagnostics.filter((d) => d.message.includes('.claude/hooks/lint.sh'));
+    expect(scripts.length).toBeGreaterThan(0);
+    expect(stages(scripts)).toEqual(['claude-code -> cursor']);
   });
 });
 

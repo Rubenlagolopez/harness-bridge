@@ -92,7 +92,7 @@ Target cursor:
   plan .cursor/mcp.json [merge json] (696 bytes)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
@@ -120,7 +120,7 @@ Target cursor:
   wrote .cursor/rules/api.mdc (created)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   ...
 ```
 
@@ -408,6 +408,26 @@ include `field` when present).
   `packages/api/AGENTS.md`). The later target reports a conflict unless you
   pass `--force`; see the multi-target recipe below.
 
+### Permission rules
+
+The same rule can mean more in another tool: `git push` is one command in
+Claude Code and a prefix in Codex, Gemini CLI, Cursor and Devin, where it also
+covers `git push --force`. So between harnesses:
+
+- An `allow` rule is never written if it would allow more than in the source, or
+  if the `ask` or `deny` rule that limited it is lost in the target. It is left
+  out, and a warning says why.
+- `ask` and `deny` rules may come out wider, which is reported. When they come
+  out narrower or are lost, the warning says that this weakens protection.
+- Rules are translated to what the target matches: prefixes, globs or, in Zed,
+  regular expressions. `domain:example.com` becomes a pattern for that host and
+  its subdomains only; Zed does not document what `fetch` patterns are compared
+  with, so test those rules.
+- Tools approved in a skill for some commands only (`Bash(git log *)`) are left
+  out for Devin, which can only approve all commands.
+
+Within one harness, rules are written back as they were.
+
 ### Out-dir confinement
 
 Writes are confined to `--out`:
@@ -453,6 +473,19 @@ under keys named like `api-key`, `token`, `secret`, `password`,
 
 Use the same mode for `check` and `convert`, or set it in the config file.
 
+### Windows and macOS
+
+- Text files keep the line endings they have. A checkout with CRLF is no drift
+  for `check`. `harness-bridge` never adds CRLF to a script.
+- Names that Windows cannot have (`aux.md`, `a:b.md`, a trailing dot) are an
+  error there and a `NOTE` elsewhere. Files whose names differ only in case get a
+  `NOTE`; on a file system that treats them as one, nothing is written.
+- Windows has no executable bit, so `check` does not compare it there. Hook
+  commands and scripts are not translated from `sh` to PowerShell.
+- `--scope user` uses your home directory: `USERPROFILE` on Windows, `HOME`
+  elsewhere. Zed and Devin keep their user files in `%APPDATA%` on Windows,
+  which is not supported; a warning says so.
+
 ## Supported harnesses
 
 The matrix below is generated from `harness-bridge list --json` (run
@@ -460,6 +493,8 @@ The matrix below is generated from `harness-bridge list --json` (run
 fields of the kind are read/written; `partial` = supported with documented
 lossy fields/transports; `none` = not native (documented fallback or dropped
 with diagnostics).
+
+<!-- generated:support (npm run docs:notes) -->
 
 | Harness id | Display name | Status | instructions | rules | skills | commands | agents | mcp | hooks | permissions |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -478,13 +513,46 @@ with diagnostics).
 | `aider` | Aider | active | full | none | none | none | none | none | none | none |
 | `agents-md` | AGENTS.md + Agent Skills (generic) | active | full | none | partial | none | none | none | none | none |
 
+<!-- /generated:support -->
+
 All 14 adapters are implemented, each with a fixture under
 `test/fixtures/<slug>/`; the round-trip, matrix and golden tests cover every
 source×target pair automatically.
 
 ### Harness notes
 
-Authoritative format references live in `docs/research-final/`:
+What a conversion from Claude Code loses in each target. This table comes from
+running the adapters (`harness-bridge explain`), so it shows what they do, not
+what they are meant to do. For another source, or for the reasons, run
+`harness-bridge explain --from <id> --to <id>`.
+
+<!-- generated:losses (npm run docs:notes) -->
+
+| To | Lost | Approximated | The others arrive without |
+|---|---|---|---|
+| `opencode` | hooks | rules, agents, permissions | **skills**: `arguments`, `paths`, `disableModelInvocation`, `allowedTools` and placeholders; **commands**: `arguments`, `argumentHint`, `allowedTools` and file contents; **mcp**: `headersHelper`, `oauth.authServerMetadataUrl` and SSE servers |
+| `codex` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` and placeholders; **agents**: `tools` and `disallowedTools`; **mcp**: `oauth.authServerMetadataUrl` and SSE servers; **hooks**: prompt hooks, HTTP hooks, `notification` and `fileSave` |
+| `gemini-cli` | – | rules, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata`, `disableModelInvocation` and placeholders; **commands**: `arguments`, named arguments, positional arguments, `argumentHint`, `model`, `agent` and `allowedTools`; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` and `headersHelper`; **hooks**: prompt hooks, HTTP hooks, `subagentStart`, `subagentStop` and `fileSave` |
+| `copilot` | permissions | rules, commands | **skills**: `arguments`, `paths`, `compatibility`, `metadata` and placeholders; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `oauth.scopes`, `headersHelper`, `timeoutMs` and SSE servers; **hooks**: `fileSave` |
+| `cursor` | – | commands, permissions | **skills**: `arguments`, `allowedTools`, `license`, `compatibility` and placeholders; **agents**: `tools` and `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` and `timeoutMs`; **hooks**: HTTP hooks and `notification` |
+| `grok` | – | rules, commands, permissions | **skills**: `arguments` and placeholders; **agents**: `tools` and `disallowedTools`; **mcp**: `headersHelper` and `oauth`; **hooks**: prompt hooks and `fileSave` |
+| `windsurf` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `license`, `compatibility`, `metadata` and placeholders; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` and `timeoutMs`; **hooks**: HTTP hooks, `subagentStart`, `subagentStop`, `notification` and `fileSave` |
+| `cline` | agents, permissions | instructions, commands, mcp, hooks | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` and placeholders |
+| `kiro` | permissions | agents | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, shell output and file contents; **commands**: `arguments`, `description`, `argumentHint`, `model`, `agent`, `allowedTools`, shell output and file contents; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` and `headersHelper`; **hooks**: HTTP hooks, `subagentStart` and `notification` |
+| `roo-code` | hooks, permissions | instructions, rules | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` and placeholders; **commands**: `arguments`, `model`, `agent`, `allowedTools` and placeholders; **agents**: `disallowedTools` and `model`; **mcp**: `headersHelper` and `oauth` |
+| `zed` | hooks | instructions, rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` and placeholders; **agents**: `model`; **mcp**: `headersHelper` and `oauth` |
+| `aider` | agents, mcp, hooks, permissions | instructions, rules, skills, commands | – |
+| `agents-md` | agents, mcp, hooks, permissions | rules, commands | **skills**: `arguments`, `paths`, `disableModelInvocation` and placeholders |
+
+<!-- /generated:losses -->
+
+*Lost*: nothing of that kind arrives. *Approximated*: it arrives in another
+form, such as rules as sections of `AGENTS.md`, or only in part, such as
+permission rules that the target cannot express. *Placeholders*, such as
+`$ARGUMENTS`, become ordinary words there, which nothing fills in.
+
+Where the files are, and what the table cannot say, with the format references
+in `docs/research-final/`:
 
 - **`claude-code`** ([research](docs/research-final/claude-code.md)) —
   instructions `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` and nested
@@ -504,13 +572,12 @@ Authoritative format references live in `docs/research-final/`:
   root/nested plus per-directory `CLAUDE.md` fallback and config
   `instructions` entries (local files read; globs/URLs preserved as
   `unverified` with empty body); rules have no native format and become nested
-  `AGENTS.md` files or sections (approximated); skills `.opencode/skills`
-  (no placeholder substitution and no auto-invocation control in V1; no
-  `allowedTools`); commands `.opencode/commands` with placeholders expanded
+  `AGENTS.md` files or sections (approximated); skills `.opencode/skills`;
+  commands `.opencode/commands` with placeholders expanded
   (`@path` is replaced with readable text, lossy); agents `.opencode/agents`
   (V1 `permission` map or V2 `permissions` array); MCP in `opencode.json`
-  (`mcp.<name>` in V1, `mcp.servers` in V2; SSE dropped); hooks dropped (no
-  declarative format); permissions mapped to V1 `permission` object or V2
+  (`mcp.<name>` in V1, `mcp.servers` in V2); hooks have no
+  declarative format; permissions mapped to V1 `permission` object or V2
   ordered array with ordering diagnostics. An existing
   `opencode.jsonc` is merged into instead of creating an `opencode.json`; if
   both exist, `opencode.jsonc` is used.
@@ -524,8 +591,7 @@ Authoritative format references live in `docs/research-final/`:
   experimental Starlark `.rules` `prefix_rule` permissions best effort.
 - **`gemini-cli`** ([research](docs/research-final/gemini-cli.md)) —
   instructions `GEMINI.md` (nested/configured/user `~/.gemini/GEMINI.md`);
-  rules fallback; skills `.gemini/skills` (only documented `name`/`description`
-  survive); commands `.gemini/commands/**/*.toml` with
+  rules fallback; skills `.gemini/skills`; commands `.gemini/commands/**/*.toml` with
   `{{args}}`/`!{cmd}`/`@{file}` placeholders; agents `.gemini/agents/*.md`;
   MCP `.gemini/settings.json` `mcpServers`; hooks `settings.json` command
   handlers; policies `.gemini/policies/*.toml` best effort plus
@@ -538,16 +604,16 @@ Authoritative format references live in `docs/research-final/`:
   skills (`disable-model-invocation: true`), with `--legacy-prompts` writing
   the deprecated prompt files instead; agents `.github/agents/*.agent.md`;
   MCP portable `.mcp.json` (reads `.github/mcp.json` and `.vscode/mcp.json`);
-  hooks `.github/hooks/*.json` (prompt hooks only on `sessionStart`); no
-  portable file-based permissions artifact (dropped).
+  hooks `.github/hooks/*.json` (prompt hooks only on `sessionStart`); there is
+  no portable file for permissions.
 - **`cursor`** ([research](docs/research-final/cursor.md)) — instructions
   `AGENTS.md` root/nested (`CLAUDE.md` read as input; legacy `.cursorrules`
   read only); rules `.cursor/rules/**/*.mdc` (always/glob/model/manual
   activation modes); skills `.cursor/skills` (including `paths`); commands
   migrated to manual-only skills; agents `.cursor/agents/*.md`; MCP
   `.cursor/mcp.json`; hooks `.cursor/hooks.json`; permissions
-  `.cursor/permissions.json` (`allowlist`/`autoRun`; ask/deny approximated or
-  dropped).
+  `.cursor/permissions.json`, which only has lists of what is allowed
+  (`terminalAllowlist`, `mcpAllowlist`).
 - **`grok`** ([research](docs/research-final/cursor.md), Terminal UI
   sections) — Cursor Terminal UI layout: instructions `AGENTS.md`; rules
   `.grok/rules/*.md`; skills `.grok/skills` (`paths` supported); commands to
@@ -565,37 +631,34 @@ Authoritative format references live in `docs/research-final/`:
   layout plus legacy `.clinerules/` reads: instructions `AGENTS.md`, rules
   `.cline/rules/*.md` (`paths`), skills `.cline/skills`, workflows
   `.cline/workflows/*.md`, hooks executable files under `.cline/hooks/`
-  (written mode `0755`). Agents have no documented schema (dropped); MCP is
+  (written mode `0755`). Agents have no documented schema; MCP is
   global-only and written as `harness-bridge-out/cline/cline_mcp_settings.snippet.json`
-  under `--out`; permissions dropped.
+  under `--out`.
 - **`kiro`** ([research](docs/research-final/kiro.md)) — instructions
   `AGENTS.md` root/nested; rules `.kiro/steering/*.md` (`inclusion`,
   `fileMatchPattern`); skills `.kiro/skills` (placeholder tokens are kept with
   a CLI-only substitution note); commands `.kiro/prompts/*.md`; agents
   `.kiro/agents/*.md` or `.json`; MCP `.kiro/settings/mcp.json`; hooks
-  `.kiro/hooks/*.json`; permissions dropped.
+  `.kiro/hooks/*.json`.
 - **`roo-code`** ([research](docs/research-final/roo-code.md)) — archived
   2026-05-15; every plan emits a warning diagnostic. Instructions `AGENTS.md`;
   rules `.roo/rules/**`; skills `.roo/skills`; commands
   `.roo/commands/**/*.md`; agents `.roomodes` YAML/JSON custom modes; MCP
-  `.roo/mcp.json`; hooks and permissions dropped.
+  `.roo/mcp.json`.
 - **`zed`** ([research](docs/research-final/zed.md)) — instructions are a
   first-match list (`.rules`, `AGENTS.md`, ...; partial); rules fallback;
   skills `.agents/skills`; commands to manual-only skills; agents
   `agent.profiles` in `.zed/settings.json` (tools/model/name only, no
   prompt/persona field); MCP `context_servers` written as a snippet under
-  `harness-bridge-out/zed/`; permissions `agent.tool_permissions` partial;
-  hooks dropped.
+  `harness-bridge-out/zed/`; permissions `agent.tool_permissions`.
 - **`aider`** ([research](docs/research-final/aider.md)) — instructions
   `CONVENTIONS.md` plus `.aider.conf.yml` `read:`; other config keys are
   preserved in `extra` and merged back; rules, skills and commands are
-  appended to `CONVENTIONS.md` as always-on sections (supporting skill files
-  dropped, lossy); agents, MCP, hooks and permissions dropped.
+  appended to `CONVENTIONS.md` as always-on sections.
 - **`agents-md`** ([research](docs/research-final/standards.md)) — generic
   `AGENTS.md` root/nested instructions and `.agents/skills/<name>/SKILL.md`
-  (standard fields; no `disable-model-invocation`); rules fallback into
-  `AGENTS.md` sections; commands fallback to Agent Skills; agents, MCP, hooks
-  and permissions dropped.
+  (standard fields); rules fallback into `AGENTS.md` sections; commands
+  fallback to Agent Skills.
 
 ### Fallback summary
 
@@ -664,6 +727,7 @@ result and loss report.
 | `--scope <scope>` | `project` (default) or `user` |
 | `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested) |
 | `--force` | Overwrite existing non-merge files |
+| `--no-validate` | Write the files without checking them against the documented format of the target; the output, `--json` and `--report` say so. Not a config file key, so that a repository cannot switch the check off for you |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
 | `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |
 | `--secrets <mode>` | What target files get for literal MCP secrets: `copy` (default), `env` or `strip`; see [Secrets](#secrets) |
@@ -680,7 +744,8 @@ Global options: `-V, --version` prints the version, `-h, --help` prints help.
 Before writing, `convert` checks every file it is about to leave, including the
 result of merging into yours, against the documented format of the target (see
 [`validate`](#validate---for-id-dir)). An error stops that target and nothing of
-it is written. Problems that were already in your file only give a warning.
+it is written. Problems that were already in your file only give a warning. If a
+check is wrong for your version of the tool, `--no-validate` skips all of them.
 
 #### Hook scripts
 
@@ -712,7 +777,8 @@ repository that commits the files of several harnesses:
 harness-bridge check --from claude-code --to opencode --diff
 ```
 
-It takes the options of `convert` except `--dry-run` and `--force`, plus
+It takes the options of `convert` except `--dry-run`, `--force` and
+`--no-validate`, plus
 `--diff`. Exit code `0` means in sync, `1` drift or an error, `2` bad usage.
 Each file gets a status:
 
@@ -901,11 +967,11 @@ Target cursor:
   write .cursor/agents/security-auditor.md (225 bytes)
   write .cursor/mcp.json [merge json] (696 bytes)
   write .cursor/hooks.json [merge json] (476 bytes)
-  write .cursor/permissions.json [merge json] (93 bytes)
+  write .cursor/permissions.json [merge json] (91 bytes)
   wrote AGENTS.md (created)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
@@ -949,10 +1015,10 @@ Target opencode:
   write .opencode/commands/review.md (200 bytes)
   write .opencode/agents/code-reviewer.md (327 bytes)
   write .opencode/agents/security-auditor.md (254 bytes)
-  write opencode.json [merge json] (994 bytes)
+  write opencode.json [merge json] (982 bytes)
   ...
 Loss report (opencode):
-Loss report: 49 diagnostic(s) — errors: 0, warnings: 49, info: 0
+Loss report: 54 diagnostic(s) — errors: 0, warnings: 49, info: 5
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory
   rules: 5
@@ -974,9 +1040,9 @@ in a real target file `headers`/`environment` contain the real values):
   },
   "permission": {
     "bash": { "npm run *": "allow", "git push *": "ask", "curl *": "deny" },
-    "read": { "./src/**": "allow", "./.env": "deny", "./.env.*": "deny", "./secrets/**": "deny" },
+    "read": { "src/**": "allow", ".env": "deny", ".env.*": "deny", "secrets/*": "deny" },
     "api-server_*": "allow",
-    "edit": { "./secrets/**": "deny" }
+    "edit": { "secrets/*": "deny" }
   }
 }
 ```
@@ -994,9 +1060,9 @@ Converting claude-code -> opencode (src: test/fixtures/claude-code, out: ./out-o
 
 Target opencode:
   ...
-  write opencode.json [merge json] (1666 bytes)
+  write opencode.json [merge json] (1654 bytes)
 Loss report (opencode):
-Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 50, info: 5
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (...)
   ...
@@ -1012,7 +1078,7 @@ Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
   },
   "permissions": [
     { "action": "shell", "resource": "npm run *", "effect": "allow" },
-    { "action": "read", "resource": "./src/**", "effect": "allow" },
+    { "action": "read", "resource": "src/**", "effect": "allow" },
     { "action": "api-server_*", "resource": "*", "effect": "allow" },
     ...
     { "action": "shell", "resource": "git push *", "effect": "ask" },
@@ -1022,7 +1088,7 @@ Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
 }
 ```
 
-The V1 report has 49 diagnostics versus 50 for V2 because the dialects report
+The V1 report has 54 diagnostics versus 55 for V2 because the dialects report
 different trade-offs: V1 additionally reports that `disableModelInvocation` has
 no V1 equivalent for skill `deploy`, while V2 reports the two MCP `timeoutMs`
 to `timeout.execution` mappings (and uses V2-specific agent/plugin wording).
@@ -1061,10 +1127,10 @@ Target copilot:
   write .github/skills/changelog/SKILL.md (428 bytes)
   ...
   write .mcp.json [merge json] (742 bytes)
-  write .github/hooks/hooks.json [merge json] (533 bytes)
+  write .github/hooks/hooks.json [merge json] (503 bytes)
   ...
 Loss report (copilot):
-Loss report: 52 diagnostic(s) — errors: 0, warnings: 52, info: 0
+Loss report: 53 diagnostic(s) — errors: 0, warnings: 53, info: 0
   ...
 ```
 
@@ -1098,11 +1164,11 @@ Target claude-code:
   write .claude/skills/release-checklist/scripts/verify.sh (70 bytes)
   write .claude/agents/security-auditor.md (567 bytes)
   write .claude/agents/test-writer.md (160 bytes)
-  write .mcp.json [merge json] (585 bytes)
-  write .claude/settings.json [merge json] (1284 bytes)
+  write .mcp.json [merge json] (654 bytes)
+  write .claude/settings.json [merge json] (997 bytes)
   ...
 Loss report (claude-code):
-Loss report: 15 diagnostic(s) — errors: 0, warnings: 15, info: 0
+Loss report: 22 diagnostic(s) — errors: 0, warnings: 19, info: 3
   instructions: 0
   rules: 4
     - warn/lossy [backend-api · description]: Rule description 'Backend API route conventions' is not supported by Claude Code rules; not carried over
@@ -1142,11 +1208,11 @@ Target opencode:
   write .opencode/commands/review.md (249 bytes)
   write .opencode/agents/researcher.md (292 bytes)
   write .opencode/agents/security-auditor.md (494 bytes)
-  write opencode.json [merge json] (651 bytes)
+  write opencode.json [merge json] (659 bytes)
   wrote AGENTS.md (created)
   ...
 Loss report (opencode):
-Loss report: 37 diagnostic(s) — errors: 0, warnings: 37, info: 0
+Loss report: 42 diagnostic(s) — errors: 0, warnings: 37, info: 5
   instructions: 0
   rules: 0
   skills: 0
@@ -1391,7 +1457,8 @@ it never touches files outside `--out`.
   idempotence, secret masking across all adapters and CLI outputs, CLI e2e,
   installer tests against a local fake release server, the full 14×14
   conversion matrix (exact-item diagnostic coverage plus field-level checks
-  for skills, MCP and hooks), and chained conversions. Golden manifests
+  for skills, MCP and hooks), permission rules compared by what both tools
+  decide, simulated Windows and macOS behaviour, and chained conversions. Golden manifests
   (`test/golden/snapshots/*.json`) pin the planned file hashes and diagnostics
   for all 196 default source×target pairs plus the OpenCode V2 and Copilot
   legacy-prompt variants (198 target manifests). Normal Node-mode run at
@@ -1465,6 +1532,7 @@ npm ci
 npm run typecheck
 npm test
 npm run build          # tsc -> dist/
+npm run docs:notes     # update the generated tables in both READMEs
 npm run start -- list  # or: npx tsx src/cli.ts list
 ```
 
@@ -1518,10 +1586,9 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). v0.2.0 landed OpenCode V1-by-default
 with the V2 opt-in, per-kind placeholder support, skill `paths`, stricter
 matrix/golden tests, single-build CI with gated releases, release archives
 with digest-pinned base images, the `scripts/docker.sh` single entrypoint, and
-the real-harness sandbox. Remaining work includes matcher semantics per event
-(F-08), permission mapping hygiene (F-09), new artifact kinds such as plugins/workflows (X-1/X-2), npm publishing, code
-signing/notarization, and the first real CI/release run after pushing to
-GitHub.
+the real-harness sandbox. Remaining work includes new artifact kinds such as
+plugins/workflows (X-1/X-2), npm publishing, code signing/notarization, and a
+green test suite on Windows and macOS runners (S-4).
 
 ## License
 

@@ -286,6 +286,8 @@ function printValidation(target: { id: HarnessId; validation?: ValidationIssue[]
   for (const issue of target.validation) console.log(`  ${validationLine(issue)}`);
 }
 
+const VALIDATION_SKIPPED = 'skipped (--no-validate); the files were not checked against the documented format of the target';
+
 function reportValidation(target: { validation?: ValidationIssue[] }): string[] {
   if (!target.validation) return [];
   return ['### Validation', '', ...target.validation.map((issue) => `- ${validationLine(issue)}`), ''];
@@ -308,6 +310,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
     `Converting ${sourceChain(result)} -> ${targets} (src: ${meta.src}, out: ${meta.out}, scope: ${meta.scope}, kinds: ${meta.kinds.join(',')}${meta.dryRun ? ', dry-run' : ''})`,
   );
   printWarnings(result.warnings);
+  if (result.validationSkipped) console.log(`WARNING validation: ${VALIDATION_SKIPPED}`);
   for (const target of result.targets) {
     console.log('');
     console.log(`Target ${target.id}:`);
@@ -339,6 +342,9 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
       }
     }
     printValidation(target);
+    if (target.validation?.some((issue) => issue.level === 'error')) {
+      console.log('  A target with an error is not written. If a check is wrong for your version of the tool, --no-validate skips all checks.');
+    }
     const allDiags = allDiagnosticsFor(result.source, target);
     console.log('');
     console.log(`Loss report (${target.id}):`);
@@ -358,6 +364,7 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
     dryRun: meta.dryRun,
     ...(meta.config !== undefined ? { config: meta.config } : {}),
     ...(result.warnings ? { warnings: result.warnings } : {}),
+    ...(result.validationSkipped ? { validationSkipped: true } : {}),
     source: maskBundleSecrets(result.source),
     targets: result.targets.map((t) => ({
       id: t.id,
@@ -389,6 +396,7 @@ function reportHeader(result: ConvertResult | CheckResult, meta: ConvertMeta, mo
   lines.push(`- Kinds: ${meta.kinds.map((k) => `\`${k}\``).join(', ')}`);
   if (meta.config !== undefined) lines.push(`- Config: \`${meta.config}\``);
   lines.push(`- Mode: ${mode}`);
+  if ('validationSkipped' in result) lines.push(`- Validation: ${VALIDATION_SKIPPED}`);
   lines.push('');
   const handling: Record<SecretMode, string> = {
     copy: 'they are copied as-is into target config files',
@@ -649,7 +657,7 @@ async function writeReport(rawOpts: Record<string, unknown>, buildReport: () => 
 
 async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
   const { conversion, meta } = await resolveSettings(rawOpts);
-  const result = await convert({ ...conversion, force: meta.force, dryRun: meta.dryRun });
+  const result = await convert({ ...conversion, force: meta.force, dryRun: meta.dryRun, validate: rawOpts.validate !== false });
   await writeReport(rawOpts, () => buildMarkdownReport(result, meta));
   if (rawOpts.json) {
     console.log(JSON.stringify(buildJsonOutput(result, meta), null, 2));
@@ -856,6 +864,7 @@ function buildProgram(): Command {
   )
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
     .option('--force', 'overwrite existing non-merge files')
+    .option('--no-validate', 'write the files without checking them against the documented format of the target')
     .action(async (opts: Record<string, unknown>) => {
       await cmdConvert(opts);
     });

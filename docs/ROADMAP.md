@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, C-7, S-4, X-1…X-5, R-1/R-2
+> **Still open:** F-13, S-4 (first CI run on Windows and macOS), X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top
@@ -321,6 +321,13 @@ deleted.
   and outputs (`--json`, `--report`, dry-run, written files).
 
 ### S-4 — Windows & cross-platform  (S–M)
+**Status: implemented, not yet run on the real systems (unreleased)** — reserved
+names and names that differ only in case (`src/util/portable-names.ts`,
+`src/util/fs.ts`), CRLF as no drift, `--out` at a drive root, a warning for user
+files in `%APPDATA%`. Simulated in `test/unit/cross-platform.test.ts`; the CI job
+`test-native` runs the suite on `windows-latest` and `macos-latest`. Open: a
+green first run, reading `%APPDATA%`, and PowerShell variants of hook commands.
+
 - CI job on Windows: path separators, `.cmd` shims, chmod semantics for Cline
   hook scripts (skip/translate), CRLF preservation policy, `HOME` vs
   `USERPROFILE` for `--scope user`, shebang handling. Document behaviour.
@@ -337,6 +344,12 @@ key. Tests in `test/unit/via.test.ts`.
 - Acceptance: report clearly attributes each diagnostic to a stage.
 
 ### C-7 — Per-adapter generated conversion notes  (S)
+**Status: done (unreleased), smaller than planned** — `npm run docs:notes`
+(`scripts/docs-notes.ts`) writes the support matrix and one table of losses per
+target from `explain` into both READMEs; `test/unit/docs-notes.test.ts` checks
+them. File locations and history stay hand-written: `explain` cannot know them,
+and all 182 pairs would be much longer than the notes they replace.
+
 - Generate the "X → Y" conversion notes section in README from adapter
   capability metadata/diagnostics (single source of truth), so docs cannot
   drift from behaviour.

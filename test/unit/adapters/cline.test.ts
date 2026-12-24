@@ -268,7 +268,7 @@ describe('cline adapter — plan', () => {
       await writePlan(out, plan.files);
       for (const hookPath of ['PreToolUse', 'TaskResume', 'UserPromptSubmit']) {
         const st = await fs.stat(path.join(out, '.cline', 'hooks', hookPath));
-        expect(st.mode & 0o777).toBe(0o755);
+        if (process.platform !== 'win32') expect(st.mode & 0o777).toBe(0o755);
       }
       const preHook = await fs.readFile(path.join(out, '.cline/hooks/PreToolUse'), 'utf8');
       expect(preHook).toContain('#!/usr/bin/env bash');

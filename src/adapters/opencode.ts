@@ -45,6 +45,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { crossingGlob, urlGlobs } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
@@ -87,6 +88,9 @@ import type {
 } from '../ir/types.js';
 
 type Effect = 'allow' | 'ask' | 'deny';
+
+/** Permissions matched against a file path (`grep` is matched against the expression). */
+const OPENCODE_PATH_KEYS = new Set(['read', 'edit']);
 
 // ---------------------------------------------------------------------------
 // Tool map registration
@@ -401,12 +405,10 @@ function addV1PermissionRule(
     if (pattern !== '*') {
       if (kind === 'permissions') {
         diagnostics.push(
-          diag(
-            'warn',
-            'dropped',
-            kind,
-            `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' dropped`,
+          permissionDropDiagnostic(
+            effect,
             item,
+            `OpenCode V1 permission '${key}' only accepts a flat allow/ask/deny value (no pattern '${pattern}'); rule '${item}' dropped`,
           ),
         );
       } else {
@@ -2013,7 +2015,7 @@ function plan(
                   mapRule: (parsed, tool) => {
                     const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'allow');
                     if (key === undefined) return undefined;
-                    return { key, pattern: '*', rule: tool };
+                    return { key, pattern: parsed.specifier ?? '*', rule: tool };
                   },
                   key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
                 },
@@ -2034,7 +2036,7 @@ function plan(
                 mapRule: (parsed) => {
                   const key = opencodeV1KeyFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'deny');
                   if (key === undefined) return undefined;
-                  return { key, pattern: '*', rule: parsed.tool };
+                  return { key, pattern: parsed.specifier ?? '*', rule: parsed.tool };
                 },
                 key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
               },
@@ -2079,7 +2081,7 @@ function plan(
                 mapRule: (parsed) => {
                   const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'allow');
                   if (action === undefined) return undefined;
-                  return { action, resource: '*', effect: 'allow' };
+                  return { action, resource: parsed.specifier ?? '*', effect: 'allow' };
                 },
                 key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
               },
@@ -2351,6 +2353,7 @@ function plan(
   // ---- permissions --------------------------------------------------------
   if (wantKind(kinds, 'permissions') && bundle.permissions !== undefined) {
     const perms = bundle.permissions;
+    const foreign = bundle.source !== ADAPTER_ID;
     let distinctEffects = 0;
     if (configVersion === 1) {
       const entries = new Map<string, V1PermissionEntry>();
@@ -2385,7 +2388,8 @@ function plan(
                   ),
                 );
               }
-              return { key, pattern: parsed.specifier ?? '*', rule };
+              const pattern = foreign && OPENCODE_PATH_KEYS.has(key) ? crossingGlob(effect, rule, 'OpenCode', diagnostics) : (parsed.specifier ?? '*');
+              return pattern === undefined ? undefined : { key, pattern, rule };
             },
             key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
           },
@@ -2435,12 +2439,20 @@ function plan(
                   ),
                 );
               }
-              return { action, resource: parsed.specifier ?? '*', effect };
+              const resource = foreign && OPENCODE_PATH_KEYS.has(action) ? crossingGlob(effect, rule, 'OpenCode', diagnostics) : (parsed.specifier ?? '*');
+              return resource === undefined ? undefined : { action, resource, effect };
             },
             key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
           },
         );
-        rulesOut.push(...mappedRules);
+        // Another harness spells a web address as `domain:example.com`, which is no URL pattern here.
+        rulesOut.push(
+          ...mappedRules.flatMap((mapped) =>
+            foreign && mapped.action === 'webfetch'
+              ? urlGlobs(effect, formatRuleString('webfetch', mapped.resource), 'OpenCode', diagnostics).map((resource) => ({ ...mapped, resource }))
+              : [mapped],
+          ),
+        );
       }
       if (distinctEffects > 1) {
         diagnostics.push(

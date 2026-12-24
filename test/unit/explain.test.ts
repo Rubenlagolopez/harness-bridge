@@ -21,7 +21,8 @@ import { makeTempDir, PROJECT_ROOT, removeDir, runCli } from '../helpers.js';
 let tmp: string;
 beforeEach(async () => {
   tmp = await makeTempDir('hb-explain-');
-  vi.stubEnv('TMPDIR', tmp);
+  // The second one is for Windows.
+  for (const name of ['TMPDIR', 'TEMP']) vi.stubEnv(name, tmp);
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -64,6 +65,7 @@ describe('the sample project', () => {
     Command: bundle.commands,
     Agent: bundle.agents,
     McpServer: bundle.mcpServers,
+    McpOAuth: bundle.mcpServers.flatMap((s) => s.oauth ?? []),
     Hook: bundle.hooks,
     Permissions: [bundle.permissions!],
   };
@@ -108,7 +110,8 @@ describe('explain', () => {
     const mcp = await one('claude-code', 'codex', 'mcp');
     expect(mcp.kept.items).toEqual(['http-server', 'stdio-server']);
     expect(names(mcp.approximated)).toEqual(['timeoutMs']);
-    expect(names(mcp.lost)).toEqual(['sse-server']);
+    expect(names(mcp.lost)).toEqual(['oauth.authServerMetadataUrl', 'sse-server']);
+    expect(mcp.kept.fields).toEqual(expect.arrayContaining(['oauth.clientId', 'oauth.callbackPort', 'oauth.scopes', 'headersHelper']));
 
     const hooks = await one('claude-code', 'codex', 'hooks');
     expect(hooks.kept.items).toContain('preToolUse');
@@ -123,6 +126,17 @@ describe('explain', () => {
     const mcp = await one('claude-code', 'cursor', 'mcp');
     expect(mcp.kept.fields).toContain('transport');
     expect(names(mcp.approximated)).toEqual(['transport of sse-server']);
+  });
+
+  it('shows a disabled server next to the others, and the fields they share', async () => {
+    const cursor = await one('opencode', 'cursor', 'mcp');
+    expect(names(cursor.lost)).toContain('disabled-server');
+    expect(cursor.kept.items).toEqual(['http-server', 'stdio-server']);
+    expect(cursor.kept.fields).toEqual(expect.arrayContaining(['oauth.clientId', 'oauth.clientSecret']));
+    const kiro = await one('kiro', 'codex', 'mcp');
+    expect(kiro.kept.items).toContain('disabled-server');
+    expect(kiro.kept.fields).toEqual(expect.arrayContaining(['enabled', 'startupTimeoutMs']));
+    expect(names(kiro.lost)).toContain('autoApproveTools');
   });
 
   it('only shows what the source harness can hold', async () => {

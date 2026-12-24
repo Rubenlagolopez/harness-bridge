@@ -157,14 +157,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "rules",
-          "field": "file",
-          "message": "Field 'file' from zed is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "remote-with-options",
           "field": "settings.region",
@@ -422,7 +414,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "93f3e1b88a7fabb559a0d596545d0f0723099222b37518d9d96526a108a28b87"
+          "sha256": "8e439ccada284ba807b78da6509931cdc17abfbfe235cbd2947be63c65b631d9"
         },
         {
           "path": ".claude/skills/code-review/SKILL.md",
@@ -451,6 +443,46 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "field": null,
+          "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "mcp",
@@ -464,7 +496,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No claude-code equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -787,12 +819,28 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No codex equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No codex equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -800,7 +848,7 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern has no literal command tokens); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash' (ask) has no command pattern and cannot be written as a Codex prefix_rule; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -808,7 +856,23 @@
           "kind": "permissions",
           "item": "bash(^cargo\\s+(build|test|check))",
           "field": null,
-          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -816,7 +880,23 @@
           "kind": "permissions",
           "item": "bash(^npm\\s+(install|test|run))",
           "field": null,
-          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped"
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: codex cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -824,7 +904,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'bash(*rm*-rf*)' (deny): Codex rules are command prefixes and cannot express this pattern; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -832,7 +912,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented as a Codex prefix_rule pattern (pattern uses regex/shell metacharacters that cannot be expressed in a literal Codex prefix_rule pattern); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(*sudo*/*)' (ask): Codex rules are command prefixes and cannot express this pattern; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1186,7 +1266,7 @@
         },
         {
           "path": ".cursor/permissions.json",
-          "sha256": "162c6151805a82f64d5a80c0d3e66f45360d5e8327d06b4e06859bb0b3c0d83d"
+          "sha256": "47e28cbe78b7d7b63df5201c68309fa66f541256307ffb0bb67dca96c82d9c1a"
         },
         {
           "path": ".cursor/skills/code-review/SKILL.md",
@@ -1211,6 +1291,22 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "agents",
@@ -1232,7 +1328,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "Permission rule '*(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule '*' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1240,7 +1336,55 @@
           "kind": "permissions",
           "item": "bash(*)",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: cursor cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -1248,7 +1392,7 @@
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'bash(*rm*-rf*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1256,7 +1400,7 @@
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(*sudo*/*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1384,7 +1528,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "2adb6f812da5f74031ce4c18e203059b0cad1347ea3bfa4971983095b714c8e1"
+          "sha256": "63b7e82ba7760e9c7fe1c70c6d96e29c470d264cebf780a25474f0b2ec5adebe"
         },
         {
           "path": ".gemini/settings.json",
@@ -1413,6 +1557,30 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "field": null,
+          "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "mcp",
@@ -1426,15 +1594,71 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(*)",
+          "item": "bash(^cargo\\s+(build|test|check))",
           "field": null,
-          "message": "Permission rule 'bash(*)' (ask) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: gemini-cli cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(*rm*-rf*)' (deny): Gemini CLI rules are command prefixes and cannot express this pattern; dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(*sudo*/*)' (ask): Gemini CLI rules are command prefixes and cannot express this pattern; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1562,7 +1786,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "eb5afb026f29f569a89a7e4c9d05a1a85f2c65de8aabf1e2968a5d19d02dee6d"
+          "sha256": "7be8466db7581d3080e972cbbd2c8fa1f999b72080e79aeb2a9b265d13b5d831"
         },
         {
           "path": ".grok/skills/code-review/SKILL.md",
@@ -1587,6 +1811,46 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "field": null,
+          "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "agents",
@@ -1608,7 +1872,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No grok equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No grok equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1938,10 +2202,58 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "ad6744b9a3f9bf188170e5d4703161161430f3e8529b14f2051d9bdc0b688f32"
+          "sha256": "b78b961e9180c5388e0069e77b611f066a9360e469ddc112ec81fa1be201687f"
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (ask) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "field": null,
+          "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -2278,7 +2590,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "5ff14c3ee1a7feaca05c927fd6a25ab4df3ff860d0e431aa98a279fdbdb2e3d4"
+          "sha256": "5e1e4b703b9a7aa5c4cdafaf310f99e349614119cbc895379578bb234b907bae"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -2315,12 +2627,100 @@
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(*)",
+          "field": null,
+          "message": "Permission rule 'bash(*)' (ask) read as 'bash'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) read as 'bash(cargo build*)', 'bash(cargo test*)', 'bash(cargo check*)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No windsurf equivalent for canonical tool '*'; permission rule '*(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No windsurf equivalent for canonical tool '*'; permission rule '*' (ask) dropped; dropping an ask rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^cargo\\s+(build|test|check))",
+          "field": null,
+          "message": "Permission rule 'bash(^cargo\\s+(build|test|check))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(^npm\\s+(install|test|run))",
+          "field": null,
+          "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) left out: windsurf cannot fully express 'bash(sudo\\s+/)' (ask), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(*rm*-rf*)' (deny): Devin rules are command prefixes and cannot express this pattern; dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(*sudo*/*)' (ask): Devin rules are command prefixes and cannot express this pattern; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

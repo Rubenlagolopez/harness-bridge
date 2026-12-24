@@ -1,0 +1,419 @@
+/**
+ * Permission rules between harnesses.
+ *
+ * A canonical rule is `tool(pattern)`, and between harnesses the pattern is a
+ * glob over the whole command, path or URL; `git push *` also covers the bare
+ * `git push`.  Adapters read rules in the spelling of their harness, which can
+ * mean something else: Codex, Gemini CLI, Cursor and Devin rules are prefixes,
+ * Zed rules are regular expressions.  `portablePermissions` translates them before
+ * another harness's `plan` sees them.
+ *
+ * What a conversion must never do:
+ *  - let an `allow` rule cover more than it did, or
+ *  - keep an `allow` rule when the `ask` or `deny` rule that limited it is gone.
+ * Such rules are left out, with a warning.  `ask` and `deny` rules may cover
+ * more; when they cover less, the warning says that protection is weakened.
+ */
+
+import { formatRuleString, parseRuleString, splitMcpCanonical } from '../ir/tools.js';
+import type { Bundle, Diagnostic, HarnessId, Permissions, PlanOptions } from '../ir/types.js';
+import { diag, permissionDropDiagnostic, type PermissionEffect } from './common.js';
+
+export const EFFECTS = ['allow', 'ask', 'deny'] as const satisfies readonly PermissionEffect[];
+export const WEAKENED = 'weakens protection';
+
+// ---------------------------------------------------------------------------
+// Command patterns
+// ---------------------------------------------------------------------------
+
+export type CommandPattern =
+  /** `git push *`: the command, with or without arguments. */
+  | { kind: 'prefix'; text: string }
+  /** `git push`: this command and nothing else. */
+  | { kind: 'exact'; text: string }
+  /** `npm run test*`: every command that starts with the text, also in the middle of a word. */
+  | { kind: 'start'; text: string }
+  | { kind: 'glob' };
+
+export function commandPattern(specifier: string): CommandPattern {
+  const text = specifier.trim();
+  if (!/[*?]/.test(text)) return { kind: 'exact', text };
+  const [, start = '', space] = /^([^*?]*?[^*?\s])(\s+)?\*$/.exec(text) ?? [];
+  if (start === '') return { kind: 'glob' };
+  return { kind: space === undefined ? 'start' : 'prefix', text: start };
+}
+
+/**
+ * The prefix to write to a harness whose command rules match every command
+ * that starts with some words.  Undefined when the rule has to be left out;
+ * everything that changes meaning is reported either way.
+ */
+export function commandPrefix(
+  effect: PermissionEffect,
+  rule: string,
+  specifier: string,
+  target: string,
+  diagnostics: Diagnostic[],
+): string | undefined {
+  const pattern = commandPattern(specifier);
+  if (pattern.kind === 'glob') {
+    diagnostics.push(
+      permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): ${target} rules are command prefixes and cannot express this pattern; dropped`),
+    );
+    return undefined;
+  }
+  if (pattern.kind === 'exact' && effect === 'allow') {
+    diagnostics.push(widened(rule, `${target} rules are command prefixes, so it would also allow '${pattern.text}' with any further arguments`));
+    return undefined;
+  }
+  const text = `Permission rule '${rule}' (${effect}) written as the ${target} command prefix '${pattern.text}'`;
+  if (pattern.kind === 'start' && effect !== 'allow') {
+    diagnostics.push(
+      diag('warn', 'lossy', 'permissions', `${text}, which only matches whole words; this ${WEAKENED}`, rule, 'pattern'),
+    );
+  } else {
+    const wider = pattern.kind === 'exact' ? ', which also covers further arguments' : '';
+    diagnostics.push(diag('warn', 'approximated', 'permissions', `${text}${wider}`, rule));
+  }
+  return pattern.text;
+}
+
+/** Report an `allow` rule that is left out because the target would allow more with it. */
+export const widened = (rule: string, why: string): Diagnostic =>
+  permissionDropDiagnostic('allow', rule, `Permission rule '${rule}' (allow) left out: ${why}`);
+
+/**
+ * For a pattern the target cannot hold: an `allow` rule is left out, `ask` and
+ * `deny` rules go on without the pattern and cover more.  True to go on.
+ */
+export function withoutPattern(effect: PermissionEffect, rule: string, target: string, diagnostics: Diagnostic[]): boolean {
+  const { tool, specifier } = parseRuleString(rule);
+  if (effect === 'allow') {
+    diagnostics.push(widened(rule, `${target} has no patterns for this tool, so it would allow every use of '${tool}'`));
+    return false;
+  }
+  const message = `Permission rule '${rule}' (${effect}) written without '(${specifier ?? ''})', because ${target} has no patterns for this tool; it now covers every use of '${tool}'`;
+  diagnostics.push(diag('warn', 'lossy', 'permissions', message, rule, 'specifier'));
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Web addresses
+// ---------------------------------------------------------------------------
+
+/** The host of a `domain:example.com` pattern, which also covers its subdomains. */
+export const domainOf = (specifier: string): string | undefined => /^domain:([a-z0-9.-]+)$/i.exec(specifier)?.[1]?.toLowerCase();
+
+/** The host of a URL glob that covers one whole site: `https://example.com/*`. */
+export const siteOf = (specifier: string): string | undefined => /^https?:\/\/([a-z0-9.-]+)(?:\/?\*{1,2})$/i.exec(specifier)?.[1]?.toLowerCase();
+
+/** The pattern of a WebFetch rule for a harness that only documents `domain:<host>`; undefined to leave the rule out. */
+export function domainPattern(effect: PermissionEffect, rule: string, target: string, diagnostics: Diagnostic[]): string | undefined {
+  const specifier = parseRuleString(rule).specifier ?? '';
+  if (specifier.startsWith('domain:')) return specifier;
+  const site = siteOf(specifier);
+  if (site === undefined || effect === 'allow') {
+    const why = `${target} only has domain patterns for web addresses`;
+    diagnostics.push(
+      site === undefined
+        ? permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): ${why}; dropped`)
+        : widened(rule, `${why}, and 'domain:${site}' would also allow its subdomains`),
+    );
+    return undefined;
+  }
+  diagnostics.push(diag('warn', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) written as 'domain:${site}', which also covers subdomains`, rule));
+  return `domain:${site}`;
+}
+
+/**
+ * URL globs (whole-text match, `*` also crosses `/`) for a `domain:` pattern.
+ * Subdomains cannot be allowed safely: `https://*.example.com/*` also matches
+ * `https://evil.org/x.example.com/`.
+ */
+export function urlGlobs(effect: PermissionEffect, rule: string, target: string, diagnostics: Diagnostic[]): string[] {
+  const specifier = parseRuleString(rule).specifier ?? '*';
+  const domain = domainOf(specifier);
+  if (domain === undefined) {
+    if (!specifier.startsWith('domain:')) return [specifier];
+    diagnostics.push(permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this domain pattern has no equivalent as a ${target} URL pattern; dropped`));
+    return [];
+  }
+  const [globs, note] = effect === 'allow' ? [[`https://${domain}`, `https://${domain}/*`], 'without its subdomains'] : [[`*${domain}*`], `which covers every address with it in lower case; one in upper case gets through, which ${WEAKENED}`];
+  diagnostics.push(diag('warn', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) written as ${globs.map((g) => `'${g}'`).join(', ')}, ${note}`, rule));
+  return globs;
+}
+
+// ---------------------------------------------------------------------------
+// From the source's spelling to globs
+// ---------------------------------------------------------------------------
+
+/** Tools whose patterns are paths, where only `**` crosses directories. */
+const PATH_TOOLS = new Set(['read', 'edit', 'write', 'grep', 'glob', 'list', 'notebook']);
+
+/**
+ * Globs that match what an (unanchored) Zed regular expression matches, or
+ * undefined when it uses more than literals, `.*`, `\s` and one group of
+ * alternatives.  `\s+` becomes one space for `allow` and `*` for the others, so
+ * the result errs on the safe side.
+ */
+export function globsFromRegex(regex: string, tool: string, effect: PermissionEffect): string[] | undefined {
+  const any = PATH_TOOLS.has(tool) ? '**' : '*';
+  const body = regex.replace(/^\(\?[is]+\)/, '');
+  const group = /^((?:[^()\\]|\\.)*)\((?:\?:)?((?:[^()\\]|\\.)*)\)((?:[^()\\]|\\.)*)$/s.exec(body);
+  const variants = group ? group[2]!.split('|').map((option) => group[1]! + option + group[3]!) : [body];
+  const globs: string[] = [];
+  for (const variant of variants) {
+    let glob = '';
+    const open = variant.startsWith('^') ? variant.slice(1) : `.*${variant}`;
+    const rest = /(?:^|[^\\])(?:\\\\)*\$$/.test(open) ? open.slice(0, -1) : `${open}.*`;
+    for (let i = 0; i < rest.length; ) {
+      const [token = ''] = /^(?:\\.|.)[*+?]?/s.exec(rest.slice(i)) ?? [];
+      i += token.length;
+      if (token === '.*') glob += any;
+      else if (/^\\s[*+]?$/.test(token)) glob += effect === 'allow' ? ' ' : any;
+      else if (/^\\b$/.test(token) && (i === rest.length || rest.slice(i) === '.*')) glob += '';
+      else if (/^\\[^A-Za-z0-9]$/.test(token)) glob += token[1]!;
+      else if (/^[^\\^$.|?*+()[\]{}]$/.test(token)) glob += token;
+      else return undefined;
+      // A literal star cannot be told from a wildcard afterwards.
+      if (token === '\\*' || token === '\\?') return undefined;
+    }
+    globs.push(glob.replace(/\*{3,}/g, any));
+  }
+  return globs;
+}
+
+/**
+ * OpenCode wildcards also cross `/`, path globs only do so with `**`:
+ * `*.env` -> `**\/*.env`, `secrets/*` -> `secrets/**`, `src/foo*` -> `src/foo*` and `src/foo*\/**`.
+ */
+function pathGlobs(pattern: string): string[] | undefined {
+  const parts = pattern.replace(/\*+/g, '*').split('/');
+  const crossing = parts.map((part, i) => {
+    if (part === '*') return i === parts.length - 1 ? '**' : '**/*';
+    return part.startsWith('*') && !part.slice(1).includes('*') ? `**/${part}` : part;
+  });
+  const isPlain = (part: string): boolean => !part.includes('*') || part.startsWith('**');
+  if (crossing.every(isPlain)) return [crossing.join('/')];
+  const last = parts.at(-1)!;
+  if (!crossing.slice(0, -1).every(isPlain) || last.indexOf('*') !== last.length - 1) return undefined;
+  const glob = crossing.join('/');
+  return [glob, `${glob}/**`];
+}
+
+/**
+ * The reverse, for a target whose `*` crosses `/`.  Undefined when an `allow`
+ * rule has to be left out, because its `*` was limited to one directory.
+ */
+export function crossingGlob(effect: PermissionEffect, rule: string, target: string, diagnostics: Diagnostic[]): string | undefined {
+  const { tool, specifier = '*' } = parseRuleString(rule);
+  if (specifier === '*') return specifier;
+  const pattern = specifier.replace(/^(?:\.\/)+/, '');
+  const rewritten = (glob: string): string => {
+    if (glob !== specifier) {
+      diagnostics.push(diag('info', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) written as '${tool}(${glob})', the ${target} spelling`, rule));
+    }
+    return glob;
+  };
+  // Without the `/`, so that `**\/.env` also covers `.env` itself.
+  if (effect !== 'allow') return rewritten(pattern.replace(/(^|\/)\*\*\//g, '$1*').replace(/\*+/g, '*'));
+  const limited = pattern.replace(/\*\*\/[^/]*$/, '').replace(/\*\*/g, '');
+  if (!/[*?]/.test(limited)) return rewritten(pattern);
+  diagnostics.push(widened(rule, `in ${target} '*' also matches subdirectories`));
+  return undefined;
+}
+
+/** What `rule` of `source` means as canonical globs; undefined when that cannot be said. */
+function portableRule(source: HarnessId, effect: PermissionEffect, rule: string): string[] | undefined {
+  const { tool, specifier } = parseRuleString(rule);
+  if (specifier === undefined || splitMcpCanonical(tool)) return [rule];
+  const withPattern = (pattern: string): string => formatRuleString(tool, pattern);
+  // `*` as the whole pattern says the same as no pattern.
+  if (specifier === '*' || specifier === '**') return [tool];
+  if (source === 'zed') return globsFromRegex(specifier, tool, effect)?.map(withPattern);
+  // Grok patterns name a host: `WebFetch(docs.github.com)`.
+  // Nothing is said about subdomains, so an `allow` rule is for the host alone.
+  if (source === 'grok' && tool === 'webfetch' && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(specifier)) {
+    return [withPattern(effect === 'allow' ? `https://${specifier}/*` : `domain:${specifier}`)];
+  }
+  // Devin's `Write(path)` is about every change to a file; canonical `write` is only about writing whole files.
+  if (source === 'windsurf' && tool === 'write' && effect !== 'allow') return [rule, formatRuleString('edit', specifier)];
+  if (source === 'opencode' && PATH_TOOLS.has(tool)) return pathGlobs(specifier)?.map(withPattern) ?? (effect === 'allow' ? [rule] : undefined);
+  if (tool !== 'bash') return [rule];
+  // Older Claude Code spelling of a trailing ` *`.
+  if (source === 'claude-code' && /[^:]:\*$/.test(specifier)) return [withPattern(`${specifier.slice(0, -2)} *`)];
+  if (source === 'cursor') {
+    // `npm:install*`: a command and a glob for its arguments (cursor.md:508).
+    const [, base, args] = /^([^\s:]+):(.+)$/s.exec(specifier) ?? [];
+    if (base !== undefined) return [withPattern(`${base} ${args}`)];
+  }
+  const isPrefix = source === 'codex' || source === 'gemini-cli' || source === 'cursor' || source === 'windsurf';
+  return [isPrefix && !specifier.endsWith('*') ? withPattern(`${specifier} *`) : rule];
+}
+
+// ---------------------------------------------------------------------------
+// Rules that depend on each other
+// ---------------------------------------------------------------------------
+
+/** True when some text matches both globs. */
+function globsOverlap(a: string, b: string): boolean {
+  // reachable[j]: the part of `a` read so far and b[0..j) can match the same text.
+  const [x, y] = [a, b].map((glob) => [...glob.replace(/\*+/g, '*')]) as [string[], string[]];
+  const wild = (char: string | undefined): boolean => char === '*';
+  let row = y.map((_, j) => j === 0 || y.slice(0, j).every(wild));
+  row.push(y.every(wild));
+  for (const char of x) {
+    const next: boolean[] = [wild(char) && row[0]!];
+    for (let j = 1; j <= y.length; j += 1) {
+      const other = y[j - 1]!;
+      const same = char === other || char === '?' || other === '?';
+      next.push(wild(char) || wild(other) ? row[j]! || next[j - 1]! || row[j - 1]! : same && row[j - 1]!);
+    }
+    row = next;
+  }
+  return row[y.length]!;
+}
+
+const withBareCommand = (pattern: string): string[] => (pattern.endsWith(' *') ? [pattern, pattern.slice(0, -2)] : [pattern]);
+
+/** True when some use of a tool is covered by both rules.  Errs on the side of yes. */
+export function rulesOverlap(first: string, second: string): boolean {
+  const [a, b] = [parseRuleString(first), parseRuleString(second)];
+  const group = (tool: string): string => (tool === 'edit' ? 'write' : tool);
+  if (!globsOverlap(group(a.tool), group(b.tool))) return false;
+  if (a.specifier === undefined || b.specifier === undefined || group(a.tool) !== group(b.tool)) return true;
+  if (a.tool === 'bash') return withBareCommand(a.specifier).some((x) => withBareCommand(b.specifier!).some((y) => globsOverlap(x, y)));
+  const domains = [a, b].map(({ specifier }) => /^domain:(.+)$/.exec(specifier!)?.[1]?.toLowerCase());
+  if (domains[0] !== undefined && domains[1] !== undefined) {
+    const [x, y] = [`.${domains[0]}`, `.${domains[1]}`];
+    return x.includes('*') || y.includes('*') || x.endsWith(y) || y.endsWith(x);
+  }
+  if (domains.some((domain) => domain !== undefined)) return true;
+  if (!PATH_TOOLS.has(a.tool)) return globsOverlap(a.specifier, b.specifier);
+  // `.env` may mean one file or that name in every directory, and `/x` the project or the file system root.
+  const path = (specifier: string): string => specifier.replace(/^(?:\.?\/)+/, '');
+  const [x, y] = [path(a.specifier), path(b.specifier)];
+  return [x, `*/${x}`].some((p) => [y, `*/${y}`].some((q) => globsOverlap(p, q)));
+}
+
+export interface PortablePermissions {
+  bundle: Bundle;
+  /** What this step reports; the plan reports the rest. */
+  diagnostics: Diagnostic[];
+  /** Rule as handed to the target -> rule as it is in the source, for the diagnostics of the plan. */
+  origins: ReadonlyMap<string, string>;
+}
+
+/** Harnesses where a rule without a pattern is only the default, which rules with a pattern override. */
+const BROAD_RULES_ARE_DEFAULTS = new Set<HarnessId>(['opencode', 'zed']);
+
+/** Harnesses with separate permissions for editing a file and for writing a whole one. */
+const SEPARATE_WRITE = new Set<HarnessId>(['gemini-cli', 'zed']);
+
+/** 0 for `*`, 1 for a whole tool, 2 with a pattern. */
+function specificity(rule: string): number {
+  const { tool, specifier } = parseRuleString(rule);
+  return tool === '*' ? 0 : specifier === undefined || specifier === '*' ? 1 : 2;
+}
+
+/** True when, in the source, `limit` (ask or deny) wins over `allow` where both match. */
+const limits = (source: HarnessId, limit: string, allow: string): boolean =>
+  rulesOverlap(allow, limit) && !(BROAD_RULES_ARE_DEFAULTS.has(source) && specificity(limit) < specificity(allow));
+
+/** For two overlapping rules: true unless `ask` is clearly the more specific one. */
+function isBroader(ask: string, allow: string): boolean {
+  const literal = (rule: string): number => rule.replace(/\W+$/, '').length;
+  return specificity(ask) < specificity(allow) || (specificity(ask) === specificity(allow) && literal(ask) <= literal(allow));
+}
+
+type Plan = (bundle: Bundle, opts: PlanOptions) => { diagnostics: Diagnostic[] };
+
+/**
+ * Prepare the permission rules of `bundle` for another harness: translate
+ * them, and leave out `allow` rules that a lost `ask` or `deny` rule used to
+ * limit.  Whether the target loses a rule is found out by planning it alone.
+ */
+export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: PlanOptions, plan: Plan): PortablePermissions {
+  const origins = new Map<string, string>();
+  if (!bundle.permissions || bundle.source === targetId) return { bundle, diagnostics: [], origins };
+  const diagnostics: Diagnostic[] = [];
+  const permissions: Permissions = { allow: [], ask: [], deny: [] };
+  for (const effect of EFFECTS) {
+    for (const rule of bundle.permissions[effect]) {
+      const portable = portableRule(bundle.source, effect, rule);
+      if (!portable) {
+        diagnostics.push(
+          permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this ${bundle.source} pattern has no equivalent as a glob; dropped`),
+        );
+        continue;
+      }
+      permissions[effect].push(...portable);
+      if (portable.length === 1 && portable[0] === rule) continue;
+      for (const translated of portable) origins.set(translated, rule);
+      // Zed ignores case unless told otherwise.
+      const note = bundle.source === 'zed' && effect !== 'allow' && portable[0] !== parseRuleString(rule).tool ? ', which may tell upper from lower case' : '';
+      diagnostics.push(diag('info', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) read as ${portable.map((p) => `'${p}'`).join(', ')}${note}`, rule));
+    }
+  }
+
+  if (SEPARATE_WRITE.has(targetId) && !SEPARATE_WRITE.has(bundle.source)) {
+    for (const effect of ['ask', 'deny'] as const) {
+      for (const rule of [...permissions[effect]]) {
+        const { tool, specifier } = parseRuleString(rule);
+        const write = formatRuleString('write', specifier);
+        if (tool !== 'edit' || permissions[effect].includes(write)) continue;
+        permissions[effect].push(write);
+        const name = origins.get(rule) ?? rule;
+        origins.set(write, name);
+        diagnostics.push(diag('info', 'approximated', 'permissions', `Permission rule '${name}' (${effect}) also written for the tool that writes whole files, which ${targetId} controls separately`, name));
+      }
+    }
+  }
+
+  const alone: Bundle = { ...bundle, instructions: [], rules: [], skills: [], commands: [], agents: [], hooks: [], extra: undefined, diagnostics: [] };
+  const isLost = (effect: 'ask' | 'deny', rule: string): boolean =>
+    plan({ ...alone, permissions: { allow: [], ask: [], deny: [], [effect]: [rule] } }, { ...opts, kinds: ['permissions'] }).diagnostics.some(
+      (d) => d.kind === 'permissions' && d.item === rule && d.message.includes(WEAKENED),
+    );
+  const lost = (['ask', 'deny'] as const).flatMap((effect) =>
+    permissions[effect].filter((rule) => permissions.allow.some((allow) => limits(bundle.source, rule, allow)) && isLost(effect, rule)).map((rule) => ({ effect, rule })),
+  );
+  permissions.allow = permissions.allow.filter((allow) => {
+    const limit = lost.find(({ rule }) => limits(bundle.source, rule, allow));
+    if (!limit) return true;
+    const name = origins.get(limit.rule) ?? limit.rule;
+    diagnostics.push(widened(origins.get(allow) ?? allow, `${targetId} cannot fully express '${name}' (${limit.effect}), which limits it`));
+    return false;
+  });
+
+  if (targetId === 'windsurf') {
+    // Specific Exec and MCP `allow` rules are exceptions to a broader `ask` there (windsurf.md:388).
+    permissions.allow = permissions.allow.filter((allow) => {
+      const winner = permissions.ask.find((ask) => limits(bundle.source, ask, allow) && isBroader(ask, allow));
+      if (winner === undefined) return true;
+      diagnostics.push(widened(origins.get(allow) ?? allow, `it would be an exception to '${origins.get(winner) ?? winner}' (ask) in Devin`));
+      return false;
+    });
+  }
+
+  if (BROAD_RULES_ARE_DEFAULTS.has(targetId) && !BROAD_RULES_ARE_DEFAULTS.has(bundle.source)) {
+    // There a broad `deny` would become a default that these rules override.
+    const winsOver = (stronger: PermissionEffect, effect: PermissionEffect): void => {
+      permissions[effect] = permissions[effect].filter((rule) => {
+        const winner = permissions[stronger].find((other) => {
+          const { tool, specifier } = parseRuleString(other);
+          return specifier === undefined && (tool === '*' || tool === parseRuleString(rule).tool);
+        });
+        if (winner === undefined || winner === rule) return true;
+        diagnostics.push(
+          diag('info', 'dropped', 'permissions', `Permission rule '${origins.get(rule) ?? rule}' (${effect}) left out: '${winner}' (${stronger}) always wins over it`, origins.get(rule) ?? rule),
+        );
+        return false;
+      });
+    };
+    winsOver('deny', 'ask');
+    winsOver('deny', 'allow');
+    winsOver('ask', 'allow');
+  }
+  return { bundle: { ...bundle, permissions }, diagnostics, origins };
+}

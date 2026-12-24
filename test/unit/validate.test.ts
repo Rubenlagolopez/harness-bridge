@@ -11,11 +11,13 @@ import {
   implementedAdapters,
   validateContent,
   validateDirectory,
+  writeHarness,
   type Bundle,
   type HarnessId,
   type PlannedFile,
   type ValidationIssue,
 } from '../../src/index.js';
+import { sampleBundle } from '../../src/explain-sample.js';
 import { DOCUMENTED_EVENTS } from '../../src/ir/events.js';
 import { FILE_RULES } from '../../src/validate/rules/index.js';
 import type { Rule } from '../../src/validate/schema.js';
@@ -103,6 +105,31 @@ describe('rules', () => {
       }
     }
   });
+});
+
+describe('the output of every option', () => {
+  // Fixtures, plus the sample of `explain` because it uses every MCP field.
+  it.each(['copy', 'env', 'strip'] as const)('is valid with secrets: %s and copied hook scripts', async (secrets) => {
+    const kinds = new Set<string>();
+    for (const { id: from } of implementedAdapters()) {
+      for (const { id: to } of implementedAdapters()) {
+        for (const configVersion of [1, 2]) {
+          if (to !== 'opencode' && configVersion === 2) continue;
+          const options = { opencode: { configVersion } };
+          const result = await convert({ from, to, src: fixtureDir(from), out: path.join(dir, 'none'), dryRun: true, secrets, copyHookScripts: true, options });
+          const sample = await writeHarness(to, sampleBundle(from), { dryRun: true, secrets, options });
+          for (const file of [...result.targets[0]!.files, ...sample.files]) {
+            if (typeof file.content !== 'string') continue;
+            const found = validateContent(to, file.path, file.content);
+            if (found) kinds.add(to);
+            expect(problems(found ?? []), `${from} -> ${to} ${file.path}`).toEqual([]);
+          }
+          expect(result.targets[0]!.validation, `${from} -> ${to}`).toBeUndefined();
+        }
+      }
+    }
+    expect(kinds.size).toBe(HARNESS_IDS.length);
+  }, 120_000);
 });
 
 describe('levels', () => {
@@ -205,6 +232,30 @@ describe('convert and check', () => {
     expect(await read('.claude/agents/a.md')).toBe('old');
   });
 
+  it('are skipped with `validate: false`, which the result says', async () => {
+    const content = '[mcp_servers.a]\nurl = 5\n';
+    planned('codex', [{ path: '.codex/config.toml', content, merge: 'toml' }]);
+    const opts = { ...claude, to: 'codex' as const, out: dir, validate: false };
+    const preview = await convert({ ...opts, dryRun: true });
+    expect(preview).toMatchObject({ validationSkipped: true, targets: [{ preview: [{ status: 'missing' }] }] });
+    const result = await convert(opts);
+    expect(result.validationSkipped).toBe(true);
+    expect(result.targets[0]!.validation).toBeUndefined();
+    expect(result.targets[0]!.write!.errors).toEqual([]);
+    expect(await read('.codex/config.toml')).toBe(content);
+
+    // Only on request, and never for `check`.
+    expect(await convert({ ...opts, validate: true })).not.toHaveProperty('validationSkipped');
+    expect((await check(opts)).targets[0]!.validation).toHaveLength(1);
+  });
+
+  it('still refuse a file that cannot be parsed with `validate: false`', async () => {
+    planned('codex', [{ path: '.codex/config.toml', content: 'a = [', merge: 'toml' }]);
+    const { targets } = await convert({ ...claude, to: 'codex', out: dir, validate: false });
+    expect(targets[0]!.write!.errors).toHaveLength(1);
+    expect(await listFilesRel(dir)).toEqual([]);
+  });
+
   it('do not let problems that were already in the file stop a merge', async () => {
     await put('.mcp.json', '{ "mcpServers": { "mine": { "url": "https://example.com" }, "odd": { "command": "x", "unknown": 1 } } }');
     const opts = { ...claude, to: 'claude-code' as const, out: dir, kinds: ['mcp' as const] };
@@ -268,6 +319,31 @@ describe('hooks on events of another harness', () => {
     const { text, dropped } = written('claude-code', bundleWith('copilot', 'postToolUseFailure'));
     expect(text).not.toContain('postToolUseFailure');
     expect(dropped[0]!.message).toContain("its 'PostToolUseFailure' event may be what you want");
+  });
+});
+
+describe('--no-validate', () => {
+  const args = ['--from', 'cursor', '--to', 'claude-code', '--src', fixtureDir('cursor'), '--no-config'];
+
+  it('says that the files were not checked: as text, in JSON and in the report', async () => {
+    const report = path.join(dir, 'report.md');
+    const shown = runCli(['convert', ...args, '--out', path.join(dir, 'out'), '--no-validate', '--report', report]);
+    expect(shown).toMatchObject({ status: 0, stdout: expect.stringMatching(/^WARNING validation: skipped \(--no-validate\)/m) });
+    expect(await fs.readFile(report, 'utf8')).toMatch(/^- Validation: skipped \(--no-validate\)/m);
+    const json = runCli(['convert', ...args, '--out', dir, '--dry-run', '--no-validate', '--json']);
+    expect(JSON.parse(json.stdout)).toMatchObject({ validationSkipped: true });
+    const normal = runCli(['convert', ...args, '--out', dir, '--dry-run']);
+    expect(normal.stdout).not.toContain('--no-validate');
+  });
+
+  it('is a flag of convert only: not of check, and not in the config file', async () => {
+    expect(runCli(['check', ...args, '--no-validate']).status).toBe(2);
+    for (const key of ['validate', 'noValidate']) {
+      await put('.harness-bridge.json', JSON.stringify({ from: 'cursor', to: ['claude-code'], src: '.', [key]: false }));
+      const result = runCli(['convert', '--dry-run'], { cwd: dir });
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(key);
+    }
   });
 });
 

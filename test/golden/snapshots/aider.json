@@ -17,22 +17,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "conventions-md",
-          "field": "file",
-          "message": "Field 'file' from aider is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "docs-style-md",
-          "field": "file",
-          "message": "Field 'file' from aider is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "permissions",
           "item": "config.architect",
           "field": "config.architect",

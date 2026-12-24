@@ -156,7 +156,7 @@ export function dominantEol(text: string): '\n' | '\r\n' {
   return crlf * 2 > all ? '\r\n' : '\n';
 }
 
-function withEol(text: string, eol: '\n' | '\r\n'): string {
+export function withEol(text: string, eol: '\n' | '\r\n'): string {
   return eol === '\n' ? text : text.replace(/\r?\n/g, eol);
 }
 

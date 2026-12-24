@@ -265,30 +265,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "agents-md",
-          "field": "file",
-          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "devin-global-rules-md",
-          "field": "file",
-          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "packages-api-agents-md",
-          "field": "file",
-          "message": "Field 'file' from windsurf is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "notion",
           "field": "oauthClientId",
@@ -750,7 +726,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "d811ec9aec2c1d7b2116534302dd7526b1103cb1c5a7014443ffdff9de2b2273"
+          "sha256": "a87f282fbfbc60c45bb45aaf6bc13f1ead4420638af15b6560b07aa6fb294e01"
         },
         {
           "path": ".claude/skills/deploy-to-production/SKILL.md",
@@ -782,6 +758,22 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'write(./config/**)' (ask) read as 'write(./config/**)', 'edit(./config/**)'"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1359,12 +1351,20 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) approximated as Codex prefix_rule pattern [\"curl\"]"
+          "message": "Permission rule 'bash(curl *)' (deny) written as the Codex command prefix 'curl'"
         },
         {
           "level": "warn",
@@ -1372,7 +1372,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) approximated as Codex prefix_rule pattern [\"git\",\"push\"]"
+          "message": "Permission rule 'bash(git push *)' (ask) written as the Codex command prefix 'git push'"
         },
         {
           "level": "warn",
@@ -1380,7 +1380,7 @@
           "kind": "permissions",
           "item": "bash(npm run *)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Codex prefix_rule pattern [\"npm\",\"run\"]"
+          "message": "Permission rule 'bash(npm run *)' (allow) written as the Codex command prefix 'npm run'"
         },
         {
           "level": "warn",
@@ -1460,7 +1460,7 @@
           "kind": "permissions",
           "item": "mcp:github:create_issue",
           "field": null,
-          "message": "Permission rule 'mcp:github:create_issue' (allow) uses tool 'mcp:github:create_issue', which Codex .rules execpolicy cannot represent; dropped"
+          "message": "Permission rule 'mcp:github:create_issue' (allow) left out: codex cannot fully express 'mcp:github:*' (deny), which limits it"
         },
         {
           "level": "warn",
@@ -1468,7 +1468,7 @@
           "kind": "permissions",
           "item": "read(**)",
           "field": null,
-          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(**)' (allow) dropped"
+          "message": "Permission rule 'read(**)' (allow) left out: codex cannot fully express 'read(./.env)' (deny), which limits it"
         },
         {
           "level": "warn",
@@ -1485,6 +1485,14 @@
           "item": "read(./.env.*)",
           "field": null,
           "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(./.env.*)' (deny) dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./config/**)' (ask) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1862,7 +1870,7 @@
         },
         {
           "path": ".cursor/permissions.json",
-          "sha256": "7979653e217bc49e2a9ef43af392ecd3ae4ee93cf69ede8090caef22a9bfdab4"
+          "sha256": "e4dc78357d769b4355b08ee0c5e085b6b5c1551f61ca691bb069f73f6869e823"
         },
         {
           "path": ".cursor/rules/api-design.mdc",
@@ -1911,6 +1919,22 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run *)",
+          "field": null,
+          "message": "Permission rule 'bash(npm run *)' (allow) written as the Cursor terminalAllowlist entry 'npm run'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "agents",
@@ -1954,9 +1978,17 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "field": null,
+          "message": "Permission rule 'mcp:github:create_issue' (allow) left out: cursor cannot fully express 'mcp:github:*' (deny), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
           "item": "read(**)",
           "field": null,
-          "message": "Permission rule 'read(**)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
+          "message": "Permission rule 'read(**)' (allow) left out: cursor cannot fully express 'read(./.env)' (deny), which limits it"
         },
         {
           "level": "warn",
@@ -1973,6 +2005,14 @@
           "item": "read(./.env.*)",
           "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./config/**)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2100,7 +2140,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "91adc525ff054d5bca5bf8f7dcb4ce694b887eadaa7eb75423838c19cb0c34ab"
+          "sha256": "053b12e201181496a77b1a0dc049d459706d56babe1b530cb0eac64c80894941"
         },
         {
           "path": ".gemini/settings.json",
@@ -2133,12 +2173,20 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) approximated as Gemini CLI policy commandPrefix 'curl'"
+          "message": "Permission rule 'bash(curl *)' (deny) written as the Gemini CLI command prefix 'curl'"
         },
         {
           "level": "warn",
@@ -2146,7 +2194,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) approximated as Gemini CLI policy commandPrefix 'git push'"
+          "message": "Permission rule 'bash(git push *)' (ask) written as the Gemini CLI command prefix 'git push'"
         },
         {
           "level": "warn",
@@ -2154,7 +2202,7 @@
           "kind": "permissions",
           "item": "bash(npm run *)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Gemini CLI policy commandPrefix 'npm run'"
+          "message": "Permission rule 'bash(npm run *)' (allow) written as the Gemini CLI command prefix 'npm run'"
         },
         {
           "level": "warn",
@@ -2226,7 +2274,7 @@
           "kind": "permissions",
           "item": "read(**)",
           "field": null,
-          "message": "Permission rule 'read(**)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'read(**)' (allow) left out: gemini-cli cannot fully express 'read(./.env)' (deny), which limits it"
         },
         {
           "level": "warn",
@@ -2243,6 +2291,14 @@
           "item": "read(./.env.*)",
           "field": null,
           "message": "Permission rule 'read(./.env.*)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./config/**)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2362,7 +2418,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "c455b7abc70543fe5c4cc681adc5ac883222560854114db2a98cd389894544c6"
+          "sha256": "c2fa906aafa34dd890790437194ee145d7502ddc3c1cf0c2361124c7fb26579c"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2414,6 +2470,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -2866,7 +2930,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "2a417a87f205b3ffdd8cb0ef5d50f6b60d50ccb7c45c35e254d89814bbd42e56"
+          "sha256": "3dc9d83198c7e0b00e8e67b1658d3c9d9f81a7f5ec56e1b755f96eed542e7fcd"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -2874,6 +2938,46 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env)",
+          "field": null,
+          "message": "Permission rule 'read(./.env)' (deny) written as 'read(.env)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(./.env.*)",
+          "field": null,
+          "message": "Permission rule 'read(./.env.*)' (deny) written as 'read(.env.*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'edit(./config/**)' (ask) written as 'edit(config/*)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'write(./config/**)' (ask) written as 'write(config/*)', the OpenCode spelling"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -3592,7 +3696,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "58119bd444b331960d946ad48a6001f6fa79aa5b6e3b7a232677fb8b4ebdcf4b"
+          "sha256": "77604a00bfa7a5a64d686bbca63494ad3e2044f3e666b900f9cb0a958a7a236a"
         },
         {
           "path": "AGENTS.md",
@@ -3601,12 +3705,20 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(**)",
+          "field": null,
+          "message": "Permission rule 'read(**)' (allow) read as 'read'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(curl *)",
           "field": null,
-          "message": "Permission rule 'bash(curl *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^curl .*$'"
+          "message": "Permission rule 'bash(curl *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^curl(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -3614,7 +3726,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^git push .*$'"
+          "message": "Permission rule 'bash(git push *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '(?s)^git push(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -3622,7 +3734,7 @@
           "kind": "permissions",
           "item": "bash(npm run *)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run .*$'"
+          "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run( .*)?$'"
         },
         {
           "level": "warn",
@@ -3630,7 +3742,15 @@
           "kind": "permissions",
           "item": "write(./config/**)",
           "field": null,
-          "message": "Permission rule 'write(./config/**)' (ask) approximated as Zed tool_permissions.tools['write_file'].always_confirm regex '^\\./config/.*$'"
+          "message": "Permission rule 'edit(./config/**)' (ask) approximated as Zed tool_permissions.tools['edit_file'].always_confirm regex '(?s)(^|/)config/.*$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "write(./config/**)",
+          "field": null,
+          "message": "Permission rule 'write(./config/**)' (ask) approximated as Zed tool_permissions.tools['write_file'].always_confirm regex '(?s)(^|/)config/.*$'"
         },
         {
           "level": "warn",
@@ -3732,9 +3852,25 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
+          "item": "mcp:github:*",
+          "field": null,
+          "message": "Permission rule 'mcp:github:*' (deny): Zed documents keys for single MCP tools only, no wildcards; dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "mcp:github:create_issue",
+          "field": null,
+          "message": "Permission rule 'mcp:github:create_issue' (allow) left out: zed cannot fully express 'mcp:github:*' (deny), which limits it"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
           "item": "read(**)",
           "field": null,
-          "message": "Permission rule 'read(**)' (allow) has no Zed tool_permissions key equivalent; dropped"
+          "message": "Permission rule 'read(**)' (allow) left out: zed cannot fully express 'read(./.env)' (deny), which limits it"
         },
         {
           "level": "warn",

@@ -35,6 +35,32 @@ jobs:
       - name: Run typecheck and vitest suite in node:24 container
         run: docker buildx build -f docker/Dockerfile --target test .
 
+  test-native:
+    name: Vitest suite (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build and run the CLI
+        run: npm run build && node dist/cli.js list
+
   bins:
     name: Build release binaries and archives
     needs: test

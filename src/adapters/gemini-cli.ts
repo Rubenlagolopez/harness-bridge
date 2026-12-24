@@ -54,6 +54,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { commandPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
@@ -1563,6 +1564,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
     reportForeignBundleExtras(ADAPTER_ID, bundle, diagnostics);
     if (bundle.permissions !== undefined) {
       const policyRules: Record<string, unknown>[] = [];
+      const foreign = bundle.source !== ADAPTER_ID;
+      // The rule with the highest priority wins, so say that deny goes before ask and ask before allow.
+      const priorities = { allow: 100, ask: 200, deny: 300 };
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const decision = effect === 'allow' ? 'allow' : effect === 'ask' ? 'ask_user' : 'deny';
         const mappedRules = planPermissionEffect<Record<string, unknown>>(
@@ -1588,8 +1592,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               const gTool = conv.name;
               if (parsed.tool === 'bash') {
                 if (parsed.specifier === undefined) return { toolName: gTool, decision };
-                let prefix = parsed.specifier.trim();
-                let approximated = false;
+                const prefix = foreign ? commandPrefix(effect, rule, parsed.specifier, 'Gemini CLI', diagnostics) : parsed.specifier.trim();
+                if (prefix === undefined) return undefined;
                 if (prefix.length === 0) {
                   diagnostics.push(
                     permissionDropDiagnostic(
@@ -1599,36 +1603,6 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                     ),
                   );
                   return undefined;
-                }
-                if (/[*?[\]{}]/.test(prefix)) {
-                  if (prefix.endsWith(' *')) {
-                    prefix = prefix.slice(0, -2).trim();
-                    approximated = true;
-                  } else if (prefix.endsWith('*') && prefix.length > 1 && !/[*?[\]{}]/.test(prefix.slice(0, -1))) {
-                    prefix = prefix.slice(0, -1).trim();
-                    approximated = true;
-                  }
-                  if (prefix.length === 0 || /[*?[\]{}]/.test(prefix)) {
-                    diagnostics.push(
-                      permissionDropDiagnostic(
-                        effect,
-                        rule,
-                        `Permission rule '${rule}' (${effect}) has a shell glob pattern that cannot be expressed as a Gemini CLI policy commandPrefix; dropped`,
-                      ),
-                    );
-                    return undefined;
-                  }
-                }
-                if (approximated) {
-                  diagnostics.push(
-                    diag(
-                      'warn',
-                      'approximated',
-                      'permissions',
-                      `Permission rule '${rule}' (${effect}) approximated as Gemini CLI policy commandPrefix '${prefix}'`,
-                      rule,
-                    ),
-                  );
                 }
                 return { toolName: gTool, commandPrefix: prefix, decision };
               }
@@ -1647,7 +1621,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             key: (mappedRule) => `${String(mappedRule.toolName)}\u0000${String(mappedRule.commandPrefix ?? '')}`,
           },
         );
-        policyRules.push(...mappedRules);
+        policyRules.push(...mappedRules.map((policy) => (foreign ? { ...policy, priority: priorities[effect] } : policy)));
       }
       if (policyRules.length > 0) {
         const content = stringifyToml({ rule: policyRules });

@@ -173,6 +173,12 @@ export interface ConversionOptions extends SourceOverrides {
 export interface ConvertOptions extends ConversionOptions {
   force?: boolean;
   dryRun?: boolean;
+  /**
+   * `false`: do not check the files against the documented format of the target
+   * before writing them.  Not a config file key: a repository must not be able
+   * to switch the check off for whoever converts it.
+   */
+  validate?: boolean;
 }
 
 /** A planned file compared with the output tree, without its (unmasked) content. */
@@ -201,6 +207,8 @@ export interface ConvertResult {
   targets: ConvertTargetResult[];
   /** `ignore` and `rename` entries that matched nothing. */
   warnings?: string[];
+  /** Set when the files were not checked (`validate: false`), so that no `validation` does not mean "valid". */
+  validationSkipped?: true;
 }
 
 export interface CheckOptions extends ConversionOptions {
@@ -338,8 +346,9 @@ async function planConversion(
 }
 
 /** Validate each file right before it would be written, and collect the issues. */
-function validator(id: HarnessId): { issues: ValidationIssue[]; inspect: PlanInspector } {
+function validator(id: HarnessId, validate = true): { issues: ValidationIssue[]; inspect?: PlanInspector } {
   const issues: ValidationIssue[] = [];
+  if (!validate) return { issues };
   const inspect: PlanInspector = (file) => {
     const found = validateChange(id, file);
     issues.push(...found);
@@ -357,13 +366,13 @@ const validationOf = (issues: ValidationIssue[]): { validation?: ValidationIssue
 async function compareTargets(
   outDir: string,
   targets: PlannedTarget[],
-  diff: boolean,
+  opts: { diff?: boolean; validate?: boolean },
 ): Promise<{ files: CheckedFile[]; validation?: ValidationIssue[] }[]> {
-  const validators = targets.map((t) => validator(t.id));
+  const validators = targets.map((t) => validator(t.id, opts.validate));
   const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect));
   return compared.map((files, i) => ({
     files: files.map((file) => {
-      const text = diff ? diffComparison(file) : undefined;
+      const text = opts.diff ? diffComparison(file) : undefined;
       const { before, after, ...checked } = file;
       return text === undefined ? checked : { ...checked, diff: text };
     }),
@@ -373,9 +382,10 @@ async function compareTargets(
 
 export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const outDir = opts.out ?? '.';
-  const { targets: planned, ...conversion } = await planConversion(opts);
+  const { targets: planned, ...rest } = await planConversion(opts);
+  const conversion = { ...rest, ...(opts.validate === false ? { validationSkipped: true as const } : {}) };
   if (opts.dryRun) {
-    const previews = await compareTargets(outDir, planned, false);
+    const previews = await compareTargets(outDir, planned, { validate: opts.validate });
     return {
       ...conversion,
       targets: planned.map((target, i) => ({ ...target, preview: previews[i]?.files, ...validationOf(previews[i]?.validation ?? []) })),
@@ -383,7 +393,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   }
   const targets: ConvertTargetResult[] = [];
   for (const target of planned) {
-    const { issues, inspect } = validator(target.id);
+    const { issues, inspect } = validator(target.id, opts.validate);
     const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect });
     targets.push({ ...target, write, ...validationOf(issues) });
   }
@@ -397,7 +407,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
  */
 export async function check(opts: CheckOptions): Promise<CheckResult> {
   const { targets: planned, ...conversion } = await planConversion(opts);
-  const compared = await compareTargets(opts.out ?? '.', planned, opts.diff === true);
+  const compared = await compareTargets(opts.out ?? '.', planned, { diff: opts.diff });
   return {
     ...conversion,
     targets: planned.map(({ files: _planned, ...target }, i) => ({ ...target, files: [], ...compared[i] })),

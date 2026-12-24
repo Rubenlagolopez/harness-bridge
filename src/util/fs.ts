@@ -31,14 +31,17 @@ import type { PlannedFile } from '../ir/types.js';
 import {
   ALTERNATIVE_CONFIG_NAMES,
   appendMarkdown,
+  dominantEol,
   mergeConfigText,
   parseConfig,
   parseJsonc,
   plannedConfigError,
+  withEol,
   type JsoncReadResult,
   type MergeFormat,
 } from './merge.js';
 import { withoutSourceText } from './mask.js';
+import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
 import { leftoverSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
@@ -217,7 +220,7 @@ export function resolveOutputPath(outDir: string, relPath: string): string {
   }
   const outAbs = path.resolve(outDir);
   const resolved = path.resolve(outAbs, ...segments.filter((s) => s !== '' && s !== '.'));
-  if (resolved === outAbs || !resolved.startsWith(outAbs + path.sep)) {
+  if (resolved === outAbs || !isInside(outAbs, resolved)) {
     throw new Error(`Refusing to write path outside --out: ${relPath}`);
   }
   return resolved;
@@ -225,7 +228,8 @@ export function resolveOutputPath(outDir: string, relPath: string): string {
 
 /** True if `child` is inside `parent` (both absolute, already realpath-resolved). */
 function isInside(parent: string, child: string): boolean {
-  return child === parent || child.startsWith(parent + path.sep);
+  // A root such as `/` or `D:\\` already ends with the separator.
+  return child === parent || child.startsWith(parent.endsWith(path.sep) ? parent : parent + path.sep);
 }
 
 /** Find the deepest existing ancestor of `p` and verify its realpath is inside outDir. */
@@ -389,6 +393,16 @@ async function assertUnchanged(target: string, original: FileSnapshot | undefine
   if (!original && current) throw new Error(`Refusing to replace a file that appeared during the run: ${target}`);
   if (original && !current?.bytes.equals(original.bytes)) {
     throw new Error(`Refusing to replace a file that changed during the run: ${target}`);
+  }
+}
+
+/** Throw when `target` is a file of this run under a name that only differs in case. */
+async function assertNotReplaced(target: string, replaced: Preflight[]): Promise<void> {
+  const twin = replaced.find((done) => caseInsensitiveKey(done.target) === caseInsensitiveKey(target));
+  if (!twin) return;
+  const [a, b] = await Promise.all([target, twin.target].map((file) => fs.lstat(file).catch(() => undefined)));
+  if (a && b && a.ino === b.ino && a.dev === b.dev) {
+    throw new Error(`${twin.result.path} is the same file here, because this file system ignores upper and lower case; rename one of the two in the source`);
   }
 }
 
@@ -581,9 +595,16 @@ async function preflightFile(
         : undefined;
     return invalid === undefined ? plan('created', file.content) : { ...entry, error: invalid };
   }
-  if (!file.merge) return plan('overwritten', file.content, original);
-
   const existingText = original.bytes.toString('utf8');
+  if (!file.merge) {
+    // Git on Windows checks text out with CRLF: that is no difference, and a new text keeps it.
+    // Scripts are left alone, because a shell cannot run them with CRLF.
+    const isText = typeof file.content === 'string' && !isExecutable(file.mode ?? 0);
+    const content = isText ? withEol(contentToString(file.content), dominantEol(existingText)) : file.content;
+    const isSame = isText && existingText.replaceAll('\r\n', '\n') === contentToString(file.content).replaceAll('\r\n', '\n');
+    return plan('overwritten', isSame ? original.bytes : content, original);
+  }
+
   const merged =
     file.merge === 'append-md'
       ? { status: 'merged' as const, text: appendMarkdown(existingText, contentToString(file.content)), notes: [] }
@@ -623,14 +644,29 @@ async function preflight(
   inspect?: PlanInspector,
 ): Promise<PreflightEntry[]> {
   const seen = new Set<string>();
+  const byKey = new Map<string, string>();
+  const portability = new Map<PlannedFile, string>();
   for (const file of files) {
     const target = resolveOutputPath(outAbs, file.path);
     if (seen.has(target)) throw new Error(`Duplicate planned output path: ${file.path}`);
     seen.add(target);
+    const twin = byKey.get(caseInsensitiveKey(target));
+    if (twin !== undefined) portability.set(file, `differs from ${twin} only in upper and lower case; on macOS and Windows both are one file`);
+    byKey.set(caseInsensitiveKey(target), file.path);
   }
   const entries: PreflightEntry[] = [];
   for (const file of files) {
+    const badName = windowsNameProblem(file.path);
+    if (badName !== undefined && process.platform === 'win32') {
+      entries.push({ file, path: file.path, target: resolveOutputPath(outAbs, file.path), notes: [], error: `${badName}; rename the item in the source` });
+      continue;
+    }
     const entry = await preflightFile(outAbs, file, seen, pending);
+    const note = badName === undefined ? portability.get(file) : `${badName}, so the project cannot be checked out there`;
+    if (note !== undefined) {
+      entry.notes.push(note);
+      if (entry.write) entry.write.result.notes = entry.notes;
+    }
     const refused =
       entry.write &&
       inspect?.({ path: entry.path, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
@@ -676,7 +712,7 @@ function wrongExecutableBit(file: PlannedFile, onDisk: FileSnapshot): string | u
 export async function comparePlannedFiles(
   outDir: string,
   plans: PlannedFile[][],
-  inspectors: PlanInspector[] = [],
+  inspectors: (PlanInspector | undefined)[] = [],
 ): Promise<FileComparison[][]> {
   const outAbs = path.resolve(outDir);
   const realOut = await fs.realpath(outAbs).catch(() => undefined);
@@ -780,6 +816,7 @@ export async function writePlannedFiles(
     const { target, data, mode, original, result } = pf;
     try {
       await assertNoSymlinkEscape(realOut, target);
+      await assertNotReplaced(target, replaced);
       if (original) {
         if (mode === original.mode && original.bytes.equals(Buffer.from(data))) {
           written.push(result); // already up to date: leave the file alone

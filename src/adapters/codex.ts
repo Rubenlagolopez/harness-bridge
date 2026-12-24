@@ -51,6 +51,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { commandPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   mapOutsideFences,
@@ -1510,7 +1511,10 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               );
               return undefined;
             }
-            const built = buildPrefixPattern(parsed.specifier);
+            const command =
+              bundle.source === ADAPTER_ID ? parsed.specifier : commandPrefix(effect, rule, parsed.specifier, 'Codex', diagnostics);
+            if (command === undefined) return undefined;
+            const built = buildPrefixPattern(command);
             if (!built.pattern) {
               diagnostics.push(
                 permissionDropDiagnostic(

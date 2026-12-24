@@ -407,14 +407,14 @@ describe('windsurf adapter — plan', () => {
       ),
     ).toBe(true);
 
-    // skills: standard fields dropped, allowed-tools specifiers dropped, placeholders lossy
+    // skills: standard fields dropped, tools approved for one command only left out, placeholders lossy
     const deploySkill = parseFrontmatter(
       plan.files.find((f) => f.path === '.devin/skills/deploy/SKILL.md')!.content as string,
     );
     expect(deploySkill.data).toMatchObject({
       name: 'deploy',
       triggers: ['user'],
-      'allowed-tools': ['exec', 'exec', 'read'],
+      'allowed-tools': ['read'],
     });
     expect(deploySkill.body).toContain('Deploy the user\'s arguments');
     expect(
@@ -422,7 +422,7 @@ describe('windsurf adapter — plan', () => {
         (d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.field === 'license' && d.message.includes('license'),
       ),
     ).toBe(true);
-    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes('specifier'))).toBe(true);
+    expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes("'bash(git status)' left out"))).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'skills' && d.item === 'deploy' && d.code === 'lossy' && d.message.includes('allowed-tools'))).toBe(true);
 
     // commands -> skills fallback

@@ -365,22 +365,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "agents-md",
-          "field": "file",
-          "message": "Field 'file' from kiro is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "packages-api-agents-md",
-          "field": "file",
-          "message": "Field 'file' from kiro is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "rate-limited",
           "field": "autoApprove",

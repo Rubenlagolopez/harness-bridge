@@ -756,7 +756,7 @@
         },
         {
           "path": ".devin/skills/pdf-processing/SKILL.md",
-          "sha256": "ce7c60f856c5b6af50a48ad0eae7608293f51ec1e2faba4059f11f508d212db1"
+          "sha256": "dbf1d83b7d7124c6de13d80a327d5b5525d731f0532497d83077fb2e381789a0"
         },
         {
           "path": ".devin/skills/pdf-processing/assets/template.txt",
@@ -802,7 +802,7 @@
           "kind": "skills",
           "item": "pdf-processing",
           "field": "allowedTools",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git:*)' in 'bash(git:*)' not carried over"
+          "message": "Pre-approved tool 'bash(git:*)' left out: Devin tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",
@@ -810,7 +810,7 @@
           "kind": "skills",
           "item": "pdf-processing",
           "field": "allowedTools",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(jq:*)' in 'bash(jq:*)' not carried over"
+          "message": "Pre-approved tool 'bash(jq:*)' left out: Devin tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",

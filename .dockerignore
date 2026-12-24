@@ -22,6 +22,8 @@ Makefile
 # tsconfig.json, vitest.config.ts and docs/ADAPTER_GUIDE.md (shipped in npm package).
 docs/research
 docs/research-*
+# Tests check the citations of the validation rules against these files.
+!docs/research-final
 docs/comparison
 docs/plan
 docs/plans

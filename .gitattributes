@@ -1,0 +1,2 @@
+# Test fixtures and goldens are compared byte by byte, so Git must not change line endings.
+* -text

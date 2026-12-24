@@ -53,6 +53,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { commandPrefix, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
@@ -225,6 +226,7 @@ function permissionRuleFromCanonical(
   canonical: string,
   effect: 'allow' | 'ask' | 'deny',
   diagnostics: Diagnostic[],
+  foreign: boolean,
 ): string | undefined {
   const parsed = parseRuleString(canonical);
   const tool = parsed.tool;
@@ -245,7 +247,11 @@ function permissionRuleFromCanonical(
     );
     return formatRuleString('Write', spec);
   }
-  if (tool === 'bash') return formatRuleString(spec !== undefined ? 'Exec' : 'exec', spec);
+  if (tool === 'bash') {
+    if (spec === undefined) return 'exec';
+    const command = foreign ? commandPrefix(effect, canonical, spec, 'Devin', diagnostics) : spec;
+    return command === undefined ? undefined : formatRuleString('Exec', command);
+  }
   if (tool === 'webfetch') {
     if (spec !== undefined) return formatRuleString('Fetch', spec);
     diagnostics.push(
@@ -265,19 +271,11 @@ function permissionRuleFromCanonical(
       );
       return undefined;
     }
-    if (spec !== undefined) {
-      diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`, canonical, 'specifier'),
-      );
-    }
+    if (spec !== undefined && !withoutPattern(effect, canonical, 'Devin', diagnostics)) return undefined;
     return conv.name;
   }
   if (tool === 'grep' || tool === 'glob') {
-    if (spec !== undefined) {
-      diagnostics.push(
-        diag('warn', 'lossy', 'permissions', `Devin has no scoped '${tool}' matcher; specifier in '${canonical}' not carried over`, canonical, 'specifier'),
-      );
-    }
+    if (spec !== undefined && !withoutPattern(effect, canonical, 'Devin', diagnostics)) return undefined;
     return tool;
   }
   const conv = fromCanonicalTool(ADAPTER_ID, tool, CTX_EMPTY);
@@ -291,15 +289,15 @@ function permissionRuleFromCanonical(
     );
     return undefined;
   }
-  if (spec !== undefined) {
-    diagnostics.push(
-      diag('warn', 'lossy', 'permissions', `Devin tool '${conv.name}' does not support a parenthesised specifier; '${canonical}' written as '${conv.name}'`, canonical, 'specifier'),
-    );
-  }
+  if (spec !== undefined && !withoutPattern(effect, canonical, 'Devin', diagnostics)) return undefined;
   return conv.name;
 }
 
-/** Map canonical tools to Devin tool names for allowed-tools lists (specifiers unsupported). */
+/**
+ * Map canonical tools to Devin tool names for allowed-tools lists (specifiers unsupported).
+ * The list of a skill approves tools, so there `bash(git log *)` must not become
+ * all of `exec`; the list of a subagent only says which tools it has.
+ */
 function windsurfToolsFromCanonical(
   tools: string[],
   kind: ArtifactKind,
@@ -311,6 +309,12 @@ function windsurfToolsFromCanonical(
   const out: string[] = [];
   for (const token of tools) {
     const parsed = parseRuleString(token);
+    if (kind !== 'agents' && parsed.specifier !== undefined && parsed.specifier !== '*') {
+      diagnostics.push(
+        diag('warn', 'lossy', kind, `Pre-approved tool '${token}' left out: Devin tool lists have no patterns, so it would approve every use of '${parsed.tool}'`, item, field),
+      );
+      continue;
+    }
     const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
     if (!conv.known) {
       diagnostics.push(diag('warn', 'lossy', kind, conv.notes[0] ?? `Tool '${token}' passed through`, item, field));
@@ -1263,7 +1267,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       fm.name = asString(sExtra.frontmatterName) ?? folder;
       fm.description = skill.description;
       if (skill.allowedTools !== undefined && skill.allowedTools.length > 0) {
-        fm['allowed-tools'] = windsurfToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools');
+        const approved = windsurfToolsFromCanonical(skill.allowedTools, 'skills', skill.name, diagnostics, ctx, 'allowedTools');
+        if (approved.length > 0) fm['allowed-tools'] = approved;
+        else delete fm['allowed-tools'];
         if (bundle.source !== ADAPTER_ID) {
           diagnostics.push(
             diag(
@@ -1369,7 +1375,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         );
       }
       if (cmd.allowedTools !== undefined && cmd.allowedTools.length > 0) {
-        fm['allowed-tools'] = windsurfToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
+        const approved = windsurfToolsFromCanonical(cmd.allowedTools, 'commands', cmd.name, diagnostics, ctx, 'allowedTools');
+        if (approved.length > 0) fm['allowed-tools'] = approved;
+        else delete fm['allowed-tools'];
         diagnostics.push(
           diag(
             'warn',
@@ -1632,7 +1640,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           ctx,
           roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (_parsed, rule) => rule } : undefined,
           extraTools: ['write'],
-          mapRule: (_parsed, rule) => permissionRuleFromCanonical(rule, effect, diagnostics),
+          mapRule: (_parsed, rule) => permissionRuleFromCanonical(rule, effect, diagnostics, bundle.source !== ADAPTER_ID),
           key: (mappedRule) => mappedRule,
         });
       }

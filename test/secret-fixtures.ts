@@ -6,7 +6,7 @@ import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { expect } from 'vitest';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { parseFrontmatter, parseJsonc, serializeFrontmatter, type HarnessId } from '../src/index.js';
-import { PROJECT_ROOT, fixtureDir, makeTempDir } from './helpers.js';
+import { CLI_ARGS, PROJECT_ROOT, fixtureDir, makeTempDir } from './helpers.js';
 
 export const SENTINEL_ENV = 'hb-sentinel-env-9f3a7c';
 export const SENTINEL_HEADER = 'hb-sentinel-header-7c2d4e';
@@ -166,9 +166,7 @@ export interface AsyncCliResult {
 
 export function runCliAsync(args: string[]): Promise<AsyncCliResult> {
   return new Promise((resolve) => {
-    const tsxBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsx');
-    const cliPath = path.join(PROJECT_ROOT, 'src', 'cli.ts');
-    const child = spawn(tsxBin, [cliPath, ...args], {
+    const child = spawn(process.execPath, [...CLI_ARGS, ...args], {
       cwd: PROJECT_ROOT,
       env: { ...process.env, NO_COLOR: '1' },
     });

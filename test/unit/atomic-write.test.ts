@@ -37,7 +37,7 @@ async function tree(): Promise<Record<string, string>> {
   const result: Record<string, string> = {};
   for (const entry of entries) {
     const abs = path.join(entry.parentPath, entry.name);
-    result[path.relative(out, abs)] = entry.isFile() ? await fs.readFile(abs, 'utf8') : '<dir>';
+    result[path.relative(out, abs).split(path.sep).join('/')] = entry.isFile() ? await fs.readFile(abs, 'utf8') : '<dir>';
   }
   return result;
 }

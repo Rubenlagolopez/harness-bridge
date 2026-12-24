@@ -12,7 +12,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { getAdapter } from './adapters/registry.js';
 import { sampleBundle } from './explain-sample.js';
 import { findCanonicalPlaceholders, placeholderFallback, type PlaceholderTokenType } from './ir/placeholders.js';
-import { ARTIFACT_KINDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type Hook } from './ir/types.js';
+import { ARTIFACT_KINDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type Hook, type McpOAuth } from './ir/types.js';
 import { readBack } from './util/temp-tree.js';
 
 /** `absent`: the source harness has nothing of this kind to convert. */
@@ -113,12 +113,23 @@ export function counterpart(target: Bundle, kind: ArtifactKind, sample: SampleIt
   return (found ?? (kind === 'commands' ? itemsOf(target, 'skills').find((other) => other.item === sample.item) : undefined))?.value;
 }
 
-export const fieldsOf = (value: object): [string, unknown][] => Object.entries(value).filter(([name, field]) => !NOT_FIELDS.has(name) && field !== undefined);
+/** The fields of an item that say something about it; OAuth settings count one by one, as in diagnostics. */
+export const fieldsOf = (value: object): [string, unknown][] =>
+  Object.entries(value)
+    .filter(([name, field]) => !NOT_FIELDS.has(name) && field !== undefined)
+    .flatMap(([name, field]): [string, unknown][] =>
+      name === 'oauth' ? Object.entries(field as McpOAuth).map(([key, setting]) => [`oauth.${key}`, setting]) : [[name, field]]);
 
-/** The fields a diagnostic is about: `frontmatter.arguments`, `includeTools/excludeTools`, `license, metadata`. */
+/**
+ * The fields a diagnostic is about: `frontmatter.arguments`, `includeTools/excludeTools`,
+ * `license, metadata`, or the harness's own `oauth.auth_server_metadata_url`.
+ */
 export function fieldsIn(d: Diagnostic): string[] {
   if (d.code === 'model') return ['model'];
-  return (d.field ?? '').split(/[,/]\s*/).filter((name) => name !== '').map((name) => name.replace(/^frontmatter\./, ''));
+  return (d.field ?? '')
+    .split(/[,/]\s*/)
+    .filter((name) => name !== '')
+    .map((name) => name.replace(/^frontmatter\./, '').replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()));
 }
 
 const PLACEHOLDERS: Record<PlaceholderTokenType, string> = {
@@ -174,7 +185,8 @@ class Changes {
 
 async function explainKind(from: Adapter, to: Adapter, kind: ArtifactKind, notes: Set<string>): Promise<ExplainedKind> {
   // Rules and tool lists name MCP servers, so the servers come along to resolve those names.
-  const project = from.plan(sampleBundle(from.id), { kinds: [kind, 'mcp'] });
+  // From a generic harness: adapters take the fields of their own harness from `extra`, which the sample lacks.
+  const project = from.plan(sampleBundle(from.id === 'agents-md' ? 'aider' : 'agents-md'), { kinds: [kind, 'mcp'] });
   const source = await readBack(from, project.files, [kind, 'mcp']);
   const samples = itemsOf(source, kind);
   if (from.supports[kind] === 'none' || samples.length === 0) {

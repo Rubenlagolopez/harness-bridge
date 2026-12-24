@@ -365,14 +365,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "tools-claude-md",
-          "field": "file",
-          "message": "Field 'file' from opencode is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "context7",
           "field": "codemode",
@@ -1094,7 +1086,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "b87993bfda328fec55943b0885d1d6f9661e039504d8dea5894038d43222cab8"
+          "sha256": "4f6f11884d798c91dce8ed08763c79664fef258cbeef63ea74546145d8de3467"
         },
         {
           "path": ".claude/skills/code-review/SKILL.md",
@@ -1135,12 +1127,36 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "edit(*.env)",
+          "field": null,
+          "message": "Permission rule 'edit(*.env)' (deny) read as 'edit(**/*.env)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(*.env)",
+          "field": null,
+          "message": "Permission rule 'read(*.env)' (ask) read as 'read(**/*.env)'"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: claude-code cannot fully express 'external_directory(*)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -1148,7 +1164,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No claude-code equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No claude-code equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2103,6 +2119,14 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "commands",
@@ -2132,7 +2156,7 @@
           "kind": "permissions",
           "item": "bash(git diff *)",
           "field": null,
-          "message": "Permission rule 'bash(git diff *)' (allow) approximated as Codex prefix_rule pattern [\"git\",\"diff\"]"
+          "message": "Permission rule 'bash(git diff *)' (allow) written as the Codex command prefix 'git diff'"
         },
         {
           "level": "warn",
@@ -2140,7 +2164,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) approximated as Codex prefix_rule pattern [\"git\",\"push\"]"
+          "message": "Permission rule 'bash(git push *)' (deny) written as the Codex command prefix 'git push'"
         },
         {
           "level": "warn",
@@ -2148,7 +2172,7 @@
           "kind": "permissions",
           "item": "bash(git status *)",
           "field": null,
-          "message": "Permission rule 'bash(git status *)' (allow) approximated as Codex prefix_rule pattern [\"git\",\"status\"]"
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Codex command prefix 'git status'"
         },
         {
           "level": "warn",
@@ -2156,7 +2180,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No codex equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: codex cannot fully express 'read(*.env)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -2164,7 +2188,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'edit(**/*.env)' (deny) uses tool 'edit', which Codex .rules execpolicy cannot represent; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -2172,7 +2196,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No codex equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No codex equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -2180,7 +2204,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(*.env)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No codex equivalent for canonical tool 'read'; permission rule 'read(**/*.env)' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3086,7 +3110,7 @@
         },
         {
           "path": ".cursor/permissions.json",
-          "sha256": "abde36048bf3be2a35c13c4c5e30fb6ff496af25b61debafb0ad4aa23d61f8f3"
+          "sha256": "17035b8bb9940394a9c5e28ef17a888016901084a8c877579b2e21bf076bcdf0"
         },
         {
           "path": ".cursor/skills/audit/SKILL.md",
@@ -3135,6 +3159,30 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git diff *)",
+          "field": null,
+          "message": "Permission rule 'bash(git diff *)' (allow) written as the Cursor terminalAllowlist entry 'git diff'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status *)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Cursor terminalAllowlist entry 'git status'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "commands",
@@ -3164,7 +3212,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No cursor equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: cursor cannot fully express 'read(*.env)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -3180,7 +3228,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'edit(**/*.env)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3188,7 +3236,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "Permission rule 'external_directory(*)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'external_directory' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3196,7 +3244,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'read(**/*.env)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3604,7 +3652,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "1788f042fad1adb5f5f8ba897b9e52f6306a223ca62f9666e6ca656e95590e60"
+          "sha256": "9caeefd6bb234eb67813c910db069f7e6158a1062410665ac7c2f2d1ededf5ba"
         },
         {
           "path": ".gemini/settings.json",
@@ -3645,12 +3693,20 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(git diff *)",
           "field": null,
-          "message": "Permission rule 'bash(git diff *)' (allow) approximated as Gemini CLI policy commandPrefix 'git diff'"
+          "message": "Permission rule 'bash(git diff *)' (allow) written as the Gemini CLI command prefix 'git diff'"
         },
         {
           "level": "warn",
@@ -3658,7 +3714,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) approximated as Gemini CLI policy commandPrefix 'git push'"
+          "message": "Permission rule 'bash(git push *)' (deny) written as the Gemini CLI command prefix 'git push'"
         },
         {
           "level": "warn",
@@ -3666,7 +3722,7 @@
           "kind": "permissions",
           "item": "bash(git status *)",
           "field": null,
-          "message": "Permission rule 'bash(git status *)' (allow) approximated as Gemini CLI policy commandPrefix 'git status'"
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Gemini CLI command prefix 'git status'"
         },
         {
           "level": "warn",
@@ -3674,7 +3730,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No gemini-cli equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: gemini-cli cannot fully express 'read(*.env)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -3682,7 +3738,15 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'edit(**/*.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "edit(*.env)",
+          "field": null,
+          "message": "Permission rule 'write(**/*.env)' (deny) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -3690,7 +3754,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No gemini-cli equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No gemini-cli equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -3698,7 +3762,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'read(**/*.env)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -4078,7 +4142,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "19ca0fccd9246d095f9cebffa17b814552997f4c40273bc7175e43327b8de7d0"
+          "sha256": "d1659f8fcc3b0eef21db2c27275a0726cfff6db2d1734e94e76ef36e89194f18"
         },
         {
           "path": ".grok/skills/audit/SKILL.md",
@@ -4127,6 +4191,30 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "edit(*.env)",
+          "field": null,
+          "message": "Permission rule 'edit(*.env)' (deny) read as 'edit(**/*.env)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(*.env)",
+          "field": null,
+          "message": "Permission rule 'read(*.env)' (ask) read as 'read(**/*.env)'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "commands",
@@ -4156,7 +4244,7 @@
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No grok equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: grok cannot fully express 'external_directory(*)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -4164,7 +4252,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No grok equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No grok equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -5786,7 +5874,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "e3285b4ea0cccce3f4230c01c2b8c246e3f588a00284b10c02bac80785973158"
+          "sha256": "d406f5b77550ea4e770cb2e344c8db8bb73d507f76573ef0008bee4d1157585e"
         },
         {
           "path": ".devin/mcp_config.json",
@@ -5847,6 +5935,22 @@
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
         },
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(*.env)",
+          "field": null,
+          "message": "Permission rule 'read(*.env)' (ask) read as 'read(**/*.env)'"
+        },
+        {
           "level": "warn",
           "code": "approximated",
           "kind": "commands",
@@ -5872,11 +5976,35 @@
         },
         {
           "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git diff *)",
+          "field": null,
+          "message": "Permission rule 'bash(git diff *)' (allow) written as the Devin command prefix 'git diff'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git push *)",
+          "field": null,
+          "message": "Permission rule 'bash(git push *)' (deny) written as the Devin command prefix 'git push'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status *)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Devin command prefix 'git status'"
+        },
+        {
+          "level": "warn",
           "code": "dropped",
           "kind": "permissions",
           "item": "*(*)",
           "field": null,
-          "message": "No windsurf equivalent for canonical tool '*'; permission rule '*(*)' (allow) dropped"
+          "message": "Permission rule '*(*)' (allow) left out: windsurf cannot fully express 'external_directory(*)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -5884,7 +6012,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No windsurf equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No windsurf equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -6188,7 +6316,7 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": "tool",
-          "message": "Devin matches paths of edits with Write(...) only; 'edit(*.env)' written as 'Write(*.env)', which also covers new files"
+          "message": "Devin matches paths of edits with Write(...) only; 'edit(**/*.env)' written as 'Write(**/*.env)', which also covers new files"
         },
         {
           "level": "warn",
@@ -6308,7 +6436,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "e68f951118f88c3678704ab5592db79972a645c3361b77e2ef71641d5f4cf52d"
+          "sha256": "a389f7459c1670aa541ff6492d0a9479eb772e018204ae26e84e5ea4fe83894b"
         },
         {
           "path": "AGENTS.md",
@@ -6316,6 +6444,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) read as '*'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -6344,17 +6480,9 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
-          "item": "*(*)",
-          "field": null,
-          "message": "Permission rule '*(*)' (allow) approximated as Zed agent.tool_permissions.default 'allow'"
-        },
-        {
-          "level": "warn",
-          "code": "approximated",
-          "kind": "permissions",
           "item": "bash(git diff *)",
           "field": null,
-          "message": "Permission rule 'bash(git diff *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git diff .*$'"
+          "message": "Permission rule 'bash(git diff *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git diff( .*)?$'"
         },
         {
           "level": "warn",
@@ -6362,7 +6490,7 @@
           "kind": "permissions",
           "item": "bash(git push *)",
           "field": null,
-          "message": "Permission rule 'bash(git push *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^git push .*$'"
+          "message": "Permission rule 'bash(git push *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^git push(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -6370,7 +6498,7 @@
           "kind": "permissions",
           "item": "bash(git status *)",
           "field": null,
-          "message": "Permission rule 'bash(git status *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status .*$'"
+          "message": "Permission rule 'bash(git status *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status( .*)?$'"
         },
         {
           "level": "warn",
@@ -6378,7 +6506,23 @@
           "kind": "permissions",
           "item": "edit(*.env)",
           "field": null,
-          "message": "Permission rule 'edit(*.env)' (deny) approximated as Zed tool_permissions.tools['edit_file'].always_deny regex '^.*\\.env$'"
+          "message": "Permission rule 'edit(**/*.env)' (deny) approximated as Zed tool_permissions.tools['edit_file'].always_deny regex '(?s)(^|/)(.*/)?[^/]*\\.env$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "edit(*.env)",
+          "field": null,
+          "message": "Permission rule 'write(**/*.env)' (deny) approximated as Zed tool_permissions.tools['write_file'].always_deny regex '(?s)(^|/)(.*/)?[^/]*\\.env$'"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "*(*)",
+          "field": null,
+          "message": "Permission rule '*(*)' (allow) left out: zed cannot fully express 'read(*.env)' (ask), which limits it"
         },
         {
           "level": "warn",
@@ -6386,7 +6530,7 @@
           "kind": "permissions",
           "item": "external_directory(*)",
           "field": null,
-          "message": "No zed equivalent for canonical tool 'external_directory'; permission rule 'external_directory(*)' (ask) dropped; dropping an ask rule weakens protection"
+          "message": "No zed equivalent for canonical tool 'external_directory'; permission rule 'external_directory' (ask) dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -6394,7 +6538,7 @@
           "kind": "permissions",
           "item": "read(*.env)",
           "field": null,
-          "message": "Permission rule 'read(*.env)' (ask) has no Zed tool_permissions key equivalent; dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'read(**/*.env)' (ask) has no Zed tool_permissions key equivalent; dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",

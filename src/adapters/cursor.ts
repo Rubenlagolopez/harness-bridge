@@ -47,6 +47,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { commandPattern, widened } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   cursorEnvSyntax,
@@ -696,6 +697,19 @@ interface PendingInstructionFile {
   instructionNames: string[];
 }
 
+/** A `terminalAllowlist` entry is a command prefix, or `command:glob` for its arguments (docs/research-final/cursor.md:508). */
+function terminalPattern(rule: string, specifier: string, diagnostics: Diagnostic[]): string | undefined {
+  const pattern = commandPattern(specifier);
+  const [, command, args] = /^([^\s:*?]+)\s+(.+)$/s.exec(specifier.trim()) ?? [];
+  const entry = pattern.kind === 'prefix' ? pattern.text : command === undefined ? undefined : `${command}:${args}`;
+  diagnostics.push(
+    entry === undefined
+      ? widened(rule, 'Cursor terminalAllowlist entries are command prefixes, so it would also allow any arguments')
+      : diag('info', 'approximated', 'permissions', `Permission rule '${rule}' (allow) written as the Cursor terminalAllowlist entry '${entry}'`, rule),
+  );
+  return entry;
+}
+
 function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagnostics: Diagnostic[] } {
   const kinds = opts.kinds.length > 0 ? opts.kinds : ALL_KINDS;
   const files = plannedFileMap();
@@ -1195,7 +1209,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             }
             if (parsed.tool === 'bash') {
               if (parsed.specifier !== undefined && parsed.specifier.length > 0) {
-                return { kind: 'terminal', value: parsed.specifier };
+                const value = bundle.source === ADAPTER_ID ? parsed.specifier : terminalPattern(rule, parsed.specifier, diagnostics);
+                return value === undefined ? undefined : { kind: 'terminal', value };
               }
               diagnostics.push(
                 permissionDropDiagnostic(

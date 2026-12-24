@@ -379,6 +379,7 @@ registerPlaceholderCodec('myslug', myCodec);
 | `renderPlaceholders(targetId, sourceId, codec, kind, item, diagnostics)` | render a skill/command body for the target, including named arguments, and report every loss (section 3.3) |
 | `resolveModel(targetId, kind, itemName, model, modelMap, diagnostics, unmappedMessage?)` | the model to write, after the user's `modelMap` |
 | `permissionDropDiagnostic(effect, rule, message)` | `warn`/`dropped` permission diagnostic; appends the deny/ask "weakens protection" note |
+| `commandPrefix`, `withoutPattern`, `domainPattern`, ... (`permission-rules.ts`) | Write a rule from another harness in the target's kind of pattern. The registry has already turned it into a glob; an `allow` rule that would get wider must be dropped (`test/unit/permissions.test.ts` compares what both tools decide) |
 | `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
 
 ### `src/adapters/mcp.ts`

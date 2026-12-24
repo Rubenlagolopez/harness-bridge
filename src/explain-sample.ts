@@ -7,7 +7,7 @@
  */
 
 import { CANONICAL_EVENTS } from './ir/events.js';
-import type { Agent, Base, Bundle, Command, HarnessId, Hook, Instruction, McpServer, Rule, Skill } from './ir/types.js';
+import type { Agent, Base, Bundle, Command, HarnessId, Hook, Instruction, McpOAuth, McpServer, Rule, Skill } from './ir/types.js';
 
 /** An item without the fields that adapters fill in themselves. */
 type Sample<T> = Omit<T, 'scope' | 'sourcePath' | 'extra'>;
@@ -66,11 +66,25 @@ const agents: Sample<Agent>[] = [
   },
 ];
 
-const tools = { enabled: false, timeoutMs: 30_000, includeTools: ['search'], excludeTools: ['delete'] };
+const oauth: McpOAuth = {
+  clientId: 'example-client',
+  clientSecret: 'example-value',
+  scopes: ['read', 'write'],
+  callbackPort: 8765,
+  redirectUri: 'http://localhost:8765/callback',
+  authServerMetadataUrl: 'https://example.com/.well-known/oauth-authorization-server',
+  resource: 'https://example.com',
+};
+const limits = { timeoutMs: 30_000, startupTimeoutMs: 20_000, includeTools: ['search'], excludeTools: ['delete'], autoApproveTools: ['search'] };
 const mcpServers: Sample<McpServer>[] = [
-  { name: 'stdio-server', transport: 'stdio', command: 'node', args: ['server.js'], env: { MODE: 'example' }, cwd: 'tools', ...tools },
-  { name: 'http-server', transport: 'http', url: 'https://example.com/mcp', headers: { 'X-Mode': 'example' }, ...tools },
+  { name: 'stdio-server', transport: 'stdio', command: 'node', args: ['server.js'], env: { MODE: 'example' }, cwd: 'tools', ...limits },
+  {
+    name: 'http-server', transport: 'http', url: 'https://example.com/mcp', headers: { 'X-Mode': 'example' },
+    headersHelper: './headers.sh', oauth, ...limits,
+  },
   { name: 'sse-server', transport: 'sse', url: 'https://example.com/sse', headers: { 'X-Mode': 'example' } },
+  // On its own: some targets leave a disabled server out, which says nothing about its other fields.
+  { name: 'disabled-server', transport: 'stdio', command: 'node', args: ['other.js'], enabled: false },
 ];
 
 const hooks: Omit<Hook, 'scope'>[] = [

@@ -24,12 +24,13 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "build": "tsc -p tsconfig.json && node -e \"fs.chmodSync('dist/cli.js', 0o755)\"",
     "test": "vitest run",
     "test:binary": "HB_CLI_BIN=dist/bin/harness-bridge-linux-x64 vitest run",
     "smoke:binary": "sh scripts/smoke-binary.sh dist/bin/harness-bridge-linux-x64",
     "parity": "sh scripts/parity-check.sh dist/bin/harness-bridge-linux-x64",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "docs:notes": "tsx scripts/docs-notes.ts",
     "start": "tsx src/cli.ts"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ARTIFACT_KINDS,
   getAdapter,
@@ -88,6 +88,9 @@ export interface CliResult {
   stderr: string;
 }
 
+/** `node` arguments that run the CLI from source; works from any directory, and on Windows, where `.bin/tsx` is a `.cmd`. */
+export const CLI_ARGS = ['--import', pathToFileURL(path.join(PROJECT_ROOT, 'node_modules', 'tsx', 'dist', 'loader.mjs')).href, path.join(PROJECT_ROOT, 'src', 'cli.ts')];
+
 export function runCli(args: string[], opts: { cwd?: string; env?: Record<string, string> } = {}): CliResult {
   const cliBin = process.env.HB_CLI_BIN;
   const spawnOpts = {
@@ -102,9 +105,7 @@ export function runCli(args: string[], opts: { cwd?: string; env?: Record<string
     const binPath = path.isAbsolute(cliBin) ? cliBin : path.resolve(PROJECT_ROOT, cliBin);
     res = spawnSync(binPath, args, spawnOpts);
   } else {
-    const tsxBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsx');
-    const cliPath = path.join(PROJECT_ROOT, 'src', 'cli.ts');
-    res = spawnSync(tsxBin, [cliPath, ...args], spawnOpts);
+    res = spawnSync(process.execPath, [...CLI_ARGS, ...args], spawnOpts);
   }
   return { status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }

@@ -177,22 +177,6 @@
         {
           "level": "warn",
           "code": "lossy",
-          "kind": "instructions",
-          "item": "agents-md",
-          "field": "file",
-          "message": "Field 'file' from codex is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "services-payments-agents-override-md",
-          "field": "file",
-          "message": "Field 'file' from codex is not representable in agents-md; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
           "kind": "mcp",
           "item": "docs-http",
           "field": "bearer_token_env_var",
@@ -674,7 +658,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "e2be76e4a0a7edb6d3553ea8c31e77248565f820597bc4f9c7f3d23396e371da"
+          "sha256": "e630f2f8ac74231be8d30ddff7085733d02cf0bef166ddabfcda25bf20fe1a64"
         },
         {
           "path": ".claude/skills/commit/SKILL.md",
@@ -706,6 +690,30 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -1711,6 +1719,14 @@
       ],
       "diagnostics": [
         {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Cursor terminalAllowlist entry 'git status'"
+        },
+        {
           "level": "warn",
           "code": "dropped",
           "kind": "hooks",
@@ -1724,7 +1740,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
+          "message": "Permission rule 'bash(gh pr view *)' (ask) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping an ask rule weakens protection"
         },
         {
           "level": "warn",
@@ -1732,7 +1748,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) cannot be represented in Cursor permissions.json (no ask/deny lists); dropped; dropping a deny rule weakens protection"
         },
         {
           "level": "warn",
@@ -1972,7 +1988,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "5b9f1580a12119e23fd29bfb231523f81cb07038bcb394dfc7a6fcdd48d3f0f6"
+          "sha256": "35b1140a6a8c0034f4e901e21b85076fdf7ccc61da91916069bf38f4fff5faa9"
         },
         {
           "path": ".gemini/settings.json",
@@ -2004,6 +2020,30 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view *)' (ask) written as the Gemini CLI command prefix 'gh pr view'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Gemini CLI command prefix 'git status'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Gemini CLI command prefix 'rm -rf'"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -2218,7 +2258,7 @@
         },
         {
           "path": ".grok/config.toml",
-          "sha256": "bc3dd41a88d8dd92e80699881ad3bccc7c2e091e132dd2109ce068a7b9ffd1c0"
+          "sha256": "35e0f473d74ed22d30614090c5d73f5951f72aa127a049ab7c5f287e210d3924"
         },
         {
           "path": ".grok/hooks/hooks.json",
@@ -2250,6 +2290,30 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "dropped",
@@ -2770,7 +2834,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "f9d8223a7f0bc866ccf4f15810719229b71f4e99be38c86fcbdbfabee3ab9735"
+          "sha256": "af794d78e5682d7912bbe1dd544142ee9dbcf4baadf1832626a0b627c57c23ef"
         },
         {
           "path": "services/payments/AGENTS.md",
@@ -2778,6 +2842,30 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -3408,6 +3496,30 @@
         },
         {
           "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view *)' (ask) written as the Devin command prefix 'gh pr view'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git status)",
+          "field": null,
+          "message": "Permission rule 'bash(git status *)' (allow) written as the Devin command prefix 'git status'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Devin command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:write|edit",
@@ -3652,7 +3764,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "751b38aaf36bea9f21a93b3a4e8d1f6f8c9fd51c45c0c617d7c7dd132cdf117c"
+          "sha256": "13e5385a266c26f77e2081ff4e3e3ddd232dc97959464142bfa850b760ddd5af"
         },
         {
           "path": "AGENTS.md",
@@ -3666,7 +3778,7 @@
           "kind": "permissions",
           "item": "bash(gh pr view)",
           "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '^gh pr view$'"
+          "message": "Permission rule 'bash(gh pr view *)' (ask) approximated as Zed tool_permissions.tools['terminal'].always_confirm regex '(?s)^gh pr view(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -3674,7 +3786,7 @@
           "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
-          "message": "Permission rule 'bash(git status)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status$'"
+          "message": "Permission rule 'bash(git status *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status( .*)?$'"
         },
         {
           "level": "warn",
@@ -3682,7 +3794,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf$'"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^rm -rf(\\s.*)?$'"
         },
         {
           "level": "warn",

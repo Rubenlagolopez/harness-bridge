@@ -45,6 +45,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { commandPattern, domainOf, WEAKENED, withoutPattern } from './permission-rules.js';
 import { mappedModel } from '../util/model-map.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
@@ -909,33 +910,43 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
 // Plan helpers
 // ---------------------------------------------------------------------------
 
-function looksLikeRegexPattern(pattern: string): boolean {
-  return (
-    pattern.startsWith('^') ||
-    pattern.endsWith('$') ||
-    /\\[sdwSDWbB]/.test(pattern) ||
-    pattern.includes('(?:') ||
-    pattern.includes('|') ||
-    /\[[^\]]*\]/.test(pattern)
-  );
+/** The regular expression for a host and its subdomains, in URLs with or without a scheme. */
+function domainRegex(domain: string, effect: 'allow' | 'ask' | 'deny'): string {
+  const host = domain.replace(/\./g, '\\.');
+  // What comes before the host must not hold a character that ends the host part of a URL
+  // (`https://evil.org/.example.com`); `user@` in front of the host is only let through where that is the safe side.
+  const user = effect === 'allow' ? '' : '([^/?#\\\\]*@)?';
+  return `^(https?://)?${user}([a-z0-9_-]+\\.)*${host}\\.?(:[0-9]*)?([/?#\\\\]|$)`;
 }
 
-function globToRegex(glob: string): string {
-  let out = '';
-  for (let i = 0; i < glob.length; i += 1) {
-    const ch = glob[i]!;
-    if (ch === '*') {
-      out += '.*';
-      if (glob[i + 1] === '*') i += 1;
-    } else if (ch === '?') {
-      out += '.';
-    } else if (/[.+^${}()|[\]\\]/.test(ch)) {
-      out += `\\${ch}`;
-    } else {
-      out += ch;
-    }
+/**
+ * The Zed regular expression for a canonical glob.  Patterns that must catch
+ * something (`ask`, `deny`) also match across line breaks; `allow` patterns do not.
+ */
+function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: string): string | undefined {
+  if (tool === 'webfetch' && specifier.startsWith('domain:')) {
+    const domain = domainOf(specifier);
+    return domain === undefined ? undefined : domainRegex(domain, effect);
   }
-  return `^${out}$`;
+  const literal = (text: string): string => text.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  const flags = effect === 'allow' ? '' : '(?s)';
+  const command = tool === 'bash' ? commandPattern(specifier) : undefined;
+  // `\s` would let a line break and a second command into an `allow` pattern.
+  if (command?.kind === 'prefix') return `${flags}^${literal(command.text)}(${effect === 'allow' ? ' ' : '\\s'}.*)?$`;
+  const isPath = tool === 'edit' || tool === 'write';
+  const text = isPath ? specifier.replace(/^\.\//, '') : specifier;
+  const body = text
+    .split(/(\*\*\/|\*+|\?)/)
+    .map((part) => {
+      if (part === '**/' && isPath) return '(.*/)?';
+      if (part === '*' && isPath) return '[^/]*';
+      if (/^\*+\/?$/.test(part)) return part.endsWith('/') ? '.*/' : '.*';
+      return part === '?' ? (isPath ? '[^/]' : '.') : literal(part);
+    })
+    .join('');
+  // Zed does not document the form of the path, so patterns that must catch something accept any directory in front.
+  const start = !isPath || /^[/~]/.test(text) ? '^' : effect === 'allow' ? '^(\\./)?' : '(^|/)';
+  return `${flags}${start}${body}$`;
 }
 
 interface PendingInstructionFile {
@@ -1323,6 +1334,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           );
         }
         toolsMap[conv.name] = false;
+        if (parsed.specifier !== undefined) {
+          diagnostics.push(
+            diag('warn', 'lossy', 'agents', `Tool specifier in '${tool}' cannot be represented in a Zed profile tool toggle; written as '${conv.name}': false, which switches off the whole tool`, agent.name, 'disallowedTools'),
+          );
+        }
       }
       if (Object.keys(toolsMap).length > 0) profile.tools = toolsMap;
 
@@ -1472,11 +1488,15 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       const tp: Record<string, unknown> = {};
       const defaultForEffect = (effect: 'allow' | 'ask' | 'deny'): 'allow' | 'confirm' | 'deny' =>
         effect === 'allow' ? 'allow' : effect === 'ask' ? 'confirm' : 'deny';
+      interface ZedPattern {
+        pattern: string;
+        case_sensitive?: true;
+      }
       interface ToolPermEntry {
         default?: 'allow' | 'confirm' | 'deny';
-        always_allow?: { pattern: string }[];
-        always_confirm?: { pattern: string }[];
-        always_deny?: { pattern: string }[];
+        always_allow?: ZedPattern[];
+        always_confirm?: ZedPattern[];
+        always_deny?: ZedPattern[];
       }
       const toolEntries = new Map<string, ToolPermEntry>();
       const getEntry = (key: string): ToolPermEntry => {
@@ -1496,7 +1516,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             zedKey: string;
             field: 'always_allow' | 'always_confirm' | 'always_deny';
             pattern: string;
+            caseSensitive: boolean;
           };
+      const foreign = bundle.source !== ADAPTER_ID;
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const mappedRules = planPermissionEffect<ZedPermissionMapping>(
           ADAPTER_ID,
@@ -1531,6 +1553,15 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                 );
                 return undefined;
               }
+              if (foreign && parsed.tool.startsWith('mcp:')) {
+                if (/[*?]/.test(parsed.tool)) {
+                  diagnostics.push(
+                    permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): Zed documents keys for single MCP tools only, no wildcards; dropped`),
+                  );
+                  return undefined;
+                }
+                if (parsed.specifier !== undefined && !withoutPattern(effect, rule, 'Zed', diagnostics)) return undefined;
+              }
               if (parsed.tool.startsWith('mcp:') || parsed.specifier === undefined || parsed.specifier === '*') {
                 const value = defaultForEffect(effect);
                 if (parsed.specifier !== undefined) {
@@ -1548,9 +1579,11 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                 }
                 return { kind: 'toolDefault', zedKey, value };
               }
-              const pattern = looksLikeRegexPattern(parsed.specifier)
-                ? parsed.specifier
-                : globToRegex(parsed.specifier);
+              const pattern = foreign ? zedRegex(effect, parsed.tool, parsed.specifier) : parsed.specifier;
+              if (pattern === undefined) {
+                diagnostics.push(permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this pattern has no Zed equivalent; dropped`));
+                return undefined;
+              }
               const field = effect === 'allow' ? 'always_allow' : effect === 'ask' ? 'always_confirm' : 'always_deny';
               diagnostics.push(
                 diag(
@@ -1561,7 +1594,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                   rule,
                 ),
               );
-              return { kind: 'pattern', zedKey, field, pattern };
+              if (foreign && zedKey === 'fetch') {
+                const risk = effect === 'allow' ? '' : `; if it is not the URL, this ${WEAKENED}`;
+                diagnostics.push(
+                  diag('warn', 'unverified', 'permissions', `Permission rule '${rule}' (${effect}): Zed does not document what 'fetch' patterns are matched against${risk}`, rule),
+                );
+              }
+              // Zed ignores case by default, so an `allow` pattern would match more than it did.
+              return { kind: 'pattern', zedKey, field, pattern, caseSensitive: foreign && effect === 'allow' && zedKey !== 'fetch' };
             },
             key: (mapped) => {
               if (mapped.kind === 'globalDefault') return `global:${mapped.value}`;
@@ -1578,7 +1618,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
           } else {
             const entry = getEntry(mapped.zedKey);
             entry[mapped.field] ??= [];
-            entry[mapped.field]!.push({ pattern: mapped.pattern });
+            entry[mapped.field]!.push({ pattern: mapped.pattern, ...(mapped.caseSensitive ? { case_sensitive: true } : {}) });
           }
         }
       }

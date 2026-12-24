@@ -444,9 +444,9 @@ describe('gemini-cli adapter — plan', () => {
 
     // Permissions: policies TOML; bash wildcard approximated, non-bash patterns dropped, mcp wildcard kept
     const policies = parseToml(byPath.get('.gemini/policies/harness-bridge.toml')!) as any;
-    expect(policies.rule).toContainEqual({ toolName: 'run_shell_command', commandPrefix: 'npm run', decision: 'allow' });
-    expect(policies.rule).toContainEqual({ toolName: 'run_shell_command', commandPrefix: 'git push', decision: 'ask_user' });
-    expect(policies.rule).toContainEqual({ toolName: 'mcp_api-server_*', decision: 'allow' });
+    expect(policies.rule).toContainEqual({ toolName: 'run_shell_command', commandPrefix: 'npm run', decision: 'allow', priority: 100 });
+    expect(policies.rule).toContainEqual({ toolName: 'run_shell_command', commandPrefix: 'git push', decision: 'ask_user', priority: 200 });
+    expect(policies.rule).toContainEqual({ toolName: 'mcp_api-server_*', decision: 'allow', priority: 100 });
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'bash(npm run *)' && d.code === 'approximated')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.item === 'read(./secrets/**)' && d.code === 'dropped')).toBe(true);
     expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.message.includes('workspace policy'))).toBe(true);

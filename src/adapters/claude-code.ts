@@ -40,6 +40,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
+import { domainPattern, withoutPattern } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   claudeCodePlaceholders,
@@ -201,6 +202,7 @@ function claudeRuleFromCanonical(
   ctx: ToolContext,
   diagnostics: Diagnostic[],
   item: string,
+  foreign: boolean,
 ): string | undefined {
   const parsed = parseRuleString(canonical);
   const conv = fromCanonicalTool(ADAPTER_ID, parsed.tool, ctx);
@@ -217,18 +219,14 @@ function claudeRuleFromCanonical(
     return undefined;
   }
   let spec = parsed.specifier;
-  if (isMcpCanonical(parsed.tool) && spec !== undefined) {
-    diagnostics.push(
-      diag(
-        'warn',
-        'lossy',
-        'permissions',
-        `Claude Code MCP permission rules cannot have parenthesised specifiers; '${canonical}' written without '(${spec})'`,
-        item,
-        'specifier',
-      ),
-    );
+  // MCP rules and WebSearch take no pattern (claude-code.md:521, 852), WebFetch only a domain.
+  if (spec !== undefined && (isMcpCanonical(parsed.tool) || (foreign && parsed.tool === 'websearch'))) {
+    if (!withoutPattern(effect, item, 'Claude Code', diagnostics)) return undefined;
     spec = undefined;
+  }
+  if (foreign && spec !== undefined && parsed.tool === 'webfetch') {
+    spec = domainPattern(effect, item, 'Claude Code', diagnostics);
+    if (spec === undefined) return undefined;
   }
   return formatRuleString(conv.name, spec);
 }
@@ -1142,7 +1140,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
         const mapped = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
           ctx,
           roundTrip: bundle.source === ADAPTER_ID ? {} : undefined,
-          mapRule: (_parsed, rule) => claudeRuleFromCanonical(rule, effect, ctx, diagnostics, rule),
+          mapRule: (_parsed, rule) => claudeRuleFromCanonical(rule, effect, ctx, diagnostics, rule, bundle.source !== ADAPTER_ID),
           key: (mappedRule) => mappedRule,
         });
         perms[effect] = mapped;

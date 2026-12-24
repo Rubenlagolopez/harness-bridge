@@ -554,7 +554,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "1d0da02011c6f9cde5f473715d60c68fb71a721ddda4a0ea64c23b5b1aef6104"
+          "sha256": "0dc5c7f47740f13148ec7fc45c37a0c4e8b1aa309dd2c0dcafe8faba34920e02"
         },
         {
           "path": ".claude/skills/code-review/SKILL.md",
@@ -586,6 +586,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
+          "item": "webfetch(docs.github.com)",
+          "field": null,
+          "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow) left out: Claude Code only has domain patterns for web addresses, and 'domain:docs.github.com' would also allow its subdomains"
+        },
         {
           "level": "warn",
           "code": "lossy",
@@ -1068,7 +1076,7 @@
           "kind": "permissions",
           "item": "bash(git *)",
           "field": null,
-          "message": "Permission rule 'bash(git *)' (allow) approximated as Codex prefix_rule pattern [\"git\"]"
+          "message": "Permission rule 'bash(git *)' (allow) written as the Codex command prefix 'git'"
         },
         {
           "level": "warn",
@@ -1076,7 +1084,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Codex prefix_rule pattern [\"rm\",\"-rf\"]"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Codex command prefix 'rm -rf'"
         },
         {
           "level": "warn",
@@ -1132,7 +1140,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "No codex equivalent for canonical tool 'webfetch'; permission rule 'webfetch(docs.github.com)' (allow) dropped"
+          "message": "No codex equivalent for canonical tool 'webfetch'; permission rule 'webfetch(https://docs.github.com/*)' (allow) dropped"
         },
         {
           "level": "warn",
@@ -1482,7 +1490,7 @@
         },
         {
           "path": ".cursor/permissions.json",
-          "sha256": "634a53d9c6bc85ebd688402846c63d3309f06fd4245ed1347e505c030298bea8"
+          "sha256": "50ee29926749a9ed0d82b40535a1ef10afb3a288fd079c82d4e5cb3682ae9e25"
         },
         {
           "path": ".cursor/rules/security.mdc",
@@ -1518,6 +1526,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git *)",
+          "field": null,
+          "message": "Permission rule 'bash(git *)' (allow) written as the Cursor terminalAllowlist entry 'git'"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -1564,7 +1580,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "Permission rule 'webfetch(docs.github.com)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
+          "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow) cannot be represented in Cursor permissions.json (only mcpAllowlist/terminalAllowlist allowlists exist); dropped"
         },
         {
           "level": "warn",
@@ -1684,7 +1700,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "9a8257804ece6b31e0d5fc26ba10178a2b4d1268da21947669144ce9c85eae4b"
+          "sha256": "90e87308c5b81aacfa4dc925deadfec2b8e9d8f36304fe2a9fcc1baedc76d4d2"
         },
         {
           "path": ".gemini/settings.json",
@@ -1722,7 +1738,7 @@
           "kind": "permissions",
           "item": "bash(git *)",
           "field": null,
-          "message": "Permission rule 'bash(git *)' (allow) approximated as Gemini CLI policy commandPrefix 'git'"
+          "message": "Permission rule 'bash(git *)' (allow) written as the Gemini CLI command prefix 'git'"
         },
         {
           "level": "warn",
@@ -1730,7 +1746,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Gemini CLI policy commandPrefix 'rm -rf'"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Gemini CLI command prefix 'rm -rf'"
         },
         {
           "level": "warn",
@@ -1768,6 +1784,14 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
+          "item": "edit(src/**/*.rs)",
+          "field": null,
+          "message": "Permission rule 'write(src/**/*.rs)' (ask) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped; dropping an ask rule weakens protection"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "permissions",
           "item": "read(src/**/*.ts)",
           "field": null,
           "message": "Permission rule 'read(src/**/*.ts)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
@@ -1778,7 +1802,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "Permission rule 'webfetch(docs.github.com)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
+          "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow) uses a tool pattern specifier that cannot be expressed without a Gemini CLI argsPattern/commandPrefix; dropped"
         },
         {
           "level": "warn",
@@ -2274,7 +2298,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "26037b074c3e7ad82217f137a123c4f5ba947e1ecf581b49caf43c3a73aaaa15"
+          "sha256": "d75162379fd0b9e08a5a40b470c09585915ed9d08662bb635b87d2ed9c26c123"
         },
         {
           "path": "packages/cli/AGENTS.md",
@@ -2282,6 +2306,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "edit(src/**/*.rs)",
+          "field": null,
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) written as 'edit(src/*.rs)', the OpenCode spelling"
+        },
         {
           "level": "warn",
           "code": "approximated",
@@ -2360,7 +2392,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "OpenCode V1 permission 'webfetch' only accepts a flat allow/ask/deny value (no pattern 'docs.github.com'); rule 'webfetch(docs.github.com)' dropped"
+          "message": "OpenCode V1 permission 'webfetch' only accepts a flat allow/ask/deny value (no pattern 'https://docs.github.com/*'); rule 'webfetch(https://docs.github.com/*)' dropped"
         },
         {
           "level": "warn",
@@ -2834,7 +2866,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "8ec23c9978d433ff664b59f7bb2ed245fac49437c9ef1b9cf77f9a6f0286ab8f"
+          "sha256": "943cc12abcf6bcf57109946ce6c6ad8abacf11bead3df319afe56afc7ce2b321"
         },
         {
           "path": ".devin/hooks.v1.json",
@@ -2854,7 +2886,7 @@
         },
         {
           "path": ".devin/skills/code-review/SKILL.md",
-          "sha256": "f467c67dfe79fa8408ded83966fd5d20f6832c063f3cbe9e53eac643f3b24d87"
+          "sha256": "e27947caf5a0682bcd56a9da4d698626ddabf3ed02c068bd1bd00230ffdd086c"
         },
         {
           "path": ".devin/skills/code-review/references/checklist.md",
@@ -2866,7 +2898,7 @@
         },
         {
           "path": ".devin/skills/release-notes/SKILL.md",
-          "sha256": "e71f788ce6bdb3723f48c4c5ba75482cd9d9e5ac31bd208c450d2fa3ef11cdfd"
+          "sha256": "4ed0bdc19214b7e2b4ec7caff9414495646a058f64aeb4d6388892ecb8189dde"
         },
         {
           "path": "AGENTS.md",
@@ -2885,6 +2917,30 @@
           "item": "windsurf-layout",
           "field": null,
           "message": "Windsurf is now Devin Desktop: writing the current .devin/ layout (legacy .windsurf/ files are read-only inputs; Devin Local has no workflows)"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "webfetch(docs.github.com)",
+          "field": null,
+          "message": "Permission rule 'webfetch(docs.github.com)' (allow) read as 'webfetch(https://docs.github.com/*)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(git *)",
+          "field": null,
+          "message": "Permission rule 'bash(git *)' (allow) written as the Devin command prefix 'git'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf *)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Devin command prefix 'rm -rf'"
         },
         {
           "level": "warn",
@@ -2988,7 +3044,7 @@
           "kind": "skills",
           "item": "code-review",
           "field": "allowedTools",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git diff *)' in 'bash(git diff *)' not carried over"
+          "message": "Pre-approved tool 'bash(git diff *)' left out: Devin tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",
@@ -3044,7 +3100,7 @@
           "kind": "skills",
           "item": "release-notes",
           "field": "allowedTools",
-          "message": "Devin tool lists do not support parenthesised specifiers; '(git log *)' in 'bash(git log *)' not carried over"
+          "message": "Pre-approved tool 'bash(git log *)' left out: Devin tool lists have no patterns, so it would approve every use of 'bash'"
         },
         {
           "level": "warn",
@@ -3076,7 +3132,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "94a56e04af30af8d2a7b15fba6b915d12b4af69e54220cf109caffa4403f6ce8"
+          "sha256": "fffd5894ea7bbd20e9da7e40a2ac552542eeb8a0cc5a4c884ed8c465dbace6a1"
         },
         {
           "path": "AGENTS.md",
@@ -3090,7 +3146,7 @@
           "kind": "permissions",
           "item": "bash(git *)",
           "field": null,
-          "message": "Permission rule 'bash(git *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git .*$'"
+          "message": "Permission rule 'bash(git *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git( .*)?$'"
         },
         {
           "level": "warn",
@@ -3098,7 +3154,7 @@
           "kind": "permissions",
           "item": "bash(rm -rf *)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '^rm -rf .*$'"
+          "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^rm -rf(\\s.*)?$'"
         },
         {
           "level": "warn",
@@ -3106,7 +3162,15 @@
           "kind": "permissions",
           "item": "edit(src/**/*.rs)",
           "field": null,
-          "message": "Permission rule 'edit(src/**/*.rs)' (ask) approximated as Zed tool_permissions.tools['edit_file'].always_confirm regex '^src/.*/.*\\.rs$'"
+          "message": "Permission rule 'edit(src/**/*.rs)' (ask) approximated as Zed tool_permissions.tools['edit_file'].always_confirm regex '(?s)(^|/)src/(.*/)?[^/]*\\.rs$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "edit(src/**/*.rs)",
+          "field": null,
+          "message": "Permission rule 'write(src/**/*.rs)' (ask) approximated as Zed tool_permissions.tools['write_file'].always_confirm regex '(?s)(^|/)src/(.*/)?[^/]*\\.rs$'"
         },
         {
           "level": "warn",
@@ -3114,7 +3178,7 @@
           "kind": "permissions",
           "item": "webfetch(docs.github.com)",
           "field": null,
-          "message": "Permission rule 'webfetch(docs.github.com)' (allow) approximated as Zed tool_permissions.tools['fetch'].always_allow regex '^docs\\.github\\.com$'"
+          "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow) approximated as Zed tool_permissions.tools['fetch'].always_allow regex '^https://docs\\.github\\.com/.*$'"
         },
         {
           "level": "warn",
@@ -3331,6 +3395,14 @@
           "item": "explorer",
           "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' cannot be represented as Zed profile.default_model {provider, model}; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "permissions",
+          "item": "webfetch(docs.github.com)",
+          "field": null,
+          "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow): Zed does not document what 'fetch' patterns are matched against"
         }
       ]
     }

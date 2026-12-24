@@ -429,7 +429,7 @@ describe('cursor adapter — plan', () => {
 
     const perms = JSON.parse(plan.files.find((f) => f.path === '.cursor/permissions.json')!.content as string);
     expect(perms.mcpAllowlist).toEqual(['api-server:*']);
-    expect(perms.terminalAllowlist).toEqual(['npm run *']);
+    expect(perms.terminalAllowlist).toEqual(['npm run']);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'read(./.env)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash(git push *)')).toBe(true);
   });
@@ -557,7 +557,7 @@ describe('cursor adapter — plan', () => {
         },
       ],
       permissions: {
-        allow: ['read(./src/**)', 'bash(git)', 'bash', 'mcp:github:*'],
+        allow: ['read(./src/**)', 'bash(git)', 'bash(npm install express)', 'bash', 'mcp:github:*'],
         ask: ['bash(git push *)'],
         deny: ['read(./.env)'],
       },
@@ -638,8 +638,10 @@ describe('cursor adapter — plan', () => {
     const perms = JSON.parse(plan.files.find((f) => f.path === '.cursor/permissions.json')!.content as string);
     expect(perms).toEqual({
       mcpAllowlist: ['github:*'],
-      terminalAllowlist: ['git'],
+      terminalAllowlist: ['npm:install express'],
     });
+    // `git` alone would allow every git command there.
+    expect(plan.diagnostics.some((d) => d.level === 'warn' && d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash(git)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash' && d.field === undefined)).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'read(./src/**)')).toBe(true);
     expect(plan.diagnostics.some((d) => d.code === 'dropped' && d.kind === 'permissions' && d.item === 'bash(git push *)')).toBe(true);

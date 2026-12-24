@@ -94,7 +94,7 @@ Target cursor:
   plan .cursor/mcp.json [merge json] (696 bytes)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
@@ -122,7 +122,7 @@ Target cursor:
   wrote .cursor/rules/api.mdc (created)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   ...
 ```
 
@@ -426,6 +426,27 @@ cuando existe).
   `packages/api/AGENTS.md` anidado). El segundo destino informa de un conflicto
   salvo que pases `--force`; consulta la receta multitarget más abajo.
 
+### Reglas de permisos
+
+La misma regla puede abarcar más en otra herramienta: `git push` es un solo
+comando en Claude Code y un prefijo en Codex, Gemini CLI, Cursor y Devin, donde
+también cubre `git push --force`. Por eso, entre harnesses:
+
+- Una regla `allow` nunca se escribe si permitiría más que en el origen, o si en
+  el destino se pierde la regla `ask` o `deny` que la limitaba. Se deja fuera y
+  un aviso explica el motivo.
+- Las reglas `ask` y `deny` pueden quedar más amplias, y se informa de ello. Si
+  quedan más estrechas o se pierden, el aviso dice que eso debilita la
+  protección.
+- Las reglas se traducen a lo que compara el destino: prefijos, globs o, en Zed,
+  expresiones regulares. `domain:example.com` se convierte en un patrón solo
+  para ese host y sus subdominios; Zed no documenta con qué se comparan los
+  patrones de `fetch`, así que prueba esas reglas.
+- Las herramientas que una skill aprueba solo para algunos comandos
+  (`Bash(git log *)`) se dejan fuera en Devin, que solo puede aprobarlos todos.
+
+Dentro del mismo harness, las reglas se escriben tal como estaban.
+
 ### Confinamiento al directorio de salida
 
 Las escrituras se limitan a `--out`:
@@ -473,6 +494,21 @@ nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
 
 Usa el mismo modo en `check` y `convert`, o ponlo en el archivo de configuración.
 
+### Windows y macOS
+
+- Los archivos de texto conservan sus finales de línea. Una copia de trabajo con
+  CRLF no es una diferencia para `check`. `harness-bridge` nunca añade CRLF a un
+  script.
+- Los nombres que Windows no admite (`aux.md`, `a:b.md`, un punto final) son un
+  error allí y una `NOTE` en los demás sistemas. Los archivos cuyos nombres solo
+  difieren en mayúsculas reciben una `NOTE`; en un sistema de archivos que los
+  trata como uno solo, no se escribe nada.
+- Windows no tiene bit de ejecución, así que `check` no lo compara allí. Los
+  comandos y scripts de hooks no se traducen de `sh` a PowerShell.
+- `--scope user` usa tu directorio personal: `USERPROFILE` en Windows y `HOME` en
+  los demás. Zed y Devin guardan sus archivos de usuario en `%APPDATA%` en
+  Windows, lo que no está soportado; un aviso lo indica.
+
 ## Harnesses compatibles
 
 La matriz siguiente se genera a partir de `harness-bridge list --json` (ejecuta
@@ -480,6 +516,8 @@ La matriz siguiente se genera a partir de `harness-bridge list --json` (ejecuta
 los campos de la IR de ese tipo se leen y escriben; `partial` = compatible con
 campos/transportes con pérdida documentados; `none` = no es nativo (hay un
 fallback documentado o se descarta con diagnósticos).
+
+<!-- generated:support (npm run docs:notes) -->
 
 | ID del harness | Nombre visible | Estado | instructions | rules | skills | commands | agents | mcp | hooks | permissions |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -498,17 +536,50 @@ fallback documentado o se descarta con diagnósticos).
 | `aider` | Aider | active | full | none | none | none | none | none | none | none |
 | `agents-md` | AGENTS.md + Agent Skills (generic) | active | full | none | partial | none | none | none | none | none |
 
+<!-- /generated:support -->
+
 Los 14 adaptadores están implementados, cada uno con su fixture en
 `test/fixtures/<slug>/`; las pruebas de ida y vuelta, matriz y golden cubren
 automáticamente todos los pares origen×destino.
 
 ### Notas por harness
 
-Las referencias de formato autoritativas están en `docs/research-final/`:
+Lo que una conversión desde Claude Code pierde en cada destino. Esta tabla sale
+de ejecutar los adaptadores (`harness-bridge explain`): muestra lo que hacen, no
+lo que deberían hacer. Para otro origen, o para ver los motivos, ejecuta
+`harness-bridge explain --from <id> --to <id>`.
+
+<!-- generated:losses (npm run docs:notes) -->
+
+| Hacia | Se pierde | Aproximado | El resto llega sin |
+|---|---|---|---|
+| `opencode` | hooks | rules, agents, permissions | **skills**: `arguments`, `paths`, `disableModelInvocation`, `allowedTools` y marcadores; **commands**: `arguments`, `argumentHint`, `allowedTools` y contenido de archivos; **mcp**: `headersHelper`, `oauth.authServerMetadataUrl` y servidores SSE |
+| `codex` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` y marcadores; **agents**: `tools` y `disallowedTools`; **mcp**: `oauth.authServerMetadataUrl` y servidores SSE; **hooks**: hooks de prompt, hooks HTTP, `notification` y `fileSave` |
+| `gemini-cli` | – | rules, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata`, `disableModelInvocation` y marcadores; **commands**: `arguments`, argumentos con nombre, argumentos posicionales, `argumentHint`, `model`, `agent` y `allowedTools`; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` y `headersHelper`; **hooks**: hooks de prompt, hooks HTTP, `subagentStart`, `subagentStop` y `fileSave` |
+| `copilot` | permissions | rules, commands | **skills**: `arguments`, `paths`, `compatibility`, `metadata` y marcadores; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `oauth.scopes`, `headersHelper`, `timeoutMs` y servidores SSE; **hooks**: `fileSave` |
+| `cursor` | – | commands, permissions | **skills**: `arguments`, `allowedTools`, `license`, `compatibility` y marcadores; **agents**: `tools` y `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` y `timeoutMs`; **hooks**: hooks HTTP y `notification` |
+| `grok` | – | rules, commands, permissions | **skills**: `arguments` y marcadores; **agents**: `tools` y `disallowedTools`; **mcp**: `headersHelper` y `oauth`; **hooks**: hooks de prompt y `fileSave` |
+| `windsurf` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `license`, `compatibility`, `metadata` y marcadores; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` y `timeoutMs`; **hooks**: hooks HTTP, `subagentStart`, `subagentStop`, `notification` y `fileSave` |
+| `cline` | agents, permissions | instructions, commands, mcp, hooks | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` y marcadores |
+| `kiro` | permissions | agents | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, salida de shell y contenido de archivos; **commands**: `arguments`, `description`, `argumentHint`, `model`, `agent`, `allowedTools`, salida de shell y contenido de archivos; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` y `headersHelper`; **hooks**: hooks HTTP, `subagentStart` y `notification` |
+| `roo-code` | hooks, permissions | instructions, rules | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` y marcadores; **commands**: `arguments`, `model`, `agent`, `allowedTools` y marcadores; **agents**: `disallowedTools` y `model`; **mcp**: `headersHelper` y `oauth` |
+| `zed` | hooks | instructions, rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` y marcadores; **agents**: `model`; **mcp**: `headersHelper` y `oauth` |
+| `aider` | agents, mcp, hooks, permissions | instructions, rules, skills, commands | – |
+| `agents-md` | agents, mcp, hooks, permissions | rules, commands | **skills**: `arguments`, `paths`, `disableModelInvocation` y marcadores |
+
+<!-- /generated:losses -->
+
+*Se pierde*: no llega nada de ese tipo. *Aproximado*: llega en otra forma, como
+las reglas convertidas en secciones de `AGENTS.md`, o solo en parte, como las
+reglas de permisos que el destino no puede expresar. Los *marcadores*, como
+`$ARGUMENTS`, quedan como palabras normales que nada rellena.
+
+Dónde están los archivos, y lo que la tabla no puede decir, con las referencias
+de formato en `docs/research-final/`:
 
 - **`claude-code`** ([referencia](docs/research-final/claude-code.md)) —
   instrucciones `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` y archivos
-  anidados (`@imports` se conservan como texto); reglas
+  anidados (`@imports` se conservan como texto salvo con `--expand-imports`); reglas
   `.claude/rules/**/*.md` con `paths`; skills
   `.claude/skills/<name>/SKILL.md` más archivos de apoyo (`paths`,
   `allowedTools`, `disableModelInvocation`, `license`, `compatibility`,
@@ -527,13 +598,12 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
   entradas `instructions` de la configuración (los archivos locales se leen;
   los globs/URLs se conservan como `unverified` con cuerpo vacío); las reglas
   no tienen formato nativo y pasan a archivos `AGENTS.md` anidados o secciones
-  (aproximado); skills `.opencode/skills` (sin sustitución de marcadores y sin
-  control de auto-invocación en V1; sin `allowedTools`); comandos
+  (aproximado); skills `.opencode/skills`; comandos
   `.opencode/commands` con marcadores expandidos (`@path` se sustituye por
   texto legible, con pérdida); agentes `.opencode/agents` (mapa `permission` en
   V1 o array `permissions` en V2); MCP en `opencode.json` (`mcp.<name>` en V1,
-  `mcp.servers` en V2; SSE se descarta); hooks descartados (no hay formato
-  declarativo); permisos mapeados al objeto `permission` de V1 o al array
+  `mcp.servers` en V2); los hooks no tienen formato
+  declarativo; permisos mapeados al objeto `permission` de V1 o al array
   ordenado de V2 con diagnósticos de orden. Si ya existe
   `opencode.jsonc`, se fusiona en él en lugar de crear un `opencode.json`; si
   existen ambos, se usa `opencode.jsonc`.
@@ -548,8 +618,7 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
   `prefix_rule`, mejor esfuerzo.
 - **`gemini-cli`** ([referencia](docs/research-final/gemini-cli.md)) —
   instrucciones `GEMINI.md` (anidado/configurado/usuario
-  `~/.gemini/GEMINI.md`); reglas como fallback; skills `.gemini/skills` (solo
-  sobreviven `name`/`description` documentados); comandos
+  `~/.gemini/GEMINI.md`); reglas como fallback; skills `.gemini/skills`; comandos
   `.gemini/commands/**/*.toml` con marcadores `{{args}}`/`!{cmd}`/`@{file}`;
   agentes `.gemini/agents/*.md`; MCP `.gemini/settings.json` `mcpServers`;
   hooks manejadores de comando en `settings.json`; políticas
@@ -564,16 +633,16 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
   escribir en su lugar los archivos de prompt obsoletos; agentes
   `.github/agents/*.agent.md`; MCP portable `.mcp.json` (lee
   `.github/mcp.json` y `.vscode/mcp.json`); hooks `.github/hooks/*.json` (hooks
-  de prompt solo en `sessionStart`); no hay artefacto portable de permisos en
-  archivos (se descartan).
+  de prompt solo en `sessionStart`); no hay un archivo portable de
+  permisos.
 - **`cursor`** ([referencia](docs/research-final/cursor.md)) — instrucciones
   `AGENTS.md` raíz/anidado (`CLAUDE.md` se lee como entrada; el antiguo
   `.cursorrules` solo se lee); reglas `.cursor/rules/**/*.mdc` (modos de
   activación always/glob/model/manual); skills `.cursor/skills` (incluido
   `paths`); comandos migrados a skills solo manuales; agentes
   `.cursor/agents/*.md`; MCP `.cursor/mcp.json`; hooks `.cursor/hooks.json`;
-  permisos `.cursor/permissions.json` (`allowlist`/`autoRun`; ask/deny se
-  aproximan o se descartan).
+  permisos `.cursor/permissions.json`, que solo tiene listas de lo permitido
+  (`terminalAllowlist`, `mcpAllowlist`).
 - **`grok`** ([referencia](docs/research-final/cursor.md), secciones Terminal
   UI) — disposición de la interfaz de terminal de Cursor: instrucciones
   `AGENTS.md`; reglas `.grok/rules/*.md`; skills `.grok/skills` (`paths`
@@ -593,38 +662,34 @@ Las referencias de formato autoritativas están en `docs/research-final/`:
   `AGENTS.md`, reglas `.cline/rules/*.md` (`paths`), skills `.cline/skills`,
   workflows `.cline/workflows/*.md`, hooks como archivos ejecutables en
   `.cline/hooks/` (se escriben con modo `0755`). Los agentes no tienen esquema
-  documentado (se descartan); MCP solo existe a nivel global y se escribe como
-  `harness-bridge-out/cline/cline_mcp_settings.snippet.json` bajo `--out`; los
-  permisos se descartan.
+  documentado; MCP solo existe a nivel global y se escribe como
+  `harness-bridge-out/cline/cline_mcp_settings.snippet.json` bajo `--out`.
 - **`kiro`** ([referencia](docs/research-final/kiro.md)) — instrucciones
   `AGENTS.md` raíz/anidado; reglas `.kiro/steering/*.md` (`inclusion`,
   `fileMatchPattern`); skills `.kiro/skills` (los marcadores se conservan con
   una nota de sustitución solo para la CLI); comandos `.kiro/prompts/*.md`;
   agentes `.kiro/agents/*.md` o `.json`; MCP `.kiro/settings/mcp.json`; hooks
-  `.kiro/hooks/*.json`; permisos descartados.
+  `.kiro/hooks/*.json`.
 - **`roo-code`** ([referencia](docs/research-final/roo-code.md)) — archivado el
   2026-05-15; cada plan emite un diagnóstico de aviso. Instrucciones
   `AGENTS.md`; reglas `.roo/rules/**`; skills `.roo/skills`; comandos
   `.roo/commands/**/*.md`; agentes `.roomodes` en YAML/JSON con modos
-  personalizados; MCP `.roo/mcp.json`; hooks y permisos descartados.
+  personalizados; MCP `.roo/mcp.json`.
 - **`zed`** ([referencia](docs/research-final/zed.md)) — las instrucciones son
   una lista de primera coincidencia (`.rules`, `AGENTS.md`, ...; parcial);
   reglas como fallback; skills `.agents/skills`; comandos a skills solo
   manuales; agentes `agent.profiles` en `.zed/settings.json` (solo
   herramientas/modelo/nombre, sin campo de prompt/persona); MCP
   `context_servers` escrito como fragmento en `harness-bridge-out/zed/`;
-  permisos `agent.tool_permissions` parcial; hooks descartados.
+  permisos `agent.tool_permissions`.
 - **`aider`** ([referencia](docs/research-final/aider.md)) — instrucciones
   `CONVENTIONS.md` más `read:` en `.aider.conf.yml`; el resto de claves de
   configuración se conservan en `extra` y se fusionan de vuelta; reglas, skills
-  y comandos se añaden a `CONVENTIONS.md` como secciones siempre activas (los
-  archivos de apoyo de las skills se descartan, con pérdida); agentes, MCP,
-  hooks y permisos se descartan.
+  y comandos se añaden a `CONVENTIONS.md` como secciones siempre activas.
 - **`agents-md`** ([referencia](docs/research-final/standards.md)) — genérico:
   instrucciones `AGENTS.md` raíz/anidado y `.agents/skills/<name>/SKILL.md`
-  (campos estándar; sin `disable-model-invocation`); reglas como fallback en
-  secciones de `AGENTS.md`; comandos como fallback a Agent Skills; agentes,
-  MCP, hooks y permisos descartados.
+  (campos estándar); reglas como fallback en secciones de `AGENTS.md`; comandos
+  como fallback a Agent Skills.
 
 ### Resumen de fallbacks
 
@@ -694,6 +759,7 @@ el resultado y el informe de pérdidas.
 | `--scope <scope>` | `project` (por defecto) o `user` |
 | `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe) |
 | `--force` | Sobrescribe archivos existentes que no son de fusión |
+| `--no-validate` | Escribe los archivos sin comprobarlos con el formato documentado del destino; la salida, `--json` y `--report` lo indican. No es una clave del archivo de configuración, para que un repositorio no pueda desactivar la comprobación por ti |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
 | `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |
 | `--secrets <mode>` | Qué reciben los archivos de destino en lugar de los secretos literales de MCP: `copy` (por defecto), `env` o `strip`; consulta [Secretos](#secretos) |
@@ -712,6 +778,8 @@ Antes de escribir, `convert` comprueba cada archivo que va a dejar, incluido el
 resultado de fusionar con el tuyo, con el formato documentado del destino (ver
 [`validate`](#validate---for-id-dir)). Un error detiene ese destino y no se
 escribe nada de él. Los problemas que ya estaban en tu archivo solo dan un aviso.
+Si una comprobación no es correcta para tu versión de la herramienta,
+`--no-validate` las omite todas.
 
 #### Scripts de hooks
 
@@ -743,7 +811,8 @@ vigilar un repositorio que guarda los archivos de varios harnesses:
 harness-bridge check --from claude-code --to opencode --diff
 ```
 
-Acepta las opciones de `convert` excepto `--dry-run` y `--force`, y además
+Acepta las opciones de `convert` excepto `--dry-run`, `--force` y
+`--no-validate`, y además
 `--diff`. El código de salida `0` significa sincronizado, `1` diferencias o un
 error y `2` uso incorrecto. Cada archivo recibe un estado:
 
@@ -944,11 +1013,11 @@ Target cursor:
   write .cursor/agents/security-auditor.md (225 bytes)
   write .cursor/mcp.json [merge json] (696 bytes)
   write .cursor/hooks.json [merge json] (476 bytes)
-  write .cursor/permissions.json [merge json] (93 bytes)
+  write .cursor/permissions.json [merge json] (91 bytes)
   wrote AGENTS.md (created)
   ...
 Loss report (cursor):
-Loss report: 54 diagnostic(s) — errors: 0, warnings: 54, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 54, info: 1
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory
   rules: 1
@@ -994,10 +1063,10 @@ Target opencode:
   write .opencode/commands/review.md (200 bytes)
   write .opencode/agents/code-reviewer.md (327 bytes)
   write .opencode/agents/security-auditor.md (254 bytes)
-  write opencode.json [merge json] (994 bytes)
+  write opencode.json [merge json] (982 bytes)
   ...
 Loss report (opencode):
-Loss report: 49 diagnostic(s) — errors: 0, warnings: 49, info: 0
+Loss report: 54 diagnostic(s) — errors: 0, warnings: 49, info: 5
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory
   rules: 5
@@ -1020,9 +1089,9 @@ valores reales):
   },
   "permission": {
     "bash": { "npm run *": "allow", "git push *": "ask", "curl *": "deny" },
-    "read": { "./src/**": "allow", "./.env": "deny", "./.env.*": "deny", "./secrets/**": "deny" },
+    "read": { "src/**": "allow", ".env": "deny", ".env.*": "deny", "secrets/*": "deny" },
     "api-server_*": "allow",
-    "edit": { "./secrets/**": "deny" }
+    "edit": { "secrets/*": "deny" }
   }
 }
 ```
@@ -1040,9 +1109,9 @@ Converting claude-code -> opencode (src: test/fixtures/claude-code, out: ./out-o
 
 Target opencode:
   ...
-  write opencode.json [merge json] (1666 bytes)
+  write opencode.json [merge json] (1654 bytes)
 Loss report (opencode):
-Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
+Loss report: 55 diagnostic(s) — errors: 0, warnings: 50, info: 5
   instructions: 1
     - warn/lossy [AGENTS.md]: Multiple instructions (...)
   ...
@@ -1058,7 +1127,7 @@ Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
   },
   "permissions": [
     { "action": "shell", "resource": "npm run *", "effect": "allow" },
-    { "action": "read", "resource": "./src/**", "effect": "allow" },
+    { "action": "read", "resource": "src/**", "effect": "allow" },
     { "action": "api-server_*", "resource": "*", "effect": "allow" },
     ...
     { "action": "shell", "resource": "git push *", "effect": "ask" },
@@ -1068,7 +1137,7 @@ Loss report: 50 diagnostic(s) — errors: 0, warnings: 50, info: 0
 }
 ```
 
-El informe V1 tiene 49 diagnósticos frente a 50 en V2 porque cada dialecto
+El informe V1 tiene 54 diagnósticos frente a 55 en V2 porque cada dialecto
 informa de compromisos distintos: V1 además indica que `disableModelInvocation`
 no tiene equivalente en V1 para la skill `deploy`, mientras que V2 informa de
 los dos mapeos de `timeoutMs` a `timeout.execution` en MCP (y usa redacción
@@ -1108,10 +1177,10 @@ Target copilot:
   write .github/skills/changelog/SKILL.md (428 bytes)
   ...
   write .mcp.json [merge json] (742 bytes)
-  write .github/hooks/hooks.json [merge json] (533 bytes)
+  write .github/hooks/hooks.json [merge json] (503 bytes)
   ...
 Loss report (copilot):
-Loss report: 52 diagnostic(s) — errors: 0, warnings: 52, info: 0
+Loss report: 53 diagnostic(s) — errors: 0, warnings: 53, info: 0
   ...
 ```
 
@@ -1146,11 +1215,11 @@ Target claude-code:
   write .claude/skills/release-checklist/scripts/verify.sh (70 bytes)
   write .claude/agents/security-auditor.md (567 bytes)
   write .claude/agents/test-writer.md (160 bytes)
-  write .mcp.json [merge json] (585 bytes)
-  write .claude/settings.json [merge json] (1284 bytes)
+  write .mcp.json [merge json] (654 bytes)
+  write .claude/settings.json [merge json] (997 bytes)
   ...
 Loss report (claude-code):
-Loss report: 15 diagnostic(s) — errors: 0, warnings: 15, info: 0
+Loss report: 22 diagnostic(s) — errors: 0, warnings: 19, info: 3
   instructions: 0
   rules: 4
     - warn/lossy [backend-api · description]: Rule description 'Backend API route conventions' is not supported by Claude Code rules; not carried over
@@ -1190,11 +1259,11 @@ Target opencode:
   write .opencode/commands/review.md (249 bytes)
   write .opencode/agents/researcher.md (292 bytes)
   write .opencode/agents/security-auditor.md (494 bytes)
-  write opencode.json [merge json] (651 bytes)
+  write opencode.json [merge json] (659 bytes)
   wrote AGENTS.md (created)
   ...
 Loss report (opencode):
-Loss report: 37 diagnostic(s) — errors: 0, warnings: 37, info: 0
+Loss report: 42 diagnostic(s) — errors: 0, warnings: 37, info: 5
   instructions: 0
   rules: 0
   skills: 0
@@ -1452,7 +1521,9 @@ diagnóstico/nota, así que nunca toca archivos fuera de `--out`.
   la CLI, e2e de la CLI, pruebas del instalador contra un servidor local falso
   de releases, la matriz completa de conversión 14×14 (cobertura exacta de
   diagnósticos por elemento más comprobaciones a nivel de campo para skills,
-  MCP y hooks) y conversiones encadenadas. Los manifiestos golden
+  MCP y hooks), reglas de permisos comparadas por lo que deciden ambas
+  herramientas, comportamiento simulado de Windows y macOS, y conversiones
+  encadenadas. Los manifiestos golden
   (`test/golden/snapshots/*.json`) fijan los hashes de los archivos
   planificados y los diagnósticos de los 196 pares origen×destino por defecto
   más las variantes OpenCode V2 y Copilot legacy prompts (198 manifiestos de
@@ -1534,6 +1605,7 @@ npm ci
 npm run typecheck
 npm test
 npm run build          # tsc -> dist/
+npm run docs:notes     # update the generated tables in both READMEs
 npm run start -- list  # or: npx tsx src/cli.ts list
 ```
 
@@ -1590,10 +1662,9 @@ por defecto con la opción V2, soporte de marcadores por tipo de artefacto,
 `paths` en skills, pruebas de matriz/golden más estrictas, CI que compila una
 sola vez con releases condicionadas, archivos de release con imágenes base
 fijadas por digest, el punto de entrada único `scripts/docker.sh` y el sandbox
-con harness reales. Queda pendiente la semántica de matchers por evento (F-08),
-la higiene del mapeo de permisos (F-09), nuevos tipos de artefacto como plugins/workflows (X-1/X-2),
-publicación en npm, firma de código/notarización y la primera ejecución real
-de CI/release tras subir el repositorio a GitHub.
+con harness reales. Quedan pendientes nuevos tipos de artefacto como
+plugins/workflows (X-1/X-2), la publicación en npm, la firma de
+código/notarización y que la suite de pruebas pase en Windows y macOS (S-4).
 
 ## Licencia
 
