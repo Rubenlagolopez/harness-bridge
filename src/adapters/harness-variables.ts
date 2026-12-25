@@ -40,7 +40,12 @@ const HARNESS_VARIABLES: readonly HarnessVariables[] = [
     kinds: ['hooks'],
     providers: ['gemini-cli'],
   },
-  { names: ['ROOT_WORKSPACE_PATH'], kinds: ['hooks'], providers: ['windsurf'] },
+  { names: ['ROOT_WORKSPACE_PATH', 'DEVIN_PROJECT_DIR'], kinds: ['hooks'], providers: ['windsurf'] },
+  {
+    names: ['GROK_HOOK_EVENT', 'GROK_HOOK_NAME', 'GROK_SESSION_ID', 'GROK_WORKSPACE_ROOT', 'GROK_PLUGIN_ROOT', 'GROK_PLUGIN_DATA'],
+    kinds: ['hooks'],
+    providers: ['grok'],
+  },
   { names: ['selection'], kinds: ['commands'], providers: ['copilot'], providerFile: /\.prompt\.md$/ },
   {
     names: ['workspaceFolder', 'workspaceFolderBasename', 'userHome', 'pathSeparator', '/'],
@@ -67,7 +72,7 @@ function variableItems(bundle: Bundle, kinds: ArtifactKind[]): VariableItem[] {
     for (const item of bundle[kind]) items.push({ kind, name: item.name, field: 'body', text: item.body });
   }
   for (const s of bundle.mcpServers) {
-    const text = JSON.stringify([s.command, s.args, s.env, s.cwd, s.url, s.headers]);
+    const text = JSON.stringify([s.command, s.args, s.env, s.cwd, s.url, s.headers, s.headersHelper, s.oauth]);
     items.push({ kind: 'mcp', name: s.name, field: 'value', text });
   }
   for (const h of bundle.hooks) {

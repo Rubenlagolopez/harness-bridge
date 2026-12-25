@@ -705,8 +705,10 @@ interface PendingInstructionFile {
 /** A `terminalAllowlist` entry is a command prefix, or `command:glob` for its arguments (docs/research-final/cursor.md:508). */
 function terminalPattern(rule: string, specifier: string, diagnostics: Diagnostic[]): string | undefined {
   const pattern = commandPattern(specifier);
-  const [, command, args] = /^([^\s:*?]+)\s+(.+)$/s.exec(specifier.trim()) ?? [];
-  const entry = pattern.kind === 'prefix' ? pattern.text : command === undefined ? undefined : `${command}:${args}`;
+  const [, command, args] = /^([^\s:*?]+) (\S.*)$/s.exec(specifier) ?? [];
+  // `foo:bar` would be the command `foo` with the arguments `bar`.
+  const isPrefix = pattern.kind === 'prefix' && !/^\s|^[^\s:]+:/.test(pattern.text);
+  const entry = isPrefix ? pattern.text : command === undefined ? undefined : `${command}:${args}`;
   diagnostics.push(
     entry === undefined
       ? widened(rule, 'Cursor terminalAllowlist entries are command prefixes, so it would also allow any arguments')

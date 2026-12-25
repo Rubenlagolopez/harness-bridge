@@ -249,8 +249,10 @@ export interface LoadedConfig {
 async function resolveInside(root: string, relative: string, key: string): Promise<string> {
   const absolute = path.resolve(root, relative);
   let probe = absolute;
-  while (!(await pathExists(probe)) && path.dirname(probe) !== probe) probe = path.dirname(probe);
-  if (leavesDir(path.relative(await fs.realpath(root), await fs.realpath(probe)))) {
+  // `lstat`, so that a link that leads nowhere is found as well.
+  while (!(await fs.lstat(probe).catch(() => undefined)) && path.dirname(probe) !== probe) probe = path.dirname(probe);
+  const real = await fs.realpath(probe).catch(() => undefined);
+  if (real === undefined || leavesDir(path.relative(await fs.realpath(root), real))) {
     fail(key, 'leaves the directory of the config file through a symlink');
   }
   return absolute;
@@ -368,7 +370,7 @@ function renameItems<T extends Base>(kind: RenamableKind, items: T[], names: Map
     if (name === undefined) return item;
     found.add(`${kind}.${item.name}`);
     // An MCP server is an entry of a config file: its extra holds real settings, no location.
-    return { ...item, name, extra: kind === 'mcp' ? item.extra : withoutLocationHints(item.extra) };
+    return kind === 'mcp' ? { ...item, name } : { ...item, name, sourcePath: undefined, extra: withoutLocationHints(item.extra) };
   });
   renamed.forEach((item, i) => {
     const original = items[i]!.name;
@@ -435,8 +437,14 @@ export function renameServerReferences(bundle: Bundle, servers: ReadonlyMap<stri
     if (hook.server !== undefined) hook.server = servers.get(hook.server) ?? hook.server;
   }
   if (bundle.permissions) {
-    const { allow, ask, deny } = bundle.permissions;
-    bundle.permissions = { ...bundle.permissions, allow: update(allow), ask: update(ask), deny: update(deny) };
+    const { allow, ask, deny, unread, ordered } = bundle.permissions;
+    bundle.permissions = {
+      allow: update(allow),
+      ask: update(ask),
+      deny: update(deny),
+      ...(unread && { unread: update(unread) }),
+      ...(ordered && { ordered: ordered.map((entry) => ({ ...entry, rule: renameServerInRule(entry.rule, servers) })) }),
+    };
   }
 }
 

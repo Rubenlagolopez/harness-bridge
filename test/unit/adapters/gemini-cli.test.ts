@@ -377,8 +377,9 @@ describe('gemini-cli adapter — plan', () => {
         toolName: 'run_shell_command',
         commandPrefix: 'git',
         decision: 'ask_user',
+        priority: 200,
       });
-      expect(policies.rule).toContainEqual({ toolName: 'mcp_docs_*', decision: 'allow' });
+      expect(policies.rule).toContainEqual({ toolName: 'mcp_docs_*', decision: 'allow', priority: 100 });
       expect(plan.diagnostics.some((d) => d.kind === 'permissions' && d.message.includes('workspace policy'))).toBe(true);
     } finally {
       await removeDir(out);

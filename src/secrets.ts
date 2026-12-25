@@ -15,7 +15,7 @@ import { hookItemName, isPlainObject, wantKind } from './adapters/common.js';
 import type { ArtifactKind, Base, Bundle, Diagnostic, HarnessId, McpServer, PlannedFile } from './ir/types.js';
 import { makeDiagnostic } from './util/diagnostics.js';
 import { secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './util/mask.js';
-import { classifyValue, isSecretField } from './util/secret-values.js';
+import { BARE_DOLLAR, GEMINI_REFERENCE, classifyValue, isSecretField } from './util/secret-values.js';
 
 export const SECRET_MODES = ['copy', 'env', 'strip'] as const;
 export type SecretMode = (typeof SECRET_MODES)[number];
@@ -184,11 +184,11 @@ function mapBundle(bundle: Bundle, kinds: ArtifactKind[], scope: 'foreign' | 'ow
   };
 }
 
-/** `$NAME` without braces is a reference only in these places. */
-const allowsBareDollar = (source: HarnessId, place: Place): boolean => source === 'gemini-cli' || place === 'hookHeader';
+/** References without braces, in the places that have them. */
+const bareReference = (source: HarnessId, place: Place): RegExp | undefined => (source === 'gemini-cli' ? GEMINI_REFERENCE : place === 'hookHeader' ? BARE_DOLLAR : undefined);
 
 const classify = (source: HarnessId, site: Site): ReturnType<typeof classifyValue> =>
-  classifyValue(site.path.at(-1)!, site.value, allowsBareDollar(source, site.place));
+  classifyValue(site.path.at(-1)!, site.value, bareReference(source, site.place));
 
 // ---------------------------------------------------------------------------
 // Variable names
@@ -243,7 +243,8 @@ function assignNames(bundle: Bundle, kinds: ArtifactKind[]): Map<string, Variabl
   for (const { extra } of bundle.mcpServers) {
     const codex = extra?.codex ?? {};
     const headerNames = isPlainObject(codex.env_http_headers) ? Object.values(codex.env_http_headers) : [];
-    for (const name of [codex.bearer_token_env_var, ...headerNames]) if (typeof name === 'string') taken.add(name.toUpperCase());
+    const forwarded = Array.isArray(codex.env_vars) ? codex.env_vars.map((entry: unknown) => (isPlainObject(entry) ? entry.name : entry)) : [];
+    for (const name of [codex.bearer_token_env_var, ...headerNames, ...forwarded]) if (typeof name === 'string') taken.add(name.toUpperCase());
   }
 
   for (let changed = true; changed; ) {

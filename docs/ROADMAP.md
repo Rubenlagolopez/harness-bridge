@@ -220,7 +220,7 @@ lost settings, not read as "disabled".
 **Status: done (unreleased)** — `.harness-bridge.json` or
 `.harness-bridge.jsonc`, `--config`/`--no-config` and `harness-bridge init`.
 There is no executable `.ts` config: running code from a repository is a risk.
-`modelMap` (C-3) is a reserved key, rejected until that item exists.
+`modelMap` (C-3) is one of its keys.
 *New:* `src/config.ts`, docs in README.
 
 - `.harness-bridge.json[c]` (or `harness-bridge.config.ts`) with: source

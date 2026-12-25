@@ -56,7 +56,7 @@ import {
   wantKind,
   readHookMatcher,
 } from './common.js';
-import { commandPrefix, withoutPattern } from './permission-rules.js';
+import { commandPrefix, withoutPattern, isUrlPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
@@ -255,6 +255,10 @@ function permissionRuleFromCanonical(
     return command === undefined ? undefined : formatRuleString('Exec', command);
   }
   if (tool === 'webfetch') {
+    if (spec !== undefined && foreign && !spec.startsWith('domain:') && !isUrlPrefix(spec)) {
+      diagnostics.push(permissionDropDiagnostic(effect, canonical, `Permission rule '${canonical}' (${effect}): Devin takes a URLPattern, which reads this pattern in another way; dropped`));
+      return undefined;
+    }
     if (spec !== undefined) return formatRuleString('Fetch', spec);
     diagnostics.push(
       diag('warn', 'lossy', 'permissions', `Devin Fetch() requires a pattern; canonical '${canonical}' written as 'Fetch(*)'`, canonical, 'specifier'),

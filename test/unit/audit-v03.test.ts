@@ -280,7 +280,8 @@ describe('hook matchers', () => {
     await put(src, settings({}, { PreToolUse: [commandHook('guard', 'mcp__.*')], SessionStart: [commandHook('hi', 'startup')] }));
     for (const to of ['codex', 'gemini-cli', 'copilot', 'cursor', 'grok', 'windsurf', 'kiro'] as const) {
       const found = (await run('claude-code', to)).all.filter((d) => d.field === 'matcher' && d.message.includes('mcp__.*'));
-      expect(found, to).toHaveLength(1);
+      // These name MCP tools as Claude Code does, so there the pattern still matches.
+      expect(found, to).toHaveLength(['codex', 'windsurf'].includes(to) ? 0 : 1);
     }
   });
 });

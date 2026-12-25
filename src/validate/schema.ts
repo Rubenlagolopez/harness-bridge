@@ -137,7 +137,7 @@ export function checkValue(value: unknown, rule: Rule, ctx: CheckContext, key = 
   }
   for (const [name, entry] of Object.entries(value)) {
     const at = keyPath(key, name);
-    const known = Object.hasOwn(keys, name) ? keys[name] : rule.rest;
+    const known = Object.hasOwn(keys, name) ? keys[name] : (variant?.rest ?? rule.rest);
     const unknownKeys = rule.unknownKeys ?? 'warn';
     if (known) {
       if (entry !== null || ctx.wrongType === 'error') findings.push(...checkValue(entry, known, ctx, at));

@@ -338,21 +338,100 @@ function covers(pattern: string, text: string): boolean {
   return new RegExp(`^${source}$`).test(text) || (pattern.endsWith(' *') && pattern.slice(0, -2) === text);
 }
 
+type Rules = Record<string, unknown>;
+const isEffect = (value: unknown): value is string => typeof value === 'string' && Object.hasOwn(EFFECT_RANK, value);
+const overlap = (a: string, b: string): boolean => rulesOverlap(`bash(${a})`, `bash(${b})`);
+
 /**
- * OpenCode permissions are ordered, the last match wins (opencode.md:979).  A
- * broad rule that is added after the user's own exceptions would switch them
- * off: return the first existing key it has to come before.
+ * OpenCode permissions are ordered, the last match wins (opencode.md:979).
+ * Merge `theirs` into `own` so that the order of the user stays, a rule that is
+ * added keeps its place among the added ones, and it comes before the user's
+ * own exceptions to it: a broad rule after them would switch them off.
  */
-function firstException(path: string[], existing: Record<string, unknown>, merged: Record<string, unknown>, key: string): string | undefined {
-  if (path[0] !== 'permission' || path.length > 2 || typeof merged[key] === 'object') return undefined;
-  const isEffect = (value: unknown): value is string => typeof value === 'string' && Object.hasOwn(EFFECT_RANK, value);
-  return Object.keys(existing).find((other) => {
-    const [added, own] = [merged[key], merged[other]];
-    if (!isEffect(added) || !isEffect(own)) return covers(key, other);
-    // A stricter rule that covers the new one, such as `"*": "deny"`, is the default that the new one is an exception to.
-    return EFFECT_RANK[own]! > EFFECT_RANK[added]! && !covers(other, key) && rulesOverlap(`bash(${key})`, `bash(${other})`);
+function mergeRules(own: Rules, theirs: Rules, where: string, notes: string[]): Rules {
+  const merged: Rules = { ...own, ...theirs };
+  const planned = Object.keys(theirs);
+  const rank = (value: unknown): number => (isEffect(value) ? EFFECT_RANK[value]! : -1);
+  const isStricter = (a: string, b: string): boolean => isEffect(merged[a]) && isEffect(merged[b]) && rank(merged[a]) > rank(merged[b]) && overlap(a, b);
+  let names = Object.keys(own);
+  /** Where `key` has to go: before the user's exceptions to it, and before stricter rules, unless they are the default that it is an exception to. */
+  const placeOf = (key: string): number => {
+    const index = names.findIndex((other) => other !== key && (covers(key, other) || (isStricter(other, key) && !covers(other, key))));
+    return index < 0 ? names.length : index;
+  };
+  for (;;) {
+    const added = planned.filter((key) => !names.includes(key));
+    const places = added.map(placeOf);
+    for (let i = added.length - 2; i >= 0; i -= 1) {
+      for (let j = i + 1; j < added.length; j += 1) {
+        if (merged[added[i]!] !== merged[added[j]!] && overlap(added[i]!, added[j]!)) places[i] = Math.min(places[i]!, places[j]!);
+      }
+    }
+    // A rule of the user that got weaker must not win, in its old place, over a stricter one: it moves like an added one.
+    const loosened = names.find((key, i) => {
+      if (rank(own[key]) <= rank(merged[key]) || !isEffect(merged[key])) return false;
+      const place = placeOf(key);
+      const isAfterPlanned = added.some((other, k) => places[k]! <= i && isStricter(other, key) && planned.indexOf(other) > planned.indexOf(key));
+      if (place >= i && !isAfterPlanned) return false;
+      if (!names.slice(place, i).some((other) => isStricter(key, other))) return true;
+      notes.push(`${where}.${key} keeps your '${String(own[key])}': there is no place among your rules where '${String(merged[key])}' would not weaken another one`);
+      merged[key] = own[key];
+      return false;
+    });
+    if (loosened === undefined) {
+      const order = [...names, undefined].flatMap((name, i) => [...added.filter((_, k) => places[k] === i), ...(name === undefined ? [] : [name])]);
+      return Object.fromEntries(order.map((key) => [key, merged[key]]));
+    }
+    names = names.filter((key) => key !== loosened);
+  }
+}
+
+/** `rules` without those that never apply, because a later one covers them; `isGone` limits that to some of the later ones. */
+function withoutDead(rules: Rules, isGone: (coveredBy: string) => boolean = () => true): Rules {
+  const keys = Object.keys(rules);
+  return Object.fromEntries(Object.entries(rules).filter(([key], i) => !keys.slice(i + 1).some((later) => isEffect(rules[later]) && covers(later, key) && isGone(later))));
+}
+
+/** The merged `permission` object of OpenCode, after `alignPermissions`. */
+function mergePermission(own: Rules, theirs: Rules, notes: string[]): Rules {
+  // Rules of the user before, say, a `"*"` have never applied.  When that one changes they must not start to.
+  const clean = (ownRules: Rules, theirRules: Rules, where: string): Rules => {
+    const alive = withoutDead(ownRules, (later) => Object.hasOwn(theirRules, later) && theirRules[later] !== ownRules[later]);
+    const gone = Object.keys(ownRules).filter((key) => !Object.hasOwn(alive, key));
+    if (gone.length > 0) notes.push(`${gone.length} rule(s) in ${where} that never applied, because a later rule covers them, were removed`);
+    return alive;
+  };
+  const planned = withoutDead(theirs);
+  const cleaned = clean(own, planned, 'permission');
+  const merged = mergeRules(cleaned, planned, 'permission', notes);
+  for (const [tool, rules] of Object.entries(planned)) {
+    const [before, after] = [cleaned[tool], isPlainObject(rules) ? withoutDead(rules) : rules];
+    merged[tool] = isPlainObject(before) && isPlainObject(after) ? mergeRules(clean(before, after, `permission.${tool}`), after, `permission.${tool}`, notes) : after;
+  }
+  return merged;
+}
+
+/** Say which added rules are an exception to a stricter one of the user. */
+function exceptionNotes(own: Rules, merged: Rules): string[] {
+  const flat = (rules: Rules): { tool: string; pattern: string; effect: string }[] =>
+    Object.entries(rules).flatMap(([tool, value]) => Object.entries(isPlainObject(value) ? value : { '*': value }).flatMap(([pattern, effect]) => (isEffect(effect) ? [{ tool, pattern, effect }] : [])));
+  const ownRules = flat(own);
+  const all = flat(merged);
+  return all.flatMap((rule, i) => {
+    if (ownRules.some(({ tool, pattern }) => tool === rule.tool && pattern === rule.pattern)) return [];
+    const limit = ownRules.find((other) => {
+      const at = all.findIndex(({ tool, pattern }) => tool === other.tool && pattern === other.pattern);
+      const sameTool = covers(other.tool, rule.tool) || covers(rule.tool, other.tool);
+      return at >= 0 && at < i && EFFECT_RANK[other.effect]! > EFFECT_RANK[rule.effect]! && sameTool && overlap(other.pattern, rule.pattern);
+    });
+    const name = ({ tool, pattern }: { tool: string; pattern: string }): string => (pattern === '*' ? tool : `${tool} '${pattern}'`);
+    return limit === undefined ? [] : [`the new permission ${name(rule)} is '${rule.effect}', an exception to your '${limit.effect}' for ${name(limit)}`];
   });
 }
+
+/** Only in the permissions of OpenCode does the order of keys mean something. */
+const isReordered = (path: string[], from: Rules, to: Rules): boolean =>
+  path[0] === 'permission' && !isDeepStrictEqual(Object.keys(to).filter((key) => Object.hasOwn(from, key)), Object.keys(from));
 
 function collectJsonEdits(
   text: string,
@@ -363,22 +442,26 @@ function collectJsonEdits(
   edits: Edit[],
   path: string[] = [],
 ): void {
-  const added: [string, unknown][] = [];
+  let added: [string, unknown][] = [];
   for (const [key, value] of Object.entries(merged)) {
     const current = Object.hasOwn(existing, key) ? existing[key] : undefined;
-    const node = findProperty(object, key)?.children?.[1];
-    const before = node ? undefined : firstException(path, existing, merged, key);
-    if (before !== undefined) {
-      const { offset } = findProperty(object, before)!;
+    const property = findProperty(object, key);
+    const node = property?.children?.[1];
+    if (property && added.length > 0 && path[0] === 'permission') {
+      // The order of these rules counts.
+      const { offset } = property;
       const isOwnLine = startsLine(text, offset);
       const indent = isOwnLine ? leadingWhitespaceOfLine(text, offset) : '';
       const space = style.spaced || isOwnLine ? ' ' : '';
-      edits.push({ offset, length: 0, content: `${JSON.stringify(key)}:${space}${JSON.stringify(value)},${isOwnLine ? style.eol + indent : space}` });
-    } else if (!node) {
+      const lines = added.map(([name, rule]) => `${JSON.stringify(name)}:${space}${isOwnLine ? prettyJson(rule, indent, style) : inlineJson(rule, style.spaced)},${isOwnLine ? style.eol + indent : space}`);
+      edits.push({ offset, length: 0, content: lines.join('') });
+      added = [];
+    }
+    if (!node) {
       added.push([key, value]);
     } else if (isDeepStrictEqual(current, value)) {
       continue;
-    } else if (node.type === 'object' && isPlainObject(current) && isPlainObject(value) && Object.keys(current).every((name) => Object.hasOwn(value, name))) {
+    } else if (node.type === 'object' && isPlainObject(current) && isPlainObject(value) && Object.keys(current).every((name) => Object.hasOwn(value, name)) && !isReordered([...path, key], current, value)) {
       collectJsonEdits(text, node, current, value, style, edits, [...path, key]);
     } else {
       const wasInline = !text.slice(node.offset, node.offset + node.length).includes('\n');
@@ -720,13 +803,18 @@ export function mergeConfigText(format: MergeFormat, existingText: string, plann
     );
   }
 
-  const merged =
-    format === 'yaml'
-      ? mergeYamlValues(existing, incoming)
-      : (deepMerge(alignPermissions(base, incoming), alignPermissions(incoming, existing)) as Record<string, unknown>);
-  if (isDeepStrictEqual(existing, merged)) return done(body);
+  const [alignedOwn, alignedTheirs] = [alignPermissions(base, incoming), alignPermissions(incoming, existing)];
+  const merged = format === 'yaml' ? mergeYamlValues(existing, incoming) : (deepMerge(alignedOwn, alignedTheirs) as Record<string, unknown>);
+  const orderNotes: string[] = [];
+  if (format === 'json' && isPlainObject(alignedOwn.permission) && isPlainObject(alignedTheirs.permission)) {
+    merged.permission = mergePermission(alignedOwn.permission, alignedTheirs.permission, orderNotes);
+    orderNotes.push(...exceptionNotes(alignedOwn.permission, merged.permission as Rules));
+  }
+  const order = ({ permission }: Record<string, unknown>): string => JSON.stringify(permission);
+  if (isDeepStrictEqual(existing, merged) && order(existing) === order(merged)) return done(body);
 
-  const notes = [...serverNotes, ...replacedNotes(base, merged)];
+  const mergeNotes = [...serverNotes, ...replacedNotes(base, merged), ...orderNotes];
+  const notes = [...mergeNotes];
   let edited: string | undefined;
   try {
     if (format === 'json') {
@@ -746,8 +834,9 @@ export function mergeConfigText(format: MergeFormat, existingText: string, plann
   } catch {
     edited = undefined; // a construct the editors cannot handle: re-serialize below
   }
-  if (edited === undefined || !isDeepStrictEqual(parseConfig(format, edited).value, merged)) {
-    return done(withEol(serialize(format, merged), eol), [...serverNotes, ...replacedNotes(base, merged), REWRITTEN_NOTE]);
+  const result = edited === undefined ? undefined : parseConfig(format, edited).value;
+  if (edited === undefined || !result || !isDeepStrictEqual(result, merged) || order(result) !== order(merged)) {
+    return done(withEol(serialize(format, merged), eol), [...mergeNotes, REWRITTEN_NOTE]);
   }
   const lost = countComments(format, body) - countComments(format, edited);
   if (lost > 0) notes.push(`${lost} comment(s) inside replaced values were not kept`);

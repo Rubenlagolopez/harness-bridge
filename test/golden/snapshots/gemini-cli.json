@@ -2824,7 +2824,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "4cf3e19d307f291af5f5b0b7bda43a70b8f96d1d31680c24d63db01889579f25"
+          "sha256": "2d13eb3be5a55fa476768805c8349793237552f559b602f699b2ede14dd819fb"
         },
         {
           "path": ".gemini/settings.json",

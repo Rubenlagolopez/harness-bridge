@@ -321,7 +321,8 @@ export function maskPair(
     return { before, after, changedSecrets: [] };
   }
   // The same secret may be repeated outside the keys we know (an argument, a comment).
-  const repeated = [...new Set([...left.secrets.values(), ...right.secrets.values()])]
+  const parts = (value: string): string[] => [value, ...secretsInUrl(value), secretArgument([value], 0) ?? '', value.replace(/^\w+\s+/, '')];
+  const repeated = [...new Set([...left.secrets.values(), ...right.secrets.values()].flatMap(parts))]
     .filter((value) => value.length >= 8)
     .sort((a, b) => b.length - a.length);
   const scrub = (text: string): string => repeated.reduce((result, value) => result.replaceAll(value, MASK), text);

@@ -839,7 +839,7 @@ values. It works offline and never prints a value from a file.
 
 | Level | Meaning | Exit code |
 |---|---|---|
-| `ERROR` | The tool is documented to refuse or ignore the file or entry, a required key is missing, or a documented key has the wrong type | `1` |
+| `ERROR` | The tool is documented to refuse or ignore the file or entry, a required key is missing, or a documented key of a config file has the wrong type (in frontmatter that is a `WARN`, because its parsers are lenient) | `1` |
 | `WARN` | A key or value the documentation does not list. Tools change faster than this program, so this is never an error | `0` |
 | `INFO` | Deprecated or without effect, or an unknown key where our notes are known to be incomplete | `0` |
 

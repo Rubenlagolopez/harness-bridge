@@ -38,17 +38,24 @@ function unguard(): void {
   for (const signal of SIGNALS) process.off(signal, onSignal);
 }
 
+let users = 0;
+
 /** Run `use` with a private temporary directory that does not outlive it. */
 export async function withTempTree<T>(use: (dir: string) => Promise<T>): Promise<T> {
-  if (live.size === 0) guard();
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'harness-bridge-'));
-  live.add(dir);
+  if (users === 0) guard();
+  users += 1;
   try {
-    return await use(dir);
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'harness-bridge-'));
+    live.add(dir);
+    try {
+      return await use(dir);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true, maxRetries: 3 });
+      live.delete(dir);
+    }
   } finally {
-    await fs.rm(dir, { recursive: true, force: true, maxRetries: 3 });
-    live.delete(dir);
-    if (live.size === 0) unguard();
+    users -= 1;
+    if (users === 0) unguard();
   }
 }
 

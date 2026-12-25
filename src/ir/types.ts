@@ -253,6 +253,8 @@ export interface Permissions {
    * may have limited.
    */
   unread?: string[];
+  /** All rules in the order of the file, for a harness where the last match wins (OpenCode). */
+  ordered?: { effect: 'allow' | 'ask' | 'deny'; rule: string }[];
 }
 
 export interface PlannedFile {

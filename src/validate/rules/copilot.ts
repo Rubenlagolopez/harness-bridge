@@ -29,7 +29,7 @@ const projectMcp: Rule = doc.object(
   {
     // Project files may also have the servers at the top level.
     variantOf: (file) => ('mcpServers' in file ? 'wrapped' : 'bare'),
-    variants: { wrapped: doc.object(348, { mcpServers: doc.map(348, mcpServer) }) },
+    variants: { wrapped: doc.object(348, { mcpServers: doc.map(348, mcpServer) }), bare: doc.object(348, {}, { rest: { ...mcpServer, types: undefined } }) },
     unknownKeys: 'ignore',
   },
 );

@@ -102,7 +102,9 @@ const NO_DISABLED_SWITCH: Partial<Record<HarnessId, string>> = {
   grok: 'add it when you want to use it',
 };
 
-const BRACES = /\$\{[A-Za-z_]\w*(?::-[^}]*)?\}/g;
+const BRACES = /\$\{[A-Za-z_]\w*\}/g;
+/** Documented by Claude Code, Gemini CLI and Copilot only; OpenCode has its own message. */
+const DEFAULTED_BRACES = /\$\{[A-Za-z_]\w*:-[^}]*\}/g;
 const ENV_BRACES = /\$\{env:[^}]+\}/g;
 const FILE_BRACES = /\$\{file:[^}]+\}/g;
 const OPENCODE_BRACES = /(?<!\$)\{(?:env|file):[^}]+\}/g;
@@ -113,10 +115,10 @@ const OPENCODE_BRACES = /(?<!\$)\{(?:env|file):[^}]+\}/g;
  * listed document no expansion.
  */
 const HANDLED_REFERENCES: Partial<Record<HarnessId, readonly RegExp[]>> = {
-  'claude-code': [BRACES],
-  'gemini-cli': [BRACES],
-  opencode: [BRACES, ENV_BRACES, FILE_BRACES, OPENCODE_BRACES],
-  copilot: [BRACES, ENV_BRACES],
+  'claude-code': [BRACES, DEFAULTED_BRACES],
+  'gemini-cli': [BRACES, DEFAULTED_BRACES],
+  opencode: [BRACES, DEFAULTED_BRACES, ENV_BRACES, FILE_BRACES, OPENCODE_BRACES],
+  copilot: [BRACES, DEFAULTED_BRACES, ENV_BRACES],
   cursor: [BRACES, ENV_BRACES],
   grok: [BRACES, ENV_BRACES],
   windsurf: [BRACES, ENV_BRACES, FILE_BRACES],
@@ -134,8 +136,8 @@ const OAUTH_REFERENCES: Partial<Record<HarnessId, readonly RegExp[]>> = {
 function hasForeignReference(value: string, source: HarnessId, handled: readonly RegExp[] = []): boolean {
   const ownReport = value.replace(/\$\{([^}]*)\}/g, (match, name: string) => (isHarnessVariable('mcp', name) ? '' : match));
   const rest = handled.reduce((text, known) => text.replace(known, ''), ownReport);
-  // Only Gemini CLI expands bare `$NAME`; elsewhere it is ordinary text.
-  return /\$\{[A-Za-z_][^}]*\}|\{(?:env|file):[^}]+\}/.test(rest) || (source === 'gemini-cli' && /\$[A-Za-z_]/.test(rest));
+  // Only Gemini CLI expands bare `$NAME`, and `%NAME%` on Windows; elsewhere it is ordinary text.
+  return /\$\{[A-Za-z_][^}]*\}|\{(?:env|file):[^}]+\}/.test(rest) || (source === 'gemini-cli' && /\$[A-Za-z_]|%[A-Za-z_]\w*%/.test(rest));
 }
 
 function getPath(entry: Record<string, unknown>, path: string): unknown {

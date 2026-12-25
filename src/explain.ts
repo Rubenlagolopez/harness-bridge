@@ -12,7 +12,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { getAdapter } from './adapters/registry.js';
 import { sampleBundle } from './explain-sample.js';
 import { findCanonicalPlaceholders, placeholderFallback, type PlaceholderTokenType } from './ir/placeholders.js';
-import { ARTIFACT_KINDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type Hook, type McpOAuth } from './ir/types.js';
+import { ARTIFACT_KINDS, type Adapter, type ArtifactKind, type Bundle, type Diagnostic, type HarnessId, type Hook, type McpOAuth, type PlannedFile } from './ir/types.js';
 import { readBack } from './util/temp-tree.js';
 
 /** `absent`: the source harness has nothing of this kind to convert. */
@@ -183,11 +183,23 @@ class Changes {
   }
 }
 
+/** Commands in formats that the adapters read but never write: they plan commands as skills. */
+const commandFile = (path: string): PlannedFile => ({
+  path,
+  content: '---\ndescription: Example command\nargument-hint: "[file]"\n---\nReview $ARGUMENTS and report what you find.\n',
+});
+const LEGACY_COMMANDS: Partial<Record<HarnessId, PlannedFile>> = {
+  codex: commandFile('.codex/prompts/example.md'),
+  copilot: commandFile('.github/prompts/example.prompt.md'),
+  windsurf: commandFile('.windsurf/workflows/example.md'),
+};
+
 async function explainKind(from: Adapter, to: Adapter, kind: ArtifactKind, notes: Set<string>): Promise<ExplainedKind> {
   // Rules and tool lists name MCP servers, so the servers come along to resolve those names.
   // From a generic harness: adapters take the fields of their own harness from `extra`, which the sample lacks.
   const project = from.plan(sampleBundle(from.id === 'agents-md' ? 'aider' : 'agents-md'), { kinds: [kind, 'mcp'] });
-  const source = await readBack(from, project.files, [kind, 'mcp']);
+  const legacy = kind === 'commands' ? LEGACY_COMMANDS[from.id] : undefined;
+  const source = await readBack(from, legacy ? [legacy] : project.files, [kind, 'mcp']);
   const samples = itemsOf(source, kind);
   if (from.supports[kind] === 'none' || samples.length === 0) {
     return { kind, result: 'absent', kept: { items: [], fields: [] }, approximated: [], lost: [] };

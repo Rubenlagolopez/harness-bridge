@@ -932,7 +932,7 @@ function domainRegex(domain: string, effect: 'allow' | 'ask' | 'deny'): string {
  * The Zed regular expression for a canonical glob.  Patterns that must catch
  * something (`ask`, `deny`) also match across line breaks; `allow` patterns do not.
  */
-function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: string): string | undefined {
+function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: string, isException = effect === 'allow'): string | undefined {
   if (tool === 'webfetch' && specifier.startsWith('domain:')) {
     const domain = domainOf(specifier);
     return domain === undefined ? undefined : domainRegex(domain, effect);
@@ -941,7 +941,7 @@ function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: str
   const flags = effect === 'allow' ? '' : '(?s)';
   const command = tool === 'bash' ? commandPattern(specifier) : undefined;
   // `\s` would let a line break and a second command into an `allow` pattern.
-  if (command?.kind === 'prefix') return `${flags}^${literal(command.text)}(${effect === 'allow' ? ' ' : '\\s'}.*)?$`;
+  if (command?.kind === 'prefix') return `${flags}^${literal(command.text)}(${isException ? ' ' : '\\s'}.*)?$`;
   const isPath = tool === 'edit' || tool === 'write';
   const text = isPath ? specifier.replace(/^\.\//, '') : specifier;
   const body = text
@@ -954,7 +954,7 @@ function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: str
     })
     .join('');
   // Zed does not document the form of the path, so patterns that must catch something accept any directory in front.
-  const start = !isPath || /^[/~]/.test(text) ? '^' : effect === 'allow' ? '^(\\./)?' : '(^|/)';
+  const start = !isPath || /^[/~]/.test(text) ? '^' : isException ? '^(\\./)?' : '(^|/)';
   return `${flags}${start}${body}$`;
 }
 
@@ -1599,7 +1599,9 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                 }
                 return { kind: 'toolDefault', zedKey, value };
               }
-              const pattern = foreign ? zedRegex(effect, parsed.tool, parsed.specifier) : parsed.specifier;
+              // Where everything else is denied, an `ask` rule is an exception and must not cover more either.
+              const isException = effect === 'allow' || (effect === 'ask' && perms.deny.some((other) => other === '*' || other === parsed.tool));
+              const pattern = foreign ? zedRegex(effect, parsed.tool, parsed.specifier, isException) : parsed.specifier;
               if (pattern === undefined) {
                 diagnostics.push(permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this pattern has no Zed equivalent; dropped`));
                 return undefined;
@@ -1621,7 +1623,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
                 );
               }
               // Zed ignores case by default, so an `allow` pattern would match more than it did.
-              return { kind: 'pattern', zedKey, field, pattern, caseSensitive: foreign && effect === 'allow' && zedKey !== 'fetch' };
+              return { kind: 'pattern', zedKey, field, pattern, caseSensitive: foreign && isException && !parsed.specifier.startsWith('domain:') };
             },
             key: (mapped) => {
               if (mapped.kind === 'globalDefault') return `global:${mapped.value}`;

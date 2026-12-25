@@ -16,7 +16,7 @@ import {
   type SecretMode,
 } from '../../src/index.js';
 import { createBundle } from '../../src/adapters/common.js';
-import { classifyValue } from '../../src/util/secret-values.js';
+import { GEMINI_REFERENCE, classifyValue } from '../../src/util/secret-values.js';
 import { ALL, listFilesRel, makeTempDir, removeDir } from '../helpers.js';
 import { prepareSecretFixture, runCliAsync, SENTINELS } from '../secret-fixtures.js';
 
@@ -376,6 +376,6 @@ it.each<[string, string, string]>([
 });
 
 it('reads a bare $NAME as a reference only for Gemini CLI', () => {
-  expect(classifyValue('TOKEN', '$TOKEN', true).kind).toBe('safe');
+  expect(classifyValue('TOKEN', '$TOKEN', GEMINI_REFERENCE).kind).toBe('safe');
   expect(getAdapter('gemini-cli').id).toBe('gemini-cli');
 });

@@ -377,11 +377,11 @@ registerPlaceholderCodec('myslug', myCodec);
 | `simpleDirPrefix(globs)`, `ruleSectionText(rule)` | building blocks for the rules fallback |
 | `hookItemName(hook)` | stable diagnostic item name for hooks |
 | `resolveHookMatcher(targetId, sourceId, hook, diagnostics, ctx?)` | F-08 matcher-semantics resolution: converts tool-event matchers, drops unsupported/mismatched matchers with one `lossy` diagnostic (`field: 'matcher'`, warns about running more often), preserves same-harness matchers |
-| `planPermissionEffect(targetId, effect, rules, diagnostics, opts)` | F-09 permission mapping: drops canonical tools the target does not know (with `warn`, mentioning protection loss for deny/ask), maps via `mapRule`, dedupes mapped rules per effect keeping the first (`dedupe: false` for same-harness round-trips). Effects are planned separately so allow never swallows deny |
+| `planPermissionEffect(targetId, effect, rules, diagnostics, opts)` | F-09 permission mapping: drops canonical tools the target does not know (with `warn`, mentioning protection loss for deny/ask), maps via `mapRule`, dedupes mapped rules per effect keeping the first (with `roundTrip`, for same-harness conversions, they all stay). Effects are planned separately so allow never swallows deny |
 | `renderPlaceholders(targetId, sourceId, codec, kind, item, diagnostics)` | render a skill/command body for the target, including named arguments, and report every loss (section 3.3) |
 | `resolveModel(targetId, kind, itemName, model, modelMap, diagnostics, unmappedMessage?)` | the model to write, after the user's `modelMap` |
 | `permissionDropDiagnostic(effect, rule, message)` | `warn`/`dropped` permission diagnostic; appends the deny/ask "weakens protection" note |
-| `commandPrefix`, `withoutPattern`, `domainPattern`, ... (`permission-rules.ts`) | Write a rule from another harness in the target's kind of pattern. The registry has already turned it into a glob; an `allow` rule that would get wider must be dropped (`test/unit/permissions.test.ts` compares what both tools decide) |
+| `commandPrefix`, `withoutPattern`, `domainPattern`, ... (`permission-rules.ts`) | Write a rule from another harness in the target's kind of pattern. The registry has already turned it into a glob; an `allow` rule that would get wider must be dropped (`test/unit/permissions.test.ts` compares what both tools decide, `permission-fuzz.test.ts` does it with random rules). Where the last match wins, also fill `Permissions.ordered` |
 | `plannedFileMap()` | `Map<path, PlannedFile>` so one path (e.g. `opencode.json`, `.claude/settings.json`) is built once |
 
 ### `src/adapters/mcp.ts`

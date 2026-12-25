@@ -34,7 +34,10 @@ const NOT_A_SECRET_KEY = /(?:env[_-]?vars?|url|uri|endpoint|name|method|param|he
 const PERMISSION_VALUES = new Set(['allow', 'ask', 'deny']);
 
 const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{(?:env|file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
-const BARE_REFERENCE = /\$[A-Za-z_]\w*/g;
+/** `$NAME`, a reference in the headers of an HTTP hook. */
+export const BARE_DOLLAR = /\$[A-Za-z_]\w*/g;
+/** Gemini CLI also expands `%NAME%`, on Windows (gemini-cli.md:295). */
+export const GEMINI_REFERENCE = /\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/g;
 const DEFAULTED_REFERENCE = /\$\{([A-Za-z_]\w*):-([^}]*)\}/g;
 const AUTH_SCHEME = /^(Bearer|Basic|Token|ApiKey|Digest|Negotiate|Bot)\s+(?=\S)/i;
 
@@ -58,8 +61,8 @@ export type ValueClass =
   /** Literal text around a reference, which one variable cannot replace. */
   | { kind: 'mixed' };
 
-/** Classify the value of `key`.  `bareDollar`: `$NAME` is a reference too (Gemini CLI, hook headers). */
-export function classifyValue(key: string, value: string, bareDollar = false): ValueClass {
+/** Classify the value of `key`.  `bare`: what is a reference there without braces. */
+export function classifyValue(key: string, value: string, bare?: RegExp): ValueClass {
   if (isOrdinary(key, value)) return { kind: 'safe', value };
   // `${KEY:-sk-123}` hides a literal in the default.
   const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, name: string, fallback: string) =>
@@ -67,7 +70,7 @@ export function classifyValue(key: string, value: string, bareDollar = false): V
   );
   const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '${$1}');
   let rest = text.replace(REFERENCE, '');
-  if (bareDollar) rest = rest.replace(BARE_REFERENCE, '');
+  if (bare) rest = rest.replace(bare, '');
   const scheme = AUTH_SCHEME.exec(value)?.[0] ?? '';
   if (rest === text) return { kind: 'literal', scheme, secret: value.slice(scheme.length) };
   const literal = rest.slice(AUTH_SCHEME.exec(text)?.[0].length ?? 0).replace(/^https?:\/\//, '');
@@ -81,30 +84,30 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * Key paths of literal secrets in `merged` next to what `planned` writes: a
  * deep merge keeps keys the plan leaves out, such as an old `env.API_KEY`.
  */
-export function leftoverSecrets(merged: unknown, planned: unknown, bareDollar: boolean): string[] {
+export function leftoverSecrets(merged: unknown, planned: unknown, bare?: RegExp): string[] {
   if (!isObject(merged) || !isObject(planned)) return [];
   const isLiteral = (key: string, value: unknown): boolean =>
-    (typeof value === 'string' || typeof value === 'number') && classifyValue(key, String(value), bareDollar).kind !== 'safe';
+    (typeof value === 'string' || typeof value === 'number') && classifyValue(key, String(value), bare).kind !== 'safe';
   return Object.entries(merged).flatMap(([key, value]) => {
     if (SECRET_OBJECT_KEYS.has(key) && isObject(value)) {
       return Object.keys(value).flatMap((name) => (isLiteral(name, value[name]) ? [`${key}.${name}`] : []));
     }
     if (isSecretField(key, value)) return isLiteral(key, value) ? [key] : [];
-    return leftoverSecrets(value, planned[key], bareDollar).map((path) => `${key}.${path}`);
+    return leftoverSecrets(value, planned[key], bare).map((path) => `${key}.${path}`);
   });
 }
 
 /** Key paths of literal secrets in `existing` that `merged` replaces with something else. */
-export function replacedSecrets(existing: unknown, merged: unknown, bareDollar: boolean): string[] {
+export function replacedSecrets(existing: unknown, merged: unknown, bare?: RegExp): string[] {
   if (!isObject(existing) || !isObject(merged)) return [];
   return Object.entries(existing).flatMap(([key, value]) => {
     const isSecret = (name: string, own: unknown): boolean =>
-      (typeof own === 'string' || typeof own === 'number') && classifyValue(name, String(own), bareDollar).kind !== 'safe';
+      (typeof own === 'string' || typeof own === 'number') && classifyValue(name, String(own), bare).kind !== 'safe';
     const next = merged[key];
     if (SECRET_OBJECT_KEYS.has(key) && isObject(value)) {
       return Object.keys(value).flatMap((name) => (isSecret(name, value[name]) && (!isObject(next) || next[name] !== value[name]) ? [`${key}.${name}`] : []));
     }
     if (isSecretField(key, value)) return isSecret(key, value) && next !== value ? [key] : [];
-    return replacedSecrets(value, next, bareDollar).map((path) => `${key}.${path}`);
+    return replacedSecrets(value, next, bare).map((path) => `${key}.${path}`);
   });
 }

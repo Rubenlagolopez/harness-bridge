@@ -16,6 +16,7 @@ import { constants as fsConstants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import type { Bundle, Diagnostic, HarnessId, Hook, PlannedFile } from './ir/types.js';
+import { switchedOffIn, withCommandLine } from './adapters/common.js';
 import { makeDiagnostic } from './util/diagnostics.js';
 import { pathExists } from './util/fs.js';
 import { SECRET_VALUE_KEYS } from './util/mask.js';
@@ -374,8 +375,9 @@ export async function readHookScripts(
   srcRoot: string,
   opts: HookScriptOptions,
 ): Promise<(target: HarnessId, sameTree: boolean) => HookScriptPlan> {
+  const commandLines = source.hooks.map(withCommandLine);
   const hooks = await Promise.all(
-    source.hooks.map(async (hook) => {
+    commandLines.map(async (hook) => {
       if (hook.type !== 'command' || !hook.command) return { references: [], loose: [] };
       const found = pathReferences(hook, source.source);
       const exists = await Promise.all(found.map(async (ref) => ref.rel !== undefined && (await isFileInside(srcRoot, ref.rel))));
@@ -438,7 +440,8 @@ export async function readHookScripts(
     // The same harness keeps its paths, so the files go to the same place.
     const copies = sameHarness ? new Map(scripts.map(({ rel }) => [rel, rel])) : assignCopies(scripts, folder.dir);
 
-    const rewritten = source.hooks.map((hook, i): Hook => {
+    const rewritten = (sameHarness ? source.hooks : commandLines).map((hook, i): Hook => {
+      if (!sameHarness && switchedOffIn(source, hook) !== undefined) return hook; // left out later; a new command would hide that
       let command = hook.command;
       const reason = unresolvable(hook, source.source);
       for (const ref of hooks[i]!.references) {

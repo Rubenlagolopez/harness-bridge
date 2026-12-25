@@ -10,8 +10,9 @@ export const aiderFiles: FileRule[] = [
     paths: ['.aider.conf.yml'],
     format: 'yaml',
     rule: doc.object(155, {
-      read: doc.stringOrList(162),
-      file: doc.stringOrList(162),
+      // `read:` without a value is the same as no key.
+      read: doc.stringOrList(162, { types: ['string', 'array', 'null'] }),
+      file: doc.stringOrList(162, { types: ['string', 'array', 'null'] }),
       ...options(107, 'architect'),
       ...options(108, 'auto-accept-architect'),
       ...options(109, 'edit-format editor-edit-format'),

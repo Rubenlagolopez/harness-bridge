@@ -47,7 +47,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
-import { crossingGlob, urlGlobs } from './permission-rules.js';
+import { crossingGlob, portableRule, specificity, urlGlobs, withoutDirectories } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
@@ -56,6 +56,7 @@ import {
   splitMcpCanonical,
   toCanonicalTool,
   type ToolContext,
+  parseRuleString,
 } from '../ir/tools.js';
 import {
   asBoolean,
@@ -87,6 +88,7 @@ import type {
   Scope,
   Skill,
   SkillFile,
+  Permissions,
 } from '../ir/types.js';
 
 type Effect = 'allow' | 'ask' | 'deny';
@@ -392,7 +394,13 @@ function opencodeV2ActionToV1Key(
 
 interface V1PermissionEntry {
   patterns: Map<string, Effect>;
+  /** A later rule for more tools has switched all of these off. */
+  isOver?: boolean;
 }
+
+/** `*` or `docs_*`: a V1 key for several tools. */
+const isWildcardKey = (key: string): boolean => key.includes('*');
+const keyMatches = (key: string, name: string): boolean => new RegExp(`^${key.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(name);
 
 function addV1PermissionRule(
   entries: Map<string, V1PermissionEntry>,
@@ -403,6 +411,11 @@ function addV1PermissionRule(
   item: string,
   kind: ArtifactKind = 'permissions',
 ): void {
+  // Keys keep the place where they came first, but the last matching rule wins.
+  if (entries.get(key)?.isOver) entries.delete(key);
+  if (isWildcardKey(key) && pattern === '*') {
+    for (const [name, entry] of entries) if (name !== key && keyMatches(key, name)) entry.isOver = true;
+  }
   if (OPENCODE_V1_FLAT_ONLY_KEYS.has(key)) {
     if (pattern !== '*') {
       if (kind === 'permissions') {
@@ -435,21 +448,20 @@ function addV1PermissionRule(
           diag('warn', 'lossy', kind, `OpenCode V1 permission '${key}' cannot hold both '${prev}' and '${effect}'; later effect wins`, item),
         );
       }
-      existing.patterns.delete('*');
-      existing.patterns.set('*', effect);
+      entries.delete(key);
+      entries.set(key, { patterns: new Map([['*', effect]]) });
       return;
     }
     entries.set(key, { patterns: new Map([['*', effect]]) });
     return;
   }
   let entry = entries.get(key);
-  if (!entry) {
-    entry = { patterns: new Map() };
+  if (!entry || pattern === '*') {
+    entry ??= { patterns: new Map() };
+    entries.delete(key);
     entries.set(key, entry);
   }
-  if (entry.patterns.has(pattern)) {
-    entry.patterns.delete(pattern);
-  }
+  entry.patterns.delete(pattern);
   entry.patterns.set(pattern, effect);
 }
 
@@ -1285,7 +1297,12 @@ function isValidEffect(v: unknown): v is Effect {
 
 function readPermissions(config: Record<string, unknown>, bundle: Bundle): void {
   const ctx: ToolContext = { mcpServers: bundle.mcpServers.map((s) => s.name) };
-  const permissions: Record<Effect, string[]> = { allow: [], ask: [], deny: [] };
+  const ordered: NonNullable<Permissions['ordered']> = [];
+  const permissions: Permissions = { allow: [], ask: [], deny: [], ordered };
+  const add = (effect: Effect, rule: string): void => {
+    permissions[effect].push(rule);
+    ordered.push({ effect, rule });
+  };
   const effectsSeen = new Set<Effect>();
 
   // V2 native ordered `permissions` array.
@@ -1311,7 +1328,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
         }
         const item = `${action}(${resource})`;
         const canonicalAction = opencodeActionToCanonical(action, ctx, bundle.diagnostics, item);
-        permissions[effect].push(formatRuleString(canonicalAction, resource));
+        add(effect, formatRuleString(canonicalAction, resource));
         effectsSeen.add(effect);
       }
     }
@@ -1336,7 +1353,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
   const v1 = config.permission;
   if (typeof v1 === 'string') {
     if (isValidEffect(v1)) {
-      permissions[v1].push('*(*)');
+      add(v1, '*(*)');
       bundle.permissions = permissions;
     } else {
       bundle.diagnostics.push(
@@ -1360,7 +1377,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
         );
         continue;
       }
-      permissions[valueRaw].push(formatRuleString(canonicalKey, '*'));
+      add(valueRaw, formatRuleString(canonicalKey, '*'));
       effectsSeen.add(valueRaw);
       continue;
     }
@@ -1372,7 +1389,7 @@ function readPermissions(config: Record<string, unknown>, bundle: Bundle): void 
           );
           continue;
         }
-        permissions[effectRaw].push(formatRuleString(canonicalKey, pattern));
+        add(effectRaw, formatRuleString(canonicalKey, pattern));
         effectsSeen.add(effectRaw);
       }
       continue;
@@ -1618,6 +1635,22 @@ function convertOAuthForV1(value: unknown, serverName: string, diagnostics: Diag
     out[mapped] = v;
   }
   return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** The tools of an agent with their patterns as OpenCode understands them; a tool whose pattern would get wider is left out. */
+function openCodeTools(bundle: Bundle, name: string, tools: string[], diagnostics: Diagnostic[]): string[] {
+  if (bundle.source === ADAPTER_ID) return tools;
+  return tools.flatMap((tool) => {
+    const { tool: base, specifier } = parseRuleString(tool);
+    if (specifier === undefined) return [tool];
+    const notes: Diagnostic[] = [];
+    const globs = (portableRule(bundle, 'allow', tool) ?? []).flatMap((rule) => {
+      if (OPENCODE_PATH_KEYS.has(base === 'write' ? 'edit' : base)) return withoutDirectories(parseRuleString(rule).specifier ?? '*').flatMap((glob) => crossingGlob('allow', formatRuleString(base, glob), 'OpenCode', notes) ?? []);
+      return base === 'webfetch' ? urlGlobs('allow', rule, 'OpenCode', notes) : [parseRuleString(rule).specifier ?? '*'];
+    });
+    if (globs.length === 0) diagnostics.push(diag('warn', 'lossy', 'agents', `Agent tool '${tool}' left out: this pattern would cover more in OpenCode`, name, 'tools'));
+    return globs.map((glob) => formatRuleString(base, glob));
+  });
 }
 
 function convertV2AgentPermissionsToV1(
@@ -2042,7 +2075,7 @@ function plan(
               const allowed = planPermissionEffect<MappedAgentPermission>(
                 ADAPTER_ID,
                 'allow',
-                agent.tools,
+                openCodeTools(bundle, agent.name, agent.tools, diagnostics),
                 diagnostics,
                 {
                   ctx,
@@ -2108,7 +2141,7 @@ function plan(
             const allowed = planPermissionEffect<MappedAgentRule>(
               ADAPTER_ID,
               'allow',
-              agent.tools,
+              openCodeTools(bundle, agent.name, agent.tools, diagnostics),
               diagnostics,
               {
                 ctx,
@@ -2136,7 +2169,7 @@ function plan(
               mapRule: (parsed) => {
                 const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, agent.name, 'agents', 'deny');
                 if (action === undefined) return undefined;
-                return { action, resource: '*', effect: 'deny' };
+                return { action, resource: parsed.specifier ?? '*', effect: 'deny' };
               },
               key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
             },
@@ -2242,6 +2275,7 @@ function plan(
           }
         }
         if (server.enabled !== undefined) entry.enabled = server.enabled;
+        const isStartupWritten = isPlainObject(timeoutObject) && typeof timeoutObject.startup === 'number' && ['execution', 'catalog'].every((k) => typeof timeoutObject[k] !== 'number');
         if (timeoutObject !== undefined && isPlainObject(timeoutObject)) {
           const nums = ['startup', 'catalog', 'execution']
             .map((k) => timeoutObject[k])
@@ -2273,7 +2307,7 @@ function plan(
         } else if (server.timeoutMs !== undefined) {
           entry.timeout = server.timeoutMs;
         }
-        if (server.startupTimeoutMs !== undefined) {
+        if (server.startupTimeoutMs !== undefined && !isStartupWritten) {
           diagnostics.push(
             diag('warn', 'lossy', 'mcp', `MCP server '${server.name}' has startupTimeoutMs, which OpenCode V1 has no separate field for; not carried over`, server.name, 'startupTimeoutMs'),
           );
@@ -2391,6 +2425,14 @@ function plan(
     const perms = bundle.permissions;
     const foreign = bundle.source !== ADAPTER_ID;
     let distinctEffects = 0;
+    // The last match wins: the order of the source, or else broad rules first and then the stricter ones last.
+    const inOrder = <T extends { rule: string; effect: Effect }>(mapped: T[]): T[] => {
+      const place = ({ rule, effect }: T): number => {
+        const own = perms.ordered?.findLastIndex((entry) => entry.rule === rule && entry.effect === effect) ?? -1;
+        return own >= 0 ? own : foreign ? Math.min(specificity(rule), 2) : 0;
+      };
+      return mapped.map((item) => [place(item), item] as const).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+    };
     if (configVersion === 1) {
       const entries = new Map<string, V1PermissionEntry>();
       interface MappedV1Rule {
@@ -2398,6 +2440,7 @@ function plan(
         pattern: string;
         rule: string;
       }
+      const allRules: (MappedV1Rule & { effect: Effect })[] = [];
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         if (perms[effect].length > 0) distinctEffects += 1;
         const mappedRules = planPermissionEffect<MappedV1Rule>(
@@ -2424,17 +2467,29 @@ function plan(
                   ),
                 );
               }
+              if (!foreign && effect !== 'allow' && OPENCODE_V1_FLAT_ONLY_KEYS.has(key) && (parsed.specifier ?? '*') !== '*') {
+                diagnostics.push(diag('warn', 'lossy', 'permissions', `OpenCode V1 has no patterns for '${key}'; '${rule}' (${effect}) now covers every use of it`, rule, 'pattern'));
+                return { key, pattern: '*', rule };
+              }
               const pattern = foreign && OPENCODE_PATH_KEYS.has(key) ? crossingGlob(effect, rule, 'OpenCode', diagnostics) : (parsed.specifier ?? '*');
               return pattern === undefined ? undefined : { key, pattern, rule };
             },
             key: (mapped) => `${mapped.key}\u0000${mapped.pattern}`,
           },
         );
-        for (const mapped of mappedRules) {
-          addV1PermissionRule(entries, mapped.key, mapped.pattern, effect, diagnostics, mapped.rule);
-        }
+        allRules.push(...mappedRules.map((mapped) => ({ ...mapped, effect })));
       }
-      if (distinctEffects > 1) {
+      // A key without patterns gets the strictest of the rules whose patterns it cannot hold.
+      const strictest = (key: string): Effect | undefined => {
+        const rules = allRules.filter((mapped) => mapped.key === key);
+        const isCollapsed = !foreign && OPENCODE_V1_FLAT_ONLY_KEYS.has(key) && rules.some(({ rule }) => (parseRuleString(rule).specifier ?? '*') !== '*');
+        rules.push(...allRules.filter((mapped) => isWildcardKey(mapped.key) && keyMatches(mapped.key, key)));
+        return isCollapsed ? (['deny', 'ask', 'allow'] as const).find((effect) => rules.some((mapped) => mapped.effect === effect)) : undefined;
+      };
+      for (const mapped of inOrder(allRules)) {
+        addV1PermissionRule(entries, mapped.key, mapped.pattern, strictest(mapped.key) ?? mapped.effect, diagnostics, mapped.rule);
+      }
+      if (distinctEffects > 1 && perms.ordered === undefined) {
         diagnostics.push(
           diag(
             'warn',
@@ -2448,17 +2503,17 @@ function plan(
       }
       configOut.permission = v1PermissionObjectFromEntries(entries);
     } else {
-      const rulesOut: { action: string; resource: string; effect: Effect }[] = [];
+      const rulesOut: { action: string; resource: string; effect: Effect; rule: string }[] = [];
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         if (perms[effect].length > 0) distinctEffects += 1;
-        const mappedRules = planPermissionEffect<{ action: string; resource: string; effect: Effect }>(
+        const mappedRules = planPermissionEffect<{ action: string; resource: string; effect: Effect; rule: string }>(
           ADAPTER_ID,
           effect,
           perms[effect],
           diagnostics,
           {
             ctx,
-            roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed) => ({ action: parsed.tool, resource: parsed.specifier ?? '*', effect }) } : undefined,
+            roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed, rule) => ({ action: parsed.tool, resource: parsed.specifier ?? '*', effect, rule }) } : undefined,
             extraTools: [...OPENCODE_OPAQUE_ACTIONS],
             mapRule: (parsed, rule) => {
               const action = opencodeActionFromCanonical(parsed.tool, ctx, diagnostics, rule, 'permissions', effect);
@@ -2476,7 +2531,7 @@ function plan(
                 );
               }
               const resource = foreign && OPENCODE_PATH_KEYS.has(action) ? crossingGlob(effect, rule, 'OpenCode', diagnostics) : (parsed.specifier ?? '*');
-              return resource === undefined ? undefined : { action, resource, effect };
+              return resource === undefined ? undefined : { action, resource, effect, rule };
             },
             key: (mapped) => `${mapped.action}\u0000${mapped.resource}`,
           },
@@ -2490,7 +2545,7 @@ function plan(
           ),
         );
       }
-      if (distinctEffects > 1) {
+      if (distinctEffects > 1 && perms.ordered === undefined) {
         diagnostics.push(
           diag(
             'warn',
@@ -2502,7 +2557,7 @@ function plan(
           ),
         );
       }
-      configOut.permissions = rulesOut;
+      configOut.permissions = inOrder(rulesOut).map(({ action, resource, effect }) => ({ action, resource, effect }));
     }
   }
 

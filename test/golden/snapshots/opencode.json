@@ -5098,7 +5098,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "7994290ecfd1910ef1b1a27032be1682a370a315dfa3671857956508917859db"
+          "sha256": "f0f27df711e76dff420911837e27c50a675cced3a8fcb59dbaf410b610cb0117"
         },
         {
           "path": "packages/web/AGENTS.md",
@@ -5173,14 +5173,6 @@
           "item": "config.policies",
           "field": "config.policies",
           "message": "Config field 'policies' is a V2-only OpenCode construct that cannot be expressed in OpenCode V1; not carried over"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "permissions",
-          "item": "permissions",
-          "field": "order",
-          "message": "OpenCode V1 permissions are per-tool last-match-wins; canonical allow/ask/deny rules were emitted in allow→ask→deny order to approximate deny>ask>allow precedence"
         },
         {
           "level": "warn",

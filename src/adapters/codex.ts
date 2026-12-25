@@ -53,7 +53,7 @@ import {
   readHookMatcher,
   shellWord,
 } from './common.js';
-import { commandPrefix } from './permission-rules.js';
+import { commandPrefix, hasOddSpaces, WEAKENED, widened } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   mapOutsideFences,
@@ -948,7 +948,7 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
           'warn',
           'parse-error',
           'permissions',
-          `.codex/rules/${rel} has invalid Starlark prefix_rule syntax (${parsed.errors.join('; ')})`,
+          `.codex/rules/${rel} has invalid Starlark prefix_rule syntax (${parsed.errors.join('; ')}); a rule that is left out for this ${WEAKENED} if it was a forbidden or prompt rule`,
           `.codex/rules/${rel}`,
         ),
       );
@@ -968,6 +968,9 @@ async function readPermissions(root: string, scope: Scope, bundle: Bundle): Prom
         bundle.diagnostics.push(permissionDropDiagnostic(effect, item, `prefix_rule in ${item} has more than ${MAX_ALTERNATIVES} alternatives; dropped`));
         if (effect !== 'allow') permissions.unread = ['bash'];
         return;
+      }
+      if (commands.length > 1 && rule.match !== undefined) {
+        bundle.diagnostics.push(diag('warn', 'lossy', 'permissions', `The 'match' examples of ${item} are not carried over: the rule has alternatives and becomes ${commands.length} rules`, item, 'match'));
       }
       for (const words of commands) {
         const canonical = formatRuleString('bash', words.map(shellWord).join(' '));
@@ -1521,6 +1524,10 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             const command =
               bundle.source === ADAPTER_ID ? parsed.specifier : commandPrefix(effect, rule, parsed.specifier, 'Codex', diagnostics);
             if (command === undefined) return undefined;
+            if (bundle.source !== ADAPTER_ID && effect === 'allow' && hasOddSpaces(command)) {
+              diagnostics.push(widened(rule, 'Codex compares words, so it would also allow the command with other white space'));
+              return undefined;
+            }
             // Rules from Codex itself are literal words already.
             const built: ReturnType<typeof buildPrefixPattern> =
               bundle.source === ADAPTER_ID ? { pattern: splitShellWords(command), approximated: false } : buildPrefixPattern(command);

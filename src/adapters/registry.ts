@@ -21,13 +21,13 @@ import { rooCodeAdapter } from './roo-code.js';
 import { zedAdapter } from './zed.js';
 import { aiderAdapter } from './aider.js';
 import { renameServerReferences } from '../config.js';
-import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, shellWord, wantKind } from './common.js';
+import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, switchedOffIn, wantKind, withCommandLine } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
 import { portablePermissions } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import { parseRuleString } from '../ir/tools.js';
-import { asStringList } from '../util/frontmatter.js';
 import { readingNotes, statSafe } from '../util/fs.js';
+import { moveImports } from '../util/imports.js';
 
 const registry = new Map<HarnessId, Adapter>();
 
@@ -129,22 +129,6 @@ function withAllTools(target: HarnessId, bundle: Bundle): Bundle {
   return { ...bundle, agents: bundle.agents.map((agent) => (agent.tools?.includes('*') ? { ...agent, tools: undefined } : agent)) };
 }
 
-/** Where the source harness has switched `hook` off, or undefined when it runs. */
-function switchedOffIn({ source, extra }: Bundle, hook: Hook): string | undefined {
-  const own = hook.extra?.[source] ?? {};
-  const settings = extra?.[source]?.settings;
-  if (source === 'claude-code') return isPlainObject(settings) && settings.disableAllHooks === true ? '.claude/settings.json (disableAllHooks)' : undefined;
-  if (source === 'kiro') return own.enabled === false ? `${hook.sourcePath ?? 'its file'} (enabled: false)` : undefined;
-  if (source === 'copilot') {
-    const files = extra?.copilot?.hooksFiles;
-    const file = isPlainObject(files) ? files[String(own.file)] : undefined;
-    return isPlainObject(file) && file.disableAllHooks === true ? `${String(own.file)} (disableAllHooks)` : undefined;
-  }
-  if (source !== 'gemini-cli' || !isPlainObject(settings) || !isPlainObject(settings.hooksConfig)) return undefined;
-  const { enabled, disabled } = settings.hooksConfig;
-  return enabled === false || (Array.isArray(disabled) && disabled.includes(own.name ?? hook.command)) ? '.gemini/settings.json (hooksConfig)' : undefined;
-}
-
 /** Hooks that are switched off would run in a harness without that switch, as disabled MCP servers would. */
 function withoutDisabledHooks(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
   if (bundle.source === target || !wantKind(kinds, 'hooks')) return { bundle, diagnostics: [] };
@@ -166,15 +150,12 @@ function withOneCommand(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]
     const { commandKey, ...own } = hook.extra?.copilot ?? {};
     if (typeof commandKey !== 'string') return hook;
     delete own[commandKey];
-    let command = hook.command;
-    if (commandKey === 'exec') {
-      command = [command ?? '', ...(asStringList(own.args) ?? [])].map(shellWord).join(' ');
-      delete own.args;
-    } else {
+    if (commandKey === 'exec') return withCommandLine(hook);
+    {
       const shell = commandKey === 'powershell' ? 'PowerShell' : 'Bash';
       diagnostics.push(diag('warn', 'approximated', 'hooks', `The command of this hook is only for ${shell} in Copilot; ${target} runs it on every system`, hookItemName(hook), 'command'));
     }
-    return { ...hook, command, extra: { ...hook.extra, copilot: own } };
+    return { ...hook, extra: { ...hook.extra, copilot: own } };
   });
   return { bundle: { ...bundle, hooks }, diagnostics };
 }
@@ -197,6 +178,18 @@ function withoutRepeatedInstructions(target: HarnessId, bundle: Bundle, kinds: A
   return { bundle: diagnostics.length > 0 ? { ...bundle, instructions } : bundle, diagnostics };
 }
 
+/** Both of these expand `@path` themselves, relative to the file it is in, and can have that file in another folder. */
+function withMovedImports(target: HarnessId, bundle: Bundle): Bundle {
+  const folders: Partial<Record<HarnessId, string>> = { 'claude-code': '.claude', 'gemini-cli': '.gemini' };
+  if (bundle.source === target || !folders[bundle.source] || !folders[target]) return bundle;
+  const instructions = bundle.instructions.map((item) => {
+    const from = path.posix.dirname(item.sourcePath ?? 'x').replace(/^\.$/, '');
+    const to = item.scope === 'user' ? folders[target]! : item.dir;
+    return from === to ? item : { ...item, body: moveImports(item.body, from, to) };
+  });
+  return { ...bundle, instructions };
+}
+
 const LINK_KINDS: [folder: RegExp, kind: ArtifactKind][] = [
   [/\/(?:rules|steering|instructions)(?:\/|$)/, 'rules'],
   [/\/skills?(?:\/|$)/, 'skills'],
@@ -215,7 +208,7 @@ function readingDiagnostics(root: string, { links, notUtf8 }: { links: ReadonlyS
   const kindOf = (rel: string): ArtifactKind => LINK_KINDS.find(([folder]) => folder.test(`/${rel}`))?.[1] ?? 'instructions';
   return [
     ...relative(links)
-      .filter((rel) => rel.startsWith('.'))
+      .filter((rel) => rel.startsWith('.') || rel.startsWith('Documents/Cline/'))
       .map((rel) => diag('warn', 'dropped', kindOf(rel), `'${rel}' is a symbolic link; links are not followed, so what it leads to is not converted`, rel)),
     ...relative(notUtf8).map((rel) => diag('warn', 'lossy', kindOf(rel), `${rel} is not valid UTF-8; the characters that cannot be read were replaced`, rel, 'encoding')),
   ];
@@ -237,7 +230,7 @@ function register(adapter: Adapter): void {
       return bundle;
     },
     plan(source, opts) {
-      const unique = withoutRepeatedInstructions(adapter.id, source, opts.kinds);
+      const unique = withoutRepeatedInstructions(adapter.id, withMovedImports(adapter.id, source), opts.kinds);
       const enabled = withoutDisabledHooks(adapter.id, unique.bundle, opts.kinds);
       const commands = withOneCommand(adapter.id, enabled.bundle, opts.kinds);
       const events = withoutForeignEvents(adapter, commands.bundle, opts.kinds);

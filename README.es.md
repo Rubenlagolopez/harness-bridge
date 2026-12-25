@@ -878,7 +878,7 @@ archivo.
 
 | Nivel | Significado | Código de salida |
 |---|---|---|
-| `ERROR` | Está documentado que la herramienta rechaza o ignora el archivo o la entrada, falta una clave obligatoria o una clave documentada tiene un tipo incorrecto | `1` |
+| `ERROR` | Está documentado que la herramienta rechaza o ignora el archivo o la entrada, falta una clave obligatoria o una clave documentada de un archivo de configuración tiene un tipo incorrecto (en el frontmatter es un `WARN`, porque sus lectores son tolerantes) | `1` |
 | `WARN` | Una clave o un valor que la documentación no incluye. Las herramientas cambian más rápido que este programa, así que nunca es un error | `0` |
 | `INFO` | Obsoleto o sin efecto, o una clave desconocida donde sabemos que nuestras notas están incompletas | `0` |
 

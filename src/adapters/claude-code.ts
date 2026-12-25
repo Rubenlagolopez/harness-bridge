@@ -42,7 +42,7 @@ import {
   wantKind,
   readHookMatcher,
 } from './common.js';
-import { domainPattern, withoutPattern } from './permission-rules.js';
+import { domainPattern, withoutPattern, widened } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   claudeCodePlaceholders,
@@ -234,6 +234,15 @@ function claudeRuleFromCanonical(
   if (foreign && spec !== undefined && parsed.tool === 'webfetch') {
     spec = domainPattern(effect, item, 'Claude Code', diagnostics);
     if (spec === undefined) return undefined;
+  }
+  // Claude Code reads a final `:*` as ` *`: any arguments, but no other word.
+  if (foreign && spec !== undefined && parsed.tool === 'bash' && spec.endsWith(':*')) {
+    if (effect === 'allow') {
+      diagnostics.push(widened(item, `Claude Code reads '${spec}' as '${spec.slice(0, -2)}' with any arguments`));
+      return undefined;
+    }
+    spec = `${spec.slice(0, -2)}*`;
+    diagnostics.push(diag('info', 'approximated', 'permissions', `Permission rule '${item}' (${effect}) written as 'Bash(${spec})', which covers a little more`, item));
   }
   return formatRuleString(conv.name, spec);
 }
@@ -1076,7 +1085,8 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
     const serversOut: Record<string, unknown> = {};
     let any = false;
     // Written back with the settings below, so the servers it names stay disabled.
-    const disabledNames = wantKind(kinds, 'permissions') ? disabledServerNames(claudeExtra.settings) : [];
+    const writesSettings = wantKind(kinds, 'permissions') || (wantKind(kinds, 'hooks') && bundle.hooks.length > 0);
+    const disabledNames = writesSettings ? disabledServerNames(claudeExtra.settings) : [];
     for (const server of portableMcpServers(ADAPTER_ID, bundle, diagnostics, (name) => disabledNames.includes(name))) {
       reportForeignExtras(ADAPTER_ID, 'mcp', server.name, server.extra, diagnostics);
       if (server.scope === 'user') {

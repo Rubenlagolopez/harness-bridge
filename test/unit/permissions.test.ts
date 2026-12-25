@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL, makeTempDir, removeDir, writePlan } from '../helpers.js';
 import { getAdapter, HARNESS_IDS, type AdapterOptions, type Bundle, type HarnessId, type Permissions } from '../../src/index.js';
 import { globsFromRegex, rulesOverlap } from '../../src/adapters/permission-rules.js';
-import { decide, type Decision, type Files, type Use } from '../permission-semantics.js';
+import { decide, RANK, sourceDecision, type Decision, type Files, type Use } from '../permission-semantics.js';
 
 const use = (tool: Use['tool'], ...values: string[]): Use[] => values.map((value) => ({ tool, value }));
 const USES: Use[] = [
@@ -23,15 +23,7 @@ const USES: Use[] = [
   ...use('mcp', 'docs:search', 'docs:delete', 'other:search'),
 ];
 
-const RANK: Record<Decision, number> = { allow: 0, default: 1, ask: 2, deny: 3 };
 const label = ({ tool, value }: Use): string => `${tool} ${JSON.stringify(value)}`;
-
-/** Editing and writing a file are one permission in most harnesses: both can put anything in it. */
-const sourceDecision = (source: (u: Use) => Decision, u: Use): Decision => {
-  if (u.tool !== 'edit' && u.tool !== 'write') return source(u);
-  const both = (['edit', 'write'] as const).map((tool) => source({ ...u, tool }));
-  return both.sort((a, b) => RANK[a] - RANK[b])[0]!;
-};
 
 interface Conversion {
   before: (u: Use) => Decision;

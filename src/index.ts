@@ -338,14 +338,15 @@ async function planConversion(
   });
   const sameTree = path.resolve(src) === path.resolve(opts.out ?? '.');
   type StepOptions = Pick<ConversionOptions, 'options' | 'modelMap' | 'secrets'>;
-  const planStep = async (bundle: Bundle, id: HarnessId, stepKinds: ArtifactKind[], stepOpts: StepOptions): Promise<PlannedTarget> => {
+  const planStep = async (bundle: Bundle, id: HarnessId, stepKinds: ArtifactKind[], stepOpts: StepOptions, step: { isFirst: boolean; isLast: boolean }): Promise<PlannedTarget> => {
     // The scripts are in the source tree, so later steps have nothing to add.
-    const scripts = bundle.source === from ? planScripts(id, sameTree) : undefined;
+    const scripts = step.isFirst ? planScripts(id, sameTree) : undefined;
     // Scripts are never copied in a chain, so there the hooks are not rewritten either.
     const own = scripts && via.length === 0 ? scripts.bundle : bundle;
     const expanded = opts.expandImports ? await expandInstructionImports(own, src, id) : undefined;
     const planned = planTarget(getAdapter(id), expanded?.bundle ?? own, stepKinds, stepOpts);
-    if (sameTree) {
+    // The steps in between write to a temporary tree.
+    if (sameTree && step.isLast) {
       const read = new Set(source.mcpServers.map((server) => server.sourcePath));
       for (const file of planned.files) if (read.has(file.path)) file.isSource = true;
       planned.diagnostics.push(...appendOnce(source, planned.files));
@@ -357,14 +358,14 @@ async function planConversion(
 
   const targets: PlannedTarget[] = [];
   if (via.length === 0) {
-    for (const id of toList) targets.push(await planStep(source, id, kinds, opts));
+    for (const id of toList) targets.push(await planStep(source, id, kinds, opts, { isFirst: true, isLast: true }));
   } else {
     source.diagnostics = withStage(source.diagnostics, `read ${from}`);
     // Literal secrets travel through the private temporary tree; only the last step decides what becomes of them.
     const chain = await convertVia(source, via, scope, (bundle, id, step) =>
-      planStep(bundle, id, step === 0 ? kinds : [...ALL_KINDS], { options: opts.options, modelMap: ownModels(opts.modelMap, id) }));
+      planStep(bundle, id, step === 0 ? kinds : [...ALL_KINDS], { options: opts.options, modelMap: ownModels(opts.modelMap, id) }, { isFirst: step === 0, isLast: false }));
     for (const id of toList) {
-      const planned = await planStep(chain.bundle, id, [...ALL_KINDS], opts);
+      const planned = await planStep(chain.bundle, id, [...ALL_KINDS], opts, { isFirst: false, isLast: true });
       targets.push({ ...planned, diagnostics: [...chain.diagnostics, ...withStage(planned.diagnostics, `${chain.bundle.source} -> ${id}`)] });
     }
   }

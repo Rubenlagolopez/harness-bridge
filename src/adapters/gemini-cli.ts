@@ -57,7 +57,7 @@ import {
   wantKind,
   readHookMatcher,
 } from './common.js';
-import { BROAD_RULES_ARE_DEFAULTS, commandPrefix } from './permission-rules.js';
+import { BROAD_RULES_ARE_DEFAULTS, commandPattern, commandPrefix } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import {
   placeholderFallback,
@@ -527,7 +527,7 @@ async function readCommands(root: string, scope: Scope, bundle: Bundle): Promise
     }
     const [nested] = /[!@]\{[^{}]*\{\{args\}\}[^{}]*\}/.exec(prompt) ?? [];
     if (nested !== undefined) {
-      bundle.diagnostics.push(diag('warn', 'lossy', 'commands', `Command '${name}' has arguments inside a block, '${nested}', which only Gemini CLI fills in; left as text`, name, 'body'));
+      bundle.diagnostics.push(diag('warn', 'lossy', 'commands', `Command '${name}' has arguments inside a block, '${nested}', which only Gemini CLI fills in; another harness gets it as text`, name, 'body'));
     }
     const cmd: Command = {
       name,
@@ -1596,6 +1596,14 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
               const gTool = conv.name;
               if (parsed.tool === 'bash') {
                 if (parsed.specifier === undefined) return { toolName: gTool, decision };
+                // Where the rest is denied, an `ask` rule is an exception, and as a prefix it would cover more.
+                if (foreign && effect === 'ask' && BROAD_RULES_ARE_DEFAULTS.has(bundle.source) && commandPattern(parsed.specifier).kind !== 'prefix' && bundle.permissions!.deny.some((other) => other === '*' || other === 'bash')) {
+                  const exact = commandPrefix(effect, rule, parsed.specifier, 'Gemini CLI', []);
+                  if (exact !== undefined) {
+                    diagnostics.push(diag('warn', 'approximated', 'permissions', `Permission rule '${rule}' (ask) written as deny: as a Gemini CLI command prefix it would cover more than the exception it is, and the rest is denied`, rule));
+                    return { toolName: gTool, commandPrefix: exact, decision: 'deny' };
+                  }
+                }
                 const prefix = foreign ? commandPrefix(effect, rule, parsed.specifier, 'Gemini CLI', diagnostics) : parsed.specifier.trim();
                 if (prefix === undefined) return undefined;
                 if (prefix.length === 0) {
@@ -1625,8 +1633,10 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             key: (mappedRule) => `${String(mappedRule.toolName)}\u0000${String(mappedRule.commandPrefix ?? '')}`,
           },
         );
-        const isDefault = (policy: Record<string, unknown>): boolean => policy.toolName === '*' && BROAD_RULES_ARE_DEFAULTS.has(bundle.source);
-        policyRules.push(...mappedRules.map((policy) => (foreign ? { ...policy, priority: isDefault(policy) ? 1 : priorities[effect] } : policy)));
+        // In OpenCode and Zed a rule for a whole tool is only the default, below its patterns, and one for all tools below that.
+        const level = ({ toolName, commandPrefix: command }: Record<string, unknown>): number =>
+          !BROAD_RULES_ARE_DEFAULTS.has(bundle.source) || command !== undefined ? 1 : toolName === '*' ? 0.01 : String(toolName).endsWith('*') ? 0.05 : 0.1;
+        policyRules.push(...mappedRules.map((policy) => ({ ...policy, priority: Math.round(priorities[effect] * level(policy)) })));
       }
       if (policyRules.length > 0) {
         const content = stringifyToml({ rule: policyRules });

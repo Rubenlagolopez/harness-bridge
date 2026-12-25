@@ -467,20 +467,20 @@
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
         },
         {
-          "level": "info",
+          "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm\\s+-rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; claude-code may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
-          "level": "info",
+          "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(sudo\\s+/)",
           "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; claude-code may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",
@@ -833,6 +833,22 @@
           "item": "bash(^npm\\s+(install|test|run))",
           "field": null,
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; codex may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; codex may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",
@@ -1316,6 +1332,22 @@
         },
         {
           "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; cursor may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; cursor may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
           "code": "dropped",
           "kind": "mcp",
           "item": "disabled-server",
@@ -1528,7 +1560,7 @@
         },
         {
           "path": ".gemini/policies/harness-bridge.toml",
-          "sha256": "56c5d1707e155ec256b5ddf13473a351e56b429523cea339a4bbaa18e89ab6e2"
+          "sha256": "113960b931c9e3b963aa9e6dcde01af5bac416ef87a035d54d851d05dba18c40"
         },
         {
           "path": ".gemini/settings.json",
@@ -1587,6 +1619,22 @@
           "item": "bash(^npm\\s+(install|test|run))",
           "field": null,
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; gemini-cli may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; gemini-cli may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",
@@ -1835,28 +1883,28 @@
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
         },
         {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
-          "item": "bash(rm\\s+-rf)",
-          "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
-          "item": "bash(sudo\\s+/)",
-          "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
-        },
-        {
           "level": "warn",
           "code": "approximated",
           "kind": "agents",
           "item": "ask",
           "field": "tools",
           "message": "Grok (Terminal UI) subagents have no tools allowlist; agent 'ask' tools (read, grep) approximated as readonly: true"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; grok may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; grok may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",
@@ -2202,7 +2250,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "b78b961e9180c5388e0069e77b611f066a9360e469ddc112ec81fa1be201687f"
+          "sha256": "f5b40deb77e8d22f720ec9d1a7b8d99afa6ec0e558d7b82c6e0eafd466f7cef4"
         }
       ],
       "diagnostics": [
@@ -2239,22 +2287,6 @@
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
         },
         {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
-          "item": "bash(rm\\s+-rf)",
-          "field": null,
-          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)', which may tell upper from lower case"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
-          "item": "bash(sudo\\s+/)",
-          "field": null,
-          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)', which may tell upper from lower case"
-        },
-        {
           "level": "warn",
           "code": "approximated",
           "kind": "agents",
@@ -2269,6 +2301,22 @@
           "item": "writer",
           "field": "tools/disallowedTools",
           "message": "Agent 'writer' tools/disallowedTools approximated as OpenCode V1 permission rules"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; opencode may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; opencode may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",
@@ -2649,6 +2697,22 @@
           "item": "bash(^npm\\s+(install|test|run))",
           "field": null,
           "message": "Permission rule 'bash(^npm\\s+(install|test|run))' (allow) read as 'bash(npm install*)', 'bash(npm test*)', 'bash(npm run*)'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm\\s+-rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm\\s+-rf)' (deny) read as 'bash(*rm*-rf*)'; windsurf may tell upper from lower case, which weakens protection for commands and files in other case"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(sudo\\s+/)",
+          "field": null,
+          "message": "Permission rule 'bash(sudo\\s+/)' (ask) read as 'bash(*sudo*/*)'; windsurf may tell upper from lower case, which weakens protection for commands and files in other case"
         },
         {
           "level": "warn",

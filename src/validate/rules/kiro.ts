@@ -41,7 +41,7 @@ const hook: Rule = doc.object(418, {
   description: doc.string(420),
   trigger: required(doc.oneOf(421, DOCUMENTED_EVENTS.kiro ?? [])),
   // A regex or selector; Kiro CLI 3.12 also takes an object for sessions (line 442).
-  matcher: doc.any(422, { types: ['string', 'object'] }),
+  matcher: doc.any(422, { types: ['string', 'object'], unknownKeys: 'ignore' }),
   action: required(
     doc.object(
       423,
@@ -67,7 +67,7 @@ const agentKeys: Record<string, Rule> = {
   mcpServers: doc.map(284, mcpServer),
   tools: doc.strings(285),
   excludedTools: doc.strings(286),
-  resources: doc.list(287, doc.any(287, { types: ['string', 'object'] })),
+  resources: doc.list(287, doc.any(287, { types: ['string', 'object'], unknownKeys: 'ignore' })),
   includeMcpJson: doc.boolean(288),
   includePowers: doc.boolean(289),
   model: doc.string(290),
@@ -85,7 +85,7 @@ const agentKeys: Record<string, Rule> = {
       }),
     ),
   }),
-  hooks: doc.any(292, { types: ['array', 'object'] }),
+  hooks: doc.any(292, { types: ['array', 'object'], unknownKeys: 'ignore' }),
   welcomeMessage: doc.string(293),
   toolAliases: doc.openObject(294, { deprecated: LEGACY }),
   allowedTools: doc.strings(295, { deprecated: LEGACY }),

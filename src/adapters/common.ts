@@ -25,7 +25,7 @@ import {
   type PlaceholderCodec,
 } from '../ir/placeholders.js';
 import { makeDiagnostic } from '../util/diagnostics.js';
-import { asStringList } from '../util/frontmatter.js';
+import { asArguments, asStringList } from '../util/frontmatter.js';
 import { mappedModel } from '../util/model-map.js';
 import {
   formatRuleString,
@@ -211,6 +211,33 @@ export function setItemExtra(
 
 /** One word of a command as it is typed in a shell. */
 export const shellWord = (word: string): string => (word === '' || /[\s"'\\$`|&;<>()]/.test(word) ? `"${word.replace(/["\\$`]/g, '\\$&')}"` : word);
+
+/** One argument of a program that was started without a shell, for a command line: nothing in it is expanded. */
+export const shellArgument = (word: string): string => (/^[\w@%+:,./-]+$/.test(word) ? word : `"${word.replace(/["\\$`]/g, '\\$&')}"`);
+
+/** Where the source harness has switched `hook` off, or undefined when it runs. */
+export function switchedOffIn({ source, extra }: Bundle, hook: Hook): string | undefined {
+  const own = hook.extra?.[source] ?? {};
+  const settings = extra?.[source]?.settings;
+  if (source === 'claude-code') return isPlainObject(settings) && settings.disableAllHooks === true ? '.claude/settings.json (disableAllHooks)' : undefined;
+  if (source === 'kiro') return own.enabled === false ? `${hook.sourcePath ?? 'its file'} (enabled: false)` : undefined;
+  if (source === 'copilot') {
+    const files = extra?.copilot?.hooksFiles;
+    const file = isPlainObject(files) ? files[String(own.file)] : undefined;
+    return isPlainObject(file) && file.disableAllHooks === true ? `${String(own.file)} (disableAllHooks)` : undefined;
+  }
+  if (source !== 'gemini-cli' || !isPlainObject(settings) || !isPlainObject(settings.hooksConfig)) return undefined;
+  const { enabled, disabled } = settings.hooksConfig;
+  return enabled === false || (Array.isArray(disabled) && disabled.includes(own.name ?? hook.command)) ? '.gemini/settings.json (hooksConfig)' : undefined;
+}
+
+/** A Copilot hook with a program and a list of arguments, as the one command line that other harnesses have. */
+export function withCommandLine(hook: Hook): Hook {
+  const { commandKey, exec, args, ...own } = hook.extra?.copilot ?? {};
+  if (commandKey !== 'exec') return hook;
+  const command = [hook.command ?? '', ...(asArguments(args) ?? [])].map(shellArgument).join(' ');
+  return { ...hook, command, extra: { ...hook.extra, copilot: own } };
+}
 
 /** Notes of the adapters about how an item was written, which are no fields of the user. */
 const INTERNAL_HINTS = new Set(['file', 'instructionsEntry', 'fileName', 'commandKey', 'rawMatcher']);
@@ -619,7 +646,9 @@ export function resolveHookMatcher(
   const matchesEverything = ['', '*', '.*'].includes(hook.matcher.trim());
   const eventKnown = isKnownCanonicalEvent(hook.event);
   const eventKey = eventKnown ? (hook.event as KnownCanonicalEvent) : undefined;
-  const targetSupport = eventKey ? getEventMatcherSupport(targetId)?.[eventKey] : undefined;
+  // Not an event of our own, but these three document that it matches tool names (claude-code.md:843, codex.md:584, kiro.md:422).
+  const isPermissionRequest = hook.event === 'other:PermissionRequest' && [sourceId, targetId].every((id) => ['claude-code', 'codex', 'kiro'].includes(id));
+  const targetSupport = isPermissionRequest ? 'toolName' : eventKey ? getEventMatcherSupport(targetId)?.[eventKey] : undefined;
   const eventName = fromCanonicalEvent(targetId, hook.event) ?? hook.event;
   if (targetSupport === undefined) {
     if (matchesEverything) return undefined;
@@ -635,7 +664,7 @@ export function resolveHookMatcher(
     );
     return undefined;
   }
-  const sourceSupport = eventKey ? getEventMatcherSupport(sourceId)?.[eventKey] : undefined;
+  const sourceSupport = isPermissionRequest ? 'toolName' : eventKey ? getEventMatcherSupport(sourceId)?.[eventKey] : undefined;
   const sourceHasEventMap = getEventMap(sourceId) !== undefined;
   if (sourceSupport !== targetSupport && (sourceSupport !== undefined || sourceHasEventMap)) {
     if (matchesEverything) return undefined;
@@ -677,8 +706,8 @@ export function resolveHookMatcher(
 
 /** True for patterns such as `mcp__.*` between two harnesses that name MCP tools alike. */
 function hasSameMcpNames(sourceId: HarnessId, targetId: HarnessId, matchers: string[]): boolean {
-  const [source, target] = [sourceId, targetId].map((id) => getToolMap(id)?.mcp?.fromCanonical('\0', 'tool'));
-  const prefix = source?.split('\0')[0] ?? '';
+  const [source, target] = [sourceId, targetId].map((id) => getToolMap(id)?.mcp?.fromCanonical('SERVER', 'tool'));
+  const prefix = source?.split('SERVER')[0] ?? '';
   return prefix !== '' && source === target && matchers.every((matcher) => matcher.startsWith(prefix) && !matcher.includes('|'));
 }
 

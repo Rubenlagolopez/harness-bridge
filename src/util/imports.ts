@@ -102,7 +102,46 @@ function maskLiterals(text: string): MaskedText {
     cursor = end;
     starts.lastIndex = end;
   }
-  return { text: out + text.slice(cursor), openFence };
+  return { text: maskIndentedCode(out + text.slice(cursor)), openFence };
+}
+
+/** Blank out code blocks made by indentation; inside a list the same indentation is ordinary text. */
+function maskIndentedCode(text: string): string {
+  let inList = false;
+  let mayStart = true; // after a blank line, or in such a block
+  return text
+    .split('\n')
+    .map((line) => {
+      if (line.trim() === '') {
+        mayStart = true;
+        return line;
+      }
+      const isIndented = /^(?: {4}| {0,3}\t)/.test(line);
+      if (!isIndented) inList = /^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:\s|$)/.test(line) || (inList && /^\s/.test(line));
+      const isCode = isIndented && mayStart && !inList;
+      mayStart = isCode;
+      return isCode ? line.replace(/[^\n]/g, '\0') : line;
+    })
+    .join('\n');
+}
+
+/**
+ * Point the relative imports of `text` at the same files after it moved from
+ * the folder `from` to `to`.  Only names with an extension count: `@alice` and
+ * `@types/node` are ordinary text.
+ */
+export function moveImports(text: string, from: string, to: string): string {
+  const masked = maskLiterals(text).text;
+  let out = '';
+  let cursor = 0;
+  for (const m of masked.matchAll(IMPORT_RE)) {
+    const spec = (m[2] ?? '').replace(/[.,;:!?)\]]+$/, '');
+    if (!/\.\w+$/.test(spec) || /^(?:["'/~]|[A-Za-z]:)/.test(spec)) continue;
+    const at = m.index + (m[1] ?? '').length + 1;
+    out += text.slice(cursor, at) + path.posix.relative(to, path.posix.join(from, spec));
+    cursor = at + spec.length;
+  }
+  return out + text.slice(cursor);
 }
 
 /** End of the code span opened by `length` backticks; a span cannot cross a blank line. */
@@ -195,7 +234,8 @@ export async function readNamedFile(source: HarnessId, scope: Scope, root: strin
   const real = await fs.realpath(root);
   const run: ExpansionRun = { source, target: source, scope, root: real, maxDepth: 1, files: 0, bytes: 0, report: () => undefined };
   const loaded = await loadImport(spec, { dir: path.join(real, path.dirname(file)), label: file, stack: [] }, run);
-  return 'problem' in loaded ? loaded : { file: path.relative(real, loaded.file).split(path.sep).join('/'), text: loaded.text };
+  // The real path: `X.md` and `x.md` can be the same file.
+  return 'problem' in loaded ? loaded : { file: path.relative(real, loaded.real).split(path.sep).join('/'), text: loaded.text };
 }
 
 /** Expanded content of one import, or undefined when the reference stays as text. */

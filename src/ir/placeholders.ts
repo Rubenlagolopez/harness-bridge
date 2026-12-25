@@ -82,8 +82,10 @@ function shellCommandEnd(text: string, from: number): number | undefined {
   let depth = 0;
   for (let i = from; i < text.length; i += 1) {
     if (text[i] === '{') depth += 1;
-    else if (text[i] === '}' && depth > 0) depth -= 1;
-    else if (text[i] === '}' && text[i + 1] === '}') return i;
+    if (text[i] !== '}') continue;
+    // With one brace open, `}}` closes both only as `}}}`; otherwise that brace has no partner (`echo "{"`).
+    if (text[i + 1] === '}' && (depth === 0 || (depth === 1 && text[i + 2] !== '}'))) return i;
+    if (depth > 0) depth -= 1;
   }
   return undefined; // unbalanced: the first `}}` has to do
 }
@@ -245,7 +247,7 @@ function countPrecedingBackslashes(text: string, index: number): number {
 // An awk program is `'...'` after the command and its options; `$1` in it is a
 // field, not an argument.  Lengths are bounded to keep matching linear.
 const AWK_PROGRAM_RE =
-  /\b[gmn]?awk(?:[ \t]{1,8}(?:(?!')\S{1,100}|'[^'`\n]{1,3}')){0,10}[ \t]{1,8}'(?=[^'`\n]*[{~<>=])[^'`\n]{0,500}'/g;
+  /\b[gmn]?awk(?:[ \t]{1,8}(?:-[A-Za-z][ \t]{1,8})?(?:-\S{1,100}|'[^'`\n]{1,3}'|(?<=-[A-Za-z][ \t]{1,8})(?!')\S{1,100})){0,10}[ \t]{1,8}'(?=[^'`\n]*[{~<>=])[^'`\n]{0,500}'/g;
 
 /** Matches `$name` for the given names; the longest declared name wins. */
 export function namedArgumentPattern(names: readonly string[], flags = 'u'): RegExp | undefined {

@@ -70,7 +70,7 @@ describe('the sample project', () => {
     Permissions: [bundle.permissions!],
   };
   /** Adapters fill these in themselves. */
-  const ADAPTER_FIELDS = ['sourcePath', 'extra', 'unread'];
+  const ADAPTER_FIELDS = ['sourcePath', 'extra', 'unread', 'ordered'];
   /** Interfaces that hold no artifact fields. */
   const OTHER = ['Diagnostic', 'Bundle', 'Base', 'PlannedFile', 'PlanOptions', 'Adapter'];
 

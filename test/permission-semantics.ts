@@ -17,6 +17,15 @@ export interface Use {
   value: string;
 }
 export type Files = Map<string, string>;
+
+export const RANK: Record<Decision, number> = { allow: 0, default: 1, ask: 2, deny: 3 };
+
+/** Editing and writing a file are one permission in most harnesses: both can put anything in it. */
+export const sourceDecision = (source: (u: Use) => Decision, u: Use): Decision => {
+  if (u.tool !== 'edit' && u.tool !== 'write') return source(u);
+  const both = (['edit', 'write'] as const).map((tool) => source({ ...u, tool }));
+  return both.sort((a, b) => RANK[a] - RANK[b])[0]!;
+};
 type Matcher = (use: Use) => boolean;
 
 const escape = (text: string): string => text.replace(/[.+^${}()|[\]\\?*]/g, '\\$&');
@@ -52,6 +61,14 @@ const inDomain = (domain: string, url: string): boolean => {
   const name = host(url);
   return name === domain || name?.endsWith(`.${domain}`) === true;
 };
+
+/** `Fetch(...)` takes a URLPattern (windsurf.md:388): a `*` in the host stays in the host. */
+function urlPattern(pattern: string, url: string): boolean {
+  if (pattern === '*') return true;
+  const [, scheme, name, rest] = /^([a-z]+):\/\/([^/]*)(\/.*)?$/s.exec(pattern) ?? [];
+  const parts = /^([a-z]+):\/\/([^/?#]*)(.*)$/s.exec(url);
+  return scheme !== undefined && parts !== null && scheme === parts[1] && glob(name!, parts[2]!) && glob(rest ?? '*', parts[3]! || '/');
+}
 
 const split = (rule: string): [tool: string, pattern?: string] => {
   const [, tool, pattern] = /^([^(]+)(?:\((.*)\))?$/s.exec(rule)!;
@@ -90,6 +107,8 @@ const grokRule = (rule: string): Matcher => {
   if (tool === 'MCPTool') return (use) => use.tool === 'mcp' && glob(pattern ?? '*', use.value.replace(':', '__'));
   // Not documented; a plain host is the only form in the research.
   if (tool === 'WebFetch' && pattern !== undefined) return (use) => use.tool === 'webfetch' && host(use.value) === pattern;
+  // The `:*` of Claude Code is not documented for Grok.
+  if (tool === 'Bash' && pattern?.endsWith(':*')) return (use) => use.tool === 'bash' && glob(pattern, use.value);
   return claudeRule(rule);
 };
 
@@ -100,7 +119,7 @@ const devinRule = (rule: string): Matcher => {
     if (tool === 'Exec') return use.tool === 'bash' && startsWithWords(pattern!, use.value);
     if (tool === 'Read') return use.tool === 'read' && glob(path(pattern!), path(use.value), true);
     if (tool === 'Write') return ['edit', 'write'].includes(use.tool) && glob(path(pattern!), path(use.value), true);
-    if (tool === 'Fetch') return use.tool === 'webfetch' && (pattern!.startsWith('domain:') ? inDomain(pattern!.slice(7), use.value) : glob(pattern!, use.value));
+    if (tool === 'Fetch') return use.tool === 'webfetch' && (pattern!.startsWith('domain:') ? inDomain(pattern!.slice(7), use.value) : urlPattern(pattern!, use.value));
     const names: Partial<Record<string, Use['tool'][]>> = { exec: ['bash'], read: ['read'], edit: ['edit', 'write'], grep: ['grep'], websearch: ['websearch'], web_search: ['websearch'] };
     return names[tool]?.includes(use.tool) === true;
   };
@@ -144,7 +163,9 @@ function codex(rules: string) {
   }));
   return (use: Use): Decision => {
     if (use.tool !== 'bash') return 'default';
-    const words = use.value.split(/\s+/);
+    // With a line break the script is no plain list of words any more (codex.md:158).
+    if (use.value.includes('\n')) return 'default';
+    const words = (use.value.match(/"[^"]*"|\S+/g) ?? []).map((word) => word.replace(/^"(.*)"$/, '$1'));
     const found = parsed.filter((rule) => rule.words.every((word, i) => word === words[i])).map((rule) => rule.effect);
     return (['deny', 'ask', 'allow'] as const).find((effect) => found.includes(effect)) ?? 'default';
   };

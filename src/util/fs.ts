@@ -43,7 +43,7 @@ import {
 } from './merge.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
-import { leftoverSecrets, replacedSecrets } from './secret-values.js';
+import { GEMINI_REFERENCE, leftoverSecrets, replacedSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -628,14 +628,14 @@ async function preflightFile(
   notes.push(...merged.notes);
   if (file.reportLiteralSecrets && file.merge !== 'append-md') {
     const [left, planned] = [merged.text, contentToString(file.content)].map((text) => parseConfig(file.merge as MergeFormat, text).value);
-    const paths = leftoverSecrets(left, planned, relPath.startsWith('.gemini/'));
+    const paths = leftoverSecrets(left, planned, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined);
     if (paths.length > 0) {
       notes.push(`the existing file still holds literal secrets that --secrets does not remove: ${paths.join(', ')}; delete them by hand`);
     }
   }
   if (file.isSource && file.reportLiteralSecrets && file.merge !== 'append-md') {
     const [before, after] = [existingText, merged.text].map((text) => parseConfig(file.merge as MergeFormat, text).value);
-    const paths = replacedSecrets(before, after, relPath.startsWith('.gemini/')).join(', ');
+    const paths = replacedSecrets(before, after, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined).join(', ');
     if (paths !== '') {
       entry.needsForce = `the secrets come from this file, and these would be replaced in it: ${paths}; keep their values somewhere else and use --force, or choose another --out`;
       notes.push(`literal secrets of the source were replaced: ${paths}; their values are no longer in this file`);
@@ -829,14 +829,17 @@ export async function writePlannedFiles(
   }
   const written: WrittenFile[] = [];
   const replaced: Preflight[] = [];
+  const done: Preflight[] = []; // with the files that were up to date already
   for (const pf of preflights) {
     const { target, data, mode, original, result } = pf;
     try {
       await assertNoSymlinkEscape(realOut, target);
-      await assertNotReplaced(target, replaced);
+      await assertNotReplaced(target, done);
       if (original) {
         if (mode === original.mode && original.bytes.equals(Buffer.from(data))) {
+          await assertUnchanged(target, original);
           written.push(result); // already up to date: leave the file alone
+          done.push(pf);
           continue;
         }
         // A rename would silently replace a read-only file; keep refusing.
@@ -850,6 +853,7 @@ export async function writePlannedFiles(
         precheck: () => assertUnchanged(target, original),
       });
       replaced.push(pf);
+      done.push(pf);
       if (!ownerKept) result.notes = [...(result.notes ?? []), 'the original file owner could not be kept'];
       written.push(result);
     } catch (err) {

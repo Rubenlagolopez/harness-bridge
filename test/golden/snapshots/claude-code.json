@@ -5112,7 +5112,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "d2aa7c777fdc7e6c66093bda1045f5b55387bb2a01a8082395110b07cee15fde"
+          "sha256": "de3c3baf1ac74846a8edcdca0046d22c59e3aca5f62c02599ebd02bd1d7f608c"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -5610,7 +5610,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "b92e813043ad0d71050842d6fe21b1161a31345ee305196137eda28379262983"
+          "sha256": "b36c80bd09bb1f2edd2b435d7e350a8a9ed01c462da824fa514d8c04b58ecb91"
         },
         {
           "path": "packages/api/AGENTS.md",

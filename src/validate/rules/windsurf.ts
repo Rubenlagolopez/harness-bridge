@@ -44,6 +44,11 @@ export const windsurfFiles: FileRule[] = [
     // Every other option only works in the user's own config (line 387).
     rule: doc.object(387, { permissions: permissions(388), read_config_from: doc.openObject(387), hooks: hooks(387) }),
   },
+  {
+    paths: ['.config/devin/config.json'],
+    format: 'jsonc',
+    rule: doc.object(387, { permissions: permissions(388), read_config_from: doc.openObject(387), hooks: hooks(387) }, { unknownKeys: 'ignore' }),
+  },
   { paths: ['.devin/hooks.v1.json'], format: 'jsonc', rule: hooks(318) },
   {
     paths: ['.devin/mcp_config.json', '.devin/mcp_config.local.json', '.config/devin/mcp_config.json'],
@@ -68,7 +73,7 @@ export const windsurfFiles: FileRule[] = [
     ),
   },
   {
-    paths: ['.devin/skills/**/SKILL.md'],
+    paths: ['.devin/skills/**/SKILL.md', '.config/devin/skills/**/SKILL.md'],
     format: 'frontmatter',
     rule: doc.object(136, {
       name: doc.string(140),
@@ -83,7 +88,7 @@ export const windsurfFiles: FileRule[] = [
     }),
   },
   {
-    paths: ['.devin/agents/**/*.md'],
+    paths: ['.devin/agents/**/*.md', '.config/devin/agents/**/*.md'],
     format: 'frontmatter',
     rule: doc.object(219, {
       name: doc.string(223),

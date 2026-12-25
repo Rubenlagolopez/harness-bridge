@@ -66,7 +66,7 @@ const settings: Rule = doc.object(
       additionalDirectories: doc.strings(648),
       defaultMode: doc.oneOf(649, ['default', 'manual', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypassPermissions'], {
         checks: [
-          doc.check(707, 'info', 'has no effect in project settings with this mode', (mode, file) =>
+          doc.check(707, 'info', 'has no effect with this mode in the settings of a project, only in your own', (mode, file) =>
             file.startsWith('.claude/') ? mode !== 'auto' && mode !== 'bypassPermissions' : true),
         ],
       }),

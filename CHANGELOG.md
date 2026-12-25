@@ -153,6 +153,38 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   never ran. What cannot be translated is reported. MCP tools are named as Cursor
   and Kiro expect. Hooks switched off with `disableAllHooks` are left out instead of
   starting to run.
+- **Order of OpenCode permissions.** OpenCode to OpenCode keeps the order of the
+  rules, which decides there; they used to be grouped by effect. A rule that a later
+  one switches off is not brought back to life in another harness. A merge keeps the
+  order of your rules and of the new ones, and a `NOTE` names each new rule that is
+  an exception to a stricter one of yours.
+- **Patterns that got wider or stopped protecting:** Devin `Write(**)` also denies
+  edits; `https://example.com*` is no longer taken for one site; Grok hosts without
+  a dot (`localhost`); runs of spaces, tabs and line breaks before the arguments;
+  Cursor entries that look like `command:arguments`; a final `:*`, which only Claude
+  Code reads as a prefix; Devin URL patterns with a `*` in the host; `**/foo*` in
+  OpenCode. What a Zed pattern does at a line break or with capitals is reported.
+- In Gemini CLI a default for a whole tool (OpenCode, Zed) no longer beats the more
+  specific rules, and Gemini CLI to Gemini CLI writes priorities, so that `deny` wins.
+- Tool patterns of an agent are written for OpenCode as it reads them; `Bash(git add:*)`
+  matched nothing there, and `Read(src/*)` allowed subfolders too.
+- An unreadable `ask` or `deny` rule follows `rename.mcp`.
+- **Secrets.** A diff also hides a token that is repeated without its URL, option or
+  `Bearer`. `--secrets env` does not reuse a variable that Codex forwards already.
+  `%NAME%` of Gemini CLI is a reference. A config path through a link that leads
+  nowhere is refused.
+- **Hooks.** `PermissionRequest` keeps its matcher between Claude Code, Codex and
+  Kiro. Arguments of a Copilot `exec` hook reach the target unchanged, and a script
+  among them is copied or reported. A hook that is switched off in Gemini CLI stays
+  off with `--copy-hook-scripts`.
+- An `@import` between Claude Code and Gemini CLI still leads to the same file when
+  the instruction file moves; imports in indented code blocks are left alone.
+- `--dry-run` shows what would block the run, and `--json` and `--report` include its
+  notes. `--via` no longer repeats remarks about the source files.
+- A file that is up to date already is still checked for changes during the run and
+  for a second name that only differs in case.
+- `validate` knows the user files of Devin, `.mcp.json` without `mcpServers`, and the
+  objects of Kiro resources, matchers and old hooks.
 - **Codex rules.** Text in strings and docstrings of a `.rules` file is no longer
   read as a rule, a `#` in a string no longer hides the rule after it, and an
   argument with spaces (`"fix bug"`) stays one argument. A literal `*` no longer

@@ -94,7 +94,7 @@ const agentKeys: Record<string, Rule> = {
   temperature: doc.number(1005),
   top_p: doc.number(1005),
 };
-const V1_ONLY = ['prompt', 'temperature', 'top_p', 'permission', 'tools', 'disable', 'maxSteps', 'variant'];
+const V1_ONLY = ['prompt', 'temperature', 'top_p', 'permission', 'tools', 'disable', 'maxSteps', 'variant', 'options'];
 const mixedDialects = doc.check(381, 'warn', 'mixes both formats: with permissions, request, system or disabled, OpenCode ignores the V1 fields', (value) =>
   !isObject(value) || !['permissions', 'request', 'system', 'disabled'].some((key) => key in value) || !V1_ONLY.some((key) => key in value));
 

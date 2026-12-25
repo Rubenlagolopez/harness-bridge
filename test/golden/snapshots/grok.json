@@ -2074,7 +2074,7 @@
         },
         {
           "path": "opencode.json",
-          "sha256": "d75162379fd0b9e08a5a40b470c09585915ed9d08662bb635b87d2ed9c26c123"
+          "sha256": "dc69e5f71ffd03642129c97af25d923b6a50dbcec0ca1d66780142a8b1bbefe8"
         },
         {
           "path": "packages/cli/AGENTS.md",
@@ -2089,6 +2089,14 @@
           "item": "edit(src/**/*.rs)",
           "field": null,
           "message": "Permission rule 'edit(src/**/*.rs)' (ask) written as 'edit(src/*.rs)', the OpenCode spelling"
+        },
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "read(src/**/*.ts)",
+          "field": null,
+          "message": "Permission rule 'read(src/**/*.ts)' (allow) written as 'read(src/*.ts)', the OpenCode spelling"
         },
         {
           "level": "warn",
@@ -2820,7 +2828,7 @@
         },
         {
           "path": ".zed/settings.json",
-          "sha256": "fffd5894ea7bbd20e9da7e40a2ac552542eeb8a0cc5a4c884ed8c465dbace6a1"
+          "sha256": "4ca6705c2b785610992ede9de3c30da5d10f22041e5dbc254109689caffd692d"
         },
         {
           "path": "AGENTS.md",

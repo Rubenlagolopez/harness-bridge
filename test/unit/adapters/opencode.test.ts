@@ -135,7 +135,8 @@ describe('opencode adapter — read', () => {
 
   it('reads ordered permissions into canonical allow/ask/deny lists and preserves config extras', async () => {
     const b = await readFixture('opencode');
-    expect(b.permissions).toEqual({
+    expect(b.permissions!.ordered!.map(({ effect, rule }) => `${effect} ${rule}`).slice(0, 2)).toEqual(['allow *(*)', 'ask read(*.env)']);
+    expect(b.permissions).toMatchObject({
       allow: ['*(*)', 'bash(git status *)', 'bash(git diff *)'],
       ask: ['read(*.env)', 'external_directory(*)'],
       deny: ['bash(git push *)', 'edit(*.env)'],
@@ -180,7 +181,7 @@ describe('opencode adapter — read', () => {
       const b = await opencodeAdapter.read(home, { scope: 'user', kinds: ALL });
       expect(b.instructions[0]).toMatchObject({ scope: 'user', body: 'Global OpenCode instructions\n' });
       expect(b.skills[0]).toMatchObject({ scope: 'user', name: 'global-skill' });
-      expect(b.permissions).toEqual({ allow: [], ask: [], deny: [] });
+      expect(b.permissions).toEqual({ allow: [], ask: [], deny: [], ordered: [] });
     } finally {
       await removeDir(home);
     }
@@ -565,7 +566,7 @@ describe('opencode adapter — V1/V2 dialects', () => {
 
       const bundle = await opencodeAdapter.read(dir, { scope: 'project', kinds: ALL });
       expect(bundle.diagnostics.filter((d) => d.level === 'error' || d.code === 'parse-error')).toEqual([]);
-      expect(bundle.permissions).toEqual({
+      expect(bundle.permissions).toMatchObject({
         allow: ['read(*)', 'bash(git status *)', 'skill(*)'],
         ask: ['read(*.env)', 'bash(*)', 'webfetch(*)'],
         deny: ['edit(*)'],

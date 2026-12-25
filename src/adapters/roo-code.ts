@@ -480,7 +480,9 @@ function readGroups(
     if (typeof g === 'string') {
       if (g === 'read' || g === 'edit' || g === 'command') {
         addTool(g === 'command' ? 'bash' : g);
-      } else if (g === 'mcp' || g === 'modes' || g === 'browser') {
+      } else if (g === 'modes') {
+        addTool('task');
+      } else if (g === 'mcp' || g === 'browser') {
         if (!otherGroups.includes(g)) otherGroups.push(g);
       } else {
         bundle.diagnostics.push(

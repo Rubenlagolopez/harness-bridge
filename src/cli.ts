@@ -304,6 +304,14 @@ function rollbackSummary(rollback: RollbackResult): string {
 /** `claude-code` or, with --via, `claude-code -> aider`. */
 const sourceChain = (result: { from: HarnessId; via?: HarnessId[] }): string => [result.from, ...(result.via ?? [])].join(' -> ');
 
+/** What a dry run knows about a file that is there already. */
+function previewLines(preview: { status: string; message?: string; notes?: string[] } | undefined): { label: string; text: string }[] {
+  return [
+    ...(preview?.message === undefined ? [] : [{ label: preview.status === 'blocked' ? 'CONFLICT' : 'WARNING', text: preview.message }]),
+    ...(preview?.notes ?? []).map((text) => ({ label: 'NOTE', text })),
+  ];
+}
+
 function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
   const targets = result.targets.map((t) => t.id).join(', ');
   console.log(
@@ -322,7 +330,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
       const file = targetPath(target, i);
       console.log(`  ${meta.dryRun ? 'plan' : 'write'} ${file}${mergeInfo} (${bytesLength(f.content)} bytes)`);
       if (meta.dryRun) {
-        for (const note of target.preview?.[i]?.notes ?? []) console.log(`  NOTE ${file}: ${note}`);
+        for (const line of previewLines(target.preview?.[i])) console.log(`  ${line.label} ${file}: ${line.text}`);
         console.log(`--- ${file} ---`);
         const text = displayContent(f.content);
         console.log(text.endsWith('\n') ? text.slice(0, -1) : text);
@@ -371,6 +379,7 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
       files: t.files.map((f, i) => ({
         path: targetPath(t, i),
         ...(targetPath(t, i) !== f.path ? { plannedPath: f.path } : {}),
+        ...(meta.dryRun && previewLines(t.preview?.[i]).length > 0 ? { preview: previewLines(t.preview?.[i]).map(({ label, text }) => `${label}: ${text}`) } : {}),
         merge: f.merge,
         content: jsonFileContent(f.content),
       })),
@@ -428,6 +437,7 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
     } else {
       for (const [i, f] of target.files.entries()) {
         lines.push(`- \`${targetPath(target, i)}\`${f.merge ? ` (merge: ${f.merge})` : ''} — ${bytesLength(f.content)} bytes`);
+        if (meta.dryRun) for (const { label, text } of previewLines(target.preview?.[i])) lines.push(`  - ${label}: ${text}`);
       }
     }
     lines.push('');
