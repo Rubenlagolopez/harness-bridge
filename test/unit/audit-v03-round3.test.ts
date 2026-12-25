@@ -62,9 +62,11 @@ describe('permission rules', () => {
     expect((parseToml(await read('.gemini/policies/harness-bridge.toml')) as any).rule.map((r: any) => r.toolName).sort()).toEqual(['replace', 'write_file']);
   });
 
-  it('4: says that a Zed pattern also reaches over a line break elsewhere', async () => {
+  // Round 4: a warning was not enough, so the rule is left out.
+  it('4: leaves out a Zed pattern that would reach over a line break elsewhere', async () => {
     await put({ '.zed/settings.json': { agent: { tool_permissions: { tools: { terminal: { always_allow: [{ pattern: '^npm run .*$' }] } } } } } });
-    expect(messages(await run('zed', 'claude-code'))).toMatch(/warn approximated .*line break/);
+    expect(messages(await run('zed', 'claude-code'))).toMatch(/warn dropped .*left out: .*line break/);
+    expect((await json('.claude/settings.json')).permissions.allow).toEqual([]);
   });
 
   it('6, 7: new OpenCode rules keep their order, and an exception to a rule of the user is named', () => {

@@ -363,7 +363,7 @@ function assignCopies(scripts: Script[], dir: string): Map<string, string> {
 function unresolvable(hook: Hook, source: HarnessId): string | undefined {
   if (hook.scope === 'user') return 'user-scope hooks do not run from the source directory';
   const own = hook.extra?.[source] ?? {};
-  if (own.shell === 'powershell') return 'its command is written for PowerShell';
+  if (own.shell === 'powershell' || own.commandKey === 'powershell') return 'its command is written for PowerShell';
   const legacy = own.legacyFields as Record<string, unknown> | undefined;
   if (own.cwd !== undefined || legacy?.working_directory !== undefined) return 'the hook runs in another directory';
   return undefined;
@@ -409,7 +409,8 @@ export async function readHookScripts(
     const diagnostics: Diagnostic[] = [];
     const seen = new Set<string>();
     const report = (hook: Hook, key: string, message: string): void => {
-      if (seen.has(key)) return;
+      // Nothing moves then, so there is nothing to do by hand.
+      if (seen.has(key) || (sameHarness && sameTree)) return;
       seen.add(key);
       diagnostics.push(warning(hook, message));
     };

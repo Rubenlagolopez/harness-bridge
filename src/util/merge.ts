@@ -44,8 +44,9 @@ import {
   type ToStringOptions,
   type YAMLMap,
 } from 'yaml';
-import { rulesOverlap } from '../adapters/permission-rules.js';
+import { patternCovers as covers, rulesOverlap } from '../adapters/permission-rules.js';
 import { withoutSourceText } from './mask.js';
+import { endpointOf, SERVER_MAPS } from './secret-values.js';
 
 export type MergeFormat = 'json' | 'toml' | 'yaml';
 
@@ -146,7 +147,8 @@ export interface ParsedConfig {
 /** Parser messages quote the file; config files hold secrets, so keep only the reason and position. */
 const errorMessage = (err: unknown): string => withoutSourceText(err instanceof Error ? err.message : String(err));
 
-export function parseConfig(format: MergeFormat, text: string): ParsedConfig {
+export function parseConfig(format: MergeFormat, content: string): ParsedConfig {
+  const text = content.startsWith('\uFEFF') ? content.slice(1) : content;
   if (format === 'json') {
     const parsed = parseJsonc(text);
     if (parsed.errors.length > 0) return { error: parsed.errors.join('; ') };
@@ -188,7 +190,7 @@ export function dominantEol(text: string): '\n' | '\r\n' {
 }
 
 export function withEol(text: string, eol: '\n' | '\r\n'): string {
-  return eol === '\n' ? text : text.replace(/\r?\n/g, eol);
+  return text.replace(/\r?\n/g, eol);
 }
 
 /** True when the file holds nothing but whitespace and comments. */
@@ -332,12 +334,6 @@ function insertProperties(
   edits.push({ offset: contentEnd, length: close - contentEnd, content: inserted + closing });
 }
 
-/** `*` and `?` of an OpenCode pattern; both cross every character. */
-function covers(pattern: string, text: string): boolean {
-  const source = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^]*').replace(/\?/g, '[^]');
-  return new RegExp(`^${source}$`).test(text) || (pattern.endsWith(' *') && pattern.slice(0, -2) === text);
-}
-
 type Rules = Record<string, unknown>;
 const isEffect = (value: unknown): value is string => typeof value === 'string' && Object.hasOwn(EFFECT_RANK, value);
 const overlap = (a: string, b: string): boolean => rulesOverlap(`bash(${a})`, `bash(${b})`);
@@ -395,7 +391,10 @@ function withoutDead(rules: Rules, isGone: (coveredBy: string) => boolean = () =
 /** The merged `permission` object of OpenCode, after `alignPermissions`. */
 function mergePermission(own: Rules, theirs: Rules, notes: string[]): Rules {
   // Rules of the user before, say, a `"*"` have never applied.  When that one changes they must not start to.
-  const clean = (ownRules: Rules, theirRules: Rules, where: string): Rules => {
+  const clean = (allOwn: Rules, theirRules: Rules, where: string): Rules => {
+    // One that the plan changes gets a place where it applies.
+    const applied = withoutDead(allOwn);
+    const ownRules = Object.fromEntries(Object.entries(allOwn).filter(([key]) => Object.hasOwn(applied, key) || !Object.hasOwn(theirRules, key) || theirRules[key] === allOwn[key]));
     const alive = withoutDead(ownRules, (later) => Object.hasOwn(theirRules, later) && theirRules[later] !== ownRules[later]);
     const gone = Object.keys(ownRules).filter((key) => !Object.hasOwn(alive, key));
     if (gone.length > 0) notes.push(`${gone.length} rule(s) in ${where} that never applied, because a later rule covers them, were removed`);
@@ -415,7 +414,9 @@ function mergePermission(own: Rules, theirs: Rules, notes: string[]): Rules {
 function exceptionNotes(own: Rules, merged: Rules): string[] {
   const flat = (rules: Rules): { tool: string; pattern: string; effect: string }[] =>
     Object.entries(rules).flatMap(([tool, value]) => Object.entries(isPlainObject(value) ? value : { '*': value }).flatMap(([pattern, effect]) => (isEffect(effect) ? [{ tool, pattern, effect }] : [])));
-  const ownRules = flat(own);
+  // A rule of the user that has never applied is as good as new when it does.
+  const applied = Object.fromEntries(Object.entries(withoutDead(own)).map(([tool, value]) => [tool, isPlainObject(value) ? withoutDead(value) : value]));
+  const ownRules = flat(applied);
   const all = flat(merged);
   return all.flatMap((rule, i) => {
     if (ownRules.some(({ tool, pattern }) => tool === rule.tool && pattern === rule.pattern)) return [];
@@ -717,17 +718,6 @@ export type MergeOutcome =
   | { status: 'invalid-existing'; message: string };
 
 const REWRITTEN_NOTE = 'could not be edited in place, so it was re-serialized; its comments and formatting were not kept';
-
-const SERVER_MAPS = ['mcpServers', 'mcp_servers', 'context_servers', 'mcp', 'servers'];
-
-/** Where an MCP server entry leads to; undefined for other values. */
-function endpointOf(entry: unknown): unknown[] | undefined {
-  if (!isPlainObject(entry)) return undefined;
-  const url = entry.url ?? entry.httpUrl ?? entry.serverUrl;
-  if (typeof url === 'string') return [url];
-  if (Array.isArray(entry.command)) return entry.command as unknown[];
-  return typeof entry.command === 'string' ? [entry.command, ...(Array.isArray(entry.args) ? (entry.args as unknown[]) : [])] : undefined;
-}
 
 /**
  * Take the servers out of `existing` that are another one in `incoming`: mixed

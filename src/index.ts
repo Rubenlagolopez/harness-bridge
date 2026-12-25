@@ -13,16 +13,17 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
-import { getAdapter, detectHarnesses, listAdapters, isHarnessId } from './adapters/registry.js';
+import { getAdapter, detectHarnesses, listAdapters, isHarnessId, textsOf } from './adapters/registry.js';
 import { assertChain, convertVia, withStage, type Plan } from './chain.js';
 import { applySourceOverrides, ConfigError, ignorePatternsFor, type SourceOverrides } from './config.js';
 import { readHookScripts } from './hook-scripts.js';
-import { rewriteSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
+import { rewriteSecrets, unwrittenSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type PlanInspector, type WriteResult } from './util/fs.js';
 import { makeDiagnostic } from './util/diagnostics.js';
 import { withoutSourceText } from './util/mask.js';
 import { expandInstructionImports } from './util/imports.js';
+import { alsoReadBySource, stillEnabled } from './leftovers.js';
 import { validateChange, type ValidationIssue } from './validate/index.js';
 import type {
   Adapter,
@@ -223,6 +224,8 @@ export interface CheckTargetResult {
   variables?: SecretVariable[];
   /** What the files convert would write have wrong. */
   validation?: ValidationIssue[];
+  /** Something that is switched off in the source is still on in the output tree, see `diagnostics`. */
+  isLeftEnabled?: true;
 }
 
 export interface CheckResult {
@@ -231,7 +234,7 @@ export interface CheckResult {
   source: Bundle;
   targets: CheckTargetResult[];
   warnings?: string[];
-  /** True when convert would change nothing. */
+  /** True when convert would change nothing, and nothing that is switched off in the source is still on in the target. */
   inSync: boolean;
 }
 
@@ -251,6 +254,8 @@ export async function resolveSourceHarness(from: HarnessId | 'auto', src: string
 interface PlannedTarget extends Plan {
   id: HarnessId;
   variables?: SecretVariable[];
+  /** Something that is switched off in the source is still on in the output tree. */
+  isLeftEnabled?: true;
 }
 
 /** Plan one target, applying the secrets mode. */
@@ -268,7 +273,7 @@ function planTarget(
   return {
     id: adapter.id,
     files: plan.files.map((file) => (file.merge ? { ...file, reportLiteralSecrets: true } : file)),
-    diagnostics: [...plan.diagnostics, ...diagnostics],
+    diagnostics: [...plan.diagnostics, ...diagnostics, ...unwrittenSecrets(source, mode, plan.files)],
     ...(variables.length > 0 ? { variables } : {}),
   };
 }
@@ -346,10 +351,12 @@ async function planConversion(
     const expanded = opts.expandImports ? await expandInstructionImports(own, src, id) : undefined;
     const planned = planTarget(getAdapter(id), expanded?.bundle ?? own, stepKinds, stepOpts);
     // The steps in between write to a temporary tree.
-    if (sameTree && step.isLast) {
-      const read = new Set(source.mcpServers.map((server) => server.sourcePath));
-      for (const file of planned.files) if (read.has(file.path)) file.isSource = true;
-      planned.diagnostics.push(...appendOnce(source, planned.files));
+    if (step.isLast) {
+      const outDir = opts.out ?? '.';
+      if (sameTree) planned.diagnostics.push(...appendOnce(source, planned.files), ...(await alsoReadBySource(source, planned.files, outDir)));
+      const left = await stillEnabled(source, id, kinds, opts.options, outDir);
+      planned.diagnostics.push(...left);
+      if (left.length > 0) planned.isLeftEnabled = true;
     }
     if (expanded) planned.diagnostics.push(...expanded.diagnostics);
     scripts?.finish(planned);
@@ -391,19 +398,27 @@ function validator(id: HarnessId, validate = true): { issues: ValidationIssue[];
 const validationOf = (issues: ValidationIssue[]): { validation?: ValidationIssue[] } =>
   issues.length > 0 ? { validation: issues } : {};
 
+/** Whether a secret is in a file of the source that this run does not write to. */
+function keptInSource(source: Bundle, targets: PlannedTarget[], outDir: string): (secret: string) => boolean {
+  const same = (file: string): string => path.resolve(file).replace(/\.jsonc$/, '.json');
+  const written = new Set(targets.flatMap(({ files }) => files.map((file) => same(path.join(outDir, file.path)))));
+  const kept = [...textsOf(source)].filter(([file]) => !written.has(same(file))).map(([, text]) => text);
+  return (secret) => kept.some((text) => text.includes(secret) || text.includes(JSON.stringify(secret).slice(1, -1)));
+}
+
 /** Compare every planned target with the output tree, and validate what would be written. */
 async function compareTargets(
   outDir: string,
   targets: PlannedTarget[],
-  opts: { diff?: boolean; validate?: boolean },
+  opts: { source: Bundle; diff?: boolean; validate?: boolean; isPreview?: boolean },
 ): Promise<{ files: CheckedFile[]; validation?: ValidationIssue[] }[]> {
   const validators = targets.map((t) => validator(t.id, opts.validate));
-  const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect));
+  const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect), keptInSource(opts.source, targets, outDir));
   return compared.map((files, i) => ({
     files: files.map((file) => {
       const text = opts.diff ? diffComparison(file) : undefined;
-      const { before, after, ...checked } = file;
-      return text === undefined ? checked : { ...checked, diff: text };
+      const { before, after, needsForce, ...checked } = file;
+      return { ...checked, ...(text === undefined ? {} : { diff: text }), ...(opts.isPreview && needsForce !== undefined ? { needsForce } : {}) };
     }),
     ...validationOf(validators[i]?.issues ?? []),
   }));
@@ -414,16 +429,17 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const { targets: planned, ...rest } = await planConversion(opts);
   const conversion = { ...rest, ...(opts.validate === false ? { validationSkipped: true as const } : {}) };
   if (opts.dryRun) {
-    const previews = await compareTargets(outDir, planned, { validate: opts.validate });
+    const previews = await compareTargets(outDir, planned, { source: rest.source, validate: opts.validate, isPreview: true });
     return {
       ...conversion,
       targets: planned.map((target, i) => ({ ...target, preview: previews[i]?.files, ...validationOf(previews[i]?.validation ?? []) })),
     };
   }
   const targets: ConvertTargetResult[] = [];
+  const isKept = keptInSource(rest.source, planned, outDir);
   for (const target of planned) {
     const { issues, inspect } = validator(target.id, opts.validate);
-    const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect });
+    const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect, isKept });
     targets.push({ ...target, write, ...validationOf(issues) });
   }
   return { ...conversion, targets };
@@ -436,11 +452,11 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
  */
 export async function check(opts: CheckOptions): Promise<CheckResult> {
   const { targets: planned, ...conversion } = await planConversion(opts);
-  const compared = await compareTargets(opts.out ?? '.', planned, { diff: opts.diff });
+  const compared = await compareTargets(opts.out ?? '.', planned, { source: conversion.source, diff: opts.diff });
   return {
     ...conversion,
     targets: planned.map(({ files: _planned, ...target }, i) => ({ ...target, files: [], ...compared[i] })),
-    inSync: compared.every(({ files }) => files.every((file) => file.status === 'in-sync')),
+    inSync: compared.every(({ files }) => files.every((file) => file.status === 'in-sync')) && !planned.some((target) => target.isLeftEnabled),
   };
 }
 

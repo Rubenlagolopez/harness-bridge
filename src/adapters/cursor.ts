@@ -708,7 +708,9 @@ function terminalPattern(rule: string, specifier: string, diagnostics: Diagnosti
   const [, command, args] = /^([^\s:*?]+) (\S.*)$/s.exec(specifier) ?? [];
   // `foo:bar` would be the command `foo` with the arguments `bar`.
   const isPrefix = pattern.kind === 'prefix' && !/^\s|^[^\s:]+:/.test(pattern.text);
-  const entry = isPrefix ? pattern.text : command === undefined ? undefined : `${command}:${args}`;
+  // The prefix `git` is a part of `git*`.
+  const isStart = pattern.kind === 'start' && !/[\s:]/.test(pattern.text);
+  const entry = isPrefix || isStart ? pattern.text : command === undefined ? undefined : `${command}:${args}`;
   diagnostics.push(
     entry === undefined
       ? widened(rule, 'Cursor terminalAllowlist entries are command prefixes, so it would also allow any arguments')

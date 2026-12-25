@@ -74,13 +74,18 @@ describe('merging into the config of the user', () => {
     const headers = { Authorization: 'Bearer MINE' };
     const own = '{ // mine\n  "mcpServers": {\n    "pg": { "url": "https://old.example/mcp", "headers": { "Authorization": "Bearer MINE" } },\n    // same one\n    "same": { "url": "https://same.example", "headers": { "Authorization": "Bearer MINE" } },\n    "run": { "command": "npx", "args": ["a"], "env": { "T": "MINE" } }\n  }\n}\n';
     await put(out, { '.cursor/mcp.json': own, '.grok/config.toml': '[mcp_servers.pg]\nurl = "https://old.example/mcp"\nheaders = { Authorization = "Bearer MINE" }\n', 'opencode.json': { mcp: { run: { type: 'local', command: ['npx', 'a'], environment: { T: 'MINE' } } } } });
+    // The credentials that go are the only copy in these files: not without --force.
+    for (const to of ['grok', 'opencode'] as const) {
+      const { targets } = await convert({ from: 'claude-code', to, src, out });
+      expect(targets[0]!.write!.conflicts, to).toEqual([expect.objectContaining({ message: expect.stringMatching(/only copy of these secrets.*(?:pg\.headers\.Authorization|run\.environment\.T)/) })]);
+    }
     const { notes } = await run('claude-code', 'cursor');
     expect((await json('.cursor/mcp.json')).mcpServers).toEqual({ pg: { url: 'https://new.example/mcp' }, same: { url: 'https://same.example', headers }, run: { command: 'npx', args: ['b'] } });
     expect(await read('.cursor/mcp.json')).toContain('// same one');
     expect(notes.filter((note) => note.includes('another command or URL'))).toEqual([expect.stringContaining('mcpServers.pg'), expect.stringContaining('mcpServers.run')]);
-    await run('claude-code', 'grok');
+    await run('claude-code', 'grok', { force: true });
     expect(await read('.grok/config.toml')).not.toContain('MINE');
-    await run('claude-code', 'opencode');
+    await run('claude-code', 'opencode', { force: true });
     expect((await json('opencode.json')).mcp.run).toEqual({ type: 'local', command: ['npx', 'b'] });
   });
 
@@ -429,7 +434,7 @@ describe('--secrets in the project itself', () => {
     const convertInPlace = (force: boolean) => convert({ from: 'claude-code', to: 'copilot', src, out: src, secrets: 'env', force });
     const refused = (await convertInPlace(false)).targets[0]!.write!;
     expect(refused.written).toEqual([]);
-    expect(refused.conflicts).toEqual([{ path: '.mcp.json', message: expect.stringMatching(/come from.*mcpServers\.a\.env\.API_KEY.*--force/) }]);
+    expect(refused.conflicts).toEqual([{ path: '.mcp.json', message: expect.stringMatching(/only copy.*mcpServers\.a\.env\.API_KEY.*--force/) }]);
     expect(refused.conflicts[0]!.message).not.toMatch(/THEONLYCOPY|LOG_LEVEL/);
     expect(await read('.mcp.json', src)).toContain('THEONLYCOPY');
 
@@ -540,7 +545,7 @@ describe('secrets in the arguments and URL of an MCP server', () => {
     for (const to of ['opencode', 'codex', 'cursor'] as const) {
       const cli = ['--from', 'claude-code', '--to', to, '--src', src, '--out', out];
       if (to === 'opencode') await put(out, { 'opencode.json': { mcp: { a: { type: 'local', command: ['npx', '--token', 'OLDSECRET'] } } } });
-      outputs.push(runCli(['check', '--diff', ...cli]).stdout, runCli(['convert', '--dry-run', ...cli]).stdout, runCli(['convert', '--json', ...cli]).stdout);
+      outputs.push(runCli(['check', '--diff', ...cli]).stdout, runCli(['convert', '--dry-run', ...cli]).stdout, runCli(['convert', '--json', ...cli, '--force']).stdout);
     }
     for (const text of outputs) {
       expect(text).not.toMatch(/(?:ARG|URL|OLD)SECRET/);

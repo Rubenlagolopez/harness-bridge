@@ -36,18 +36,102 @@ export function secretArgument(args: readonly unknown[], i: number): string | un
 
 /** Secrets in a URL: query parameters with a secret name, and a password before the host. */
 export function secretsInUrl(url: string): string[] {
-  if (!/^\w+:\/\//.test(url)) return [];
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return [];
   const query = [...url.matchAll(/[?&]([^=&#]+)=([^&#]*)/g)].flatMap(([, key = '', value = '']) => (SECRET_VALUE_KEYS.test(key) ? [value] : []));
-  const [, password] = /^\w+:\/\/[^/@\s]*:([^/@\s]+)@/.exec(url) ?? [];
+  const [, password] = /^[a-z][a-z0-9+.-]*:\/\/[^/@\s:]*:([^/@\s]+)@/i.exec(url) ?? [];
   return [...query, ...(password === undefined ? [] : [password])].filter((value) => value !== '');
 }
 
 /** Lists of command line arguments. */
 export const isArgumentList = (key: string | undefined): boolean => key === 'args' || key === 'command';
 
+// ---------------------------------------------------------------------------
+// Secrets in free text: commands, addresses, permission rules, prose, scripts
+// ---------------------------------------------------------------------------
+
+/** Keys that match `SECRET_VALUE_KEYS` but name or locate something instead of being the secret. */
+export const NOT_A_SECRET_KEY = /(?:env[_-]?vars?|url|uri|endpoint|name|method|param|helper|file|path|mode|type|tokenizer)$/i;
+const KEY = `[\\w.-]{0,100}${SECRET_VALUE_KEYS.source}[\\w.-]{0,100}`;
+/** What can be the value; a reference (`$X`, `{env:X}`, `<your token>`) cannot. */
+const VALUE = '[^\\s"\'`\\\\,;|&<>(){}$*]{6,}';
+/**
+ * The last group is the value, a group before it is the name it goes by.  Names
+ * only start at the start of a word and have a limit: from every letter of a
+ * long one it would take quadratic time.
+ */
+const TEXT_SECRETS: RegExp[] = [
+  // https://user:password@host, and https://token@host
+  /(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*:\/\/[^\s/@:"'`]*:(?![${])([^\s/@"'`\\]+)@/gi,
+  /(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*:\/\/([^\s"'`\\,;|&<>(){}$*/@]{6,})@/gi,
+  // ?token=x
+  new RegExp(`[?&](${KEY})=([^&#\\s"'\`\\\\{}$*]+)`, 'gi'),
+  new RegExp(`\\b(?:Bearer|Basic|Token|ApiKey)\\s+(${VALUE})`, 'gi'),
+  // token = "x", "token": "x", TOKEN=x
+  new RegExp(`(?<![\\w.-])(${KEY})\\\\?["']?[ \t]*[:=][ \t]*\\\\?["']?(${VALUE})`, 'gi'),
+  // --token x
+  new RegExp(`(?<![\\w.-])(--?${KEY})[ \t]+\\\\?["']?(${VALUE})`, 'gi'),
+  // Tokens that are known by their form.
+  /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.eyJ[\w.-]{10,})/g,
+];
+
+/** Text is full of `token: string` and `--secrets strip`, so there a value has to look like one: with a digit, and no plain number or path. */
+export const looksSecret = (value: string): boolean => value.length >= 6 && /\d/.test(value) && !/^[\d.]+$/.test(value) && !/^(?:[.~]?\/|%\w+%$)/.test(value);
+
+/** Find the secrets in free text.  A value without a digit is only found in an address, so a short word as a password can be missed. */
+function textSecrets(text: string): { at: number; value: string }[] {
+  return TEXT_SECRETS.flatMap((pattern, i) =>
+    [...text.matchAll(pattern)].flatMap((match) => {
+      const value = match.at(-1)!;
+      const name = match.length > 2 ? match[1]! : '';
+      const isAddress = i === 0 || i === 2;
+      if (NOT_A_SECRET_KEY.test(name) || (!isAddress && !looksSecret(value))) return [];
+      return [{ at: match.index + match[0].lastIndexOf(value), value }];
+    }));
+}
+
+export const findSecrets = (text: string): string[] => [...new Set(textSecrets(text).map(({ value }) => value))];
+
+/** `text` for the screen: without the secrets it holds, and without `known` ones. */
+export function redactText(text: string, known: readonly string[] = []): string {
+  let result = '';
+  let cursor = 0;
+  for (const { at, value } of textSecrets(text).sort((a, b) => a.at - b.at)) {
+    if (at < cursor) continue;
+    result += text.slice(cursor, at) + MASK;
+    cursor = at + value.length;
+  }
+  result += text.slice(cursor);
+  for (const value of [...known].sort((a, b) => b.length - a.length)) if (value.length >= 8) result = result.replaceAll(value, MASK);
+  return result;
+}
+
+/** The same for a file; bytes that are no text stay as they are. */
+export function redactBytes(bytes: Uint8Array, known: readonly string[] = []): Uint8Array {
+  const text = Buffer.from(bytes).toString('utf8');
+  if (bytes.includes(0) || !Buffer.from(text, 'utf8').equals(bytes)) return bytes;
+  const redacted = redactText(text, known);
+  return redacted === text ? bytes : new Uint8Array(Buffer.from(redacted, 'utf8'));
+}
+
+/** The same for every string in `value`, for output as JSON. */
+export function redactStrings<T>(value: T, known: readonly string[] = []): T {
+  if (typeof value === 'string') return redactText(value, known) as T;
+  if (Array.isArray(value)) return value.map((item: unknown) => redactStrings(item, known)) as T;
+  if (value instanceof Uint8Array) return redactBytes(value, known) as T;
+  if (value === null || typeof value !== 'object' || value instanceof Date) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, child]) => [redactText(key, known), redactStrings(child, known)])) as T;
+}
+
 const MASK = '***';
-/** Any word that marks a secret, for text whose structure is unknown. */
-const SECRET_HINT = new RegExp(`${SECRET_VALUE_KEYS.source}|\\b(?:env|environment|http_?headers|headers)\\b`, 'i');
+/** Any word that marks a secret, or an address with a password, for text whose structure is unknown. */
+const SECRET_HINT = new RegExp(`${SECRET_VALUE_KEYS.source}|\\b(?:env|environment|http_?headers|headers)\\b|://[^\\s/@]+@`, 'i');
+/** Values in a comment that look like a secret, whatever their name: `// "DB_PW": "x1..."` is an old entry of `env`. */
+const secretsInComment = (comment: string): string[] => [
+  ...findSecrets(comment),
+  ...[...comment.matchAll(/["'\w][ \t]*[:=][ \t]*["']?([^\s"',]+)/g)].map((match) => match[1]!).filter((value) => value.length >= 8 && looksSecret(value) && /[a-z]/i.test(value)),
+];
+/** A comment with `name: value` in a file that holds secrets may be an old one. */
+const COMMENTED_VALUE = /["'\w]\s*[:=]\s*["']?[^\s"']/;
 /** Values of permission maps such as `{ "secrets/**": "deny" }`. */
 const PERMISSION_VALUES = new Set(['allow', 'ask', 'deny']);
 
@@ -77,6 +161,8 @@ interface Tree {
   node: object;
   children?: [key: string, child: Tree][];
   value?: unknown;
+  /** The value as it is written in the file. */
+  raw?: string;
   /** Replace this value with the mask. */
   hide(): void;
 }
@@ -105,7 +191,10 @@ function hideSecrets(tree: Tree, secrets: Map<string, string>): void {
       return;
     }
     const named = (typeof value === 'string' && !PERMISSION_VALUES.has(value)) || typeof value === 'number';
-    if (secrecy === 'all' || (secrecy === 'named' && named) || (typeof value === 'string' && secretsInUrl(value).length > 0)) {
+    // Escapes and line breaks can keep a secret from being found in the text later.
+    const { raw } = current;
+    const isBroken = typeof value === 'string' && raw !== undefined && findSecrets(value).some((secret) => !findSecrets(raw).includes(secret));
+    if (isBroken || secrecy === 'all' || (secrecy === 'named' && named) || (typeof value === 'string' && secretsInUrl(value).length > 0)) {
       secrets.set(keyPath, String(value));
       current.hide();
     }
@@ -131,7 +220,7 @@ interface TextRange {
 /** Apply the edits that hide values, and hide the comments too if one of them mentions a secret. */
 function applyMasks(text: string, edits: Edit[], comments: TextRange[]): string {
   const textOf = (c: TextRange): string => text.slice(c.offset, c.offset + c.length);
-  if (!comments.some((c) => SECRET_HINT.test(textOf(c)))) return applyEdits(text, edits);
+  if (!comments.some((c) => SECRET_HINT.test(textOf(c)) || (edits.length > 0 && COMMENTED_VALUE.test(textOf(c))) || secretsInComment(textOf(c)).length > 0)) return applyEdits(text, edits);
   const hidden = comments
     // The header of a YAML block scalar can hold a comment that is already gone.
     .filter((c) => !edits.some((e) => c.offset >= e.offset && c.offset < e.offset + e.length))
@@ -143,21 +232,32 @@ function applyMasks(text: string, edits: Edit[], comments: TextRange[]): string 
   return applyEdits(text, [...edits, ...hidden]);
 }
 
-function jsonTree(node: JsonNode, edits: Edit[]): Tree {
+function jsonTree(node: JsonNode, text: string, edits: Edit[]): Tree {
   const hide = (): void => {
     edits.push({ offset: node.offset, length: node.length, content: `"${MASK}"` });
   };
   if (node.type === 'object') {
     const children = (node.children ?? []).flatMap((property): [string, Tree][] => {
       const [key, value] = property.children ?? [];
-      return key && value ? [[String(key.value), jsonTree(value, edits)]] : [];
+      return key && value ? [[String(key.value), jsonTree(value, text, edits)]] : [];
     });
     return { node, children, hide };
   }
   if (node.type === 'array') {
-    return { node, children: (node.children ?? []).map((child, i) => [String(i), jsonTree(child, edits)]), hide };
+    return { node, children: (node.children ?? []).map((child, i) => [String(i), jsonTree(child, text, edits)]), hide };
   }
-  return { node, value: node.value as unknown, hide };
+  return { node, value: node.value as unknown, raw: text.slice(node.offset, node.offset + node.length), hide };
+}
+
+function jsonComments(text: string): TextRange[] {
+  const comments: TextRange[] = [];
+  const scanner = createScanner(text, false);
+  for (let kind = scanner.scan(); kind !== SyntaxKind.EOF; kind = scanner.scan()) {
+    if (kind === SyntaxKind.LineCommentTrivia || kind === SyntaxKind.BlockCommentTrivia) {
+      comments.push({ offset: scanner.getTokenOffset(), length: scanner.getTokenLength() });
+    }
+  }
+  return comments;
 }
 
 function maskJson(text: string): MaskedText | undefined {
@@ -166,15 +266,8 @@ function maskJson(text: string): MaskedText | undefined {
   if (errors.length > 0 || !root) return undefined;
   const edits: Edit[] = [];
   const secrets = new Map<string, string>();
-  hideSecrets(jsonTree(root, edits), secrets);
-  const comments: TextRange[] = [];
-  const scanner = createScanner(text, false);
-  for (let kind = scanner.scan(); kind !== SyntaxKind.EOF; kind = scanner.scan()) {
-    if (kind === SyntaxKind.LineCommentTrivia || kind === SyntaxKind.BlockCommentTrivia) {
-      comments.push({ offset: scanner.getTokenOffset(), length: scanner.getTokenLength() });
-    }
-  }
-  return { text: applyMasks(text, edits, comments), secrets };
+  hideSecrets(jsonTree(root, text, edits), secrets);
+  return { text: applyMasks(text, edits, jsonComments(text)), secrets };
 }
 
 function yamlTree(doc: Document, source: unknown, text: string, edits: Edit[]): Tree {
@@ -202,18 +295,12 @@ function yamlTree(doc: Document, source: unknown, text: string, edits: Edit[]): 
     });
   } else if (isScalar(node)) {
     tree.value = node.value;
+    if (range) tree.raw = text.slice(range[0], range[1]);
   }
   return tree;
 }
 
-function maskYaml(text: string): MaskedText | undefined {
-  const docs = parseAllDocuments(text);
-  const edits: Edit[] = [];
-  const secrets = new Map<string, string>();
-  for (const doc of docs) {
-    if (doc.errors.length > 0) return undefined;
-    hideSecrets(yamlTree(doc, doc.contents, text, edits), secrets);
-  }
+function yamlComments(text: string): TextRange[] {
   const comments: TextRange[] = [];
   let offset = 0;
   let previous = '';
@@ -224,7 +311,18 @@ function maskYaml(text: string): MaskedText | undefined {
     if (!isMarker) offset += token.length;
     previous = token;
   }
-  return { text: applyMasks(text, edits, comments), secrets };
+  return comments;
+}
+
+function maskYaml(text: string): MaskedText | undefined {
+  const docs = parseAllDocuments(text);
+  const edits: Edit[] = [];
+  const secrets = new Map<string, string>();
+  for (const doc of docs) {
+    if (doc.errors.length > 0) return undefined;
+    hideSecrets(yamlTree(doc, doc.contents, text, edits), secrets);
+  }
+  return { text: applyMasks(text, edits, yamlComments(text)), secrets };
 }
 
 function tomlTree(value: unknown, hide: () => void): Tree {
@@ -258,7 +356,7 @@ function maskFrontmatter(text: string): MaskedText | undefined {
   return masked && { text: masked.text + text.slice(head.length), secrets: masked.secrets };
 }
 
-const DOTENV_LINE = /^(\s*(?:export\s+)?([\w.-]+)\s*=\s*)(\S.*)$/;
+const DOTENV_LINE = /^(\s*(?:#\s*)*(?:export\s+)?([\w.-]+)\s*=\s*)(\S.*)$/;
 const SECRET_ASSIGNMENT = new RegExp(`((${SECRET_VALUE_KEYS.source}[\\w.-]*)["']?\\s*[:=]\\s*)([^\\s{[(].*)$`, 'i');
 
 /** Mask the value of `KEY=value` and `key: value` lines in scripts and other plain text. */
@@ -272,6 +370,15 @@ function maskLines(text: string, assignment: RegExp): MaskedText {
     return line.slice(0, line.length - value.length) + MASK;
   });
   return { text: lines.join('\n'), secrets };
+}
+
+/** Values in the comments of a config file that look like a secret, whatever their name. */
+export function commentedSecrets(format: 'json' | 'toml' | 'yaml', text: string): string[] {
+  const comments =
+    format === 'toml'
+      ? [...text.matchAll(/^[^"'\n]*?(#.*)$/gm)].map((match) => match[1]!)
+      : (format === 'json' ? jsonComments(text) : yamlComments(text)).map((c) => text.slice(c.offset, c.offset + c.length));
+  return comments.flatMap(secretsInComment);
 }
 
 // ---------------------------------------------------------------------------
@@ -311,13 +418,17 @@ export function maskPair(
   const mask = maskerFor(filePath, merge);
   const sides = [before, after].map((text): MaskedText | undefined => {
     if (text.trim() === '') return { text, secrets: new Map() };
-    return mask(text) ?? (SECRET_HINT.test(text) ? undefined : { text, secrets: new Map() });
+    const bom = text.startsWith('\uFEFF') ? '\uFEFF' : '';
+    const masked = mask(text.slice(bom.length));
+    if (masked) return { ...masked, text: bom + masked.text };
+    return SECRET_HINT.test(text) || secretsInComment(text).length > 0 ? undefined : { text, secrets: new Map() };
   });
   const [left, right] = sides;
   if (!left || !right) return undefined;
 
   // Nothing to hide on either side: show the files exactly as they are.
-  if (left.secrets.size + right.secrets.size === 0 && !SECRET_HINT.test(before) && !SECRET_HINT.test(after)) {
+  const isClean = (text: string, masked: string): boolean => !SECRET_HINT.test(text) && redactText(masked) === text;
+  if (left.secrets.size + right.secrets.size === 0 && isClean(before, left.text) && isClean(after, right.text)) {
     return { before, after, changedSecrets: [] };
   }
   // The same secret may be repeated outside the keys we know (an argument, a comment).
@@ -325,7 +436,7 @@ export function maskPair(
   const repeated = [...new Set([...left.secrets.values(), ...right.secrets.values()].flatMap(parts))]
     .filter((value) => value.length >= 8)
     .sort((a, b) => b.length - a.length);
-  const scrub = (text: string): string => repeated.reduce((result, value) => result.replaceAll(value, MASK), text);
+  const scrub = (text: string): string => redactText(text, repeated);
   const changedSecrets = [...left.secrets].flatMap(([key, value]) => {
     const other = right.secrets.get(key);
     return other !== undefined && other !== value ? [key] : [];

@@ -298,12 +298,14 @@ describe('merging into an existing file', () => {
   });
 
   it.each<[SecretMode, RegExp | undefined, string]>([
-    ['copy', undefined, 'new-secret'],
+    ['copy', /^these secrets of the existing file took the value of the source: mcpServers\.api\.env\.NEW_KEY$/, 'new-secret'],
     ['env', /: mcpServers\.api\.env\.OLD_KEY;/, '${env:NEW_KEY}'],
     ['strip', /: mcpServers\.api\.env\.NEW_KEY, mcpServers\.api\.env\.OLD_KEY;/, 'old-secret'],
   ])('%s says which old literals stay', async (mode, expected, value) => {
     const checked = await check({ ...options(mode), diff: true });
-    const result = await convert(options(mode));
+    // A reference in place of the user's own literal would destroy the only copy.
+    if (mode === 'env') expect((await convert(options(mode))).targets[0]!.write!.conflicts).toEqual([expect.objectContaining({ message: expect.stringMatching(/only copy of these secrets.*: mcpServers\.api\.env\.NEW_KEY;.*--force/) })]);
+    const result = await convert({ ...options(mode), force: mode === 'env' });
     const written = JSON.parse(await fs.readFile(path.join(dir, 'out/.cursor/mcp.json'), 'utf8'));
     expect(written.mcpServers.api.env.NEW_KEY).toBe(value);
     // Never deleted without being asked.
@@ -318,7 +320,7 @@ describe('merging into an existing file', () => {
   });
 
   it('is in sync with itself, but not with another mode', async () => {
-    await convert(options('env'));
+    await convert({ ...options('env'), force: true });
     expect((await check(options('env'))).inSync).toBe(true);
     expect((await check(options('copy'))).inSync).toBe(false);
     // The note stays even when there is nothing to write.

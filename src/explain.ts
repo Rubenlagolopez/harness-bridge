@@ -269,7 +269,7 @@ async function explainKind(from: Adapter, to: Adapter, kind: ArtifactKind, notes
   const changes = { approximated: approximated.list(keptFields), lost: lost.list(keptFields) };
   const result = ((): ExplainResult => {
     if (lostItems === samples.length) return 'lost';
-    if (lostItems + approximatedItems === samples.length) return 'approximated';
+    if (approximatedItems === samples.length) return 'approximated';
     return changes.approximated.length + changes.lost.length === 0 ? 'kept' : 'partly';
   })();
   return { kind, result, kept: { items: [...keptItems], fields: [...keptFields] }, ...changes };

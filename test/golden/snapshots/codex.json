@@ -1667,6 +1667,14 @@
           "item": "reviewer",
           "field": null,
           "message": "Model 'gpt-6.2-sol' for agent 'reviewer' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'bash', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },

@@ -60,6 +60,8 @@ import {
   type SecretVariable,
   type ValidationIssue,
 } from './index.js';
+import { secretValues } from './util/diagnostics.js';
+import { redactStrings, redactText } from './util/mask.js';
 import { VERSION } from './version.js';
 
 class UsageError extends Error {}
@@ -203,14 +205,24 @@ function printInspectHuman(id: HarnessId, bundle: Bundle): void {
   }
 }
 
+/** Secrets of the source, which must not be printed wherever they are repeated. */
+let knownSecrets: string[] = [];
+
+/** Everything this file prints goes through here. */
+const console = {
+  log: (text = ''): void => globalThis.console.log(redactText(text, knownSecrets)),
+  error: (text = ''): void => globalThis.console.error(redactText(text, knownSecrets)),
+};
+const printJson = (value: unknown): void => globalThis.console.log(JSON.stringify(redactStrings(value, knownSecrets), null, 2));
+
 function displayContent(content: string | Uint8Array): string {
-  const masked = maskPlannedContent(content);
+  const masked = maskPlannedContent(content, knownSecrets);
   if (typeof masked === 'string') return masked;
   return `<binary ${masked.byteLength} bytes>`;
 }
 
 function jsonFileContent(content: string | Uint8Array): string | { encoding: 'base64'; data: string } {
-  const masked = maskPlannedContent(content);
+  const masked = maskPlannedContent(content, knownSecrets);
   if (typeof masked === 'string') return masked;
   return { encoding: 'base64', data: Buffer.from(masked).toString('base64') };
 }
@@ -223,9 +235,11 @@ function allDiagnosticsFor(source: Bundle, target: { diagnostics: Diagnostic[] }
   return [...source.diagnostics, ...target.diagnostics];
 }
 
-function targetHasErrors(source: Bundle, target: ConvertTargetResult): boolean {
+/** True when the run failed, or when a dry run shows that the real one would refuse a file. */
+function targetHasErrors(source: Bundle, target: ConvertTargetResult, force: boolean): boolean {
   if (allDiagnosticsFor(source, target).some((d) => d.level === 'error')) return true;
   if (target.write && (target.write.conflicts.length > 0 || target.write.errors.length > 0)) return true;
+  if (target.preview?.some((file) => file.status === 'blocked' || (!force && file.needsForce !== undefined))) return true;
   if (target.validation?.some((issue) => issue.level === 'error')) return true;
   return false;
 }
@@ -305,9 +319,11 @@ function rollbackSummary(rollback: RollbackResult): string {
 const sourceChain = (result: { from: HarnessId; via?: HarnessId[] }): string => [result.from, ...(result.via ?? [])].join(' -> ');
 
 /** What a dry run knows about a file that is there already. */
-function previewLines(preview: { status: string; message?: string; notes?: string[] } | undefined): { label: string; text: string }[] {
+function previewLines(preview: CheckedFile | undefined, force: boolean): { label: string; text: string }[] {
+  const refused = preview?.status === 'blocked' ? preview.message : force ? undefined : preview?.needsForce;
   return [
-    ...(preview?.message === undefined ? [] : [{ label: preview.status === 'blocked' ? 'CONFLICT' : 'WARNING', text: preview.message }]),
+    ...(refused === undefined ? [] : [{ label: 'CONFLICT', text: refused }]),
+    ...(preview?.message === undefined || refused !== undefined ? [] : [{ label: 'WARNING', text: preview.message }]),
     ...(preview?.notes ?? []).map((text) => ({ label: 'NOTE', text })),
   ];
 }
@@ -330,7 +346,7 @@ function printConvertHuman(result: ConvertResult, meta: ConvertMeta): void {
       const file = targetPath(target, i);
       console.log(`  ${meta.dryRun ? 'plan' : 'write'} ${file}${mergeInfo} (${bytesLength(f.content)} bytes)`);
       if (meta.dryRun) {
-        for (const line of previewLines(target.preview?.[i])) console.log(`  ${line.label} ${file}: ${line.text}`);
+        for (const line of previewLines(target.preview?.[i], meta.force)) console.log(`  ${line.label} ${file}: ${line.text}`);
         console.log(`--- ${file} ---`);
         const text = displayContent(f.content);
         console.log(text.endsWith('\n') ? text.slice(0, -1) : text);
@@ -379,7 +395,7 @@ function buildJsonOutput(result: ConvertResult, meta: ConvertMeta): unknown {
       files: t.files.map((f, i) => ({
         path: targetPath(t, i),
         ...(targetPath(t, i) !== f.path ? { plannedPath: f.path } : {}),
-        ...(meta.dryRun && previewLines(t.preview?.[i]).length > 0 ? { preview: previewLines(t.preview?.[i]).map(({ label, text }) => `${label}: ${text}`) } : {}),
+        ...(meta.dryRun && previewLines(t.preview?.[i], meta.force).length > 0 ? { preview: previewLines(t.preview?.[i], meta.force).map(({ label, text }) => `${label}: ${text}`) } : {}),
         merge: f.merge,
         content: jsonFileContent(f.content),
       })),
@@ -437,7 +453,7 @@ function buildMarkdownReport(result: ConvertResult, meta: ConvertMeta): string {
     } else {
       for (const [i, f] of target.files.entries()) {
         lines.push(`- \`${targetPath(target, i)}\`${f.merge ? ` (merge: ${f.merge})` : ''} — ${bytesLength(f.content)} bytes`);
-        if (meta.dryRun) for (const { label, text } of previewLines(target.preview?.[i])) lines.push(`  - ${label}: ${text}`);
+        if (meta.dryRun) for (const { label, text } of previewLines(target.preview?.[i], meta.force)) lines.push(`  - ${label}: ${text}`);
       }
     }
     lines.push('');
@@ -661,28 +677,30 @@ async function writeReport(rawOpts: Record<string, unknown>, buildReport: () => 
   if (rawOpts.report === undefined) return;
   const reportPath = path.resolve(String(rawOpts.report));
   await fs.mkdir(path.dirname(reportPath), { recursive: true });
-  await fs.writeFile(reportPath, buildReport(), 'utf8');
+  await fs.writeFile(reportPath, redactText(buildReport(), knownSecrets), 'utf8');
   if (!rawOpts.json) console.log(`Report written to ${reportPath}`);
 }
 
 async function cmdConvert(rawOpts: Record<string, unknown>): Promise<void> {
   const { conversion, meta } = await resolveSettings(rawOpts);
   const result = await convert({ ...conversion, force: meta.force, dryRun: meta.dryRun, validate: rawOpts.validate !== false });
+  knownSecrets = secretValues(result.source);
   await writeReport(rawOpts, () => buildMarkdownReport(result, meta));
   if (rawOpts.json) {
-    console.log(JSON.stringify(buildJsonOutput(result, meta), null, 2));
+    printJson(buildJsonOutput(result, meta));
   } else {
     printConvertHuman(result, meta);
   }
-  process.exitCode = result.targets.some((target) => targetHasErrors(result.source, target)) ? 1 : 0;
+  process.exitCode = result.targets.some((target) => targetHasErrors(result.source, target, meta.force)) ? 1 : 0;
 }
 
 async function cmdCheck(rawOpts: Record<string, unknown>): Promise<void> {
   const { conversion, meta } = await resolveSettings(rawOpts);
   const result = await check({ ...conversion, diff: rawOpts.diff === true });
+  knownSecrets = secretValues(result.source);
   await writeReport(rawOpts, () => buildCheckReport(result, meta));
   if (rawOpts.json) {
-    console.log(JSON.stringify(buildCheckJson(result, meta), null, 2));
+    printJson(buildCheckJson(result, meta));
   } else {
     printCheckHuman(result, meta);
   }
@@ -696,7 +714,7 @@ async function cmdExplain(rawOpts: Record<string, unknown>): Promise<void> {
   const to = [...new Set(parseTargets(String(rawOpts.to)))];
   const kinds = parseKinds(rawOpts.kinds === undefined ? undefined : String(rawOpts.kinds));
   const explanation = await explain({ from, to, kinds });
-  if (rawOpts.json) console.log(JSON.stringify(explanation, null, 2));
+  if (rawOpts.json) printJson(explanation);
   else printExplanation(explanation);
 }
 
@@ -709,7 +727,7 @@ async function cmdValidate(dir: string, rawOpts: Record<string, unknown>): Promi
   const count = (level: Diagnostic['level']): number => issues.filter((issue) => issue.level === level).length;
   const summary = { errors: count('error'), warnings: count('warn'), info: count('info') };
   if (rawOpts.json) {
-    console.log(JSON.stringify({ harness: id, dir, valid: summary.errors === 0, ...summary, files, issues }, null, 2));
+    printJson({ harness: id, dir, valid: summary.errors === 0, ...summary, files, issues });
   } else {
     console.log(`Validating ${id} files in ${dir}`);
     if (files.length === 0) console.log('  (no files with a known format found)');
@@ -728,7 +746,8 @@ async function cmdInit(dir: string, rawOpts: Record<string, unknown>): Promise<v
   const detected = await detectHarnesses(dir);
   const guess = chooseStarter(detected);
   const from = rawOpts.from !== undefined ? parseFrom(String(rawOpts.from)) : guess.from;
-  const to = rawOpts.to !== undefined ? parseTargets(String(rawOpts.to)) : guess.to.filter((id) => id !== from);
+  const others = [guess.from, ...guess.to].filter((id): id is HarnessId => id !== 'auto' && id !== from && (id !== guess.from || detected.includes(id)));
+  const to = rawOpts.to !== undefined ? parseTargets(String(rawOpts.to)) : rawOpts.from !== undefined ? others : guess.to;
   const content = starterConfig({ from, to });
 
   const result = await writePlannedFiles(dir, [{ path: name, content }], { force: rawOpts.force === true });
@@ -737,8 +756,9 @@ async function cmdInit(dir: string, rawOpts: Record<string, unknown>): Promise<v
 
   console.log(`Detected: ${detected.length > 0 ? detected.join(', ') : '(none)'}`);
   console.log(`Wrote ${path.resolve(dir, name)} (from: ${from}, to: ${to.length > 0 ? to.join(', ') : 'not set'})`);
-  if (to.length === 0) console.log('Next: set "to" in the file, then run `harness-bridge convert --dry-run`.');
-  else console.log('Next: check "from" and "to" in the file, then run `harness-bridge convert --dry-run`.');
+  // The file is only looked for in the current directory.
+  const command = `run \`harness-bridge convert --dry-run\`${path.resolve(dir) === process.cwd() ? '' : ` in ${path.resolve(dir)}`}`;
+  console.log(to.length === 0 ? `Next: set "to" in the file, then ${command}.` : `Next: check "from" and "to" in the file, then ${command}.`);
 }
 
 async function cmdInspect(rawOpts: Record<string, unknown>): Promise<void> {
@@ -747,9 +767,10 @@ async function cmdInspect(rawOpts: Record<string, unknown>): Promise<void> {
   const src = rawOpts.src !== undefined ? String(rawOpts.src) : scope === 'user' ? os.homedir() : '.';
   const resolved = await resolveSourceHarness(from, src);
   const { bundle } = await readHarnessDetailed(resolved, { src, scope, kinds: ALL_KINDS });
+  knownSecrets = secretValues(bundle);
   const hasErrors = bundle.diagnostics.some((d) => d.level === 'error');
   if (rawOpts.json) {
-    console.log(JSON.stringify(maskBundleSecrets(bundle), null, 2));
+    printJson(maskBundleSecrets(bundle));
   } else {
     printInspectHuman(resolved, bundle);
   }
@@ -759,8 +780,7 @@ async function cmdInspect(rawOpts: Record<string, unknown>): Promise<void> {
 async function cmdDetect(dir: string, rawOpts: Record<string, unknown>): Promise<void> {
   const detected = await detectHarnesses(dir);
   if (rawOpts.json) {
-    console.log(
-      JSON.stringify(
+    printJson(
         {
           dir,
           detected: detected.map((id) => {
@@ -768,9 +788,6 @@ async function cmdDetect(dir: string, rawOpts: Record<string, unknown>): Promise
             return { id, displayName: a.displayName, status: a.status };
           }),
         },
-        null,
-        2,
-      ),
     );
     return;
   }
@@ -787,12 +804,8 @@ async function cmdDetect(dir: string, rawOpts: Record<string, unknown>): Promise
 
 function cmdList(rawOpts: Record<string, unknown>): void {
   if (rawOpts.json) {
-    console.log(
-      JSON.stringify(
+    printJson(
         listAdapters().map((a) => ({ id: a.id, displayName: a.displayName, status: a.status, supports: a.supports })),
-        null,
-        2,
-      ),
     );
     return;
   }
@@ -954,4 +967,5 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+/** Settles when the command is finished; tests that run the CLI in their own process wait for it. */
+export const finished = main();

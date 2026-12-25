@@ -490,7 +490,7 @@
         },
         {
           "path": ".claude/settings.json",
-          "sha256": "0dc5c7f47740f13148ec7fc45c37a0c4e8b1aa309dd2c0dcafe8faba34920e02"
+          "sha256": "810b5a51a60b382bb6effc116d19c96a95e7d3e648d412d74150e6f6fe52dd44"
         },
         {
           "path": ".claude/skills/code-review/SKILL.md",
@@ -529,14 +529,6 @@
           "item": "webfetch(docs.github.com)",
           "field": null,
           "message": "Permission rule 'webfetch(https://docs.github.com/*)' (allow) left out: Claude Code only has domain patterns for web addresses, and 'domain:docs.github.com' would also allow its subdomains"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "hooks",
-          "item": "other:PostToolUseFailure:edit|write",
-          "field": "matcher",
-          "message": "Hook matcher 'edit|write' for event 'other:PostToolUseFailure' is not carried over: claude-code does not document matcher support for 'PostToolUseFailure'; without the matcher the hook will run more often (on every 'PostToolUseFailure' occurrence)"
         },
         {
           "level": "warn",
@@ -1339,6 +1331,14 @@
           "item": "explorer",
           "field": null,
           "message": "Model 'grok-4-fast' for agent 'explorer' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'bash', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },

@@ -96,9 +96,11 @@ export function harnessVariableDiagnostics(
 ): Diagnostic[] {
   const out: Diagnostic[] = [];
   const written = plan.files.map((f) => (typeof f.content === 'string' ? f.content : '')).join('\n');
+  const isWritten = ({ text }: VariableItem): boolean => written.includes(text) || written.includes(JSON.stringify(text).slice(1, -1));
   for (const item of variableItems(bundle, kinds)) {
     const own = [...plan.diagnostics, ...out].filter((d) => d.kind === item.kind && d.item === item.name);
-    if (own.some((d) => d.code === 'dropped' && d.field === undefined)) continue;
+    // Several hooks can have the same name; one of them may be dropped and another written.
+    if (own.some((d) => d.code === 'dropped' && d.field === undefined) && !(item.kind === 'hooks' && isWritten(item))) continue;
     for (const group of HARNESS_VARIABLES) {
       if (!group.kinds.includes(item.kind)) continue;
       const { providerFile } = group;

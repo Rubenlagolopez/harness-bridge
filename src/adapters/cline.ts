@@ -419,6 +419,8 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
     const absRoot = path.join(root, ...dir.split('/'));
     const files = await walkFiles(absRoot);
     for (const rel of files) {
+      // Where harness-bridge puts the scripts that hooks run; Cline runs the files next to it.
+      if (rel.startsWith('scripts/')) continue;
       const base = path.posix.basename(rel);
       const ext = path.posix.extname(base);
       if (!HOOK_EXTENSIONS.has(ext.toLowerCase())) {

@@ -43,7 +43,7 @@ import {
 } from './merge.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
-import { GEMINI_REFERENCE, leftoverSecrets, replacedSecrets } from './secret-values.js';
+import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets, type ConfigVersion } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -82,6 +82,7 @@ export async function readTextIfExists(p: string): Promise<string | undefined> {
   try {
     const bytes = await fs.readFile(p);
     const text = bytes.toString('utf8');
+    readingNotes.getStore()?.texts.set(p, text);
     if (text.includes('\uFFFD') && !Buffer.from(text, 'utf8').equals(bytes)) readingNotes.getStore()?.notUtf8.add(p);
     // Strip a leading UTF-8 BOM so JSON/TOML/YAML/frontmatter parsers see
     // clean text (many editors save Windows/UTF-8-BOM files).
@@ -147,8 +148,8 @@ export interface WalkOptions {
   skipDirs?: string[];
 }
 
-/** Collects what reading passes over during a call of `run`: links that `walkFiles` does not follow, and files that are not UTF-8. */
-export const readingNotes = new AsyncLocalStorage<{ links: Set<string>; notUtf8: Set<string> }>();
+/** Collects during a call of `run` what was read, and what was passed over: links that `walkFiles` does not follow, and files that are not UTF-8. */
+export const readingNotes = new AsyncLocalStorage<{ links: Set<string>; notUtf8: Set<string>; texts: Map<string, string> }>();
 
 const DEFAULT_SKIP_DIRS = ['.git', 'node_modules'];
 
@@ -291,6 +292,8 @@ export interface WriteOptions {
   force?: boolean;
   /** A refusal counts as an error: nothing of the plan is written. */
   inspect?: PlanInspector;
+  /** True for a secret that is in another file too; a merge that loses any other one needs `force`. */
+  isKept?: (secret: string) => boolean;
 }
 
 export interface WrittenFile {
@@ -568,6 +571,7 @@ async function preflightFile(
   file: PlannedFile,
   planned: ReadonlySet<string>,
   pending: ReadonlyMap<string, FileSnapshot>,
+  isKept: (secret: string) => boolean,
 ): Promise<PreflightEntry> {
   const { path: relPath, target, note } = await locateMergeTarget(outAbs, file, planned);
   const notes = note === undefined ? [] : [note];
@@ -576,7 +580,9 @@ async function preflightFile(
     const result: WrittenFile = { path: relPath, action };
     if (relPath !== file.path) result.plannedPath = file.path;
     if (notes.length > 0) result.notes = notes;
-    entry.write = { target, data, mode: file.mode ?? original?.mode, original, result };
+    // Only the executable bit is ours; `check` does not compare the others either.
+    const mode = original && (file.mode === undefined || isExecutable(file.mode) === isExecutable(original.mode)) ? original.mode : file.mode;
+    entry.write = { target, data, mode, original, result };
     return entry;
   };
 
@@ -633,12 +639,15 @@ async function preflightFile(
       notes.push(`the existing file still holds literal secrets that --secrets does not remove: ${paths.join(', ')}; delete them by hand`);
     }
   }
-  if (file.isSource && file.reportLiteralSecrets && file.merge !== 'append-md') {
-    const [before, after] = [existingText, merged.text].map((text) => parseConfig(file.merge as MergeFormat, text).value);
-    const paths = replacedSecrets(before, after, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined).join(', ');
-    if (paths !== '') {
-      entry.needsForce = `the secrets come from this file, and these would be replaced in it: ${paths}; keep their values somewhere else and use --force, or choose another --out`;
-      notes.push(`literal secrets of the source were replaced: ${paths}; their values are no longer in this file`);
+  if (file.merge !== 'append-md' && changed) {
+    const format = file.merge;
+    const [before, after] = [existingText, merged.text].map((text) => ({ text, value: parseConfig(format, text).value })) as [ConfigVersion, ConfigVersion];
+    const found = lostSecrets(format, before, after, isKept, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined);
+    const [lost, updated] = [found.lost.join(', '), found.updated.join(', ')];
+    if (updated !== '') notes.push(`these secrets of the existing file took the value of the source: ${updated}`);
+    if (lost !== '') {
+      entry.needsForce = `it may hold the only copy of these secrets, and they would be gone: ${lost}; keep their values somewhere else and use --force, or choose another --out`;
+      notes.push(`secrets were replaced or removed: ${lost}; their values are no longer in this file`);
     }
   }
   if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
@@ -659,6 +668,7 @@ async function preflight(
   files: PlannedFile[],
   pending: ReadonlyMap<string, FileSnapshot> = new Map(),
   inspect?: PlanInspector,
+  isKept: (secret: string) => boolean = () => false,
 ): Promise<PreflightEntry[]> {
   const seen = new Set<string>();
   const byKey = new Map<string, string>();
@@ -678,7 +688,7 @@ async function preflight(
       entries.push({ file, path: file.path, target: resolveOutputPath(outAbs, file.path), notes: [], error: `${badName}; rename the item in the source` });
       continue;
     }
-    const entry = await preflightFile(outAbs, file, seen, pending);
+    const entry = await preflightFile(outAbs, file, seen, pending, isKept);
     const note = badName === undefined ? portability.get(file) : `${badName}, so the project cannot be checked out there`;
     if (note !== undefined) {
       entry.notes.push(note);
@@ -705,6 +715,8 @@ export interface FileComparison {
    */
   status: 'in-sync' | 'missing' | 'changed' | 'blocked';
   message?: string;
+  /** Why convert without `--force` refuses the file, and with it the whole target. */
+  needsForce?: string;
   notes?: string[];
   /** Content on disk and content convert would leave there; raw, secrets included. */
   before?: Uint8Array;
@@ -730,6 +742,7 @@ export async function comparePlannedFiles(
   outDir: string,
   plans: PlannedFile[][],
   inspectors: (PlanInspector | undefined)[] = [],
+  isKept?: (secret: string) => boolean,
 ): Promise<FileComparison[][]> {
   const outAbs = path.resolve(outDir);
   const realOut = await fs.realpath(outAbs).catch(() => undefined);
@@ -738,7 +751,7 @@ export async function comparePlannedFiles(
   const lastPlan = new Map<string, number>();
   const planned: PreflightEntry[][] = [];
   for (const [index, files] of plans.entries()) {
-    const entries = await preflight(outAbs, files, pending, inspectors[index]);
+    const entries = await preflight(outAbs, files, pending, inspectors[index], isKept);
     for (const entry of entries) {
       if (!entry.write) continue;
       const { target, data, mode, original } = entry.write;
@@ -762,6 +775,7 @@ export async function comparePlannedFiles(
         path: entry.path,
         ...(entry.path !== file.path ? { plannedPath: file.path } : {}),
         ...(file.merge ? { merge: file.merge } : {}),
+        ...(entry.needsForce === undefined ? {} : { needsForce: entry.needsForce }),
       };
       const blocked = entry.conflict ?? entry.error;
       if (blocked !== undefined) return { ...base, status: 'blocked', message: blocked };
@@ -807,7 +821,7 @@ export async function writePlannedFiles(
 
   // 1. Preflight. Nothing is written yet.
   const preflights: Preflight[] = [];
-  for (const { path: relPath, conflict, needsForce, error, write } of await preflight(outAbs, files, undefined, opts.inspect)) {
+  for (const { path: relPath, conflict, needsForce, error, write } of await preflight(outAbs, files, undefined, opts.inspect, opts.isKept)) {
     const refused = conflict ?? (opts.force === true ? undefined : needsForce);
     if (refused !== undefined) conflicts.push({ path: relPath, message: refused });
     else if (error !== undefined) errors.push({ path: relPath, message: error });

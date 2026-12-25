@@ -2475,6 +2475,14 @@
           "item": "backend-dev",
           "field": null,
           "message": "Model 'claude-sonnet-4.6' for agent 'backend-dev' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'bash', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },

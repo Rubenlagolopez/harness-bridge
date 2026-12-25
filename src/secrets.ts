@@ -11,10 +11,10 @@
  */
 
 import { createHash } from 'node:crypto';
-import { hookItemName, isPlainObject, wantKind } from './adapters/common.js';
+import { ALL_KINDS, hookItemName, isPlainObject, wantKind } from './adapters/common.js';
 import type { ArtifactKind, Base, Bundle, Diagnostic, HarnessId, McpServer, PlannedFile } from './ir/types.js';
 import { makeDiagnostic } from './util/diagnostics.js';
-import { secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './util/mask.js';
+import { findSecrets, secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './util/mask.js';
 import { BARE_DOLLAR, GEMINI_REFERENCE, classifyValue, isSecretField } from './util/secret-values.js';
 
 export const SECRET_MODES = ['copy', 'env', 'strip'] as const;
@@ -100,6 +100,7 @@ type FieldSite = (path: string[], value: string) => Site;
 /** Visit the secrets in unmapped native fields; undefined when nothing is left of `value`. */
 function mapFields(value: unknown, path: string[], siteOf: FieldSite, visit: Visitor, secret = false): unknown {
   const key = path.at(-1) ?? '';
+  if (key === 'env_http_headers') return value; // names of variables (codex.md)
   if (Array.isArray(value)) {
     const items = value.map((item) => mapFields(item, path, siteOf, visit, secret)).filter((item) => item !== undefined);
     return items.length === 0 && value.length > 0 ? undefined : items;
@@ -239,6 +240,9 @@ function assignNames(bundle: Bundle, kinds: ArtifactKind[]): Map<string, Variabl
     }
     return site.value;
   });
+  // References anywhere else, such as in arguments, addresses and commands.
+  const everything = JSON.stringify([bundle.mcpServers, bundle.hooks, bundle.agents.map((agent) => agent.extra), bundle.extra]);
+  for (const [, ...names] of everything.matchAll(/\$?\{(?:env:)?([A-Za-z_]\w*)|\$([A-Za-z_]\w*)|%([A-Za-z_]\w*)%/g)) for (const name of names) if (name) taken.add(name.toUpperCase());
   // Codex fields that name a variable.
   for (const { extra } of bundle.mcpServers) {
     const codex = extra?.codex ?? {};
@@ -283,13 +287,58 @@ interface FieldOutcome {
   omitted: Map<string, string[]>;
 }
 
+const isLiteralSecret = (value: string): boolean => value !== '' && classifyValue('secret', value).kind !== 'safe';
+const argumentSecrets = ({ command = '', args = [] }: McpServer): string[] => [...args.map((_, i) => secretArgument(args, i) ?? '').filter(isLiteralSecret), ...findSecrets([command, ...args].join('\n'))];
+const addressSecrets = ({ url = '' }: McpServer): string[] => [...secretsInUrl(url).filter(isLiteralSecret), ...findSecrets(url)];
+
+/** Bytes that are text, for looking into the scripts of a skill. */
+function asText(content: string | Uint8Array): string {
+  if (typeof content === 'string') return content;
+  return content.includes(0) ? '' : Buffer.from(content).toString('utf8');
+}
+
+/** Say which secrets the plan still writes: those in commands, rules and text, which `env` and `strip` cannot rewrite. */
+export function unwrittenSecrets(bundle: Bundle, mode: SecretMode, files: PlannedFile[]): Diagnostic[] {
+  const texts = files.map(({ content }) => asText(content));
+  const isWritten = (secret: string): boolean => texts.some((text) => text.includes(secret) || text.includes(JSON.stringify(secret).slice(1, -1)));
+  const reported = new Set(bundle.mcpServers.flatMap((server) => [...argumentSecrets(server), ...addressSecrets(server)]));
+  const diagnostics: Diagnostic[] = [];
+  const look = (kind: ArtifactKind, item: string, label: string, text: string): void => {
+    const found = findSecrets(text).filter(isWritten);
+    if (found.length === 0) return;
+    for (const secret of found) reported.add(secret);
+    diagnostics.push(makeDiagnostic('warn', 'unverified', kind, `${label} may hold a secret; --secrets ${mode} does not rewrite commands and text, so it was copied as it is`, item));
+  };
+  for (const kind of ['instructions', 'rules', 'skills', 'commands', 'agents'] as const) {
+    for (const item of bundle[kind]) {
+      const supporting = kind === 'skills' ? (item as Bundle['skills'][number]).files.map((file) => asText(file.content)) : [];
+      look(kind, item.name, `The text of ${kind} '${item.name}'`, ['description' in item ? (item.description ?? '') : '', item.body, ...supporting].join('\n'));
+    }
+  }
+  for (const hook of bundle.hooks) look('hooks', hookItemName(hook), `Hook '${hookItemName(hook)}'`, [hook.command, hook.url, hook.prompt, JSON.stringify(hook.extra ?? {})].join('\n'));
+  for (const effect of ['allow', 'ask', 'deny'] as const) {
+    for (const rule of bundle.permissions?.[effect] ?? []) look('permissions', rule, `A permission rule (${effect})`, rule);
+  }
+  // Whatever is left, such as a command in the settings, or a known secret that is repeated elsewhere.
+  const known: string[] = [];
+  mapBundle(bundle, ALL_KINDS, 'all', (site) => {
+    const found = classify(bundle.source, site);
+    if (found.kind === 'literal' && found.secret.length >= 8) known.push(found.secret);
+    return site.value;
+  });
+  files.forEach(({ path: file }, i) => {
+    const text = texts[i]!;
+    if (![...findSecrets(text), ...known.filter((secret) => text.includes(secret))].some((secret) => !reported.has(secret))) return;
+    diagnostics.push(makeDiagnostic('warn', 'unverified', 'permissions', `${file} may hold a secret; --secrets ${mode} does not rewrite commands and text, so it was copied as it is`, file));
+  });
+  return diagnostics;
+}
+
 /** Say where an MCP command line or URL may hold a secret, which no mode rewrites. */
 function commandLineWarnings(bundle: Bundle, mode: SecretMode): Diagnostic[] {
-  const isLiteral = (value: string): boolean => value !== '' && classifyValue('secret', value).kind !== 'safe';
   return bundle.mcpServers.flatMap((server) => {
-    const args = server.args ?? [];
-    const inArgs = args.some((_, i) => isLiteral(secretArgument(args, i) ?? ''));
-    const inUrl = secretsInUrl(server.url ?? '').some(isLiteral);
+    const inArgs = argumentSecrets(server).length > 0;
+    const inUrl = addressSecrets(server).length > 0;
     const places = [inArgs ? 'args' : '', inUrl ? 'url' : ''].filter((place) => place !== '');
     if (places.length === 0) return [];
     const message = `MCP server '${server.name}' may hold a secret in its ${places.join(' and ')}; --secrets ${mode} only covers env and headers, so it was copied as it is`;

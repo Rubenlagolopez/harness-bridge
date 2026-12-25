@@ -95,6 +95,8 @@ export interface Bundle {
   agents: Agent[];
   mcpServers: McpServer[];
   hooks: Hook[];
+  /** The setting that switches all of `hooks` off, for messages; another harness must not get them. */
+  hooksOffIn?: string;
   permissions?: Permissions;
   diagnostics: Diagnostic[];
   /**
@@ -277,8 +279,6 @@ export interface PlannedFile {
    * reports literal secrets that the existing file still holds.
    */
   reportLiteralSecrets?: boolean;
-  /** Set when the conversion reads from this very file: secrets that are replaced in it would be gone. */
-  isSource?: boolean;
 }
 
 /** Adapter-scoped plan options, keyed by harness id (e.g. `{ copilot: { legacyPrompts: true } }`). */

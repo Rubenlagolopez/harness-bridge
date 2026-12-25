@@ -29,7 +29,7 @@ const IMPORT_DEPTH: Partial<Record<HarnessId, number>> = { 'claude-code': 4, 'ge
 const IMPORTING_TARGETS: ReadonlySet<HarnessId> = new Set<HarnessId>(['claude-code', 'gemini-cli']);
 
 /** Copilot CLI expands imports in these files only. */
-const COPILOT_IMPORT_FILES = new Set(['copilot-instructions.md', 'AGENTS.md', 'CLAUDE.md']);
+export const COPILOT_IMPORT_FILES = new Set(['copilot-instructions.md', 'AGENTS.md', 'CLAUDE.md']);
 
 /** Limits per instruction file, so repeated or nested imports cannot blow up. */
 const MAX_IMPORTED_FILES = 100;

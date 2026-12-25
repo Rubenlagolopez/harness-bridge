@@ -106,7 +106,8 @@ const config: Rule = doc.object(
     hooks: hooks(552),
     approval_policy: doc.any(707, {
       types: ['string', 'object'],
-      values: ['on-request', 'never'],
+      values: ['on-request', 'never', 'on-failure'],
+      checks: [doc.check(798, 'info', "'on-failure' is deprecated", (value) => value !== 'on-failure')],
       keys: {
         granular: doc.object(707, each(['sandbox_approval', 'rules', 'mcp_elicitations', 'request_permissions', 'skill_approval'], doc.boolean(707))),
       },

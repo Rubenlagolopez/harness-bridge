@@ -33,7 +33,11 @@ function endOfString(text: string, start: number): number {
   const quote = text[start]!;
   const closing = text.startsWith(quote.repeat(3), start) ? quote.repeat(3) : quote;
   let i = start + closing.length;
-  while (i < text.length && !text.startsWith(closing, i)) i += text[i] === '\\' ? 2 : 1;
+  while (i < text.length && !text.startsWith(closing, i)) {
+    // An ordinary string that is not closed must not swallow the rules on the next lines.
+    if (text[i] === '\n' && closing.length === 1) return i;
+    i += text[i] === '\\' ? 2 : 1;
+  }
   return Math.min(i + closing.length, text.length);
 }
 
@@ -332,7 +336,9 @@ export function parsePrefixRules(text: string): PrefixRuleParseResult {
       continue;
     }
     if (ch === '"' || ch === "'") {
-      i = endOfString(text, i);
+      const end = endOfString(text, i);
+      if (end - i < 2 || text[end - 1] !== ch) errors.push('Unclosed string');
+      i = end;
       continue;
     }
     if (isIdentStart(ch)) {

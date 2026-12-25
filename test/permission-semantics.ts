@@ -47,7 +47,7 @@ function glob(pattern: string, value: string, isPath = false): boolean {
 }
 const path = (value: string): string => value.replace(/^\.\//, '');
 /** `git push *` also covers `git push` (opencode.md:699). */
-const command = (pattern: string, value: string): boolean => glob(pattern, value) || (pattern.endsWith(' *') && pattern.slice(0, -2) === value);
+const command = (pattern: string, value: string): boolean => glob(pattern, value) || (pattern.endsWith(' *') && glob(pattern.slice(0, -2), value));
 const startsWithWords = (prefix: string, value: string): boolean => value === prefix || value.startsWith(`${prefix} `);
 
 function host(url: string): string | undefined {
@@ -104,6 +104,8 @@ const claude = (lists: { allow?: string[]; ask?: string[]; deny?: string[] }) =>
 
 const grokRule = (rule: string): Matcher => {
   const [tool, pattern] = split(rule);
+  if (tool === 'Any') return (use) => pattern === undefined || (use.tool === 'bash' ? command(pattern, use.value) : glob(pattern, use.value));
+  if (!/^(?:Bash|Edit|Read|Grep|WebFetch|WebSearch|MCPTool)$/.test(tool)) return () => false; // not a token of the research
   if (tool === 'MCPTool') return (use) => use.tool === 'mcp' && glob(pattern ?? '*', use.value.replace(':', '__'));
   // Not documented; a plain host is the only form in the research.
   if (tool === 'WebFetch' && pattern !== undefined) return (use) => use.tool === 'webfetch' && host(use.value) === pattern;

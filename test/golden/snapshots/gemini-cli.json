@@ -2375,6 +2375,14 @@
           "item": "security-auditor",
           "field": null,
           "message": "Model 'gemini-3-flash-preview' for agent 'security-auditor' passed through verbatim; verify it is valid for Copilot"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:write|edit",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'write|edit', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },

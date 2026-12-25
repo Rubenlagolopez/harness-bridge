@@ -565,12 +565,12 @@ function disabledServerNames(settings: unknown): string[] {
 }
 
 /** Lists merge across settings files, so a server is disabled when any of them names it. */
-async function readDisabledServers(root: string, bundle: Bundle): Promise<Set<string>> {
+async function readDisabledServers(root: string, bundle: Bundle, readsSettings: boolean): Promise<Set<string>> {
   const names = new Set<string>();
   for (const file of ['settings.json', 'settings.local.json']) {
     const res = await readJsonStrictIfExists(path.join(root, '.claude', file));
-    // `readSettings` reports a broken settings.json.
-    if (res.error && file !== 'settings.json') {
+    // `readSettings` reports a broken settings.json, when it runs.
+    if (res.error && !(file === 'settings.json' && readsSettings)) {
       const rel = `.claude/${file}`;
       bundle.diagnostics.push(
         diag('warn', 'parse-error', 'mcp', `${rel} is not valid strict JSON (${res.error}); MCP servers it disables are treated as enabled`, rel),
@@ -581,7 +581,7 @@ async function readDisabledServers(root: string, bundle: Bundle): Promise<Set<st
   return names;
 }
 
-async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void> {
+async function readMcp(root: string, scope: Scope, bundle: Bundle, readsSettings: boolean): Promise<void> {
   if (scope === 'user') {
     // Its values stay unread: the file also holds the account.
     const { value } = await readJsonStrictIfExists(path.join(root, '.claude.json'));
@@ -609,7 +609,7 @@ async function readMcp(root: string, scope: Scope, bundle: Bundle): Promise<void
     return;
   }
   const servers: McpServer[] = [];
-  const disabled = await readDisabledServers(root, bundle);
+  const disabled = await readDisabledServers(root, bundle, readsSettings);
   for (const [name, entryRaw] of Object.entries(serversRaw)) {
     if (!isPlainObject(entryRaw)) {
       bundle.diagnostics.push(diag('warn', 'parse-error', 'mcp', `MCP server '${name}' is not an object; skipped`, name));
@@ -824,6 +824,10 @@ async function reportLocalSettings(root: string, bundle: Bundle, kinds: Artifact
   const rel = '.claude/settings.local.json';
   const { value } = await readJsonStrictIfExists(path.join(root, '.claude', 'settings.local.json'));
   if (!isPlainObject(value)) return;
+  if (wantKind(kinds, 'hooks') && value.disableAllHooks === true && bundle.hooks.length > 0) {
+    bundle.hooksOffIn = `${rel} (disableAllHooks)`;
+    bundle.diagnostics.push(diag('warn', 'lossy', 'hooks', `All hooks are switched off in ${rel}; that is a personal setting and is not converted`, rel, 'disableAllHooks'));
+  }
   if (wantKind(kinds, 'hooks') && isPlainObject(value.hooks) && Object.keys(value.hooks).length > 0) {
     bundle.diagnostics.push(diag('warn', 'dropped', 'hooks', `The hooks in ${rel} (${Object.keys(value.hooks).join(', ')}) are personal settings and are not converted`, rel));
   }
@@ -849,8 +853,9 @@ async function read(root: string, opts: { scope: Scope; kinds: ArtifactKind[] })
   if (wantKind(kinds, 'skills')) await readSkills(root, scope, bundle);
   if (wantKind(kinds, 'commands')) await readCommands(root, scope, bundle);
   if (wantKind(kinds, 'agents')) await readAgents(root, scope, bundle);
-  if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle);
-  if (wantKind(kinds, 'hooks') || wantKind(kinds, 'permissions')) await readSettings(root, scope, bundle, kinds);
+  const readsSettings = wantKind(kinds, 'hooks') || wantKind(kinds, 'permissions');
+  if (wantKind(kinds, 'mcp')) await readMcp(root, scope, bundle, readsSettings);
+  if (readsSettings) await readSettings(root, scope, bundle, kinds);
   if (scope === 'project') await reportLocalSettings(root, bundle, kinds);
 
   return bundle;

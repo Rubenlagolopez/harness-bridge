@@ -146,6 +146,7 @@ export function diffComparison(file: FileComparison): string | undefined {
   if (!after || (before && Buffer.from(before).equals(after))) return undefined;
   const from = before ? `a/${file.path}` : '/dev/null';
   const to = `b/${file.path}`;
+  if (!before && after.byteLength === 0) return `New empty file ${to}\n`;
   if ((before?.byteLength ?? 0) > MAX_FILE_BYTES || after.byteLength > MAX_FILE_BYTES) {
     return `Files ${from} and ${to} differ (too large to show)\n`;
   }

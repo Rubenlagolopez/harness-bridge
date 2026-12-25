@@ -994,6 +994,13 @@ async function readHooks(root: string, scope: Scope, bundle: Bundle): Promise<vo
     }
   }
   bundle.hooks.push(...sortHooks(hooks, { includeSourcePath: true }));
+  // In the settings the switch is for all hooks of the repository (github-copilot.md:441, 481).
+  for (const rel of scope === 'user' ? ['.copilot/settings.json'] : ['.github/copilot/settings.json', '.github/copilot/settings.local.json']) {
+    const { value } = await readJsoncIfExists(path.join(root, ...rel.split('/')));
+    if (!isPlainObject(value) || value.disableAllHooks !== true || hooks.length === 0) continue;
+    bundle.hooksOffIn = `${rel} (disableAllHooks)`;
+    bundle.diagnostics.push(diag('warn', 'lossy', 'hooks', `All hooks are switched off in ${rel}, which is not converted`, rel, 'disableAllHooks'));
+  }
   if (Object.keys(hooksFilesMeta).length > 0) {
     mergeBundleExtra(bundle, ADAPTER_ID, { hooksFiles: hooksFilesMeta });
   }

@@ -912,6 +912,10 @@ async function readHooks(
     }
   }
 
+  // `codex_hooks` is the old name (codex.md:544).
+  const features = isPlainObject(config.features) ? config.features : {};
+  if (features.hooks === false || (features.hooks === undefined && features.codex_hooks === false)) bundle.hooksOffIn = '.codex/config.toml ([features] hooks)';
+
   if (config.hooks !== undefined) {
     if (!isPlainObject(config.hooks)) {
       bundle.diagnostics.push(
@@ -1524,7 +1528,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
             const command =
               bundle.source === ADAPTER_ID ? parsed.specifier : commandPrefix(effect, rule, parsed.specifier, 'Codex', diagnostics);
             if (command === undefined) return undefined;
-            if (bundle.source !== ADAPTER_ID && effect === 'allow' && hasOddSpaces(command)) {
+            if (bundle.source !== ADAPTER_ID && effect === 'allow' && hasOddSpaces(command.replace(/"[^"\\]*"|'[^']*'/g, 'x'))) {
               diagnostics.push(widened(rule, 'Codex compares words, so it would also allow the command with other white space'));
               return undefined;
             }

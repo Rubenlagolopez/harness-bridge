@@ -91,6 +91,8 @@ const READ_ALIASES: Partial<Record<HarnessId, Record<string, string>>> = {
     'oauth.callbackPort': 'oauth.callback_port',
     'oauth.redirectUri': 'oauth.redirect_uri',
   },
+  // kiro.md:365-366
+  kiro: { 'oauth.oauthScopes': 'oauthScopes' },
 };
 
 /** Targets whose documentation has no way to switch off a server in the file we write. */

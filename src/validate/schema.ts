@@ -16,6 +16,7 @@
 
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import type { DiagnosticLevel, HarnessId } from '../ir/types.js';
+import { redactText, SECRET_VALUE_KEYS } from '../util/mask.js';
 
 export type ValueType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array' | 'null' | 'date';
 export type ObjectValue = Record<string, unknown>;
@@ -102,7 +103,8 @@ function typeName(value: unknown): string {
 }
 
 /** A line like `KEY=value: x` makes a key of a value, and command patterns can hold tokens: do not repeat those. */
-const shownKey = (key: string): string => (key.length > 64 || /[=\n]/.test(key) ? '<hidden key>' : key);
+const shownKey = (key: string): string =>
+  key.length > 64 || /[=\n]/.test(key) || (/\s/.test(key) && SECRET_VALUE_KEYS.test(key)) || redactText(key) !== key ? '<hidden key>' : key;
 const keyPath = (parent: string, key: string): string => (parent === '' ? shownKey(key) : `${parent}.${shownKey(key)}`);
 
 /** Check `value` against `rule` and everything below it. */
@@ -178,7 +180,8 @@ export function cite(file: string) {
   const string = typed('string');
   return {
     at,
-    any: (line: number, extra: Extra = {}): Rule => ({ source: at(line), ...extra }),
+    /** A value the research says little about; the keys of an object are only checked when it names some. */
+    any: (line: number, extra: Extra = {}): Rule => ({ source: at(line), ...(extra.keys || extra.rest || extra.variants ? {} : { unknownKeys: 'ignore' }), ...extra }),
     string,
     number: typed('number'),
     integer: typed('integer'),

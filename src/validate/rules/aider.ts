@@ -13,6 +13,8 @@ export const aiderFiles: FileRule[] = [
       // `read:` without a value is the same as no key.
       read: doc.stringOrList(162, { types: ['string', 'array', 'null'] }),
       file: doc.stringOrList(162, { types: ['string', 'array', 'null'] }),
+      ...options(87, 'load'),
+      ...options(88, 'message message-file'),
       ...options(107, 'architect'),
       ...options(108, 'auto-accept-architect'),
       ...options(109, 'edit-format editor-edit-format'),

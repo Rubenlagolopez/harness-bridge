@@ -23,11 +23,11 @@ import { aiderAdapter } from './aider.js';
 import { renameServerReferences } from '../config.js';
 import { claimName, diag, hookItemName, isPlainObject, normalizeMcpPart, renamedDiagnostic, switchedOffIn, wantKind, withCommandLine } from './common.js';
 import { harnessVariableDiagnostics } from './harness-variables.js';
-import { portablePermissions } from './permission-rules.js';
+import { portablePermissions, WEAKENED } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import { parseRuleString } from '../ir/tools.js';
 import { readingNotes, statSafe } from '../util/fs.js';
-import { moveImports } from '../util/imports.js';
+import { COPILOT_IMPORT_FILES, moveImports } from '../util/imports.js';
 
 const registry = new Map<HarnessId, Adapter>();
 
@@ -80,8 +80,24 @@ function separateNames(bundle: Bundle): void {
     for (const [i, item] of bundle[kind].entries()) {
       const { name } = item;
       item.name = claimName(taken, name, String(i));
-      if (item.name !== name) bundle.diagnostics.push(renamedDiagnostic(kind, name, item.name, item.sourcePath));
+      if (item.name === name) continue;
+      bundle.diagnostics.push(renamedDiagnostic(kind, name, item.name, item.sourcePath));
+      // The harness itself keeps the folder of a skill.
+      const own = item.extra?.[bundle.source] ?? {};
+      const folder = path.posix.basename(path.posix.dirname(item.sourcePath ?? ''));
+      if (kind === 'skills' && own.dirName === undefined && !['', 'skills'].includes(folder)) item.extra = { ...item.extra, [bundle.source]: { ...own, dirName: folder } };
     }
+  }
+  // A skill without a folder gets one named after it, which can be the folder of another skill.
+  const folders = new Map<string, string>();
+  const hasFolder = (skill: Bundle['skills'][number]): boolean => skill.extra?.[bundle.source]?.dirName !== undefined;
+  for (const skill of [...bundle.skills.filter(hasFolder), ...bundle.skills.filter((other) => !hasFolder(other))]) {
+    const own = skill.extra?.[bundle.source] ?? {};
+    const folder = typeof own.dirName === 'string' ? own.dirName : skill.name;
+    const unique = claimName(folders, folder, skill.name);
+    if (unique === folder) continue;
+    skill.extra = { ...skill.extra, [bundle.source]: { ...own, dirName: unique } };
+    bundle.diagnostics.push(diag('warn', 'lossy', 'skills', `The folder '${folder}' already belongs to another skill; the one from ${skill.sourcePath ?? skill.name} goes to '${unique}' in ${bundle.source}`, skill.name, 'name'));
   }
 }
 
@@ -178,11 +194,12 @@ function withoutRepeatedInstructions(target: HarnessId, bundle: Bundle, kinds: A
   return { bundle: diagnostics.length > 0 ? { ...bundle, instructions } : bundle, diagnostics };
 }
 
-/** Both of these expand `@path` themselves, relative to the file it is in, and can have that file in another folder. */
+/** The targets expand `@path` themselves, relative to the file it is in, and can have that file in another folder. */
 function withMovedImports(target: HarnessId, bundle: Bundle): Bundle {
   const folders: Partial<Record<HarnessId, string>> = { 'claude-code': '.claude', 'gemini-cli': '.gemini' };
-  if (bundle.source === target || !folders[bundle.source] || !folders[target]) return bundle;
+  if (bundle.source === target || !(folders[bundle.source] || bundle.source === 'copilot') || !folders[target]) return bundle;
   const instructions = bundle.instructions.map((item) => {
+    if (bundle.source === 'copilot' && !COPILOT_IMPORT_FILES.has(path.posix.basename(item.sourcePath ?? ''))) return item;
     const from = path.posix.dirname(item.sourcePath ?? 'x').replace(/^\.$/, '');
     const to = item.scope === 'user' ? folders[target]! : item.dir;
     return from === to ? item : { ...item, body: moveImports(item.body, from, to) };
@@ -191,11 +208,11 @@ function withMovedImports(target: HarnessId, bundle: Bundle): Bundle {
 }
 
 const LINK_KINDS: [folder: RegExp, kind: ArtifactKind][] = [
-  [/\/(?:rules|steering|instructions)(?:\/|$)/, 'rules'],
-  [/\/skills?(?:\/|$)/, 'skills'],
-  [/\/(?:commands?|prompts|workflows)(?:\/|$)/, 'commands'],
+  [/\/(?:rules|steering|instructions)(?:\/|$)/i, 'rules'],
+  [/\/skills?(?:\/|$)/i, 'skills'],
+  [/\/(?:commands?|prompts|workflows)(?:\/|$)/i, 'commands'],
   [/\/agents?(?:\/|$)/, 'agents'],
-  [/\/hooks(?:\/|$)/, 'hooks'],
+  [/\/hooks(?:\/|$)/i, 'hooks'],
   [/\/policies(?:\/|$)/, 'permissions'],
 ];
 
@@ -208,19 +225,25 @@ function readingDiagnostics(root: string, { links, notUtf8 }: { links: ReadonlyS
   const kindOf = (rel: string): ArtifactKind => LINK_KINDS.find(([folder]) => folder.test(`/${rel}`))?.[1] ?? 'instructions';
   return [
     ...relative(links)
-      .filter((rel) => rel.startsWith('.') || rel.startsWith('Documents/Cline/'))
+      .filter((rel) => /^(?:\.|(?:Documents\/)?Cline\/)/.test(rel))
       .map((rel) => diag('warn', 'dropped', kindOf(rel), `'${rel}' is a symbolic link; links are not followed, so what it leads to is not converted`, rel)),
     ...relative(notUtf8).map((rel) => diag('warn', 'lossy', kindOf(rel), `${rel} is not valid UTF-8; the characters that cannot be read were replaced`, rel, 'encoding')),
   ];
 }
+
+const sourceTexts = new WeakMap<Bundle, ReadonlyMap<string, string>>();
+
+/** The text files that `bundle` was read from, by absolute path; empty for a bundle from elsewhere. */
+export const textsOf = (bundle: Bundle): ReadonlyMap<string, string> => sourceTexts.get(bundle) ?? new Map<string, string>();
 
 /** Register an adapter together with the plan checks that are the same for every target. */
 function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
     async read(root, opts) {
-      const notes = { links: new Set<string>(), notUtf8: new Set<string>() };
+      const notes = { links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>() };
       const bundle = await readingNotes.run(notes, () => adapter.read(root, opts));
+      sourceTexts.set(bundle, notes.texts);
       bundle.diagnostics.push(...readingDiagnostics(root, notes));
       if (opts.scope === 'user') bundle.scope = 'user';
       separateNames(bundle);
@@ -241,10 +264,12 @@ function register(adapter: Adapter): void {
       const plan = adapter.plan(bundle, opts);
       writeExecutableBits(bundle, plan.files);
       // One rule can be read as several, such as `edit(x)` for `read(x)`: when they are all lost, say it once.
-      const lost = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions' && d.code === 'dropped').map((d) => d.item));
+      // The same text can be an `allow` rule and a `deny` rule; only the loss of the latter weakens something.
+      const lossOf = (item: string | undefined, { message }: Diagnostic): string => `${message.includes(WEAKENED)} ${item}`;
+      const lost = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions' && d.code === 'dropped').map((d) => lossOf(d.item, d)));
       plan.diagnostics = plan.diagnostics.filter((d) => {
         const origin = d.kind === 'permissions' && d.code === 'dropped' && d.item !== undefined ? rules.origins.get(d.item) : undefined;
-        return origin === undefined || origin === d.item || !lost.has(origin);
+        return origin === undefined || origin === d.item || !lost.has(lossOf(origin, d));
       });
       for (const d of plan.diagnostics) {
         // Name permission rules as they are in the source.

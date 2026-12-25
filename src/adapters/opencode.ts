@@ -47,7 +47,7 @@ import {
   trimBody,
   wantKind,
 } from './common.js';
-import { crossingGlob, portableRule, specificity, urlGlobs, withoutDirectories } from './permission-rules.js';
+import { crossingGlob, portableRule, rulesOverlap, specificity, urlGlobs, withoutDirectories } from './permission-rules.js';
 import { nativeMcpFields, portableMcpServers, promoteMcpFields } from './mcp.js';
 import { openCodePlaceholders, openCodeSkillPlaceholders } from '../ir/placeholders.js';
 import {
@@ -463,6 +463,51 @@ function addV1PermissionRule(
   }
   entry.patterns.delete(pattern);
   entry.patterns.set(pattern, effect);
+}
+
+interface OrderedV1Rule {
+  key: string;
+  pattern: string;
+  effect: Effect;
+  /** As in the source, with the pattern that a key without patterns cannot hold. */
+  rule: string;
+}
+
+/** The effect to write for one of `ordered`: a key without patterns gets the strictest of the rules whose patterns it cannot hold. */
+function v1Effect(ordered: OrderedV1Rule[], { key, pattern, effect }: OrderedV1Rule, isOwn: boolean): Effect {
+  if (!isOwn || pattern !== '*' || !OPENCODE_V1_FLAT_ONLY_KEYS.has(key)) return effect;
+  const isEveryUse = ({ rule }: OrderedV1Rule): boolean => (parseRuleString(rule).specifier ?? '*') === '*';
+  const matching = ordered.filter((mapped) => keyMatches(mapped.key, key));
+  if (matching.every((mapped) => mapped.key !== key || isEveryUse(mapped))) return effect;
+  // What comes before a rule for every use has never applied.
+  const rules = matching.slice(Math.max(0, matching.findLastIndex(isEveryUse)));
+  return (['deny', 'ask', 'allow'] as const).find((strict) => rules.some((mapped) => mapped.effect === strict)) ?? effect;
+}
+
+/**
+ * V1 groups its rules by key, so a rule can end up behind a stricter one that
+ * came after it in V2 and would win.  Leave such an `allow` out, and make such an
+ * `ask` as strict: without it a weaker rule could apply.
+ */
+function withV1Order(rules: OrderedV1Rule[], diagnostics: Diagnostic[], kind: ArtifactKind = 'permissions'): OrderedV1Rule[] {
+  const strictness: Effect[] = ['allow', 'ask', 'deny'];
+  for (let kept = rules; ; ) {
+    const entries = new Map<string, V1PermissionEntry>();
+    for (const { key, pattern, effect, rule } of kept) addV1PermissionRule(entries, key, pattern, effect, [], rule);
+    const place = ({ key, pattern }: OrderedV1Rule): number => [...entries.keys()].indexOf(key) + [...(entries.get(key)?.patterns.keys() ?? [])].indexOf(pattern) / 1e6;
+    const wins = (rule: OrderedV1Rule, other: OrderedV1Rule): boolean =>
+      rule.key !== other.key && (keyMatches(rule.key, other.key) || keyMatches(other.key, rule.key)) && rulesOverlap(`bash(${rule.pattern})`, `bash(${other.pattern})`) && place(rule) > place(other);
+    const wrong = kept.find((rule, i) => kept.slice(i + 1).some((later) => strictness.indexOf(later.effect) > strictness.indexOf(rule.effect) && wins(rule, later)));
+    if (!wrong) return kept;
+    const why = 'OpenCode V1 groups rules by tool, where it would win over a stricter one that comes after it';
+    if (wrong.effect === 'allow') {
+      diagnostics.push(diag('warn', 'dropped', kind, `Permission rule '${wrong.rule}' (allow) left out: ${why}`, wrong.rule));
+      kept = kept.filter((rule) => rule !== wrong);
+    } else {
+      diagnostics.push(diag('warn', 'lossy', kind, `Permission rule '${wrong.rule}' (${wrong.effect}) written as 'deny': ${why}`, wrong.rule));
+      kept = kept.map((rule) => (rule === wrong ? { ...rule, effect: 'deny' } : rule));
+    }
+  }
 }
 
 function v1PermissionObjectFromEntries(entries: Map<string, V1PermissionEntry>): Record<string, unknown> {
@@ -1660,7 +1705,7 @@ function convertV2AgentPermissionsToV1(
   agentName: string,
 ): Record<string, unknown> | undefined {
   if (!Array.isArray(rules)) return undefined;
-  const entries = new Map<string, V1PermissionEntry>();
+  const mapped: OrderedV1Rule[] = [];
   for (const ruleRaw of rules) {
     if (!isPlainObject(ruleRaw)) continue;
     const action = asString(ruleRaw.action);
@@ -1669,8 +1714,13 @@ function convertV2AgentPermissionsToV1(
     if (action === undefined || !isValidEffect(effect)) continue;
     const key = opencodeV2ActionToV1Key(action, diagnostics, agentName, 'agents', effect);
     if (!key) continue;
-    addV1PermissionRule(entries, key, resource, effect, diagnostics, agentName, 'agents');
+    const isFlat = OPENCODE_V1_FLAT_ONLY_KEYS.has(key) && effect !== 'allow' && resource !== '*';
+    if (isFlat) diagnostics.push(diag('warn', 'lossy', 'agents', `OpenCode V1 has no patterns for '${key}'; '${resource}' (${effect}) of agent '${agentName}' now covers every use of it`, agentName, 'permissions'));
+    mapped.push({ key, pattern: isFlat ? '*' : resource, effect, rule: formatRuleString(key, resource) });
   }
+  const entries = new Map<string, V1PermissionEntry>();
+  const ordered = withV1Order(mapped, diagnostics, 'agents');
+  for (const rule of ordered) addV1PermissionRule(entries, rule.key, rule.pattern, v1Effect(ordered, rule, true), diagnostics, agentName, 'agents');
   return v1PermissionObjectFromEntries(entries);
 }
 
@@ -2440,7 +2490,7 @@ function plan(
         pattern: string;
         rule: string;
       }
-      const allRules: (MappedV1Rule & { effect: Effect })[] = [];
+      const allRules: OrderedV1Rule[] = [];
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         if (perms[effect].length > 0) distinctEffects += 1;
         const mappedRules = planPermissionEffect<MappedV1Rule>(
@@ -2479,15 +2529,9 @@ function plan(
         );
         allRules.push(...mappedRules.map((mapped) => ({ ...mapped, effect })));
       }
-      // A key without patterns gets the strictest of the rules whose patterns it cannot hold.
-      const strictest = (key: string): Effect | undefined => {
-        const rules = allRules.filter((mapped) => mapped.key === key);
-        const isCollapsed = !foreign && OPENCODE_V1_FLAT_ONLY_KEYS.has(key) && rules.some(({ rule }) => (parseRuleString(rule).specifier ?? '*') !== '*');
-        rules.push(...allRules.filter((mapped) => isWildcardKey(mapped.key) && keyMatches(mapped.key, key)));
-        return isCollapsed ? (['deny', 'ask', 'allow'] as const).find((effect) => rules.some((mapped) => mapped.effect === effect)) : undefined;
-      };
-      for (const mapped of inOrder(allRules)) {
-        addV1PermissionRule(entries, mapped.key, mapped.pattern, strictest(mapped.key) ?? mapped.effect, diagnostics, mapped.rule);
+      const ordered = withV1Order(inOrder(allRules), diagnostics);
+      for (const mapped of ordered) {
+        addV1PermissionRule(entries, mapped.key, mapped.pattern, v1Effect(ordered, mapped, !foreign), diagnostics, mapped.rule);
       }
       if (distinctEffects > 1 && perms.ordered === undefined) {
         diagnostics.push(

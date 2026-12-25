@@ -30,7 +30,7 @@ export type CommandPattern =
   /** `git push *`: the command, with or without arguments. */
   | { kind: 'prefix'; text: string }
   /** `git push  *`: only with more than one space, a tab or a line break before the arguments. */
-  | { kind: 'spaced'; text: string }
+  | { kind: 'spaced'; text: string; space: string }
   /** `git push`: this command and nothing else. */
   | { kind: 'exact'; text: string }
   /** `npm run test*`: every command that starts with the text, also in the middle of a word. */
@@ -41,7 +41,8 @@ export function commandPattern(specifier: string): CommandPattern {
   if (!/[*?]/.test(specifier)) return { kind: 'exact', text: specifier };
   const [, start = '', space] = /^([^*?]*?[^*?\s])(\s+)?\*$/.exec(specifier) ?? [];
   if (start === '') return { kind: 'glob' };
-  return { kind: space === undefined ? 'start' : space === ' ' ? 'prefix' : 'spaced', text: start };
+  if (space === undefined) return { kind: 'start', text: start };
+  return space === ' ' ? { kind: 'prefix', text: start } : { kind: 'spaced', text: start, space };
 }
 
 /** White space that a harness which compares words, or trims, would take for one space. */
@@ -75,13 +76,14 @@ export function commandPrefix(
     return undefined;
   }
   const text = `Permission rule '${rule}' (${effect}) written as the ${target} command prefix '${pattern.text}'`;
-  if ((pattern.kind === 'start' || pattern.kind === 'spaced') && effect !== 'allow') {
+  // `git  *` is a part of the prefix; what has a tab or a line break after the command is not.
+  if ((pattern.kind === 'start' || (pattern.kind === 'spaced' && !pattern.space.startsWith(' '))) && effect !== 'allow') {
     const what = pattern.kind === 'start' ? 'whole words' : 'the command with one space after it';
     diagnostics.push(
       diag('warn', 'lossy', 'permissions', `${text}, which only matches ${what}; this ${WEAKENED}`, rule, 'pattern'),
     );
   } else {
-    const wider = pattern.kind === 'exact' ? ', which also covers further arguments' : '';
+    const wider = pattern.kind === 'exact' ? ', which also covers further arguments' : pattern.kind === 'spaced' ? ', which also covers it with one space' : '';
     diagnostics.push(diag('warn', 'approximated', 'permissions', `${text}${wider}`, rule));
   }
   return pattern.text;
@@ -167,30 +169,50 @@ const PATH_TOOLS = new Set(['read', 'edit', 'write', 'grep', 'glob', 'list', 'no
  * undefined when it uses more than literals, `.*`, `\s` and one group of
  * alternatives.  `\s+` becomes one space for `allow` and `*` for the others, so
  * the result errs on the safe side.
+ *
+ * An `allow` rule for commands is only converted when the globs allow nothing
+ * more.  `.` stops at a line break and `*` does not, so that `^npm run .*$`
+ * would let a second command in; `npm run *` is also the bare `npm run`, which
+ * `^npm run ` is not; and `python*` is also `python3`, unlike `^python\b`.
  */
 export function globsFromRegex(regex: string, tool: string, effect: PermissionEffect): string[] | undefined {
   const any = PATH_TOOLS.has(tool) ? '**' : '*';
-  const body = regex.replace(/^\(\?[is]+\)/, '');
+  const [flags = ''] = /^\(\?[is]+\)/.exec(regex) ?? [];
+  const body = regex.slice(flags.length);
+  const isStrict = effect === 'allow' && tool === 'bash';
+  const dotIsAny = !isStrict || flags.includes('s');
+  // `(?s)^git push( .*)?$` is exactly `git push *`.
+  const [, command] = /^(\^.*[^\\])\((?:\?:)?(?: |\\s)\.\*\)\?\$$/s.exec(body) ?? [];
+  if (tool === 'bash' && command !== undefined && dotIsAny) return globsFromRegex(`${command}$`, tool, effect)?.map((glob) => `${glob} *`);
   const group = /^((?:[^()\\]|\\.)*)\((?:\?:)?((?:[^()\\]|\\.)*)\)((?:[^()\\]|\\.)*)$/s.exec(body);
   const variants = group ? group[2]!.split('|').map((option) => group[1]! + option + group[3]!) : [body];
   const globs: string[] = [];
   for (const variant of variants) {
     let glob = '';
     const open = variant.startsWith('^') ? variant.slice(1) : `.*${variant}`;
-    const rest = /(?:^|[^\\])(?:\\\\)*\$$/.test(open) ? open.slice(0, -1) : `${open}.*`;
+    const isWhole = /(?:^|[^\\])(?:\\\\)*\$$/.test(open);
+    const rest = isWhole ? open.slice(0, -1) : `${open}.*`;
     for (let i = 0; i < rest.length; ) {
       const [token = ''] = /^(?:\\.|.)[*+?]?/s.exec(rest.slice(i)) ?? [];
       i += token.length;
-      if (token === '.*') glob += any;
+      // Before the match and, without a `$`, after it there can be anything.
+      const isLast = !isWhole && /^(?:\.\*)*$/.test(rest.slice(i));
+      if (token === '.*') {
+        if (!dotIsAny && !isLast && !(glob === '' && !variant.startsWith('^'))) return undefined;
+        glob += any;
+      }
       else if (/^\\s[*+]?$/.test(token)) glob += effect === 'allow' ? ' ' : any;
-      else if (/^\\b$/.test(token) && (i === rest.length || rest.slice(i) === '.*')) glob += '';
+      else if (token === '\\b' && (effect !== 'allow' || i === rest.length)) glob += '';
+      else if (token === '\\b' && isStrict && isLast && /\w$/.test(glob)) glob += ' ';
       else if (/^\\[^A-Za-z0-9]$/.test(token)) glob += token[1]!;
       else if (/^[^\\^$.|?*+()[\]{}]$/.test(token)) glob += token;
       else return undefined;
       // A literal star cannot be told from a wildcard afterwards.
       if (token === '\\*' || token === '\\?') return undefined;
     }
-    globs.push(glob.replace(/\*{3,}/g, any));
+    // Without the word break, `.*` or a space in front of the end is one more character than the bare command.
+    if (isStrict && / \*+$/.test(glob) && !/\\b(?:\.\*)?$/.test(variant)) return undefined;
+    globs.push(glob.replace(any === '*' ? /\*{2,}/g : /\*{3,}/g, any));
   }
   return globs;
 }
@@ -246,7 +268,12 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
     // `mcp__github` is every tool of a server and `mcp__*` every tool of every server.
     const part = tool.slice(5);
     const name = mcpServers.find((server) => server.name === part || normalizeMcpPart(server.name) === part)?.name ?? part;
-    return [part.includes('*') ? 'mcp:*:*' : `mcp:${name}:*`];
+    if (!part.includes('*')) return [`mcp:${name}:*`];
+    if (part === '*' || effect !== 'allow') return ['mcp:*:*'];
+    // `mcp__git*` allows the servers of that name, and no harness has a pattern for them.
+    const start = /^([^*]+)\*$/.exec(part)?.[1];
+    const matching = start === undefined ? [] : mcpServers.filter((server) => normalizeMcpPart(server.name).startsWith(start));
+    return matching.length > 0 ? matching.map((server) => `mcp:${server.name}:*`) : undefined;
   }
   // Claude Code: what must not be read must not be edited either (claude-code.md:852).
   if (source === 'claude-code' && tool === 'read' && effect === 'deny') {
@@ -261,6 +288,8 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
   // Devin's `Read(*)` is about the files of one folder; as a rule for the whole tool it would allow all of them.
   if (source === 'windsurf' && effect === 'allow' && specifier === '*' && PATH_TOOLS.has(tool)) return undefined;
   if (isWhole) return [tool];
+  // `Any(rm *)` in Grok, `"*": { "rm *": ... }` in OpenCode: no other harness has a pattern for all tools at once.
+  if (tool === '*') return undefined;
   const withPattern = (pattern: string): string => formatRuleString(tool, pattern);
   if (source === 'zed') return globsFromRegex(specifier, tool, effect)?.map(withPattern);
   // Grok patterns name a host: `WebFetch(docs.github.com)`.
@@ -270,6 +299,10 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
     return [withPattern(effect === 'allow' ? `https://${specifier}/*` : `domain:${specifier}`)];
   }
   // Devin takes a URLPattern, whose `*` in the host stays in the host; as a glob it would reach into the path.
+  // Without a path it is about every path.
+  if (source === 'windsurf' && tool === 'webfetch' && effect !== 'allow' && /^https?:\/\/[a-z0-9.*-]+(?::\d+)?$/i.test(specifier)) {
+    return [withPattern(specifier), withPattern(`${specifier}/*`)];
+  }
   if (source === 'windsurf' && tool === 'webfetch' && !isUrlPrefix(specifier)) {
     if (effect === 'allow' ? !specifier.startsWith('domain:') : /[{}()\\]|\/:|:[a-z_]+\b(?!:?\/\/)/i.test(specifier.replace(/^domain:/, ''))) return undefined;
   }
@@ -352,10 +385,10 @@ const SEPARATE_WRITE = new Set<HarnessId>(['gemini-cli', 'zed']);
 /** Harnesses with a documented rule for the tools of every MCP server. */
 const ANY_MCP_TOOL = new Set<HarnessId>(['claude-code', 'gemini-cli', 'windsurf']);
 
-/** 0 for `*`, 1 for a whole tool, 2 with a pattern. */
+/** 0 for `*`, 1 for a whole tool, 2 with a pattern; also with `*`, which is how a Zed pattern that matches everything arrives here. */
 export function specificity(rule: string): number {
   const { tool, specifier } = parseRuleString(rule);
-  return tool === '*' ? 0 : specifier === undefined || specifier === '*' ? 1 : 2;
+  return specifier !== undefined ? 2 : tool === '*' ? 0 : 1;
 }
 
 /** True when, in the source, `limit` (ask or deny) wins over `allow` where both match. */
@@ -368,21 +401,27 @@ function isBroader(ask: string, allow: string): boolean {
   return specificity(ask) < specificity(allow) || (specificity(ask) === specificity(allow) && literal(ask) <= literal(allow));
 }
 
-/** True when the glob `broad` matches everything that the glob `name` matches. */
-const globsCover = (broad: string, name: string): boolean =>
-  new RegExp(`^${broad.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(name);
+/** True when the glob `broad` matches everything that the glob `narrow` matches; `*` and `?` cross every character. */
+function globCovers(broad: string, narrow: string): boolean {
+  // `*?`, `?*` and `*?*` are the same.
+  const [a, b] = [broad, narrow].map((glob) => glob.replace(/[*?]{2,}/g, (run) => run.replaceAll('*', '') + (run.includes('*') ? '*' : ''))) as [string, string];
+  // Wildcards of `narrow` as private characters: only `*` takes its `*`.
+  const source = a.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^]*').replace(/\?/g, '[^\uE000]');
+  return new RegExp(`^${source}$`).test(b.replaceAll('*', '\uE000').replaceAll('?', '\uE001'));
+}
 
-/** Rules that never apply, because a stricter one further down in the file covers them (the last match wins). */
+/** The same for OpenCode patterns, where `git *` is also the bare `git`. */
+export const patternCovers = (broad: string, narrow: string): boolean =>
+  withBareCommand(narrow).every((text) => withBareCommand(broad).some((pattern) => globCovers(pattern, text)));
+
+/** Rules that never apply, because one with another effect further down in the file covers them (the last match wins). */
 function overruledRules(ordered: NonNullable<Permissions['ordered']>): Set<string> {
-  const rank = (effect: PermissionEffect): number => EFFECTS.indexOf(effect);
   const covers = (broad: string, rule: string): boolean => {
     const [a, b] = [parseRuleString(broad), parseRuleString(rule)];
-    if (specificity(broad) < specificity(rule)) return rulesOverlap(broad, rule);
-    const regex = new RegExp(`^${(a.specifier ?? '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^]*').replace(/\?/g, '[^]')}$`);
-    return globsCover(a.tool, b.tool) && regex.test(b.specifier ?? '*');
+    return globCovers(a.tool, b.tool) && patternCovers(a.specifier ?? '*', b.specifier ?? '*');
   };
   const isOverruled = ({ effect, rule }: { effect: PermissionEffect; rule: string }, i: number): boolean =>
-    ordered.slice(i + 1).some((later) => rank(later.effect) > rank(effect) && covers(later.rule, rule));
+    ordered.slice(i + 1).some((later) => later.effect !== effect && covers(later.rule, rule));
   const key = ({ effect, rule }: { effect: PermissionEffect; rule: string }): string => `${effect} ${rule}`;
   const alive = new Set(ordered.filter((entry, i) => !isOverruled(entry, i)).map(key));
   return new Set(ordered.map(key).filter((entry) => !alive.has(entry)));
@@ -412,6 +451,10 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       if (targetId === 'opencode' && effect === 'allow' && PATH_TOOLS.has(parseRuleString(rule).tool)) {
         portable = portable?.flatMap((path) => withoutDirectories(parseRuleString(path).specifier ?? '').map((glob) => (glob === '' ? path : formatRuleString(parseRuleString(path).tool, glob))));
       }
+      if (!portable && bundle.source === 'zed' && effect === 'allow' && globsFromRegex(parseRuleString(rule).specifier ?? '', parseRuleString(rule).tool, 'ask')) {
+        diagnostics.push(widened(rule, "as a glob it would also allow a second command after a line break, the command without arguments, or a longer word; a pattern like '(?s)^git push( .*)?$' can be converted"));
+        continue;
+      }
       if (!portable) {
         diagnostics.push(
           permissionDropDiagnostic(effect, rule, `Permission rule '${rule}' (${effect}): this ${bundle.source} pattern has no equivalent as a glob; dropped`),
@@ -425,16 +468,7 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       const hasPattern = bundle.source === 'zed' && portable[0] !== parseRuleString(rule).tool;
       // Zed ignores case unless told otherwise.
       const isWeaker = hasPattern && effect !== 'allow';
-      // `.` stops at a line break in Zed and `*` does not, except when the pattern goes on after the match anyway.
-      const reachesFurther = hasPattern && effect === 'allow' && /^bash\(/.test(rule) && !/^\(\?[is]*s/.test(parseRuleString(rule).specifier ?? '') && /\.\*(?!$)/.test(parseRuleString(rule).specifier ?? '');
-      const coversBare = hasPattern && effect === 'allow' && portable.some((p) => /^bash\(.* \*\)$/s.test(p));
-      const note = isWeaker
-        ? `; ${targetId} may tell upper from lower case, which ${WEAKENED} for commands and files in other case`
-        : reachesFurther
-          ? "; unlike '.*' there, '*' also matches a line break, and a second command after it, or the command without arguments"
-          : coversBare
-            ? '; this also covers the command without arguments'
-            : '';
+      const note = isWeaker ? `; ${targetId} may tell upper from lower case, which ${WEAKENED} for commands and files in other case` : '';
       diagnostics.push(diag(note === '' ? 'info' : 'warn', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) read as ${portable.map((p) => `'${p}'`).join(', ')}${note}`, rule));
     }
   }
@@ -504,16 +538,18 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
     });
   }
 
-  if (BROAD_RULES_ARE_DEFAULTS.has(targetId) && !BROAD_RULES_ARE_DEFAULTS.has(bundle.source)) {
-    // There a broad `deny` would become a default that these rules override.
+  if (BROAD_RULES_ARE_DEFAULTS.has(targetId)) {
+    // There a broad `deny` would become a default that these rules override.  From
+    // a source with such defaults, that is only so for a Zed pattern that matches everything.
+    const always = BROAD_RULES_ARE_DEFAULTS.has(bundle.source) ? 'pattern' : 'tool';
     const key = (tool: string): string => (targetId === 'opencode' && tool === 'write' ? 'edit' : tool);
     const winsOver = (stronger: PermissionEffect, effect: PermissionEffect): void => {
       permissions[effect] = permissions[effect].filter((rule) => {
         const winner = permissions[stronger].find((other) => {
           const { tool, specifier } = parseRuleString(other);
-          return specifier === undefined && (tool === '*' || key(tool) === key(parseRuleString(rule).tool));
+          return (always === 'tool' ? specifier === undefined : /^\*+$/.test(specifier ?? '')) && (tool === '*' || key(tool) === key(parseRuleString(rule).tool));
         });
-        if (winner === undefined || winner === rule) return true;
+        if (winner === undefined || (winner === rule && always === 'tool')) return true;
         diagnostics.push(
           diag('info', 'dropped', 'permissions', `Permission rule '${origins.get(rule) ?? rule}' (${effect}) left out: '${winner}' (${stronger}) always wins over it`, origins.get(rule) ?? rule),
         );

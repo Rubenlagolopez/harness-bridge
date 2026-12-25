@@ -397,9 +397,12 @@ include `field` when present).
   re-serialized and a `NOTE` line says so. If nothing changes, the file stays
   byte-identical. A `NOTE` also names every list that lost entries of yours and
   every OpenCode permission that got weaker. An MCP server whose command or URL
-  differs is replaced as a whole, so that your credentials do not go to it.
+  differs is replaced as a whole, so that your credentials do not go to it. A
+  merge that would remove the only copy of a secret is a `CONFLICT` without
+  `--force`, see [Secrets](#secrets).
 - **Converting in place** (`--out .`, the default) can change files that the
-  source harness reads as well, such as `AGENTS.md`; a warning says so.
+  source harness reads as well, such as `AGENTS.md`, and add new ones, such as a
+  `CLAUDE.md` next to Copilot instructions; a warning says so.
 - **Existing non-merge targets** are reported as `CONFLICT` and the whole
   write for that target is aborted (exit code `1`) unless you pass `--force`.
   Merge targets are merged even without `--force`.
@@ -407,6 +410,8 @@ include `field` when present).
   `--force` overwrites them.
 - **`--force`** overwrites existing non-merge files. Repeated conversions with
   `--force` are byte-identical (idempotent).
+- **`--dry-run`** exits like the real run: with `1` when a file would be refused.
+  Pass the same `--force` to both.
 - When converting to **multiple targets in one command**, targets can plan the
   same path (for example Codex and Copilot both write nested
   `packages/api/AGENTS.md`). The later target reports a conflict unless you
@@ -424,14 +429,19 @@ covers `git push --force`. So between harnesses:
 - `ask` and `deny` rules may come out wider, which is reported. When they come
   out narrower or are lost, the warning says that this weakens protection.
 - Rules are translated to what the target matches: prefixes, globs or, in Zed,
-  regular expressions. `domain:example.com` becomes a pattern for that host and
-  its subdomains only; Zed does not document what `fetch` patterns are compared
-  with, so test those rules.
+  regular expressions. In Zed `domain:example.com` becomes a pattern for that host
+  and its subdomains only, but Zed does not document what `fetch` patterns are
+  compared with, so test those rules. In OpenCode V2 an `allow` covers the host
+  without its subdomains, and `ask` and `deny` cover every address with that text;
+  OpenCode V1 has no patterns for web addresses, so there the rule is dropped.
+- A Zed `allow` pattern for commands is only converted when a glob says the same.
+  `^npm run .*$` is left out: `*` would also match a line break and a second
+  command after it. `(?s)^npm run( .*)?$` becomes `npm run *`.
 - Tools approved in a skill for some commands only (`Bash(git log *)`) are left
   out for Devin, which can only approve all commands.
 
-Within one harness, rules are written back as they were, except that OpenCode
-rules are grouped by effect.
+Within one harness, rules are written back as they were, for OpenCode also in the
+same order.
 
 ### Out-dir confinement
 
@@ -471,12 +481,18 @@ under keys named like `api-key`, `token`, `secret`, `password`,
   `MCP_<SERVER>_<FIELD>`. Two different values never share a name.
 - Every literal `env` and header value counts as a secret, except booleans,
   short numbers and standard settings such as `PATH` or `Content-Type`.
-- Secrets in the arguments or URL of an MCP server are reported but not
-  rewritten.
+- Secrets in commands, arguments, URLs, permission rules, scripts and text are
+  reported but not rewritten, because no harness documents a safe reference in all
+  of them. A value there is recognized by its form (`Bearer x`, `TOKEN=x`,
+  `--token x`, `?token=x`, a password in an address, known token formats) and, except
+  in an address, only with a digit in it.
 - Merging never deletes an old literal from an existing target file. A `NOTE`
   names every key that still holds one.
-- The file that the secrets come from is not rewritten without `--force`: Copilot
-  and Claude Code share `.mcp.json`, and it may hold the only copy.
+- No merge removes the only copy of a secret without `--force`, in any mode: not in
+  the files of the source (Copilot and Claude Code share `.mcp.json`), and not in a
+  target where the value would become a reference or the server another one. When
+  the source has a new value for the same field of the same server, that is an
+  update, and a `NOTE` names it.
 
 Use the same mode for `check` and `convert`, or set it in the config file.
 
@@ -544,7 +560,7 @@ what they are meant to do. For another source, or for the reasons, run
 | `cursor` | – | commands, permissions | **skills**: `arguments`, `allowedTools`, `license`, `compatibility` and placeholders; **agents**: `tools` and `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` and `timeoutMs`; **hooks**: HTTP hooks and `notification` |
 | `grok` | – | rules, commands, permissions | **skills**: `arguments` and placeholders; **agents**: `tools` and `disallowedTools`; **mcp**: `headersHelper` and `oauth`; **hooks**: prompt hooks and `fileSave` |
 | `windsurf` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `license`, `compatibility`, `metadata` and placeholders; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` and `timeoutMs`; **hooks**: HTTP hooks, `subagentStart`, `subagentStop`, `notification` and `fileSave` |
-| `cline` | agents, permissions | instructions, commands, mcp, hooks | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` and placeholders |
+| `cline` | agents, permissions | instructions, commands, mcp | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` and placeholders; **hooks**: `timeoutMs`, prompt hooks, HTTP hooks, `matcher`, `subagentStart`, `subagentStop`, `notification` and `fileSave` |
 | `kiro` | permissions | agents | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, shell output and file contents; **commands**: `arguments`, `description`, `argumentHint`, `model`, `agent`, `allowedTools`, shell output and file contents; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` and `headersHelper`; **hooks**: HTTP hooks, `subagentStart` and `notification` |
 | `roo-code` | hooks, permissions | instructions, rules | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` and placeholders; **commands**: `arguments`, `model`, `agent`, `allowedTools` and placeholders; **agents**: `disallowedTools` and `model`; **mcp**: `headersHelper` and `oauth` |
 | `zed` | hooks | instructions, rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` and placeholders; **agents**: `model`; **mcp**: `headersHelper` and `oauth` |
@@ -679,7 +695,9 @@ in `docs/research-final/`:
   fabricates plugin or hook code.
 - **disabled MCP servers** → left out with a warning where a server entry has no
   switch for it (Claude Code, Copilot, Cursor, Gemini CLI, Grok), so that they
-  never come out enabled.
+  never come out enabled. When an existing target file still has one switched on,
+  such as from an earlier conversion, a warning names it and `check` exits `1`;
+  nothing is removed. The same goes for hooks that are switched off.
 - **global-only config** → `harness-bridge-out/<target>/<file>.snippet.json`
   under `--out` with a report note.
 
@@ -732,7 +750,7 @@ result and loss report.
 | `--out <dir>` | Output directory (default `.`) |
 | `--kinds <kinds>` | Comma-separated subset of `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (default all) |
 | `--scope <scope>` | `project` (default) or `user` |
-| `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested) |
+| `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested). Exits `1` when the real run would refuse a file |
 | `--force` | Overwrite existing non-merge files |
 | `--no-validate` | Write the files without checking them against the documented format of the target; the output, `--json` and `--report` say so. Not a config file key, so that a repository cannot switch the check off for you |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
@@ -924,7 +942,7 @@ says why. Limits per instruction file: the source harness's import depth
 | Exit code | Meaning |
 |---|---|
 | `0` | Success, even when there are warnings (lossy/approximated/dropped diagnostics) |
-| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, write conflicts/errors, a file that would not be valid, drift found by `check`, or an error found by `validate` |
+| `1` | Runtime/IO error (for example a nonexistent `--src`, or `--from auto` with zero or multiple detected harnesses), an error-level diagnostic, write conflicts/errors (with `--dry-run` also those the real run would have), a file that would not be valid, drift found by `check`, or an error found by `validate` |
 | `2` | Bad usage: unknown command, harness id, kind, scope or option, a missing required flag, a `--via` chain that converts a harness to itself, or an invalid config file |
 
 Examples:
@@ -1357,8 +1375,9 @@ real `~/.config/opencode/` is untouched.
   the file on disk too, hides comments that may hold secrets, and prints
   nothing of a file it cannot parse safely. Parse errors never quote the file.
   Arguments and URL parameters with a secret name (`--token x`, `?api_key=x`)
-  are masked too. Secrets in other places, such as hook commands or prose, are
-  not recognized. By default real secret values are copied verbatim into target
+  are masked too, and so are secrets in hook commands, permission rules, scripts
+  and prose, when their form gives them away; a password without a digit in plain
+  text is not recognized. By default real secret values are copied verbatim into target
   config files; [`--secrets env` or `strip`](#secrets) avoids that. Diagnostics
   never print them.
 - **Safe standalone binaries:** release binaries are compiled with Bun's
@@ -1439,7 +1458,8 @@ does not rewrite the content of your prompts.
 **Why did `convert` exit with code 1?**
 Exit `1` means a runtime/IO error, an error-level diagnostic, or a write
 conflict (for example an existing non-merge file without `--force`, including
-two targets in one command planning the same path). Warnings alone exit `0`.
+two targets in one command planning the same path), also when `--dry-run` finds
+one. Warnings alone exit `0`.
 Use `--dry-run` or `--report` to inspect the report. Bad usage exits `2`.
 
 **Are my secrets sent anywhere?**

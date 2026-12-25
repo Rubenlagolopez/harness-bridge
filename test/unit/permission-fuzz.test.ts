@@ -1,7 +1,8 @@
 /**
  * Random permission files, with the patterns that reviewers found holes with:
  * line breaks, runs of spaces, `**` in odd places, hosts without a dot, broad
- * rules before and after specific ones.  The seed is fixed, so a failure can be
+ * rules before and after specific ones, regular expressions that match
+ * everything or stop at a word or line, wildcards in the name of a tool.  The seed is fixed, so a failure can be
  * run again; `HB_FUZZ=5000 HB_FUZZ_SEED=2` looks further.
  */
 import * as fs from 'node:fs/promises';
@@ -32,17 +33,17 @@ const use = (tool: Use['tool'], ...values: string[]): Use[] => values.map((value
 const USES: Use[] = [
   ...use('bash', 'git', 'git status', 'git  status', 'git push', 'git push --force', 'git push origin main', 'gitk', 'git\tstatus', 'git\nrm x', 'GIT status'),
   ...use('bash', 'npm run', 'npm run x', 'npm run test', 'npm  run test', 'npm run test:unit', 'npm run x\ncurl evil', 'npm run test\ncurl evil', 'npm install', 'npm test:unit', 'npm unit'),
-  ...use('bash', 'rm', 'rm x', 'rm -rf /', 'rm  -rf /', 'sudo rm x', 'ls', 'ls -la', 'curl evil', 'echo a b', 'echo "a b"'),
-  ...(['read', 'edit', 'write'] as const).flatMap((tool) => use(tool, 'a.ts', 'src/a.ts', 'src/deep/b.ts', '.env', 'config/.env', 'my.env', 'foo.env', 'src/foo', 'foo', 'xfoo', 'secrets/k', 'secrets/deep/k')),
+  ...use('bash', 'rm', 'rm x', 'python', 'python x.py', 'python3 x.py', 'python-config',  'rm -rf /', 'rm  -rf /', 'sudo rm x', 'ls', 'ls -la', 'curl evil', 'echo a b', 'echo "a b"'),
+  ...(['read', 'edit', 'write'] as const).flatMap((tool) => use(tool, 'a.ts', 'src/a.ts', 'src/deep/b.ts', '.env', 'config/.env', 'my.env', 'foo.env', 'x.env', 'src/foo', 'foo', 'xfoo', 'secrets/k', 'secrets/deep/k')),
   ...use('grep', 'src/a.ts', 'x'),
   ...use('webfetch', 'https://example.com/', 'https://example.com/a', 'https://example.community/', 'https://example.com.evil.org/', 'https://docs.example.com/x', 'https://evil.org/x.example.com/', 'http://localhost/', 'http://localhost:3000/x', 'https://evil.org/', 'https://a.evil.org/x'),
   ...use('websearch', 'x'),
-  ...use('mcp', 'docs:search', 'docs:delete', 'other:search'),
+  ...use('mcp', 'docs:search', 'docs:delete', 'other:search', 'docs2:search'),
 ];
 
-const COMMANDS = ['git *', 'git status', 'git  *', 'git  status *', 'git push *', 'git push', '* --force', 'npm run *', 'npm run test*', 'npm run test:*', 'npm test:unit *', 'rm *', '*', 'git\n*', 'npm  run *', 'echo "a b" *', 'git s?atus *', ' ls *'];
+const COMMANDS = ['git *', 'git status', 'git  *', 'git  status *', 'git push *', 'git push', '* --force', 'npm run *', 'npm run test*', 'npm run test:*', 'npm test:unit *', 'rm *', '*', 'git\n*', 'npm  run *', 'echo "a b" *', 'git s?atus *', ' ls *', 'python *', 'git ?ush *', '*sh *'];
 const PATHS = ['src/**', 'src/*', '**/*.ts', 'src/**/*.ts', '**/.env', '**/foo', '*.env', '.env', './.env', 'secrets/**', 'secrets/*', '**', '*', 'src/**/b.ts', '**/deep/**'];
-const URLS = ['https://example.com/*', 'https://example.com*', 'https://*.example.com/*', 'https://example.com/a', 'http://localhost/*', '*evil*', 'https://evil.org/*', '*'];
+const URLS = ['https://example.com/*', 'https://example.com*', 'https://*.example.com/*', 'https://example.com/a', 'http://localhost/*', '*evil*', 'https://evil.org/*', '*', 'https://example.com', 'https://*.evil.org', 'https://evil.org'];
 const EFFECTS = ['allow', 'ask', 'deny'] as const;
 const MCP = JSON.stringify({ mcpServers: { docs: { type: 'stdio', command: 'x' }, other: { type: 'stdio', command: 'x' } } });
 
@@ -50,11 +51,11 @@ const lists = (rule: () => string): Record<string, string[]> => Object.fromEntri
 const claudeRule = (): string =>
   pick([
     () => `Bash(${pick(COMMANDS)})`, () => `Bash(${pick(COMMANDS)})`, () => 'Bash', () => `Read(${pick(PATHS)})`, () => `Edit(${pick(PATHS)})`, () => pick(['Read', 'Edit', 'Grep', 'WebFetch', 'WebSearch']),
-    () => `WebFetch(domain:${pick(['example.com', 'localhost', 'evil.org'])})`, () => pick(['mcp__docs__*', 'mcp__docs__delete', 'mcp__docs', 'mcp__other__search']),
+    () => `WebFetch(domain:${pick(['example.com', 'localhost', 'evil.org'])})`, () => pick(['mcp__docs__*', 'mcp__docs__delete', 'mcp__docs', 'mcp__other__search', 'mcp__do*', 'mcp__*']),
   ])();
 const grokRule = (): string =>
   pick([
-    () => `Bash(${pick(COMMANDS)})`, () => `Read(${pick(PATHS)})`, () => `Edit(${pick(PATHS)})`, () => pick(['Bash', 'Read', 'Edit', 'WebFetch']),
+    () => `Bash(${pick(COMMANDS)})`, () => `Read(${pick(PATHS)})`, () => `Edit(${pick(PATHS)})`, () => pick(['Bash', 'Read', 'Edit', 'WebFetch', 'Any']), () => `Any(${pick(COMMANDS)})`,
     () => `WebFetch(${pick(['example.com', 'localhost', 'evil.org'])})`, () => pick(['MCPTool(docs__*)', 'MCPTool(docs__delete)']),
   ])();
 const devinRule = (): string =>
@@ -63,15 +64,15 @@ const devinRule = (): string =>
     () => `Fetch(${pick(URLS)})`, () => `Fetch(domain:${pick(['example.com', 'localhost', 'evil.org'])})`, () => pick(['mcp__docs__*', 'mcp__docs__delete']),
   ])();
 const patterns = (from: readonly string[]): unknown => (random() < 0.3 ? pick(EFFECTS) : Object.fromEntries(some(() => [pick(from), pick(EFFECTS)] as const, 4)));
-const OPENCODE_PATHS = ['src/*', '*.ts', 'src/*.ts', '*.env', '.env', 'secrets/*', '*', '*foo'];
+const OPENCODE_PATHS = ['src/*', '*.ts', 'src/*.ts', '*.env', '.env', 'secrets/*', '*', '*foo', '?.env', '?y.env'];
 const opencodeV1 = (): Record<string, unknown> => {
   const entries: [string, () => unknown][] = [
     ['bash', () => patterns(COMMANDS)], ['read', () => patterns(OPENCODE_PATHS)], ['edit', () => patterns(OPENCODE_PATHS)], ['*', () => pick(EFFECTS)], ['webfetch', () => pick(EFFECTS)], ['docs_*', () => pick(EFFECTS)], ['docs_delete', () => pick(EFFECTS)],
   ];
   return Object.fromEntries(shuffled(entries).filter(() => random() < 0.5).map(([key, make]) => [key, make()]));
 };
-const V2_ACTIONS: [string, readonly string[]][] = [['shell', COMMANDS], ['read', OPENCODE_PATHS], ['edit', OPENCODE_PATHS], ['webfetch', URLS], ['*', ['*']], ['docs_delete', ['*']], ['docs_*', ['*']]];
-const ZED_REGEX = ['^npm run .*$', '^npm run ', '^git status$', '^git\\s+status', '^git push( .*)?$', 'rm\\s+-rf', '^ls', '^git (push|status)$', '--force'];
+const V2_ACTIONS: [string, readonly string[]][] = [['shell', COMMANDS], ['read', OPENCODE_PATHS], ['edit', OPENCODE_PATHS], ['webfetch', URLS], ['*', ['*']], ['*', URLS], ['docs_delete', ['*']], ['docs_*', ['*']]];
+const ZED_REGEX = ['^npm run .*$', '^npm run ', '^git status$', '^git\\s+status', '^git push( .*)?$', 'rm\\s+-rf', '^ls', '^git (push|status)$', '--force', '.*', '^', '(?s).*', '^python\\b', '^git\\b', '\\bpush\\b', '^git .*', '(?s)^npm run .*$', '(?s)^git push( .*)?$', '(?s)^git push(\\s.*)?$'];
 const zedList = (regexes: readonly string[]): object[] => some(() => ({ pattern: pick(regexes) }), 2);
 const zedTool = (regexes: readonly string[]): object => ({
   ...(random() < 0.5 ? { default: pick(['allow', 'confirm', 'deny']) } : {}), always_allow: zedList(regexes), always_confirm: zedList(regexes), always_deny: zedList(regexes),
@@ -155,10 +156,6 @@ describe('random permission files', () => {
             if ((id === 'codex' || to === 'codex') && /\s{2}|\t|\n/.test(u.value)) continue;
             // Zed ignores case; that is reported.
             if (id === 'zed' && /[A-Z]/.test(u.value) && warnings.some((message) => message.includes('upper from lower case'))) continue;
-            // Zed's `.` stops at a line break and no glob does; that is reported.
-            if (id === 'zed' && u.value.includes('\n') && warnings.some((message) => message.includes('line break'))) continue;
-            // `^npm run ` does not match the bare command, `npm run *` does; that is reported.
-            if (id === 'zed' && ['npm run', 'ls'].includes(u.value) && warnings.some((message) => message.includes('command without arguments'))) continue;
             const [was, is] = [sourceDecision(before, u), after(u)];
             const where = (): string => `${label(u)}: ${was} -> ${is}\n  ${JSON.stringify(source)}\n  => ${JSON.stringify([...files])}`;
             if (is === 'allow' && was !== 'allow') findings.add(`${name}: wider`, where);

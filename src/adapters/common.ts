@@ -45,6 +45,7 @@ import {
   getEventMatcherSupport,
   isKnownCanonicalEvent,
   type KnownCanonicalEvent,
+  type MatcherSubject,
 } from '../ir/events.js';
 
 export const ALL_KINDS: ArtifactKind[] = [...ARTIFACT_KINDS];
@@ -216,7 +217,8 @@ export const shellWord = (word: string): string => (word === '' || /[\s"'\\$`|&;
 export const shellArgument = (word: string): string => (/^[\w@%+:,./-]+$/.test(word) ? word : `"${word.replace(/["\\$`]/g, '\\$&')}"`);
 
 /** Where the source harness has switched `hook` off, or undefined when it runs. */
-export function switchedOffIn({ source, extra }: Bundle, hook: Hook): string | undefined {
+export function switchedOffIn({ source, extra, hooksOffIn }: Bundle, hook: Hook): string | undefined {
+  if (hooksOffIn !== undefined) return hooksOffIn;
   const own = hook.extra?.[source] ?? {};
   const settings = extra?.[source]?.settings;
   if (source === 'claude-code') return isPlainObject(settings) && settings.disableAllHooks === true ? '.claude/settings.json (disableAllHooks)' : undefined;
@@ -617,6 +619,16 @@ export function readHookMatcher(harness: HarnessId, event: string, matcher: stri
   return matchesToolNames(harness, event) ? toCanonicalMatcher(harness, matcher, ctx) : matcher;
 }
 
+/** Events that are none of our own, with what their matcher is tested against in the harnesses that have them. */
+const OTHER_EVENT_MATCHERS: Record<string, { subject: MatcherSubject; harnesses: HarnessId[] }> = {
+  // claude-code.md:843, codex.md:584, kiro.md:422
+  'other:PermissionRequest': { subject: 'toolName', harnesses: ['claude-code', 'codex', 'kiro'] },
+  // claude-code.md:570; in Grok one of the tool events, with the matcher of the others (cursor.md:490-495)
+  'other:PostToolUseFailure': { subject: 'toolName', harnesses: ['claude-code', 'grok'] },
+  // claude-code.md:570, codex.md:588
+  'other:PostCompact': { subject: 'compactTrigger', harnesses: ['claude-code', 'codex'] },
+};
+
 /**
  * Resolve a hook's matcher for a target harness (F-08).
  *
@@ -646,9 +658,9 @@ export function resolveHookMatcher(
   const matchesEverything = ['', '*', '.*'].includes(hook.matcher.trim());
   const eventKnown = isKnownCanonicalEvent(hook.event);
   const eventKey = eventKnown ? (hook.event as KnownCanonicalEvent) : undefined;
-  // Not an event of our own, but these three document that it matches tool names (claude-code.md:843, codex.md:584, kiro.md:422).
-  const isPermissionRequest = hook.event === 'other:PermissionRequest' && [sourceId, targetId].every((id) => ['claude-code', 'codex', 'kiro'].includes(id));
-  const targetSupport = isPermissionRequest ? 'toolName' : eventKey ? getEventMatcherSupport(targetId)?.[eventKey] : undefined;
+  const other = OTHER_EVENT_MATCHERS[hook.event];
+  const shared = other !== undefined && [sourceId, targetId].every((id) => other.harnesses.includes(id)) ? other.subject : undefined;
+  const targetSupport = shared !== undefined ? shared : eventKey ? getEventMatcherSupport(targetId)?.[eventKey] : undefined;
   const eventName = fromCanonicalEvent(targetId, hook.event) ?? hook.event;
   if (targetSupport === undefined) {
     if (matchesEverything) return undefined;
@@ -664,7 +676,7 @@ export function resolveHookMatcher(
     );
     return undefined;
   }
-  const sourceSupport = isPermissionRequest ? 'toolName' : eventKey ? getEventMatcherSupport(sourceId)?.[eventKey] : undefined;
+  const sourceSupport = shared !== undefined ? shared : eventKey ? getEventMatcherSupport(sourceId)?.[eventKey] : undefined;
   const sourceHasEventMap = getEventMap(sourceId) !== undefined;
   if (sourceSupport !== targetSupport && (sourceSupport !== undefined || sourceHasEventMap)) {
     if (matchesEverything) return undefined;
@@ -683,6 +695,10 @@ export function resolveHookMatcher(
       ),
     );
     return undefined;
+  }
+  if (targetId === 'copilot' && targetSupport === 'toolName' && !matchesEverything) {
+    // github-copilot.md:447, 570
+    diagnostics.push(diag('warn', 'unverified', 'hooks', `Copilot does not document matchers for '${eventName}'; if it ignores '${hook.matcher}', the hook runs on every '${eventName}' occurrence`, hookItemName(hook)));
   }
   if (!matchesToolNames(targetId, hook.event)) return hook.matcher;
   const unknown: string[] = [];

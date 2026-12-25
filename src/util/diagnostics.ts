@@ -3,7 +3,9 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { ArtifactKind, Bundle, Diagnostic, DiagnosticCode, DiagnosticLevel } from '../ir/types.js';
 import { ARTIFACT_KINDS } from '../ir/types.js';
 import { parseFrontmatter, serializeFrontmatter } from './frontmatter.js';
-import { isArgumentList, secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS } from './mask.js';
+import {
+  findSecrets, isArgumentList, looksSecret, NOT_A_SECRET_KEY, redactBytes, redactStrings, redactText, secretArgument, secretsInUrl, SECRET_OBJECT_KEYS, SECRET_VALUE_KEYS,
+} from './mask.js';
 
 /** Convenience constructor for a diagnostic. */
 export function makeDiagnostic(
@@ -152,6 +154,25 @@ export function maskSecrets<T>(value: T): T {
   return maskSecretsInner(value, undefined, false) as T;
 }
 
+/** The secrets in `value` that are long enough to look for in other text. */
+export function secretValues(value: unknown): string[] {
+  const found: string[] = [];
+  const visit = (current: unknown, key: string, inSecret: boolean): void => {
+    if (Array.isArray(current)) current.forEach((item: unknown, i) => visit(item, key, inSecret || (isArgumentList(key) && secretArgument(current, i) !== undefined)));
+    else if (current !== null && typeof current === 'object' && !(current instanceof Uint8Array)) {
+      for (const [name, child] of Object.entries(current)) visit(child, name, inSecret || SECRET_OBJECT_KEYS.has(name));
+    } else if (typeof current === 'string') {
+      // Of the values below `env`, only those with a secret name or form: `development` is no secret.
+      const text = current.replace(/^(?:Bearer|Basic|Token|ApiKey)\s+/i, '');
+      const isNamed = SECRET_VALUE_KEYS.test(key) && !NOT_A_SECRET_KEY.test(key);
+      if ((isNamed || (inSecret && looksSecret(text))) && !/^[$%{]/.test(text)) found.push(text);
+      found.push(...findSecrets(current));
+    }
+  };
+  visit(value, '', false);
+  return [...new Set(found)].filter((secret) => secret.length >= 8);
+}
+
 function maskSecretsInner(value: unknown, parentKey: string | undefined, inSecret: boolean): unknown {
   if (Array.isArray(value)) {
     return value.map((v, i) => (isArgumentList(parentKey) && secretArgument(value, i) !== undefined ? '***' : maskSecretsInner(v, parentKey, inSecret)));
@@ -176,12 +197,15 @@ function maskSecretsInner(value: unknown, parentKey: string | undefined, inSecre
 }
 
 function maskStructured(value: unknown): unknown {
-  return maskSecrets(value);
+  return redactStrings(maskSecrets(value));
 }
 
-/** Mask secrets embedded in a planned file's content for dry-run/JSON output. */
-export function maskPlannedContent(content: string | Uint8Array): string | Uint8Array {
-  if (typeof content !== 'string') return content;
+/** Mask secrets embedded in a planned file's content for dry-run/JSON output; `known` ones wherever they are. */
+export function maskPlannedContent(content: string | Uint8Array, known: readonly string[] = []): string | Uint8Array {
+  return typeof content === 'string' ? redactText(maskFields(content), known) : redactBytes(content, known);
+}
+
+function maskFields(content: string): string {
   const trimmed = content.trim();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
@@ -209,7 +233,7 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
   if (/^---[ \t]*\r?\n/.test(content)) {
     const parsed = parseFrontmatter(content);
     if (parsed.hasFrontmatter && !parsed.error) {
-      const maskedData = maskSecrets(parsed.data);
+      const maskedData = maskStructured(parsed.data) as Record<string, unknown>;
       if (JSON.stringify(maskedData) !== JSON.stringify(parsed.data)) {
         return serializeFrontmatter(maskedData, parsed.body);
       }
@@ -222,7 +246,7 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
   try {
     const parsed = parseYaml(content) as unknown;
     if (parsed !== null && typeof parsed === 'object') {
-      const masked = maskSecrets(parsed);
+      const masked = maskStructured(parsed);
       if (JSON.stringify(masked) !== JSON.stringify(parsed)) {
         let out = stringifyYaml(masked, { lineWidth: 0 });
         if (!out.endsWith('\n')) out += '\n';
@@ -237,5 +261,5 @@ export function maskPlannedContent(content: string | Uint8Array): string | Uint8
 
 /** Return a Bundle safe to print: MCP env/headers and hook headers masked. */
 export function maskBundleSecrets(bundle: Bundle): Bundle {
-  return maskSecrets(bundle);
+  return redactStrings(maskSecrets(bundle), secretValues(bundle));
 }

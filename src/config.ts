@@ -12,6 +12,7 @@
 
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import {
   ARTIFACT_KINDS,
   HARNESS_IDS,
@@ -25,7 +26,7 @@ import {
 } from './ir/types.js';
 import { formatRuleString, parseRuleString, splitMcpCanonical } from './ir/tools.js';
 import { SECRET_MODES, type SecretMode } from './secrets.js';
-import { normalizeMcpPart } from './adapters/common.js';
+import { isPlainObject, normalizeMcpPart } from './adapters/common.js';
 import { pathExists, readTextIfExists } from './util/fs.js';
 import { parseJsonc } from './util/merge.js';
 
@@ -365,6 +366,11 @@ function withoutLocationHints(extra: Base['extra']): Base['extra'] {
 /** Rename items and return the new list; collects the old names that were found. */
 function renameItems<T extends Base>(kind: RenamableKind, items: T[], names: Map<string, string>, found: Set<string>): T[] {
   const owners = new Map<string, string>();
+  // A conversion in place leaves the old file; the next one finds both, and the new one is only its copy.
+  const content = ({ name: _name, sourcePath: _sourcePath, extra: _extra, ...rest }: T): unknown => rest;
+  const isCopy = (item: T): boolean =>
+    !names.has(item.name) && items.some((other) => nameKey(names.get(other.name) ?? '') === nameKey(item.name) && isDeepStrictEqual(content(other), content(item)));
+  items = items.filter((item) => !isCopy(item));
   const renamed = items.map((item): T => {
     const name = names.get(item.name);
     if (name === undefined) return item;
@@ -396,8 +402,58 @@ function renameServerInRule(rule: string, servers: ReadonlyMap<string, string>):
     return renamed === undefined ? rule : formatRuleString(`mcp__${normalizeMcpPart(renamed)}`, specifier);
   }
   const reference = splitMcpCanonical(tool);
-  const name = reference && servers.get(reference.server);
+  // Without the server definitions a rule still has the spelling of its harness: `git_hub` for `git.hub`.
+  const alike = [...servers].filter(([name]) => normalizeMcpPart(name) === reference?.server);
+  const name = reference && (servers.get(reference.server) ?? (alike.length === 1 ? alike[0]![1] : undefined));
   return reference && name !== undefined ? formatRuleString(`mcp:${name}:${reference.tool}`, specifier) : rule;
+}
+
+/** Native fields that hold names of MCP servers. */
+const SERVER_LISTS = new Set(['disabledMcpjsonServers', 'enabledMcpjsonServers', 'mcpServers', 'excluded', 'allowed']);
+const KIRO_TOOL_FIELDS = new Set(['rawTools', 'rawExcludedTools', 'rawMatcher', 'allowedTools', 'toolsSettings']);
+
+/** Follow a renamed MCP server into the fields that only the source harness knows and that are kept as they are. */
+function renameNativeReferences(bundle: Bundle, servers: ReadonlyMap<string, string>): void {
+  if (servers.size === 0) return;
+  const { source } = bundle;
+  const serverName = (name: string): string => servers.get(name) ?? name;
+  const withKeys = (value: Record<string, unknown>, rename: (key: string) => string): Record<string, unknown> => Object.fromEntries(Object.entries(value).map(([key, child]) => [rename(key), child]));
+  /** `github_search` in OpenCode: the longest name that fits is the server. */
+  const openCodeTool = (tool: string): string => {
+    const names = new Set([...servers.keys(), ...bundle.mcpServers.map((server) => server.name)]);
+    const [name] = [...names].filter((option) => tool.startsWith(`${normalizeMcpPart(option)}_`)).sort((a, b) => b.length - a.length);
+    return name === undefined || !servers.has(name) ? tool : normalizeMcpPart(serverName(name)) + tool.slice(name.length);
+  };
+  const kiroTools = (value: unknown): unknown => {
+    if (typeof value === 'string') return value.replace(/@([^/|,\s]+)/g, (_, name: string) => `@${serverName(name)}`);
+    if (Array.isArray(value)) return value.map(kiroTools);
+    return isPlainObject(value) ? withKeys(value, (key) => String(kiroTools(key))) : value;
+  };
+  const visit = (value: unknown, key: string): unknown => {
+    if (source === 'kiro' && KIRO_TOOL_FIELDS.has(key)) return kiroTools(value);
+    if (Array.isArray(value)) {
+      if (source === 'opencode' && key === 'permissions') return value.map((rule: unknown) => (isPlainObject(rule) && typeof rule.action === 'string' ? { ...rule, action: openCodeTool(rule.action) } : rule));
+      return value.map((item: unknown) => (typeof item === 'string' && SERVER_LISTS.has(key) ? serverName(item) : visit(item, '')));
+    }
+    if (!isPlainObject(value)) return value;
+    if (source === 'opencode' && (key === 'permission' || key === 'tools')) return withKeys(value, openCodeTool);
+    if (source === 'zed' && key === 'context_servers') return withKeys(value, serverName);
+    // `mcpServers` of an agent can also define servers of its own; those are no references.
+    return key === 'mcpServers' ? value : Object.fromEntries(Object.entries(value).map(([name, child]) => [name, visit(child, name)]));
+  };
+  if (source === 'opencode' && bundle.permissions) {
+    // Without the server definitions its tools are names like any other.
+    const update = (rule: string): string => {
+      const { tool, specifier } = parseRuleString(rule);
+      return formatRuleString(openCodeTool(tool), specifier);
+    };
+    const { allow, ask, deny, ordered } = bundle.permissions;
+    bundle.permissions = { ...bundle.permissions, allow: allow.map(update), ask: ask.map(update), deny: deny.map(update), ...(ordered && { ordered: ordered.map((entry) => ({ ...entry, rule: update(entry.rule) })) }) };
+  }
+  for (const item of [bundle, ...bundle.agents, ...bundle.skills, ...bundle.commands, ...bundle.hooks]) {
+    const own = item.extra?.[source];
+    if (own) item.extra = { ...item.extra, [source]: visit(own, '') as Record<string, unknown> };
+  }
 }
 
 /** Rename items in `bundle` and the references to them; returns the `<kind>.<old name>` that were found. */
@@ -418,6 +474,7 @@ function applyRename(bundle: Bundle, rename: RenameMap): Set<string> {
   // Permission rules and tool lists name MCP servers: a deny rule that still
   // used the old name would silently stop working.
   renameServerReferences(bundle, names('mcp'));
+  renameNativeReferences(bundle, names('mcp'));
   return found;
 }
 

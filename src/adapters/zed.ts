@@ -942,6 +942,8 @@ function zedRegex(effect: 'allow' | 'ask' | 'deny', tool: string, specifier: str
   const command = tool === 'bash' ? commandPattern(specifier) : undefined;
   // `\s` would let a line break and a second command into an `allow` pattern.
   if (command?.kind === 'prefix') return `${flags}^${literal(command.text)}(${isException ? ' ' : '\\s'}.*)?$`;
+  // `git ?ush *` is also the bare command; an `allow` rule can do without that.
+  if (command?.kind === 'glob' && effect !== 'allow' && / \*$/.test(specifier)) return zedRegex(effect, tool, specifier.slice(0, -2), isException)?.replace(/\$$/, isException ? '( .*)?$' : '(\\s.*)?$');
   const isPath = tool === 'edit' || tool === 'write';
   const text = isPath ? specifier.replace(/^\.\//, '') : specifier;
   const body = text

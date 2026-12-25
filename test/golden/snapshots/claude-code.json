@@ -2743,6 +2743,22 @@
           "item": "review",
           "field": null,
           "message": "Model 'sonnet' for command 'review' has no Copilot skill equivalent; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "postToolUse:edit|write",
+          "field": null,
+          "message": "Copilot does not document matchers for 'postToolUse'; if it ignores 'edit|write', the hook runs on every 'postToolUse' occurrence"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'bash', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },
@@ -3233,6 +3249,22 @@
           "item": "review",
           "field": null,
           "message": "Model 'sonnet' for command 'review' passed through verbatim; verify it is valid for Copilot prompt files"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "postToolUse:edit|write",
+          "field": null,
+          "message": "Copilot does not document matchers for 'postToolUse'; if it ignores 'edit|write', the hook runs on every 'postToolUse' occurrence"
+        },
+        {
+          "level": "warn",
+          "code": "unverified",
+          "kind": "hooks",
+          "item": "preToolUse:bash",
+          "field": null,
+          "message": "Copilot does not document matchers for 'preToolUse'; if it ignores 'bash', the hook runs on every 'preToolUse' occurrence"
         }
       ]
     },

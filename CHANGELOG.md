@@ -22,6 +22,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   scripts that hook commands run into the hook folder of the target and adjust
   the commands. Files outside the source, possible secrets, binaries, large
   files and scripts that need their neighbours are reported instead.
+- `FileComparison.needsForce`, `WriteOptions.isKept`, `Bundle.hooksOffIn` and
+  `isLeftEnabled` on the targets of a result (all optional) in the public API.
 - `secrets`, `copyHookScripts`, `variables` and `PlannedFile.reportLiteralSecrets`
   (all optional) and `SECRET_MODES` in the public API.
 - **Validation (W-3).** `harness-bridge validate --for <id> [dir]` checks the
@@ -117,6 +119,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   be conflicts that needed `--force`. Files starting with a BOM are accepted.
 - A write now stops at the first failure instead of trying the remaining files,
   and refuses to replace a file that was changed during the run.
+- **`convert --dry-run` exits `1` when the real run would refuse a file**, and shows
+  it as `CONFLICT`. It used to exit `0`.
+- **`--force` is needed for every merge that would remove the only copy of a
+  secret**, in all `--secrets` modes and also in a file that is only a target. Before,
+  that was only so for MCP servers in the files of the source.
+- `check` exits `1` when an MCP server or a hook that is switched off in the source
+  is still on in an existing target file. A warning names it; nothing is removed.
+- A Zed `allow` pattern for commands is only converted when a glob allows nothing
+  more. `^npm run .*$` or `^npm run ` are left out; they were converted with a warning.
 - `convert --dry-run` shows the file that would really be written, such as an
   existing `opencode.jsonc`; `--json` then adds `plannedPath`.
 - `convert` with several targets plans all of them before writing the first.
@@ -127,6 +138,33 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Secrets are masked in all output**, also in hook commands, permission rules,
+  scripts and prose, in addresses such as `mongodb+srv://`, in commented lines of
+  `.env` files and in files with a BOM. `--secrets env` and `strip` report every secret
+  they still write there. Variable names in Codex `env_http_headers` are no longer
+  taken for secrets, and `env` gives no secret a name that is used in an argument,
+  address or command.
+- **Permissions that got wider or stopped protecting:** Zed `\b` (`^python\b` allowed
+  `python3`), Claude Code `mcp__git*` (allowed every MCP server), Zed patterns that
+  match everything in OpenCode, OpenCode V2 rules written as V1 (also those of an
+  agent), Grok `Any`, Devin addresses without a path, and a merge that took
+  `*.env` for a part of `?.env`. OpenCode rules that a later one overrules are left
+  out whatever their effect. A string that is not closed in a Codex `.rules` file no
+  longer hides the rules after it. A broader `deny` is no longer reported as weaker.
+- **Hooks that are switched off stay off** for Codex (`[features] hooks = false`),
+  Claude Code `.claude/settings.local.json` and the settings of a Copilot repository.
+  `PostToolUseFailure` and `PostCompact` keep their matcher where both harnesses have
+  it; that Copilot may ignore a matcher on `preToolUse` and `postToolUse` is reported.
+- **Renamed MCP servers** are followed into every native field: Claude Code
+  `disabledMcpjsonServers` and agents, Gemini CLI `mcp.excluded`, Kiro tool lists and
+  matchers, OpenCode agent permissions and Zed profiles. A rename in place can be
+  repeated.
+- Skills with equal folders no longer overwrite each other, `@imports` of Copilot
+  files move with them, copied scripts of Cline hooks are not read as hooks, and a
+  broken `.claude/settings.json` is reported for `--kinds mcp` too.
+- `explain` says `partly` when some items of a kind are lost, Kiro
+  `oauth.oauthScopes` is read, an up-to-date file keeps its mode, `init --from` keeps the
+  other harnesses, and `validate` no longer warns about valid free-form objects.
 - **Merging into your files.** Lists that lose entries of yours (hooks, deny
   rules) and OpenCode permissions that get weaker are named in a `NOTE`. A broad
   OpenCode rule such as `"*": "allow"` is added before your own stricter patterns,
@@ -163,7 +201,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a dot (`localhost`); runs of spaces, tabs and line breaks before the arguments;
   Cursor entries that look like `command:arguments`; a final `:*`, which only Claude
   Code reads as a prefix; Devin URL patterns with a `*` in the host; `**/foo*` in
-  OpenCode. What a Zed pattern does at a line break or with capitals is reported.
+  OpenCode. That Zed patterns ignore upper and lower case is reported.
 - In Gemini CLI a default for a whole tool (OpenCode, Zed) no longer beats the more
   specific rules, and Gemini CLI to Gemini CLI writes priorities, so that `deny` wins.
 - Tool patterns of an agent are written for OpenCode as it reads them; `Bash(git add:*)`

@@ -415,9 +415,12 @@ cuando existe).
   indica. Si nada cambia, el archivo queda idéntico byte a byte. Una línea
   `NOTE` nombra también cada lista que pierde entradas tuyas y cada permiso de
   OpenCode que se debilita. Un servidor MCP con otro comando u otra URL se
-  sustituye entero, para que tus credenciales no acaben en él.
+  sustituye entero, para que tus credenciales no acaben en él. Una fusión que
+  eliminaría la única copia de un secreto es un `CONFLICT` sin `--force`; consulta
+  [Secretos](#secretos).
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
-  archivos que el harness de origen también lee, como `AGENTS.md`; un aviso lo
+  archivos que el harness de origen también lee, como `AGENTS.md`, y añadir otros
+  nuevos, como un `CLAUDE.md` junto a las instrucciones de Copilot; un aviso lo
   indica.
 - **Destinos existentes que no son de fusión** se informan como `CONFLICT` y se
   aborta toda la escritura de ese destino (código de salida `1`) salvo que
@@ -427,6 +430,8 @@ cuando existe).
   salvo que `--force` los sobrescriba.
 - **`--force`** sobrescribe archivos existentes que no son de fusión. Las
   conversiones repetidas con `--force` son idénticas byte a byte (idempotentes).
+- **`--dry-run`** sale como la ejecución real: con `1` si se rechazaría algún
+  archivo. Pasa el mismo `--force` a ambas.
 - Al convertir a **varios destinos en un mismo comando**, los destinos pueden
   planificar la misma ruta (por ejemplo, Codex y Copilot escriben ambos
   `packages/api/AGENTS.md` anidado). El segundo destino informa de un conflicto
@@ -445,14 +450,20 @@ también cubre `git push --force`. Por eso, entre harnesses:
   quedan más estrechas o se pierden, el aviso dice que eso debilita la
   protección.
 - Las reglas se traducen a lo que compara el destino: prefijos, globs o, en Zed,
-  expresiones regulares. `domain:example.com` se convierte en un patrón solo
-  para ese host y sus subdominios; Zed no documenta con qué se comparan los
-  patrones de `fetch`, así que prueba esas reglas.
+  expresiones regulares. En Zed, `domain:example.com` se convierte en un patrón
+  solo para ese host y sus subdominios, pero Zed no documenta con qué se comparan
+  los patrones de `fetch`, así que prueba esas reglas. En OpenCode V2, un `allow`
+  cubre el host sin sus subdominios, y `ask` y `deny` cubren toda dirección con ese
+  texto; OpenCode V1 no tiene patrones para direcciones web, así que allí la regla
+  se descarta.
+- Un patrón `allow` de Zed para comandos solo se convierte si un glob dice lo mismo.
+  `^npm run .*$` se deja fuera: `*` también abarcaría un salto de línea y un segundo
+  comando detrás. `(?s)^npm run( .*)?$` se convierte en `npm run *`.
 - Las herramientas que una skill aprueba solo para algunos comandos
   (`Bash(git log *)`) se dejan fuera en Devin, que solo puede aprobarlos todos.
 
-Dentro del mismo harness, las reglas se escriben tal como estaban, salvo que las
-de OpenCode se agrupan por efecto.
+Dentro del mismo harness, las reglas se escriben tal como estaban; en OpenCode,
+también en el mismo orden.
 
 ### Confinamiento al directorio de salida
 
@@ -494,12 +505,18 @@ nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
   reciben `MCP_<SERVIDOR>_<CAMPO>`. Dos valores distintos nunca comparten nombre.
 - Todo valor literal de `env` o de una cabecera cuenta como secreto, salvo
   booleanos, números cortos y ajustes estándar como `PATH` o `Content-Type`.
-- Los secretos en los argumentos o la URL de un servidor MCP se avisan, pero no
-  se reescriben.
+- Los secretos en comandos, argumentos, URL, reglas de permisos, scripts y texto se
+  avisan, pero no se reescriben, porque ningún harness documenta una referencia
+  segura en todos ellos. Ahí un valor se reconoce por su forma (`Bearer x`,
+  `TOKEN=x`, `--token x`, `?token=x`, una contraseña en una dirección, formatos de
+  token conocidos) y, salvo en una dirección, solo si contiene un dígito.
 - Una fusión nunca borra un literal antiguo de un archivo de destino existente.
   Una línea `NOTE` nombra cada clave que aún contiene uno.
-- El archivo del que salen los secretos no se reescribe sin `--force`: Copilot y
-  Claude Code comparten `.mcp.json`, y puede contener la única copia.
+- Ninguna fusión elimina la única copia de un secreto sin `--force`, en ningún modo:
+  ni en los archivos de origen (Copilot y Claude Code comparten `.mcp.json`), ni en
+  un destino donde el valor pasaría a ser una referencia o el servidor, otro. Si el
+  origen tiene un valor nuevo para el mismo campo del mismo servidor, es una
+  actualización, y una `NOTE` la nombra.
 
 Usa el mismo modo en `check` y `convert`, o ponlo en el archivo de configuración.
 
@@ -569,7 +586,7 @@ lo que deberían hacer. Para otro origen, o para ver los motivos, ejecuta
 | `cursor` | – | commands, permissions | **skills**: `arguments`, `allowedTools`, `license`, `compatibility` y marcadores; **agents**: `tools` y `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` y `timeoutMs`; **hooks**: hooks HTTP y `notification` |
 | `grok` | – | rules, commands, permissions | **skills**: `arguments` y marcadores; **agents**: `tools` y `disallowedTools`; **mcp**: `headersHelper` y `oauth`; **hooks**: hooks de prompt y `fileSave` |
 | `windsurf` | – | rules, commands, permissions | **skills**: `arguments`, `paths`, `license`, `compatibility`, `metadata` y marcadores; **agents**: `disallowedTools`; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl`, `headersHelper` y `timeoutMs`; **hooks**: hooks HTTP, `subagentStart`, `subagentStop`, `notification` y `fileSave` |
-| `cline` | agents, permissions | instructions, commands, mcp, hooks | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` y marcadores |
+| `cline` | agents, permissions | instructions, commands, mcp | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` y marcadores; **hooks**: `timeoutMs`, hooks de prompt, hooks HTTP, `matcher`, `subagentStart`, `subagentStop`, `notification` y `fileSave` |
 | `kiro` | permissions | agents | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, salida de shell y contenido de archivos; **commands**: `arguments`, `description`, `argumentHint`, `model`, `agent`, `allowedTools`, salida de shell y contenido de archivos; **mcp**: `oauth.callbackPort`, `oauth.authServerMetadataUrl` y `headersHelper`; **hooks**: hooks HTTP, `subagentStart` y `notification` |
 | `roo-code` | hooks, permissions | instructions, rules | **skills**: `arguments`, `paths`, `allowedTools`, `disableModelInvocation`, `license`, `compatibility`, `metadata` y marcadores; **commands**: `arguments`, `model`, `agent`, `allowedTools` y marcadores; **agents**: `disallowedTools` y `model`; **mcp**: `headersHelper` y `oauth` |
 | `zed` | hooks | instructions, rules, commands, permissions | **skills**: `arguments`, `paths`, `allowedTools`, `license`, `compatibility`, `metadata` y marcadores; **agents**: `model`; **mcp**: `headersHelper` y `oauth` |
@@ -712,7 +729,10 @@ de formato en `docs/research-final/`:
   nunca fabrica código de plugins ni hooks.
 - **servidores MCP desactivados** → se dejan fuera con un aviso cuando la
   entrada del servidor no tiene forma de desactivarlo (Claude Code, Copilot,
-  Cursor, Gemini CLI, Grok), para que nunca salgan activados.
+  Cursor, Gemini CLI, Grok), para que nunca salgan activados. Si un archivo de
+  destino existente aún tiene uno activado, por ejemplo de una conversión anterior,
+  un aviso lo nombra y `check` sale con `1`; no se elimina nada. Lo mismo vale para
+  los hooks desactivados.
 - **configuración solo global** →
   `harness-bridge-out/<target>/<file>.snippet.json` bajo `--out` con una nota
   en el informe.
@@ -766,7 +786,7 @@ el resultado y el informe de pérdidas.
 | `--out <dir>` | Directorio de salida (por defecto `.`) |
 | `--kinds <kinds>` | Subconjunto separado por comas de `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (por defecto todos) |
 | `--scope <scope>` | `project` (por defecto) o `user` |
-| `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe) |
+| `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe). Sale con `1` si la ejecución real rechazaría algún archivo |
 | `--force` | Sobrescribe archivos existentes que no son de fusión |
 | `--no-validate` | Escribe los archivos sin comprobarlos con el formato documentado del destino; la salida, `--json` y `--report` lo indican. No es una clave del archivo de configuración, para que un repositorio no pueda desactivar la comprobación por ti |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
@@ -971,7 +991,7 @@ harness de origen (Claude Code 4, Gemini CLI 5), 100 archivos y 1 MiB.
 | Código de salida | Significado |
 |---|---|
 | `0` | Éxito, aunque haya avisos (diagnósticos lossy/approximated/dropped) |
-| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error, conflictos/errores de escritura, un archivo que no sería válido, diferencias encontradas por `check` o un error encontrado por `validate` |
+| `1` | Error de ejecución/E/S (por ejemplo, un `--src` inexistente, o `--from auto` con cero o varios harnesses detectados), un diagnóstico de nivel error, conflictos/errores de escritura (con `--dry-run`, también los que tendría la ejecución real), un archivo que no sería válido, diferencias encontradas por `check` o un error encontrado por `validate` |
 | `2` | Uso incorrecto: comando, ID de harness, tipo, ámbito u opción desconocidos, falta una opción obligatoria, una cadena de `--via` convierte un harness en sí mismo o el archivo de configuración no es válido |
 
 Ejemplos:
@@ -1414,8 +1434,9 @@ El archivo se escribió en `/tmp/hb-user-out/.config/opencode/AGENTS.md`; tu
   comentarios que podrían contener secretos y no muestra nada de un archivo que
   no puede analizar con seguridad. Los errores de análisis nunca citan el
   archivo. También se enmascaran los argumentos y parámetros de URL con nombre de
-  secreto (`--token x`, `?api_key=x`). No se reconocen secretos en otros lugares,
-  como comandos de hooks o prosa. Por defecto los valores secretos reales se copian tal
+  secreto (`--token x`, `?api_key=x`), y los secretos en comandos de hooks, reglas de
+  permisos, scripts y prosa cuando su forma los delata; una contraseña sin dígitos en
+  texto corriente no se reconoce. Por defecto los valores secretos reales se copian tal
   cual a los archivos de configuración de destino;
   [`--secrets env` o `strip`](#secretos) lo evita. Los diagnósticos nunca los
   imprimen.
@@ -1502,7 +1523,7 @@ configuración; no reescribe el contenido de tus prompts.
 El código `1` significa un error de ejecución/E/S, un diagnóstico de nivel
 error o un conflicto de escritura (por ejemplo, un archivo existente que no es
 de fusión sin `--force`, incluidos dos destinos en un mismo comando que
-planifican la misma ruta). Los avisos solos salen con `0`. Usa `--dry-run` o
+planifican la misma ruta), también si lo encuentra `--dry-run`. Los avisos solos salen con `0`. Usa `--dry-run` o
 `--report` para revisar el informe. El uso incorrecto sale con `2`.
 
 **¿Mis secretos se envían a algún sitio?**

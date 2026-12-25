@@ -1247,7 +1247,7 @@ function plan(bundle: Bundle, opts: PlanOptions): { files: PlannedFile[]; diagno
       for (const effect of ['allow', 'ask', 'deny'] as const) {
         const tokens = planPermissionEffect(ADAPTER_ID, effect, bundle.permissions[effect], diagnostics, {
           ctx,
-          roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (_parsed, rule) => rule } : undefined,
+          roundTrip: bundle.source === ADAPTER_ID ? { keepUnknown: (parsed, rule) => (parsed.tool === '*' ? formatRuleString('Any', parsed.specifier) : rule) } : undefined,
           mapRule: (_parsed, rule) => canonicalRuleToGrokCompact(rule, effect, diagnostics, bundle.source !== ADAPTER_ID),
           key: (token) => token,
         });
