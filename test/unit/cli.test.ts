@@ -348,7 +348,7 @@ describe('CLI', () => {
     try {
       await fs.mkdir(path.join(home, '.claude'), { recursive: true });
       await fs.writeFile(path.join(home, '.claude', 'CLAUDE.md'), 'Fake HOME instructions\n');
-      const env = { HOME: home };
+      const env = { HOME: home, USERPROFILE: home }; // Windows only looks at the second
       const inspect = runCli(['inspect', '--from', 'claude-code', '--scope', 'user', '--json'], { env });
       expect(inspect.status, inspect.stderr).toBe(0);
       const bundle = JSON.parse(inspect.stdout);

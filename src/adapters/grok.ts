@@ -16,6 +16,7 @@
  *    groups, command/http handlers, timeout seconds, failClosed)
  */
 
+import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { stringify as stringifyToml } from 'smol-toml';
 import {
@@ -397,10 +398,16 @@ async function readInstructions(root: string, scope: Scope, bundle: Bundle): Pro
     }))];
     const names = ['AGENTS.md', 'Agents.md', 'AGENT.md', 'CLAUDE.md', 'Claude.md', 'CLAUDE.local.md'];
     for (const dir of dirs) {
+      const seen = new Set<string>();
       for (const fileName of names) {
         const rel = joinPath(dir, fileName);
-        const text = await readTextIfExists(path.join(root, ...rel.split('/')));
+        const file = path.join(root, ...rel.split('/'));
+        const text = await readTextIfExists(file);
         if (text === undefined) continue;
+        // Windows and macOS open the same file for `AGENTS.md` and `Agents.md`.
+        const { dev, ino } = await fs.lstat(file, { bigint: true });
+        if (seen.has(`${dev}:${ino}`)) continue;
+        seen.add(`${dev}:${ino}`);
         instructions.push({
           name: kebabFromPath(rel, false),
           scope,

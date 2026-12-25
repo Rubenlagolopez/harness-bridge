@@ -248,10 +248,12 @@ describe('CLI', () => {
 
   it('convert and check need no flags, and say which file they used', async () => {
     await write({ from: 'claude-code', to: 'copilot', out: 'gen', kinds: ['commands'], options: { copilot: { legacyPrompts: true } }, rename: { commands: { review: 'inspect' } } });
-    const used = `Using config ${path.join(await fs.realpath(dir), FILE)}`;
+    // Windows may print the short form of the same folder (`RUNNER~1`), so compare what the path leads to.
+    const real = await fs.realpath(path.join(dir, FILE));
+    const usedConfig = (text: string) => fs.realpath(/^Using config (.+?)\r?$/m.exec(text)?.[1] ?? '').catch(() => undefined);
     const converted = run('convert', '--report', 'r.md');
     expect(converted.status, converted.stderr).toBe(0);
-    expect(converted.stdout).toContain(used);
+    expect(await usedConfig(converted.stdout)).toBe(real);
     expect(await listFilesRel(path.join(dir, 'gen'))).toEqual([
       '.github/prompts/frontend-component.prompt.md',
       '.github/prompts/inspect.prompt.md',
@@ -260,7 +262,7 @@ describe('CLI', () => {
 
     const checked = run('check', '--json');
     expect(checked.status, checked.stderr).toBe(0);
-    expect(checked.stderr).toContain(used);
+    expect(await usedConfig(checked.stderr)).toBe(real);
     expect(JSON.parse(checked.stdout)).toMatchObject({ inSync: true, config: expect.stringContaining(FILE) });
 
     // Flags win over the file; flags and file combine.

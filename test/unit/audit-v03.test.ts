@@ -550,3 +550,13 @@ describe('secrets in the arguments and URL of an MCP server', () => {
     expect((await json('opencode.json')).mcp.a.command).toEqual(['npx', ...args]);
   });
 });
+
+describe('file systems that ignore upper and lower case', () => {
+  it('reads AGENTS.md once when Agents.md is the same file', async () => {
+    await put(src, { 'AGENTS.md': 'Rules.\n' });
+    // On Windows and macOS both names open one file; a hard link does the same here.
+    await fs.link(path.join(src, 'AGENTS.md'), path.join(src, 'Agents.md')).catch(() => undefined);
+    const bundle = await readHarness('grok', { src });
+    expect(bundle.instructions.map((item) => item.sourcePath)).toEqual(['AGENTS.md']);
+  });
+});
