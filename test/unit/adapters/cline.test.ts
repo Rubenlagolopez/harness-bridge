@@ -298,7 +298,7 @@ describe('cline adapter — plan', () => {
 
     // instructions: flattened to root AGENTS.md with diagnostics
     const agents = plan.files.find((f) => f.path === 'AGENTS.md')!.content as string;
-    expect(agents).toContain('Prefer `pnpm` for local scripts');
+    expect(agents).not.toContain('Prefer `pnpm` for local scripts'); // CLAUDE.local.md is private
     expect(agents).toContain('Validate every request body with `zod`');
     expect(plan.diagnostics.some((d) => d.kind === 'instructions' && d.code === 'lossy' && d.message.includes('packages/api'))).toBe(true);
 

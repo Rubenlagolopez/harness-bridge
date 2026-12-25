@@ -604,8 +604,9 @@ Dónde están los archivos, y lo que la tabla no puede decir, con las referencia
 de formato en `docs/research-final/`:
 
 - **`claude-code`** ([referencia](docs/research-final/claude-code.md)) —
-  instrucciones `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` y archivos
-  anidados (`@imports` se conservan como texto salvo con `--expand-imports`); reglas
+  instrucciones `CLAUDE.md`, `.claude/CLAUDE.md` y archivos
+  anidados (`@imports` se conservan como texto salvo con `--expand-imports`;
+  `CLAUDE.local.md` es privado y no se escribe para otros harnesses); reglas
   `.claude/rules/**/*.md` con `paths`; skills
   `.claude/skills/<name>/SKILL.md` más archivos de apoyo (`paths`,
   `allowedTools`, `disableModelInvocation`, `license`, `compatibility`,

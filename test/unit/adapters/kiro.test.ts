@@ -577,7 +577,7 @@ describe('kiro adapter — plan', () => {
 
     // instructions merge into AGENTS.md / nested
     const agentsMd = plan.files.find((f) => f.path === 'AGENTS.md')!.content as string;
-    expect(agentsMd).toContain('Prefer `pnpm` for local scripts');
+    expect(agentsMd).not.toContain('Prefer `pnpm` for local scripts'); // CLAUDE.local.md is private
     const nestedAgents = plan.files.find((f) => f.path === 'packages/api/AGENTS.md')!.content as string;
     expect(nestedAgents).toContain('Validate every request body');
     expect(plan.diagnostics.some((d) => d.kind === 'instructions' && d.code === 'lossy' && d.message.includes('merged'))).toBe(true);

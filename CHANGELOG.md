@@ -89,6 +89,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Private instructions stay private.** `CLAUDE.local.md` and `AGENTS.local.md`
+  were merged into the shared instruction file of the target. They are left out
+  now, with a warning, and `--expand-imports` does not inline `*.local.md` files.
 - **Permission rules never allow more after a conversion.** An `allow` rule that
   would get wider in the target, or whose limiting `ask`/`deny` rule is lost, is
   left out with a warning. For example `Bash(git status)` became a prefix rule in

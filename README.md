@@ -578,8 +578,9 @@ Where the files are, and what the table cannot say, with the format references
 in `docs/research-final/`:
 
 - **`claude-code`** ([research](docs/research-final/claude-code.md)) —
-  instructions `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` and nested
-  files (`@imports` kept as text unless `--expand-imports`); rules `.claude/rules/**/*.md` with `paths`;
+  instructions `CLAUDE.md`, `.claude/CLAUDE.md` and nested
+  files (`@imports` kept as text unless `--expand-imports`; `CLAUDE.local.md` is
+  private and left out for other harnesses); rules `.claude/rules/**/*.md` with `paths`;
   skills `.claude/skills/<name>/SKILL.md` plus supporting files (`paths`,
   `allowedTools`, `disableModelInvocation`, `license`, `compatibility`,
   `metadata`; unmapped fields in `extra`); commands `.claude/commands/**/*.md`

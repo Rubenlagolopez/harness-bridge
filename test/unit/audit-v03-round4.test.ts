@@ -7,7 +7,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse as parseToml } from 'smol-toml';
-import { check, convert, explain, parseJsonc, validateContent, type ConvertOptions, type ConvertTargetResult, type Diagnostic, type HarnessId } from '../../src/index.js';
+import { check, convert, explain, HARNESS_IDS, parseJsonc, validateContent, type ConvertOptions, type ConvertTargetResult, type Diagnostic, type HarnessId } from '../../src/index.js';
 import { diffComparison } from '../../src/util/diff.js';
 import { maskPair, redactText } from '../../src/util/mask.js';
 import { withEol } from '../../src/util/merge.js';
@@ -545,5 +545,33 @@ describe('small things', () => {
     const { stdout } = runCli(['init', src, '--from', 'cursor']);
     expect(stdout).toMatch(/from: cursor, to: .*claude-code/);
     expect(stdout).toContain(`--dry-run\` in ${src}`);
+  });
+});
+
+describe('private instruction files', () => {
+  const files = { 'CLAUDE.md': 'Shared.\n\n@notes.local.md\n', 'CLAUDE.local.md': 'PRIVATE-A\n', 'notes.local.md': 'PRIVATE-B\n', 'packages/web/CLAUDE.local.md': 'PRIVATE-C\n' };
+  const written = async (): Promise<string> => (await Promise.all((await listFilesRel(out)).map((name) => read(name)))).join('\n');
+
+  it.each(HARNESS_IDS.filter((id) => id !== 'claude-code'))('CLAUDE.local.md is not written for %s, and the report says so', async (to) => {
+    await put(src, files);
+    const { messages } = await run('claude-code', to, { expandImports: true });
+    expect(await written()).not.toMatch(/PRIVATE/);
+    expect(messages).toMatch(/'CLAUDE\.local\.md' is a private file/);
+    expect(messages).toMatch(/'packages\/web\/CLAUDE\.local\.md' is a private file/);
+  });
+
+  it('nor through another harness, or from Devin and Grok', async () => {
+    await put(src, { ...files, 'AGENTS.md': 'Shared.\n', 'AGENTS.local.md': 'PRIVATE-D\n' });
+    for (const [from, opts] of [['claude-code', { via: ['opencode'] }], ['windsurf', {}], ['grok', {}]] as [HarnessId, Partial<ConvertOptions>][]) {
+      const { messages } = await run(from, 'codex', { ...opts, force: true });
+      expect(await written(), from).not.toMatch(/PRIVATE/);
+      expect(messages, from).toMatch(/is a private file/);
+    }
+  });
+
+  it('stay as they are for the same harness', async () => {
+    await put(src, files);
+    expect((await run('claude-code', 'claude-code')).messages).not.toMatch(/private file/);
+    expect(await read('CLAUDE.local.md')).toBe('PRIVATE-A\n');
   });
 });

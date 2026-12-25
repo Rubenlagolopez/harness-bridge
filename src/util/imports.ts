@@ -182,6 +182,9 @@ interface ImportingFile {
   stack: readonly string[];
 }
 
+/** Notes of one person, such as `CLAUDE.local.md`; they do not belong in a file that others get. */
+export const isPrivateFile = (file: string): boolean => /\.local\.(?:md|mdc|markdown|txt)$/i.test(file);
+
 type LoadResult = { real: string; file: string; text: string } | { problem: string };
 
 async function loadImport(spec: string, from: ImportingFile, run: ExpansionRun): Promise<LoadResult> {
@@ -203,6 +206,7 @@ async function loadImport(spec: string, from: ImportingFile, run: ExpansionRun):
   }
   if (!isInside(run.root, real)) return { problem: 'it is outside the source directory (through a symlink)' };
   if (mayHoldSecrets(path.relative(run.root, real))) return { problem: 'the file may hold secrets' };
+  if (isPrivateFile(file) || isPrivateFile(real)) return { problem: 'it is a private file' };
   if (from.stack.includes(real)) return { problem: 'it is an import cycle' };
   if (from.stack.length > run.maxDepth) return { problem: `imports are nested deeper than ${run.maxDepth} levels` };
 

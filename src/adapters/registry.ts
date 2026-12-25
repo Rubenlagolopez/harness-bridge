@@ -27,7 +27,7 @@ import { portablePermissions, WEAKENED } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import { parseRuleString } from '../ir/tools.js';
 import { readingNotes, statSafe } from '../util/fs.js';
-import { COPILOT_IMPORT_FILES, moveImports } from '../util/imports.js';
+import { isPrivateFile, COPILOT_IMPORT_FILES, moveImports } from '../util/imports.js';
 
 const registry = new Map<HarnessId, Adapter>();
 
@@ -194,6 +194,16 @@ function withoutRepeatedInstructions(target: HarnessId, bundle: Bundle, kinds: A
   return { bundle: diagnostics.length > 0 ? { ...bundle, instructions } : bundle, diagnostics };
 }
 
+/** `CLAUDE.local.md` and `AGENTS.local.md` are for one person and usually not in Git; the files of the target are shared. */
+function withoutPrivateInstructions(target: HarnessId, bundle: Bundle, kinds: ArtifactKind[]): { bundle: Bundle; diagnostics: Diagnostic[] } {
+  if (bundle.source === target || !wantKind(kinds, 'instructions')) return { bundle, diagnostics: [] };
+  const isPrivate = ({ sourcePath }: { sourcePath?: string }): boolean => isPrivateFile(sourcePath ?? '');
+  const diagnostics = bundle.instructions
+    .filter(isPrivate)
+    .map((item) => diag('warn', 'dropped', 'instructions', `'${item.sourcePath}' is a private file and is left out, because the files written for ${target} are shared; copy what the others may see by hand`, item.name));
+  return { bundle: diagnostics.length > 0 ? { ...bundle, instructions: bundle.instructions.filter((item) => !isPrivate(item)) } : bundle, diagnostics };
+}
+
 /** The targets expand `@path` themselves, relative to the file it is in, and can have that file in another folder. */
 function withMovedImports(target: HarnessId, bundle: Bundle): Bundle {
   const folders: Partial<Record<HarnessId, string>> = { 'claude-code': '.claude', 'gemini-cli': '.gemini' };
@@ -253,7 +263,8 @@ function register(adapter: Adapter): void {
       return bundle;
     },
     plan(source, opts) {
-      const unique = withoutRepeatedInstructions(adapter.id, withMovedImports(adapter.id, source), opts.kinds);
+      const shared = withoutPrivateInstructions(adapter.id, source, opts.kinds);
+      const unique = withoutRepeatedInstructions(adapter.id, withMovedImports(adapter.id, shared.bundle), opts.kinds);
       const enabled = withoutDisabledHooks(adapter.id, unique.bundle, opts.kinds);
       const commands = withOneCommand(adapter.id, enabled.bundle, opts.kinds);
       const events = withoutForeignEvents(adapter, commands.bundle, opts.kinds);
@@ -277,7 +288,7 @@ function register(adapter: Adapter): void {
       }
       const reported = new Set(plan.diagnostics.filter((d) => d.kind === 'permissions').map((d) => d.item));
       const translations = rules.diagnostics.filter((d) => d.level !== 'info' || !reported.has(d.item));
-      plan.diagnostics.push(...unique.diagnostics, ...enabled.diagnostics, ...commands.diagnostics, ...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
+      plan.diagnostics.push(...shared.diagnostics, ...unique.diagnostics, ...enabled.diagnostics, ...commands.diagnostics, ...events.diagnostics, ...translations, ...harnessVariableDiagnostics(adapter.id, bundle, opts.kinds, plan));
       plan.diagnostics.push(...userDirDiagnostics(adapter, opts.kinds, (dir) => plan.files.some((file) => file.path.startsWith(`${dir}/`))));
       return plan;
     },

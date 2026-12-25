@@ -30,7 +30,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "3f83f13e20dfeb972b9a284aa96b5360a86e8ccd06f16aa4ddeb58c07b69ad20"
+          "sha256": "8224dd341bf9a0f12c994328c38fbf37f163ee2b510ecbfc4cd086c421fd6ae8"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -141,6 +141,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Hook for event 'userPromptSubmit' has no equivalent in agents-md; dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for agents-md are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -356,7 +364,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; AGENTS.md has one file per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; AGENTS.md has one file per directory"
         },
         {
           "level": "warn",
@@ -496,7 +504,7 @@
         },
         {
           "path": "CONVENTIONS.md",
-          "sha256": "9afb65cd039e879bb72207195d3e80dea45091a4d1b35d26dddb7c4bc33cdccf"
+          "sha256": "97f55be9bfed36aac97d1d46fe46730068f09d914d69614ac422b237b997d7e4"
         }
       ],
       "diagnostics": [
@@ -523,14 +531,6 @@
           "item": "claude-claude-md",
           "field": null,
           "message": "Instruction 'claude-claude-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
-        },
-        {
-          "level": "warn",
-          "code": "approximated",
-          "kind": "instructions",
-          "item": "claude-local-md",
-          "field": null,
-          "message": "Instruction 'claude-local-md' written to CONVENTIONS.md as always-read context (Aider has no per-harness instruction file layout; nested/local placement is lost)"
         },
         {
           "level": "warn",
@@ -643,6 +643,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Hook for event 'userPromptSubmit' (prompt handler) has no Aider equivalent; Aider has no lifecycle hook system, dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for aider are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -866,15 +874,7 @@
           "kind": "instructions",
           "item": "claude-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "claude-local-md",
-          "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
           "level": "warn",
@@ -882,7 +882,7 @@
           "kind": "instructions",
           "item": "claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
           "level": "warn",
@@ -890,7 +890,7 @@
           "kind": "instructions",
           "item": "packages-api-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into CONVENTIONS.md; Aider has one read-only context file per path"
         },
         {
           "level": "warn",
@@ -1184,7 +1184,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "c0bd39fdfd0e92f9b72200bfd92edf52664ac0779b7aeef900cd37555ea27804"
+          "sha256": "f9c0a1acfe4db32e4691faffcb0cea85d90cd2d85689246ef8b94572ae108434"
         },
         {
           "path": "harness-bridge-out/cline/cline_mcp_settings.snippet.json",
@@ -1287,6 +1287,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Hook handler type 'prompt' for event 'userPromptSubmit' is not representable as a Cline file hook (executable script only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for cline are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -1518,7 +1526,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Cline has one instruction file per scope"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Cline has one instruction file per scope"
         },
         {
           "level": "warn",
@@ -1766,7 +1774,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "3f83f13e20dfeb972b9a284aa96b5360a86e8ccd06f16aa4ddeb58c07b69ad20"
+          "sha256": "8224dd341bf9a0f12c994328c38fbf37f163ee2b510ecbfc4cd086c421fd6ae8"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -1869,6 +1877,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Codex supports only command and mcp_tool hook handlers; 'prompt' hook for event 'userPromptSubmit' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for codex are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -2068,7 +2084,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Codex reads at most one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; Codex reads at most one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -2268,7 +2284,7 @@
         },
         {
           "path": ".github/copilot-instructions.md",
-          "sha256": "167ca249c178e614d5c6a18f2a6f727bc7577013cfd6ce6f0a6815f374d802fe"
+          "sha256": "d3dbf9caa2cbbbb3997a771c8d1aac7fd0fc702e94f33aa7b990e540fb804895"
         },
         {
           "path": ".github/hooks/hooks.json",
@@ -2351,6 +2367,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'userPromptSubmit' (userPromptSubmitted) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for copilot are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -2558,7 +2582,7 @@
           "kind": "instructions",
           "item": ".github/copilot-instructions.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
         },
         {
           "level": "warn",
@@ -2774,7 +2798,7 @@
         },
         {
           "path": ".github/copilot-instructions.md",
-          "sha256": "167ca249c178e614d5c6a18f2a6f727bc7577013cfd6ce6f0a6815f374d802fe"
+          "sha256": "d3dbf9caa2cbbbb3997a771c8d1aac7fd0fc702e94f33aa7b990e540fb804895"
         },
         {
           "path": ".github/hooks/hooks.json",
@@ -2841,6 +2865,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Copilot supports prompt hooks only on 'sessionStart'; prompt hook for event 'userPromptSubmit' (userPromptSubmitted) dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for copilot are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -3064,7 +3096,7 @@
           "kind": "instructions",
           "item": ".github/copilot-instructions.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into .github/copilot-instructions.md; Copilot has one instruction file per path"
         },
         {
           "level": "warn",
@@ -3332,7 +3364,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "877bdd0ee808ea5b03277c564abf07c30b3a6fcb87e505a9bfe0a4550859b27c"
+          "sha256": "8b8be51e17ecf4a707386bb544720c895687c095a7220456f5535d2602e958e1"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -3379,6 +3411,14 @@
           "item": "sessionStart:startup",
           "field": null,
           "message": "HTTP hook for event 'sessionStart' is not supported by Cursor hooks.json (only command/prompt handlers); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for cursor are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -3578,7 +3618,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; Cursor has one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -3810,7 +3850,7 @@
         },
         {
           "path": "GEMINI.md",
-          "sha256": "3f83f13e20dfeb972b9a284aa96b5360a86e8ccd06f16aa4ddeb58c07b69ad20"
+          "sha256": "8224dd341bf9a0f12c994328c38fbf37f163ee2b510ecbfc4cd086c421fd6ae8"
         },
         {
           "path": "packages/api/GEMINI.md",
@@ -3897,6 +3937,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Gemini CLI supports only command hook handlers; 'prompt' hook for event 'userPromptSubmit' dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for gemini-cli are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -4032,7 +4080,7 @@
           "kind": "instructions",
           "item": "GEMINI.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into GEMINI.md; Gemini CLI concatenates GEMINI.md files"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into GEMINI.md; Gemini CLI concatenates GEMINI.md files"
         },
         {
           "level": "warn",
@@ -4280,7 +4328,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "877bdd0ee808ea5b03277c564abf07c30b3a6fcb87e505a9bfe0a4550859b27c"
+          "sha256": "8b8be51e17ecf4a707386bb544720c895687c095a7220456f5535d2602e958e1"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -4367,6 +4415,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Prompt hook for event 'userPromptSubmit' is not supported by Grok Terminal UI hooks (only command/http); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for grok are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -4502,7 +4558,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Grok Terminal UI has one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; Grok Terminal UI has one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -4742,7 +4798,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "877bdd0ee808ea5b03277c564abf07c30b3a6fcb87e505a9bfe0a4550859b27c"
+          "sha256": "8b8be51e17ecf4a707386bb544720c895687c095a7220456f5535d2602e958e1"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -4757,6 +4813,14 @@
           "item": "sessionStart:startup",
           "field": null,
           "message": "Hook handler type 'http' for event 'sessionStart' is not supported by Kiro hooks (action.type command|agent only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for kiro are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -4940,7 +5004,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Kiro has one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; Kiro has one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -5140,7 +5204,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "3f83f13e20dfeb972b9a284aa96b5360a86e8ccd06f16aa4ddeb58c07b69ad20"
+          "sha256": "8224dd341bf9a0f12c994328c38fbf37f163ee2b510ecbfc4cd086c421fd6ae8"
         },
         {
           "path": "opencode.json",
@@ -5323,6 +5387,14 @@
         {
           "level": "warn",
           "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for opencode are shared; copy what the others may see by hand"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
           "kind": "mcp",
           "item": "sse-server",
           "field": null,
@@ -5422,7 +5494,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -5638,7 +5710,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "3f83f13e20dfeb972b9a284aa96b5360a86e8ccd06f16aa4ddeb58c07b69ad20"
+          "sha256": "8224dd341bf9a0f12c994328c38fbf37f163ee2b510ecbfc4cd086c421fd6ae8"
         },
         {
           "path": "opencode.json",
@@ -5821,6 +5893,14 @@
         {
           "level": "warn",
           "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for opencode are shared; copy what the others may see by hand"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
           "kind": "mcp",
           "item": "sse-server",
           "field": null,
@@ -5920,7 +6000,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; OpenCode has one AGENTS.md per directory"
         },
         {
           "level": "warn",
@@ -6160,7 +6240,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "c0bd39fdfd0e92f9b72200bfd92edf52664ac0779b7aeef900cd37555ea27804"
+          "sha256": "f9c0a1acfe4db32e4691faffcb0cea85d90cd2d85689246ef8b94572ae108434"
         }
       ],
       "diagnostics": [
@@ -6219,6 +6299,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Roo Code has no lifecycle hook system; hook for event 'userPromptSubmit' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for roo-code are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -6410,15 +6498,7 @@
           "kind": "instructions",
           "item": "claude-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "claude-local-md",
-          "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
           "level": "warn",
@@ -6426,7 +6506,7 @@
           "kind": "instructions",
           "item": "claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
           "level": "warn",
@@ -6434,7 +6514,7 @@
           "kind": "instructions",
           "item": "packages-api-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Roo Code supports only one root AGENTS.md/AGENT.md"
         },
         {
           "level": "warn",
@@ -6686,7 +6766,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "877bdd0ee808ea5b03277c564abf07c30b3a6fcb87e505a9bfe0a4550859b27c"
+          "sha256": "8b8be51e17ecf4a707386bb544720c895687c095a7220456f5535d2602e958e1"
         },
         {
           "path": "packages/api/AGENTS.md",
@@ -6749,6 +6829,14 @@
           "item": "sessionStart:startup",
           "field": null,
           "message": "Hook handler type 'http' for event 'sessionStart' is not supported by Devin hooks (command|prompt only); dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for windsurf are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -6884,7 +6972,7 @@
           "kind": "instructions",
           "item": "AGENTS.md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md) merged into AGENTS.md; Devin has one instruction file per path"
+          "message": "Multiple instructions (claude-md, claude-claude-md) merged into AGENTS.md; Devin has one instruction file per path"
         },
         {
           "level": "warn",
@@ -7160,7 +7248,7 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "5094701260be67ca436aa577221c3d9872fa2145c9a78d4dfd5c8a38a85f074d"
+          "sha256": "0bdeb7105817e0dc29c0d728a1476a308c5a4d0da71509dc8ad5157f25f702a0"
         }
       ],
       "diagnostics": [
@@ -7315,6 +7403,14 @@
           "item": "userPromptSubmit",
           "field": null,
           "message": "Zed has no user-facing agent lifecycle hook system; hook for event 'userPromptSubmit' (prompt handler) cannot be converted and was dropped"
+        },
+        {
+          "level": "warn",
+          "code": "dropped",
+          "kind": "instructions",
+          "item": "claude-local-md",
+          "field": null,
+          "message": "'CLAUDE.local.md' is a private file and is left out, because the files written for zed are shared; copy what the others may see by hand"
         },
         {
           "level": "warn",
@@ -7490,15 +7586,7 @@
           "kind": "instructions",
           "item": "claude-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
-        },
-        {
-          "level": "warn",
-          "code": "lossy",
-          "kind": "instructions",
-          "item": "claude-local-md",
-          "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
           "level": "warn",
@@ -7506,7 +7594,7 @@
           "kind": "instructions",
           "item": "claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
           "level": "warn",
@@ -7514,7 +7602,7 @@
           "kind": "instructions",
           "item": "packages-api-claude-md",
           "field": null,
-          "message": "Multiple instructions (claude-md, claude-local-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
+          "message": "Multiple instructions (claude-md, claude-claude-md, packages-api-claude-md) merged into AGENTS.md; Zed loads only the first matching project instruction file"
         },
         {
           "level": "warn",
