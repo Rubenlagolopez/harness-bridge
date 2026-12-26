@@ -194,9 +194,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) has no equivalent in agents-md; dropped"
+          "message": "Permission rule 'bash(npm run)' (allow) has no equivalent in agents-md; dropped"
         },
         {
           "level": "warn",
@@ -536,9 +536,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
+          "message": "Permission rule 'bash(npm run)' (allow) has no Aider equivalent (Aider only offers yes-always); dropped"
         },
         {
           "level": "warn",
@@ -758,6 +758,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run)",
+          "field": null,
+          "message": "Permission rule 'bash(npm run)' (allow) read as 'bash(npm run *)'"
+        },
         {
           "level": "info",
           "code": "approximated",
@@ -1080,9 +1088,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
+          "message": "Permission rule 'bash(npm run)' (allow) has no Cline equivalent (Cline permissions are settings/tool-policy level, not file-based); dropped"
         },
         {
           "level": "warn",
@@ -1378,7 +1386,7 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) written as the Codex command prefix 'npm run'"
         },
@@ -1724,9 +1732,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
+          "message": "Permission rule 'bash(npm run)' (allow) has no portable GitHub Copilot equivalent (use custom agent tools or preToolUse/permissionRequest hooks instead); dropped"
         },
         {
           "level": "warn",
@@ -1930,7 +1938,7 @@
           "level": "info",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) written as the Cursor terminalAllowlist entry 'npm run'"
         },
@@ -2200,7 +2208,7 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) written as the Gemini CLI command prefix 'npm run'"
         },
@@ -2462,6 +2470,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run)",
+          "field": null,
+          "message": "Permission rule 'bash(npm run)' (allow) read as 'bash(npm run *)'"
+        },
         {
           "level": "info",
           "code": "approximated",
@@ -2740,9 +2756,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm run *)' (allow) was dropped"
+          "message": "Kiro permission rules are per-user (~/.kiro/settings/permissions.yaml or workspace-roots) or agent-scoped (agent permissions.rules); bundle rule 'bash(npm run)' (allow) was dropped"
         },
         {
           "level": "warn",
@@ -2930,6 +2946,14 @@
         }
       ],
       "diagnostics": [
+        {
+          "level": "info",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(npm run)",
+          "field": null,
+          "message": "Permission rule 'bash(npm run)' (allow) read as 'bash(npm run *)'"
+        },
         {
           "level": "info",
           "code": "approximated",
@@ -3380,9 +3404,9 @@
           "level": "warn",
           "code": "dropped",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
-          "message": "Permission rule 'bash(npm run *)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
+          "message": "Permission rule 'bash(npm run)' (allow) has no Roo Code equivalent (no file-based permission policy); dropped"
         },
         {
           "level": "warn",
@@ -3582,7 +3606,7 @@
         },
         {
           "path": ".devin/config.json",
-          "sha256": "4884e6a2ac710f49b1dc3da2707bb25c7d106e2adfaee546148b282430f2b5b8"
+          "sha256": "5f4ace40ebf6ac6a9a7aeff064bc03aadf37db496b4abc716e4af10761660340"
         },
         {
           "path": ".devin/global_rules.md",
@@ -3724,7 +3748,7 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(npm run *)",
+          "item": "bash(npm run)",
           "field": null,
           "message": "Permission rule 'bash(npm run *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^npm run( .*)?$'"
         },

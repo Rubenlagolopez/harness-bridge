@@ -145,7 +145,7 @@ describe('windsurf adapter — read', () => {
   it('reads permissions canonicalized and preserves config extras', async () => {
     const b = await readFixture('windsurf');
     expect(b.permissions).toEqual({
-      allow: ['read(**)', 'bash(npm run *)', 'mcp:github:create_issue'],
+      allow: ['read(**)', 'bash(npm run)', 'mcp:github:create_issue'],
       ask: ['bash(git push *)', 'write(./config/**)'],
       deny: ['read(./.env)', 'read(./.env.*)', 'bash(curl *)', 'mcp:github:*'],
     });
@@ -370,7 +370,7 @@ describe('windsurf adapter — plan', () => {
         permissions: Record<string, string[]>;
         read_config_from: Record<string, boolean>;
       };
-      expect(config.permissions.allow).toEqual(['Read(**)', 'Exec(npm run *)', 'mcp__github__create_issue']);
+      expect(config.permissions.allow).toEqual(['Read(**)', 'Exec(npm run)', 'mcp__github__create_issue']);
       expect(config.permissions.ask).toEqual(['Exec(git push *)', 'Write(./config/**)']);
       expect(config.permissions.deny).toEqual([
         'Read(./.env)',

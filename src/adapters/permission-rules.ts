@@ -235,6 +235,15 @@ function pathGlobs(pattern: string): string[] | undefined {
   return [glob, `${glob}/**`];
 }
 
+/** The same for `ask` and `deny`, where nothing may be missed: `?` can be a `/` in OpenCode, so that is one more rule. */
+function allPathGlobs(pattern: string): string[] | undefined {
+  const marks = pattern.split('?').length - 1;
+  if (marks > 3) return undefined;
+  const variants = pattern.split('?').reduce<string[]>((starts, part, i) => (i === 0 ? [part] : starts.flatMap((start) => [`${start}?${part}`, `${start}/${part}`])), []);
+  const globs = variants.map(pathGlobs);
+  return globs.some((list) => list === undefined) ? undefined : globs.flatMap((list) => list!);
+}
+
 /** `**\/foo` in a target whose `*\/foo` does not match `foo` itself: one more rule for that. */
 export const withoutDirectories = (glob: string): string[] => (/(?:^|\/)\*\*\/[^*]/.test(glob) ? [glob, glob.replace(/(^|\/)\*\*\//g, '$1')] : [glob]);
 
@@ -259,6 +268,15 @@ export function crossingGlob(effect: PermissionEffect, rule: string, target: str
   if (!/[*?]/.test(limited)) return rewritten(pattern.replace(/(^|\/)\*\*\/(?=\*)/g, '$1'));
   diagnostics.push(widened(rule, `in ${target} '*' also matches subdirectories`));
   return undefined;
+}
+
+/** Harnesses whose command rules are prefixes. */
+const PREFIX_SOURCES = new Set<HarnessId>(['codex', 'gemini-cli', 'cursor', 'windsurf']);
+
+/** In a prefix `*` and `?` are ordinary characters; `npm:run*` of Cursor is no prefix. */
+function isStarInPrefix(source: HarnessId, rule: string): boolean {
+  const { tool, specifier = '' } = parseRuleString(rule);
+  return PREFIX_SOURCES.has(source) && tool === 'bash' && /[*?]/.test(specifier) && !(source === 'cursor' && /^[^\s:]+:./.test(specifier));
 }
 
 /** What `rule` of a bundle means as canonical globs; undefined when that cannot be said. */
@@ -308,7 +326,7 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
   }
   // Anything but a domain matches nothing in Claude Code.
   if (source === 'claude-code' && tool === 'webfetch' && effect === 'allow' && !specifier.startsWith('domain:')) return undefined;
-  if (source === 'opencode' && PATH_TOOLS.has(tool)) return pathGlobs(specifier)?.map(withPattern) ?? (effect === 'allow' ? [rule] : undefined);
+  if (source === 'opencode' && PATH_TOOLS.has(tool)) return (effect === 'allow' ? pathGlobs(specifier) : allPathGlobs(specifier))?.map(withPattern) ?? (effect === 'allow' ? [rule] : undefined);
   if (tool !== 'bash') return [rule];
   // Older Claude Code spelling of a trailing ` *`.
   if (source === 'claude-code' && /[^:]:\*$/.test(specifier)) return [withPattern(`${specifier.slice(0, -2)} *`)];
@@ -317,10 +335,9 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
     const [, base, args] = /^([^\s:]+):(.+)$/s.exec(specifier) ?? [];
     if (base !== undefined) return [withPattern(`${base} ${args}`)];
   }
-  // Codex compares words, so its `*` is only a star; as a wildcard it would allow more.
-  if (source === 'codex' && effect === 'allow' && /[*?]/.test(specifier)) return undefined;
-  const isPrefix = source === 'codex' || source === 'gemini-cli' || source === 'cursor' || source === 'windsurf';
-  return [isPrefix && !specifier.endsWith('*') ? withPattern(`${specifier} *`) : rule];
+  // As a wildcard it would allow more.
+  if (effect === 'allow' && isStarInPrefix(source, rule)) return undefined;
+  return [PREFIX_SOURCES.has(source) && !specifier.endsWith('*') ? withPattern(`${specifier} *`) : rule];
 }
 
 // ---------------------------------------------------------------------------
@@ -453,6 +470,11 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       }
       if (!portable && bundle.source === 'zed' && effect === 'allow' && globsFromRegex(parseRuleString(rule).specifier ?? '', parseRuleString(rule).tool, 'ask')) {
         diagnostics.push(widened(rule, "as a glob it would also allow a second command after a line break, the command without arguments, or a longer word; a pattern like '(?s)^git push( .*)?$' can be converted"));
+        continue;
+      }
+      if (!portable && effect === 'allow' && isStarInPrefix(bundle.source, rule)) {
+        const { specifier = '' } = parseRuleString(rule);
+        diagnostics.push(widened(rule, `${bundle.source} rules are command prefixes, in which '*' is an ordinary character; if you mean every argument, write '${specifier.replace(/\s*\*+$/, '')}' there`));
         continue;
       }
       if (!portable) {

@@ -399,10 +399,12 @@ const validationOf = (issues: ValidationIssue[]): { validation?: ValidationIssue
   issues.length > 0 ? { validation: issues } : {};
 
 /** Whether a secret is in a file of the source that this run does not write to. */
-function keptInSource(source: Bundle, targets: PlannedTarget[], outDir: string): (secret: string) => boolean {
-  const same = (file: string): string => path.resolve(file).replace(/\.jsonc$/, '.json');
-  const written = new Set(targets.flatMap(({ files }) => files.map((file) => same(path.join(outDir, file.path)))));
-  const kept = [...textsOf(source)].filter(([file]) => !written.has(same(file))).map(([, text]) => text);
+async function keptInSource(source: Bundle, targets: PlannedTarget[], outDir: string): Promise<(secret: string) => boolean> {
+  // Real paths, because the output folder can be a link to the source.
+  const same = async (file: string): Promise<string> => (await fs.realpath(file).catch(() => path.resolve(file))).replace(/\.jsonc$/, '.json');
+  const written = new Set(await Promise.all(targets.flatMap(({ files }) => files.map((file) => same(path.join(outDir, file.path))))));
+  const texts = await Promise.all([...textsOf(source)].map(async ([file, text]) => [await same(file), text] as const));
+  const kept = texts.filter(([file]) => !written.has(file)).map(([, text]) => text);
   return (secret) => kept.some((text) => text.includes(secret) || text.includes(JSON.stringify(secret).slice(1, -1)));
 }
 
@@ -413,7 +415,7 @@ async function compareTargets(
   opts: { source: Bundle; diff?: boolean; validate?: boolean; isPreview?: boolean },
 ): Promise<{ files: CheckedFile[]; validation?: ValidationIssue[] }[]> {
   const validators = targets.map((t) => validator(t.id, opts.validate));
-  const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect), keptInSource(opts.source, targets, outDir));
+  const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect), await keptInSource(opts.source, targets, outDir));
   return compared.map((files, i) => ({
     files: files.map((file) => {
       const text = opts.diff ? diffComparison(file) : undefined;
@@ -436,7 +438,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
     };
   }
   const targets: ConvertTargetResult[] = [];
-  const isKept = keptInSource(rest.source, planned, outDir);
+  const isKept = await keptInSource(rest.source, planned, outDir);
   for (const target of planned) {
     const { issues, inspect } = validator(target.id, opts.validate);
     const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect, isKept });

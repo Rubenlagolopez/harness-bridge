@@ -60,11 +60,11 @@ const grokRule = (): string =>
   ])();
 const devinRule = (): string =>
   pick([
-    () => `Exec(${pick(['git', 'git push', 'git status', 'npm run', 'rm', 'ls', 'npm test:unit'])})`, () => `Read(${pick(PATHS)})`, () => `Write(${pick(PATHS)})`, () => pick(['exec', 'read', 'edit']),
+    () => `Exec(${pick(['git', 'git push', 'git status', 'git *', 'npm run', 'rm', 'ls', 'npm test:unit'])})`, () => `Read(${pick(PATHS)})`, () => `Write(${pick(PATHS)})`, () => pick(['exec', 'read', 'edit']),
     () => `Fetch(${pick(URLS)})`, () => `Fetch(domain:${pick(['example.com', 'localhost', 'evil.org'])})`, () => pick(['mcp__docs__*', 'mcp__docs__delete']),
   ])();
 const patterns = (from: readonly string[]): unknown => (random() < 0.3 ? pick(EFFECTS) : Object.fromEntries(some(() => [pick(from), pick(EFFECTS)] as const, 4)));
-const OPENCODE_PATHS = ['src/*', '*.ts', 'src/*.ts', '*.env', '.env', 'secrets/*', '*', '*foo', '?.env', '?y.env'];
+const OPENCODE_PATHS = ['src?a.ts', 'src/*', '*.ts', 'src/*.ts', '*.env', '.env', 'secrets/*', '*', '*foo', '?.env', '?y.env'];
 const opencodeV1 = (): Record<string, unknown> => {
   const entries: [string, () => unknown][] = [
     ['bash', () => patterns(COMMANDS)], ['read', () => patterns(OPENCODE_PATHS)], ['edit', () => patterns(OPENCODE_PATHS)], ['*', () => pick(EFFECTS)], ['webfetch', () => pick(EFFECTS)], ['docs_*', () => pick(EFFECTS)], ['docs_delete', () => pick(EFFECTS)],
@@ -100,12 +100,12 @@ const GENERATORS: Record<string, { id: HarnessId; options?: AdapterOptions; make
           const decision = pick(['allow', 'ask_user', 'deny']);
           // The adapter does not read priorities that turn this order around; see "Not fixed" in the audit report.
           const priority = { allow: 10, ask_user: 20, deny: 30 }[decision]!;
-          return random() < 0.6 ? { toolName: 'run_shell_command', commandPrefix: pick(['git', 'git push', 'rm', 'npm run', 'ls']), decision, priority } : { toolName: pick(['read_file', 'replace', 'write_file', 'run_shell_command', 'web_fetch', '*']), decision, priority };
+          return random() < 0.6 ? { toolName: 'run_shell_command', commandPrefix: pick(['git', 'git push', 'git *', 'rm', 'npm run', 'ls']), decision, priority } : { toolName: pick(['read_file', 'replace', 'write_file', 'run_shell_command', 'web_fetch', '*']), decision, priority };
         }, 5),
       }),
     }),
   },
-  cursor: { id: 'cursor', make: () => ({ '.cursor/permissions.json': JSON.stringify({ terminalAllowlist: some(() => pick(['git', 'git status', 'npm:run test*', 'npm run', 'npm:test:unit', 'ls']), 4), mcpAllowlist: some(() => pick(['docs:search', 'docs:*', '*:search']), 2) }) }) },
+  cursor: { id: 'cursor', make: () => ({ '.cursor/permissions.json': JSON.stringify({ terminalAllowlist: some(() => pick(['git', 'git *', 'git status', 'npm:run test*', 'npm run', 'npm:test:unit', 'ls']), 4), mcpAllowlist: some(() => pick(['docs:search', 'docs:*', '*:search']), 2) }) }) },
   zed: {
     id: 'zed',
     make: () => ({

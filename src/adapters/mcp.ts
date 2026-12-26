@@ -366,11 +366,11 @@ export function nativeMcpFields(
     } else if (targetId !== 'opencode') unsupported('startupTimeoutMs', undefined, sourceNames.startupTimeout?.[0]); // depends on the config version there
   }
   if (server.autoApproveTools !== undefined && server.autoApproveTools.length > 0) {
-    // Only Kiro documents `*` for "every tool".
-    const tools = targetId === 'kiro' ? server.autoApproveTools : server.autoApproveTools.filter((tool) => tool !== '*');
+    // Only Kiro documents `*` for "every tool"; from anywhere else it must not become that there.
+    const tools = server.autoApproveTools.filter((tool) => tool !== '*');
     if (names.autoApproveTools !== undefined && tools.length > 0) entry[names.autoApproveTools] = tools;
     if (names.autoApproveTools === undefined) unsupported('autoApproveTools', undefined, sourceNames.autoApproveTools);
-    else if (tools.length < server.autoApproveTools.length) unsupported('autoApproveTools', `with '*' for every tool, which ${targetId} does not document`);
+    else if (tools.length < server.autoApproveTools.length) unsupported('autoApproveTools', targetId === 'kiro' ? "with '*', which would approve every tool in kiro" : `with '*' for every tool, which ${targetId} does not document`);
   }
   return entry;
 }

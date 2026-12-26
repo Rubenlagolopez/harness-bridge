@@ -575,3 +575,67 @@ describe('private instruction files', () => {
     expect(await read('CLAUDE.local.md')).toBe('PRIVATE-A\n');
   });
 });
+
+describe('last review before the release', () => {
+  const shown = (file: string, text: string): string => JSON.stringify(maskPair(file, undefined, '', text) ?? 'refused');
+
+  it.each([
+    ['.env with CRLF', '.env.local', 'PLAIN=abc123def\r\nA=1\r\n', 'abc123def'],
+    ['a value over several lines', '.env', 'NOTE="first\nabc-second-line\nlast"\nB=2\n', 'abc-second-line'],
+    ['a private key', 'deploy.sh', 'cat <<EOF\n-----BEGIN RSA PRIVATE KEY-----\nMIIEvQIBADANBgkq\n-----END RSA PRIVATE KEY-----\nEOF\n', 'MIIEvQIBADANBgkq'],
+    ['a header without a digit', 'a.md', 'Use `Authorization: Bearer hook-secret-token`.\n', 'hook-secret-token'],
+    ['an option without a digit', 'a.md', 'Run tool --api-key hook-secret-token now\n', 'hook-secret-token'],
+    ['a short name in a script', 'a.sh', 'DB_PASS=abc123def\n', 'abc123def'],
+    ['the same in a comment', 'a.sh', '# DB_PASS=abc123def\n', 'abc123def'],
+  ])('hides %s', (_, file, text, secret) => {
+    expect(shown(file, text)).not.toContain(secret);
+    if (file !== '.env' && file !== '.env.local') expect(redactText(text)).not.toContain(secret);
+  });
+
+  it('shows what is no secret', () => {
+    const text = 'Authorization: Bearer <token>\nUse Bearer authentication and --secrets strip, --token-file ./my-token-file.\nPWD=/home/me\n';
+    expect(redactText(text)).toBe(text);
+    expect(shown('.env', 'NOTE="a b"\nB=\n')).toContain('NOTE=***');
+  });
+
+  it.each([
+    ['cursor', { '.cursor/permissions.json': { terminalAllowlist: ['git *', 'ls'] } }],
+    ['gemini-cli', { '.gemini/policies/p.toml': '[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = "git *"\ndecision = "allow"\npriority = 10\n[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = "ls"\ndecision = "allow"\npriority = 10\n' }],
+    ['windsurf', { '.devin/config.json': { permissions: { allow: ['Exec(git *)', 'Exec(ls)'] } } }],
+  ] as [HarnessId, Record<string, string | object>][])('a star in a prefix of %s is no wildcard', async (from, files) => {
+    await put(src, files);
+    const { messages } = await run(from, 'claude-code');
+    expect((await json('.claude/settings.json')).permissions.allow).toEqual(['Bash(ls *)']);
+    expect(messages).toMatch(/'\*' is an ordinary character; .* write 'git' there/);
+  });
+
+  it('a star in the approved tools of Roo Code and Cline does not approve everything in Kiro', async () => {
+    await put(src, { '.roo/mcp.json': { mcpServers: { a: { command: 'x', alwaysAllow: ['*', 'read'] } } } });
+    const { messages } = await run('roo-code', 'kiro');
+    expect((await json('.kiro/settings/mcp.json')).mcpServers.a.autoApprove).toEqual(['read']);
+    expect(messages).toMatch(/autoApproveTools/);
+  });
+
+  it('a rule that never applied for the user does not start to when the source has the same one', async () => {
+    const own = '{"permission":{"read":{"*.md":"allow"},"*":"ask"}}';
+    await put(out, { 'opencode.json': own });
+    await put(src, { 'opencode.json': '{"permission":{"*":"ask","read":{"*.md":"allow"}}}' });
+    await run('opencode', 'opencode');
+    expect(JSON.stringify(await json('opencode.json'))).toBe(own);
+  });
+
+  it('a question mark in an OpenCode path does not make a deny narrower', async () => {
+    await put(src, { 'opencode.json': { permission: { read: { 'secrets?key': 'deny' } } } });
+    await run('opencode', 'claude-code');
+    expect((await json('.claude/settings.json')).permissions.deny).toEqual(expect.arrayContaining(['Read(secrets?key)', 'Read(secrets/key)']));
+  });
+
+  it('the only copy of a secret is also safe when --out is a link to the source', async () => {
+    if (process.platform === 'win32') return;
+    await put(src, { '.mcp.json': { mcpServers: { a: { command: 'x', env: { API_KEY: 'onlycopy12345' } } } } });
+    await fs.symlink(src, path.join(root, 'link'));
+    const { conflicts } = await run('claude-code', 'copilot', { out: path.join(root, 'link'), secrets: 'env' });
+    expect(conflicts).toMatch(/only copy/);
+    expect(await read('.mcp.json', src)).toContain('onlycopy12345');
+  });
+});

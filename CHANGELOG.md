@@ -141,6 +141,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Diffs and previews hide more secrets: in `.env` files with Windows line
+  endings, values and private keys over several lines, `Authorization` headers
+  and options such as `--api-key` whose value has no digit, and `DB_PASS=...`.
+- A `*` inside a command prefix of Cursor, Gemini CLI or Devin is an ordinary
+  character there; as a wildcard elsewhere it allowed more. Such `allow` rules
+  are left out. `alwaysAllow: ["*"]` of Roo Code and Cline no longer approves
+  every tool in Kiro.
+- The check for the only copy of a secret also works when `--out` is a link to
+  the source folder.
 - **Secrets are masked in all output**, also in hook commands, permission rules,
   scripts and prose, in addresses such as `mongodb+srv://`, in commented lines of
   `.env` files and in files with a BOM. `--secrets env` and `strip` report every secret

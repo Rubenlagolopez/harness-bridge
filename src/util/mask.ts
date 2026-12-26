@@ -70,21 +70,30 @@ const TEXT_SECRETS: RegExp[] = [
   new RegExp(`(?<![\\w.-])(${KEY})\\\\?["']?[ \t]*[:=][ \t]*\\\\?["']?(${VALUE})`, 'gi'),
   // --token x
   new RegExp(`(?<![\\w.-])(--?${KEY})[ \t]+\\\\?["']?(${VALUE})`, 'gi'),
+  // DB_PASS=x: too short a name to be sure of anywhere else.
+  new RegExp(`(?<![\\w.-])(\\w{0,60}(?:_PASS|_PWD|_PW|PASSPHRASE))["']?[ \t]*[:=][ \t]*["']?(${VALUE})`, 'gi'),
   // Tokens that are known by their form.
   /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.eyJ[\w.-]{10,})/g,
+];
+
+/** The same, but certain enough to do without a digit in the value. */
+const CERTAIN_SECRETS: RegExp[] = [
+  new RegExp(`\\bAuthorization\\\\?["']?[ \t]*[:=][ \t]*\\\\?["']?(?:Bearer|Basic|Token|ApiKey)[ \t]+(${VALUE})`, 'gi'),
+  new RegExp(`(?<![\\w.-])(--?[\\w-]{0,60}(?:api[_-]?key|token|secret|passw(?:or)?d))[ \t]+\\\\?["']?((?![.~]?/)${VALUE})`, 'gi'),
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----([^]*?)(?:-----END|$)/g,
 ];
 
 /** Text is full of `token: string` and `--secrets strip`, so there a value has to look like one: with a digit, and no plain number or path. */
 export const looksSecret = (value: string): boolean => value.length >= 6 && /\d/.test(value) && !/^[\d.]+$/.test(value) && !/^(?:[.~]?\/|%\w+%$)/.test(value);
 
-/** Find the secrets in free text.  A value without a digit is only found in an address, so a short word as a password can be missed. */
+/** Find the secrets in free text.  A value without a digit is only found in an address, a header, an option or a key block, so a short word as a password can be missed. */
 function textSecrets(text: string): { at: number; value: string }[] {
-  return TEXT_SECRETS.flatMap((pattern, i) =>
+  return [...TEXT_SECRETS, ...CERTAIN_SECRETS].flatMap((pattern, i) =>
     [...text.matchAll(pattern)].flatMap((match) => {
       const value = match.at(-1)!;
       const name = match.length > 2 ? match[1]! : '';
-      const isAddress = i === 0 || i === 2;
-      if (NOT_A_SECRET_KEY.test(name) || (!isAddress && !looksSecret(value))) return [];
+      const isCertain = i === 0 || i === 2 || i >= TEXT_SECRETS.length;
+      if (value === '' || NOT_A_SECRET_KEY.test(name) || (!isCertain && !looksSecret(value))) return [];
       return [{ at: match.index + match[0].lastIndexOf(value), value }];
     }));
 }
@@ -359,15 +368,26 @@ function maskFrontmatter(text: string): MaskedText | undefined {
 const DOTENV_LINE = /^(\s*(?:#\s*)*(?:export\s+)?([\w.-]+)\s*=\s*)(\S.*)$/;
 const SECRET_ASSIGNMENT = new RegExp(`((${SECRET_VALUE_KEYS.source}[\\w.-]*)["']?\\s*[:=]\\s*)([^\\s{[(].*)$`, 'i');
 
-/** Mask the value of `KEY=value` and `key: value` lines in scripts and other plain text. */
+/** Mask the value of `KEY=value` and `key: value` lines in scripts and other plain text; a value in quotes can go on over several lines. */
 function maskLines(text: string, assignment: RegExp): MaskedText {
   const secrets = new Map<string, string>();
-  const lines = text.split('\n').map((line) => {
+  let open: { key: string; quote: string } | undefined;
+  const isClosed = (line: string, quote: string): boolean => line.replace(/\\./g, '').includes(quote);
+  const lines = text.split('\n').map((full) => {
+    const line = full.replace(/\r$/, '');
+    const end = full.slice(line.length);
+    if (open) {
+      secrets.set(open.key, `${secrets.get(open.key) ?? ''}\n${line}`);
+      if (isClosed(line, open.quote)) open = undefined;
+      return MASK + end;
+    }
     const match = assignment.exec(line);
     const value = match?.at(-1);
-    if (!match || value === undefined) return line;
+    if (!match || value === undefined) return full;
+    const [quote = ''] = /^["']/.exec(value) ?? [];
+    if (quote !== '' && !/^\s*#/.test(line) && !isClosed(value.slice(1), quote)) open = { key: match[2]!, quote };
     secrets.set(match[2]!, value);
-    return line.slice(0, line.length - value.length) + MASK;
+    return line.slice(0, line.length - value.length) + MASK + end;
   });
   return { text: lines.join('\n'), secrets };
 }

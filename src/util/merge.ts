@@ -394,7 +394,7 @@ function mergePermission(own: Rules, theirs: Rules, notes: string[]): Rules {
   const clean = (allOwn: Rules, theirRules: Rules, where: string): Rules => {
     // One that the plan changes gets a place where it applies.
     const applied = withoutDead(allOwn);
-    const ownRules = Object.fromEntries(Object.entries(allOwn).filter(([key]) => Object.hasOwn(applied, key) || !Object.hasOwn(theirRules, key) || theirRules[key] === allOwn[key]));
+    const ownRules = Object.fromEntries(Object.entries(allOwn).filter(([key]) => Object.hasOwn(applied, key) || !Object.hasOwn(theirRules, key) || isDeepStrictEqual(theirRules[key], allOwn[key])));
     const alive = withoutDead(ownRules, (later) => Object.hasOwn(theirRules, later) && theirRules[later] !== ownRules[later]);
     const gone = Object.keys(ownRules).filter((key) => !Object.hasOwn(alive, key));
     if (gone.length > 0) notes.push(`${gone.length} rule(s) in ${where} that never applied, because a later rule covers them, were removed`);
