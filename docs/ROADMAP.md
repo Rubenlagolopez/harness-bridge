@@ -1,6 +1,6 @@
 # harness-bridge — Development Roadmap
 
-Status: post-v0.2.0 (2026-12-18).
+Status: v0.3.0 (2026-12-26).
 Scope: everything still open after the v0.2.0 release and the two audits —
 correctness follow-ups, fidelity, DX/safety, new artifact kinds and harnesses,
 and release engineering. See [`AUDIT.md`](AUDIT.md) and
@@ -34,7 +34,7 @@ or the relevant adapter test is part of "done").
 > CI run on `windows-latest` (2026-12-18), alongside native macOS arm64/x64 and
 > Linux arm64/x64 smoke jobs.
 >
-> **Still open:** F-13, S-4 (first CI run on Windows and macOS), X-1…X-5, R-1/R-2
+> **Still open:** F-13, X-1…X-5, R-1/R-2
 > remaining items, R-3…R-5.
 
 > **Status update (2026-12-17):** Standalone binary distribution landed on top

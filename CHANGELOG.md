@@ -6,6 +6,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+**Check your converted permissions before you rely on them.** This version fixes
+many rules that allowed more, or blocked less, after a conversion. Tools compare
+commands in different ways, though, and every review so far has found another
+rare case. Read the loss report, and try a command that must be blocked.
+
+**Before you upgrade:** `check` and `convert --dry-run` now exit with `1` in more
+cases, a merge that would remove the only copy of a secret needs `--force`, and
+`allow` rules that another tool can only express more broadly are left out.
+
 ### Added
 
 - **MCP fields shared by several harnesses (C-5).** OAuth client settings,
