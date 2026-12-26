@@ -185,7 +185,7 @@ export function globsFromRegex(regex: string, tool: string, effect: PermissionEf
   const [, command] = /^(\^.*[^\\])\((?:\?:)?(?: |\\s)\.\*\)\?\$$/s.exec(body) ?? [];
   if (tool === 'bash' && command !== undefined && dotIsAny) return globsFromRegex(`${command}$`, tool, effect)?.map((glob) => `${glob} *`);
   const group = /^((?:[^()\\]|\\.)*)\((?:\?:)?((?:[^()\\]|\\.)*)\)((?:[^()\\]|\\.)*)$/s.exec(body);
-  const variants = group ? group[2]!.split('|').map((option) => group[1]! + option + group[3]!) : [body];
+  const variants = group ? (group[2]!.match(/(?:[^\\|]|\\.)+|(?<=\||^)(?=\||$)/gs) ?? ['']).map((option) => group[1]! + option + group[3]!) : [body];
   const globs: string[] = [];
   for (const variant of variants) {
     let glob = '';
@@ -305,6 +305,8 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
   if (specifier === undefined || splitMcpCanonical(tool)) return [rule];
   // Devin's `Read(*)` is about the files of one folder; as a rule for the whole tool it would allow all of them.
   if (source === 'windsurf' && effect === 'allow' && specifier === '*' && PATH_TOOLS.has(tool)) return undefined;
+  // In a prefix `*` is an ordinary character; as a wildcard it would allow more, and alone it would allow everything.
+  if (effect === 'allow' && isStarInPrefix(source, rule)) return undefined;
   if (isWhole) return [tool];
   // `Any(rm *)` in Grok, `"*": { "rm *": ... }` in OpenCode: no other harness has a pattern for all tools at once.
   if (tool === '*') return undefined;
@@ -335,8 +337,6 @@ export function portableRule({ source, mcpServers }: Bundle, effect: PermissionE
     const [, base, args] = /^([^\s:]+):(.+)$/s.exec(specifier) ?? [];
     if (base !== undefined) return [withPattern(`${base} ${args}`)];
   }
-  // As a wildcard it would allow more.
-  if (effect === 'allow' && isStarInPrefix(source, rule)) return undefined;
   return [PREFIX_SOURCES.has(source) && !specifier.endsWith('*') ? withPattern(`${specifier} *`) : rule];
 }
 
@@ -474,7 +474,9 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       }
       if (!portable && effect === 'allow' && isStarInPrefix(bundle.source, rule)) {
         const { specifier = '' } = parseRuleString(rule);
-        diagnostics.push(widened(rule, `${bundle.source} rules are command prefixes, in which '*' is an ordinary character; if you mean every argument, write '${specifier.replace(/\s*\*+$/, '')}' there`));
+        const command = specifier.replace(/\s*\*+$/, '');
+        const advice = command === '' ? 'it matches no usual command' : `if you mean every argument, write '${command}' there`;
+        diagnostics.push(widened(rule, `${bundle.source} rules are command prefixes, in which '*' is an ordinary character; ${advice}`));
         continue;
       }
       if (!portable) {
@@ -490,7 +492,13 @@ export function portablePermissions(targetId: HarnessId, bundle: Bundle, opts: P
       const hasPattern = bundle.source === 'zed' && portable[0] !== parseRuleString(rule).tool;
       // Zed ignores case unless told otherwise.
       const isWeaker = hasPattern && effect !== 'allow';
-      const note = isWeaker ? `; ${targetId} may tell upper from lower case, which ${WEAKENED} for commands and files in other case` : '';
+      // Codex compares words, whatever is between them.
+      const needsOneSpace = bundle.source === 'codex' && effect !== 'allow' && /^bash\(.*\s/s.test(rule);
+      const note = isWeaker
+        ? `; ${targetId} may tell upper from lower case, which ${WEAKENED} for commands and files in other case`
+        : needsOneSpace
+          ? `; ${targetId} may only match it with one space between the words, which ${WEAKENED} for commands written with more`
+          : '';
       diagnostics.push(diag(note === '' ? 'info' : 'warn', 'approximated', 'permissions', `Permission rule '${rule}' (${effect}) read as ${portable.map((p) => `'${p}'`).join(', ')}${note}`, rule));
     }
   }

@@ -158,7 +158,13 @@ export function maskSecrets<T>(value: T): T {
 export function secretValues(value: unknown): string[] {
   const found: string[] = [];
   const visit = (current: unknown, key: string, inSecret: boolean): void => {
-    if (Array.isArray(current)) current.forEach((item: unknown, i) => visit(item, key, inSecret || (isArgumentList(key) && secretArgument(current, i) !== undefined)));
+    if (Array.isArray(current)) {
+      current.forEach((item: unknown, i) => {
+        const argument = isArgumentList(key) ? secretArgument(current, i) : undefined;
+        if (argument !== undefined && !/^[$%{]/.test(argument)) found.push(argument);
+        visit(item, key, inSecret);
+      });
+    }
     else if (current !== null && typeof current === 'object' && !(current instanceof Uint8Array)) {
       for (const [name, child] of Object.entries(current)) visit(child, name, inSecret || SECRET_OBJECT_KEYS.has(name));
     } else if (typeof current === 'string') {

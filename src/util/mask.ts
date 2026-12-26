@@ -72,21 +72,21 @@ const TEXT_SECRETS: RegExp[] = [
   new RegExp(`(?<![\\w.-])(--?${KEY})[ \t]+\\\\?["']?(${VALUE})`, 'gi'),
   // DB_PASS=x: too short a name to be sure of anywhere else.
   new RegExp(`(?<![\\w.-])(\\w{0,60}(?:_PASS|_PWD|_PW|PASSPHRASE))["']?[ \t]*[:=][ \t]*["']?(${VALUE})`, 'gi'),
-  // Tokens that are known by their form.
-  /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.eyJ[\w.-]{10,})/g,
 ];
 
 /** The same, but certain enough to do without a digit in the value. */
 const CERTAIN_SECRETS: RegExp[] = [
   new RegExp(`\\bAuthorization\\\\?["']?[ \t]*[:=][ \t]*\\\\?["']?(?:Bearer|Basic|Token|ApiKey)[ \t]+(${VALUE})`, 'gi'),
   new RegExp(`(?<![\\w.-])(--?[\\w-]{0,60}(?:api[_-]?key|token|secret|passw(?:or)?d))[ \t]+\\\\?["']?((?![.~]?/)${VALUE})`, 'gi'),
+  // Tokens that are known by their form.
+  /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|glpat-[\w-]{16,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{10,}\.eyJ[\w.-]{10,})/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----([^]*?)(?:-----END|$)/g,
 ];
 
 /** Text is full of `token: string` and `--secrets strip`, so there a value has to look like one: with a digit, and no plain number or path. */
 export const looksSecret = (value: string): boolean => value.length >= 6 && /\d/.test(value) && !/^[\d.]+$/.test(value) && !/^(?:[.~]?\/|%\w+%$)/.test(value);
 
-/** Find the secrets in free text.  A value without a digit is only found in an address, a header, an option or a key block, so a short word as a password can be missed. */
+/** Find the secrets in free text.  A value without a digit is only found in an address, a header, an option, a key block or a token of a known form, so a short word as a password can be missed. */
 function textSecrets(text: string): { at: number; value: string }[] {
   return [...TEXT_SECRETS, ...CERTAIN_SECRETS].flatMap((pattern, i) =>
     [...text.matchAll(pattern)].flatMap((match) => {
@@ -371,11 +371,13 @@ const SECRET_ASSIGNMENT = new RegExp(`((${SECRET_VALUE_KEYS.source}[\\w.-]*)["']
 /** Mask the value of `KEY=value` and `key: value` lines in scripts and other plain text; a value in quotes can go on over several lines. */
 function maskLines(text: string, assignment: RegExp): MaskedText {
   const secrets = new Map<string, string>();
-  let open: { key: string; quote: string } | undefined;
+  let open: { key: string; quote: string; isComment: boolean } | undefined;
   const isClosed = (line: string, quote: string): boolean => line.replace(/\\./g, '').includes(quote);
   const lines = text.split('\n').map((full) => {
     const line = full.replace(/\r$/, '');
     const end = full.slice(line.length);
+    // A commented value ends with the comment at the latest.
+    if (open?.isComment && !/^\s*#/.test(line)) open = undefined;
     if (open) {
       secrets.set(open.key, `${secrets.get(open.key) ?? ''}\n${line}`);
       if (isClosed(line, open.quote)) open = undefined;
@@ -385,7 +387,7 @@ function maskLines(text: string, assignment: RegExp): MaskedText {
     const value = match?.at(-1);
     if (!match || value === undefined) return full;
     const [quote = ''] = /^["']/.exec(value) ?? [];
-    if (quote !== '' && !/^\s*#/.test(line) && !isClosed(value.slice(1), quote)) open = { key: match[2]!, quote };
+    if (quote !== '' && !isClosed(value.slice(1), quote)) open = { key: match[2]!, quote, isComment: /^\s*#/.test(line) };
     secrets.set(match[2]!, value);
     return line.slice(0, line.length - value.length) + MASK + end;
   });

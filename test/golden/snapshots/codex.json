@@ -694,25 +694,25 @@
           "level": "info",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(gh pr view)",
-          "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
         },
         {
-          "level": "info",
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; claude-code may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; claude-code may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",
@@ -1736,6 +1736,22 @@
         },
         {
           "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; cursor may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; cursor may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
           "code": "dropped",
           "kind": "hooks",
           "item": "postToolUse:write|edit",
@@ -2040,6 +2056,14 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; gemini-cli may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status *)' (allow) written as the Gemini CLI command prefix 'git status'"
@@ -2051,6 +2075,14 @@
           "item": "bash(rm -rf)",
           "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Gemini CLI command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; gemini-cli may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",
@@ -2302,25 +2334,25 @@
           "level": "info",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(gh pr view)",
-          "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
         },
         {
-          "level": "info",
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; grok may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
           "code": "approximated",
           "kind": "permissions",
           "item": "bash(rm -rf)",
           "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; grok may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",
@@ -2854,25 +2886,9 @@
           "level": "info",
           "code": "approximated",
           "kind": "permissions",
-          "item": "bash(gh pr view)",
-          "field": null,
-          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status)' (allow) read as 'bash(git status *)'"
-        },
-        {
-          "level": "info",
-          "code": "approximated",
-          "kind": "permissions",
-          "item": "bash(rm -rf)",
-          "field": null,
-          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'"
         },
         {
           "level": "warn",
@@ -2889,6 +2905,22 @@
           "item": "reviewer",
           "field": "mode",
           "message": "Agent 'reviewer' mode defaulted to 'subagent' for OpenCode (source agents behave as subagents)"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; opencode may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; opencode may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",
@@ -3514,6 +3546,14 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; windsurf may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status *)' (allow) written as the Devin command prefix 'git status'"
@@ -3525,6 +3565,14 @@
           "item": "bash(rm -rf)",
           "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) written as the Devin command prefix 'rm -rf'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; windsurf may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",
@@ -3792,6 +3840,14 @@
           "level": "warn",
           "code": "approximated",
           "kind": "permissions",
+          "item": "bash(gh pr view)",
+          "field": null,
+          "message": "Permission rule 'bash(gh pr view)' (ask) read as 'bash(gh pr view *)'; zed may only match it with one space between the words, which weakens protection for commands written with more"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
           "item": "bash(git status)",
           "field": null,
           "message": "Permission rule 'bash(git status *)' (allow) approximated as Zed tool_permissions.tools['terminal'].always_allow regex '^git status( .*)?$'"
@@ -3803,6 +3859,14 @@
           "item": "bash(rm -rf)",
           "field": null,
           "message": "Permission rule 'bash(rm -rf *)' (deny) approximated as Zed tool_permissions.tools['terminal'].always_deny regex '(?s)^rm -rf(\\s.*)?$'"
+        },
+        {
+          "level": "warn",
+          "code": "approximated",
+          "kind": "permissions",
+          "item": "bash(rm -rf)",
+          "field": null,
+          "message": "Permission rule 'bash(rm -rf)' (deny) read as 'bash(rm -rf *)'; zed may only match it with one space between the words, which weakens protection for commands written with more"
         },
         {
           "level": "warn",

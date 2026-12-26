@@ -639,3 +639,52 @@ describe('last review before the release', () => {
     expect(await read('.mcp.json', src)).toContain('onlycopy12345');
   });
 });
+
+describe('review of the final version', () => {
+  it.each([
+    ['cursor', { '.cursor/permissions.json': { terminalAllowlist: ['*'] } }],
+    ['gemini-cli', { '.gemini/policies/p.toml': '[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = "*"\ndecision = "allow"\npriority = 10\n' }],
+    ['windsurf', { '.devin/config.json': { permissions: { allow: ['Exec(*)'] } } }],
+    ['codex', { '.codex/rules/a.rules': 'prefix_rule(pattern=["*"], decision="allow")\n' }],
+  ] as [HarnessId, Record<string, string | object>][])('a prefix of %s that is only a star does not allow every command', async (from, files) => {
+    await put(src, files);
+    const { messages } = await run(from, 'claude-code');
+    expect(await read('.claude/settings.json').catch(() => '')).not.toMatch(/Bash/);
+    expect(messages).toMatch(/left out/);
+  });
+
+  it.each(['v1', 'v2'])('a deny for a whole tool still wins over an allow with a pattern in OpenCode %s', async (version) => {
+    await put(src, settings({ deny: ['Bash', 'WebFetch'], allow: ['Bash(npm test:*)', 'WebFetch(domain:a.example)'] }));
+    await run('claude-code', 'opencode', { options: { opencode: { configVersion: version === 'v1' ? 1 : 2 } } });
+    expect(await read('opencode.json')).not.toMatch(/allow/);
+  });
+
+  it('an escaped bar in a Zed pattern is no alternative', async () => {
+    await put(src, { '.zed/settings.json': { agent: { tool_permissions: { tools: { terminal: { always_allow: [{ pattern: '^(git log\\|head|cargo test)$' }] } } } } } });
+    await run('zed', 'claude-code');
+    expect((await json('.claude/settings.json')).permissions.allow).toEqual(['Bash(git log|head)', 'Bash(cargo test)']);
+  });
+
+  it('says that a Codex deny of several words needs single spaces elsewhere', async () => {
+    await put(src, { '.codex/rules/a.rules': 'prefix_rule(pattern=["rm", "-rf"], decision="forbidden")\nprefix_rule(pattern=["curl"], decision="forbidden")\n' });
+    const { all } = await run('codex', 'claude-code');
+    const about = (rule: string): string => all.filter((d) => d.item === rule).map((d) => `${d.level} ${d.message}`).join();
+    expect(about('bash(rm -rf)')).toMatch(/warn .*one space.*weakens protection/);
+    expect(about('bash(curl)')).not.toMatch(/warn/);
+  });
+
+  it('hides tokens of a known form without a digit, and old values over several lines', () => {
+    for (const token of ['ghp_abcdefghijklmnopqrstuvwx', 'sk-abcdefghijklmnopqrstuv']) expect(redactText(`note ${token} end`)).toBe('note *** end');
+    const text = '# OLD="first-line-abc\n# second-line-def"\nA=1\n# just a remark\n';
+    const pair = JSON.stringify(maskPair('.env', undefined, '', text));
+    expect(pair).not.toMatch(/first-line|second-line/);
+    expect(pair).toContain('just a remark');
+  });
+
+  it('hides an argument without a digit where it is repeated', async () => {
+    await put(src, { '.mcp.json': { mcpServers: { a: { command: 'x', args: ['--token', 'hook-secret-token'] }, b: { command: 'x', args: ['--api-key=other-secret-token'] } } }, 'CLAUDE.md': 'Use hook-secret-token or other-secret-token.\n' });
+    for (const args of [['inspect', '--from', 'claude-code', '--src', src, '--json'], ['convert', '--from', 'claude-code', '--to', 'codex', '--src', src, '--out', out, '--dry-run']]) {
+      expect(runCli(args).stdout).not.toMatch(/hook-secret-token|other-secret-token/);
+    }
+  });
+});

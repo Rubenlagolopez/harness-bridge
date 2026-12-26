@@ -143,10 +143,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Diffs and previews hide more secrets: in `.env` files with Windows line
   endings, values and private keys over several lines, `Authorization` headers
-  and options such as `--api-key` whose value has no digit, and `DB_PASS=...`.
+  and options such as `--api-key` whose value has no digit, tokens of a known
+  form, and `DB_PASS=...`.
 - A `*` inside a command prefix of Cursor, Gemini CLI or Devin is an ordinary
   character there; as a wildcard elsewhere it allowed more. Such `allow` rules
-  are left out. `alwaysAllow: ["*"]` of Roo Code and Cline no longer approves
+  are left out, also a rule that is only `*`. `alwaysAllow: ["*"]` of Roo Code and Cline no longer approves
   every tool in Kiro.
 - The check for the only copy of a secret also works when `--out` is a link to
   the source folder.
