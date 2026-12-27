@@ -482,8 +482,9 @@ under keys named like `api-key`, `token`, `secret`, `password`,
 | `env` | Replaced by the reference the target documents: `${VAR}`, `${env:VAR}`, `{env:VAR}`, or Codex fields such as `bearer_token_env_var`. The names to set are printed as `.env` lines without values (`variables` in `--json`) |
 | `strip` | Left out, with a diagnostic |
 
-- Values that already are references stay. A prefix such as `Bearer ` stays in
-  the file, and a literal default (`${KEY:-abc}`) is removed.
+- `env` and `strip` keep references and prefixes such as `Bearer `. They remove
+  literal secrets from defaults in `${KEY:-abc}`, `${env:KEY:-abc}` and
+  `{env:KEY:-abc}`, even for ordinary settings such as `TZ`.
 - Where a target documents no variable syntax, `env` leaves the value out and
   says so: all of Cline, Roo Code and Zed, Grok headers, and most MCP servers
   defined inside an agent file.

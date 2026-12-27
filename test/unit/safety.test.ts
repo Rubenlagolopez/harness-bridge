@@ -114,3 +114,25 @@ describe.skipIf(process.platform === 'win32')('source confinement', () => {
     expect(result.source.diagnostics[0]?.message).toContain('secrets');
   });
 });
+
+it.each(['env', 'strip'] as const)('removes literal defaults with --secrets %s', async (secrets) => {
+  const env = {
+    TOKEN: '${env:API_KEY:-sk-example123456}',
+    HOME: '{env:HOME:-sk-example123456}',
+    TZ: '${TZ:-sk-example123456}',
+    OTHER: '${NODE_ENV:-sk-example123456}',
+    DEBUG: '${DEBUG:-true}',
+  };
+  await put(src, '.mcp.json', { mcpServers: { s: { command: 'x', env } } });
+  const opts: ConvertOptions = { src, out, from: 'claude-code', to: 'claude-code', secrets };
+  const result = await convert(opts);
+  const text = await read(out, '.mcp.json');
+  expect(text).not.toContain('sk-example');
+  expect(JSON.parse(text).mcpServers.s.env).toEqual({
+    TOKEN: '${env:API_KEY}', HOME: '{env:HOME}', TZ: '${TZ}', OTHER: '${NODE_ENV}', DEBUG: env.DEBUG,
+  });
+  expect(result.targets[0]!.diagnostics.some((d) => d.message.includes('literal default'))).toBe(true);
+  expect((await check(opts)).inSync).toBe(true);
+  const same = await convert({ ...opts, out: src });
+  expect(same.targets[0]!.write?.conflicts[0]?.message).toContain('only copy');
+});

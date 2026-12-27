@@ -31,12 +31,12 @@ const ORDINARY_KEYS = new Set([
 const ORDINARY_VALUE = /^(?:true|false|yes|no|on|off|\d{1,5})$/i;
 const PERMISSION_VALUES = new Set(['allow', 'ask', 'deny']);
 
-const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{(?:env|file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
+const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{env:[A-Za-z_][\w.-]*\}|\$?\{(?:file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
 /** `$NAME`, a reference in the headers of an HTTP hook. */
 export const BARE_DOLLAR = /\$[A-Za-z_]\w*/g;
 /** Gemini CLI also expands `%NAME%`, on Windows (gemini-cli.md:295). */
 export const GEMINI_REFERENCE = /\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/g;
-const DEFAULTED_REFERENCE = /\$\{([A-Za-z_]\w*):-([^}]*)\}/g;
+const DEFAULTED_REFERENCE = /((?:\$\{|\$?\{env:)([A-Za-z_][\w.-]*)):-([^}]*)\}/g;
 const AUTH_SCHEME = /^(Bearer|Basic|Token|ApiKey|Digest|Negotiate|Bot)\s+(?=\S)/i;
 
 /** A key outside `env`/`headers` whose string value is a secret. */
@@ -61,12 +61,12 @@ export type ValueClass =
 
 /** Classify the value of `key`.  `bare`: what is a reference there without braces. */
 export function classifyValue(key: string, value: string, bare?: RegExp): ValueClass {
-  if (isOrdinary(key, value)) return { kind: 'safe', value };
-  // `${KEY:-sk-123}` hides a literal in the default.
-  const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, name: string, fallback: string) =>
-    isOrdinary(name, fallback) ? match : `\${${name}}`,
+  // Inspect defaults even for ordinary keys like TZ. Preserve the target's reference syntax.
+  const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, ref: string, name: string, fallback: string) =>
+    fallback === '' || (!SECRET_VALUE_KEYS.test(name) && ORDINARY_VALUE.test(fallback)) ? match : ref + '}',
   );
-  const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '${$1}');
+  if (isOrdinary(key, withoutDefaults)) return { kind: 'safe', value: withoutDefaults };
+  const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '$1}');
   let rest = text.replace(REFERENCE, '');
   if (bare) rest = rest.replace(bare, '');
   const scheme = AUTH_SCHEME.exec(value)?.[0] ?? '';
@@ -78,8 +78,11 @@ export function classifyValue(key: string, value: string, bare?: RegExp): ValueC
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date);
 
-const literalIn = (bare?: RegExp) => (key: string, value: unknown): boolean =>
-  (typeof value === 'string' || typeof value === 'number') && classifyValue(key, String(value), bare).kind !== 'safe';
+const literalIn = (bare?: RegExp) => (key: string, value: unknown): boolean => {
+  if (typeof value !== 'string' && typeof value !== 'number') return false;
+  const found = classifyValue(key, String(value), bare);
+  return found.kind !== 'safe' || found.value !== String(value);
+};
 
 /** Objects whose entries are MCP servers. */
 export const SERVER_MAPS = ['mcpServers', 'mcp_servers', 'context_servers', 'mcp', 'servers'];

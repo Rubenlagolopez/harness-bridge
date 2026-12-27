@@ -13,6 +13,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stop before writing when a source directory cannot be listed.
 - Confine source reads to the source directory, including linked parents.
   Report unsafe links, special files and files over 16 MiB.
+- Remove literal defaults from plain and `env:` references in both secret
+  rewrite modes, including references to ordinary settings such as `TZ`.
 
 ## [0.3.0] - 2026-12-26
 

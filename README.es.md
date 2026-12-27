@@ -507,8 +507,9 @@ nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
 | `env` | Se sustituyen por la referencia que documenta el destino: `${VAR}`, `${env:VAR}`, `{env:VAR}` o campos de Codex como `bearer_token_env_var`. Los nombres que debes definir se imprimen como líneas `.env` sin valores (`variables` en `--json`) |
 | `strip` | Se dejan fuera, con un diagnóstico |
 
-- Los valores que ya son referencias se conservan. Un prefijo como `Bearer ` se
-  queda en el archivo y un valor por defecto literal (`${KEY:-abc}`) se elimina.
+- `env` y `strip` conservan las referencias y los prefijos como `Bearer `.
+  Eliminan los secretos literales de los valores por defecto en `${KEY:-abc}`,
+  `${env:KEY:-abc}` y `{env:KEY:-abc}`, incluso para ajustes como `TZ`.
 - Si un destino no documenta sintaxis de variables, `env` deja fuera el valor y
   lo avisa: todo en Cline, Roo Code y Zed, las cabeceras de Grok y la mayoría de
   servidores MCP definidos dentro de un archivo de agente.
