@@ -43,6 +43,7 @@ import {
   type ParsedConfig,
 } from './merge.js';
 import { overridesPolicy, permissionLoss } from './permission-loss.js';
+import { mayHoldSecrets } from './imports.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
 import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets } from './secret-values.js';
@@ -80,9 +81,55 @@ export async function isFile(p: string): Promise<boolean> {
   return st?.isFile() ?? false;
 }
 
+const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+
+/** Check the resolved path, including every parent, before opening a source file or listing a folder. */
+async function sourcePath(file: string): Promise<string | undefined> {
+  const notes = readingNotes.getStore();
+  if (!notes) return file;
+  const real = await fs.realpath(file);
+  const rel = path.relative(notes.realRoot, real);
+  if (!isInside(notes.realRoot, real)) {
+    notes.refused.set(file, 'it leads outside the source directory');
+    return undefined;
+  }
+  if (rel !== path.relative(notes.root, file) && mayHoldSecrets(rel)) {
+    notes.refused.set(file, 'the linked file may hold secrets');
+    return undefined;
+  }
+  return real;
+}
+
+async function readBytes(file: string): Promise<Buffer | undefined> {
+  const notes = readingNotes.getStore();
+  if (!notes) return fs.readFile(file);
+  const real = await sourcePath(file);
+  if (real === undefined) return undefined;
+  const handle = await fs.open(real, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0));
+  try {
+    const stat = await handle.stat();
+    if (stat.isDirectory()) return undefined;
+    if (!stat.isFile() || stat.size > MAX_SOURCE_BYTES) {
+      notes.refused.set(file, stat.isFile() ? 'it exceeds 16 MiB' : 'it is not a regular file');
+      return undefined;
+    }
+    const bytes = Buffer.alloc(stat.size);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const { bytesRead } = await handle.read(bytes, offset, bytes.length - offset, offset);
+      if (!bytesRead) throw new Error(`Source file changed while reading '${path.relative(notes.root, file)}'`);
+      offset += bytesRead;
+    }
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
 export async function readTextIfExists(p: string): Promise<string | undefined> {
   try {
-    const bytes = await fs.readFile(p);
+    const bytes = await readBytes(p);
+    if (!bytes) return undefined;
     const text = bytes.toString('utf8');
     readingNotes.getStore()?.texts.set(p, text);
     if (text.includes('\uFFFD') && !Buffer.from(text, 'utf8').equals(bytes)) readingNotes.getStore()?.notUtf8.add(p);
@@ -98,7 +145,8 @@ export async function readTextIfExists(p: string): Promise<string | undefined> {
 
 export async function readBytesIfExists(p: string): Promise<Uint8Array | undefined> {
   try {
-    return new Uint8Array(await fs.readFile(p));
+    const bytes = await readBytes(p);
+    return bytes && new Uint8Array(bytes);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') return undefined;
@@ -151,11 +199,32 @@ export interface WalkOptions {
 }
 
 /** Collects during a call of `run` what was read, and what was passed over: links that `walkFiles` does not follow, and files that are not UTF-8. */
-export const readingNotes = new AsyncLocalStorage<{ root: string; links: Set<string>; notUtf8: Set<string>; texts: Map<string, string> }>();
+export const readingNotes = new AsyncLocalStorage<{
+  root: string;
+  realRoot: string;
+  refused: Map<string, string>;
+  links: Set<string>;
+  notUtf8: Set<string>;
+  texts: Map<string, string>;
+}>();
+
+export async function withSourceReads<T>(root: string, read: (notes: NonNullable<ReturnType<typeof readingNotes.getStore>>) => Promise<T>): Promise<T> {
+  // Direct adapter reads accept an absent root and return an empty bundle.
+  const realRoot = await fs.realpath(root).catch((err) => {
+    if (errorCode(err) !== 'ENOENT') throw err;
+    return path.resolve(root);
+  });
+  const notes = {
+    root, realRoot, refused: new Map<string, string>(),
+    links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>(),
+  };
+  return readingNotes.run(notes, () => read(notes));
+}
 
 export async function directoryEntries(dir: string, optional = true): Promise<Dirent[]> {
   try {
-    return await fs.readdir(dir, { withFileTypes: true });
+    const real = await sourcePath(dir);
+    return real === undefined ? [] : await fs.readdir(real, { withFileTypes: true });
   } catch (err) {
     const code = errorCode(err);
     if (optional && (code === 'ENOENT' || code === 'ENOTDIR')) return [];

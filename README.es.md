@@ -471,6 +471,11 @@ también cubre `git push --force`. Por eso, entre harnesses:
 Dentro del mismo harness, las reglas se escriben tal como estaban; en OpenCode,
 también en el mismo orden.
 
+Las rutas fijas como `CLAUDE.md` pueden enlazar a archivos normales dentro de
+`--src`. Se omiten y se notifican los enlaces al exterior o a nombres sensibles,
+los archivos especiales y los que superan 16 MiB. La búsqueda recursiva omite
+los enlaces que encuentra.
+
 ### Confinamiento al directorio de salida
 
 Las escrituras se limitan a `--out`:

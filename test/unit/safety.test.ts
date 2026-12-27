@@ -83,3 +83,34 @@ describe('existing restrictions', () => {
     expect((await check(opts)).inSync).toBe(false);
   });
 });
+
+describe.skipIf(process.platform === 'win32')('source confinement', () => {
+  it('refuses outside files and linked folders but follows in-tree instructions', async () => {
+    await put(root, 'outside.txt', 'outside-content');
+    await put(root, 'elsewhere/rules/a.md', 'outside-rule');
+    await put(root, 'elsewhere/settings.json', { permissions: { allow: ['Bash'] } });
+    await fs.symlink('../outside.txt', path.join(src, 'CLAUDE.md'));
+    await fs.symlink('../elsewhere', path.join(src, '.claude'), 'dir');
+    const opts: ConvertOptions = { src, out, from: 'claude-code', to: 'cursor' };
+    for (const run of [check, convert]) {
+      const result = await run(opts);
+      expect(JSON.stringify(result)).not.toContain('outside-content');
+      expect(result.source.permissions).toBeUndefined();
+      expect(result.source.rules).toEqual([]);
+      expect(result.source.diagnostics).toContainEqual(expect.objectContaining({ item: 'CLAUDE.md', code: 'dropped' }));
+    }
+    await fs.unlink(path.join(src, 'CLAUDE.md'));
+    await put(src, 'AGENTS.md', 'internal');
+    await fs.symlink('AGENTS.md', path.join(src, 'CLAUDE.md'));
+    await convert({ ...opts, force: true });
+    expect(await read(out, 'AGENTS.md')).toContain('internal');
+  });
+
+  it('refuses links to sensitive names inside the source', async () => {
+    await put(src, 'credentials.txt', 'private-content');
+    await fs.symlink('credentials.txt', path.join(src, 'CLAUDE.md'));
+    const result = await convert({ src, out, from: 'claude-code', to: 'cursor' });
+    expect(result.source.instructions).toEqual([]);
+    expect(result.source.diagnostics[0]?.message).toContain('secrets');
+  });
+});

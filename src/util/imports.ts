@@ -49,7 +49,7 @@ const SECRET_FILE_RE = new RegExp(
 );
 const PRIVATE_KEY_RE = /-----BEGIN [A-Z ]*PRIVATE KEY/;
 
-function mayHoldSecrets(relPath: string): boolean {
+export function mayHoldSecrets(relPath: string): boolean {
   const parts = relPath.split(/[\\/]/);
   const file = parts.pop() ?? '';
   return SECRET_FILE_RE.test(file) || parts.some((dir) => SECRET_DIRS.has(dir.toLowerCase()));

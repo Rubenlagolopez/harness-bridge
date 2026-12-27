@@ -14,6 +14,9 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
 import { getAdapter, detectHarnesses, listAdapters, isHarnessId, textsOf } from './adapters/registry.js';
+import { claudeCodeAdapter as claudeCode } from './adapters/claude-code.js';
+import { opencodeAdapter as opencode } from './adapters/opencode.js';
+import { agentsMdAdapter as agentsMd } from './adapters/agents-md.js';
 import { assertChain, convertVia, withStage, type Plan } from './chain.js';
 import { applySourceOverrides, ConfigError, ignorePatternsFor, type SourceOverrides } from './config.js';
 import { readHookScripts } from './hook-scripts.js';
@@ -60,9 +63,11 @@ export {
   type Explanation,
 } from './explain.js';
 export { validateContent, validateDirectory, type DirectoryValidation, type ValidationIssue } from './validate/index.js';
-export { claudeCodeAdapter } from './adapters/claude-code.js';
-export { opencodeAdapter } from './adapters/opencode.js';
-export { agentsMdAdapter } from './adapters/agents-md.js';
+
+// Keep the direct planners, but give public adapter reads the same source checks as readHarness.
+export const claudeCodeAdapter: Adapter = { ...claudeCode, read: getAdapter('claude-code').read };
+export const opencodeAdapter: Adapter = { ...opencode, read: getAdapter('opencode').read };
+export const agentsMdAdapter: Adapter = { ...agentsMd, read: getAdapter('agents-md').read };
 
 function normalizeKinds(kinds?: ArtifactKind[]): ArtifactKind[] {
   if (!kinds || kinds.length === 0) return [...ALL_KINDS];

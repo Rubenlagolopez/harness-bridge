@@ -11,6 +11,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Require `--force` for changes that could remove or override existing
   permission restrictions. Report the risk in `convert`, dry runs and `check`.
 - Stop before writing when a source directory cannot be listed.
+- Confine source reads to the source directory, including linked parents.
+  Report unsafe links, special files and files over 16 MiB.
 
 ## [0.3.0] - 2026-12-26
 

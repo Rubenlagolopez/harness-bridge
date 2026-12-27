@@ -449,6 +449,10 @@ covers `git push --force`. So between harnesses:
 Within one harness, rules are written back as they were, for OpenCode also in the
 same order.
 
+Fixed paths such as `CLAUDE.md` may link to regular files inside `--src`.
+Links outside it or to sensitive names, special files and files over 16 MiB
+are skipped and reported. Recursive discovery skips links it encounters.
+
 ### Out-dir confinement
 
 Writes are confined to `--out`:
