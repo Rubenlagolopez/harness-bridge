@@ -744,10 +744,12 @@ de formato en `docs/research-final/`:
   nunca fabrica código de plugins ni hooks.
 - **servidores MCP desactivados** → se dejan fuera con un aviso cuando la
   entrada del servidor no tiene forma de desactivarlo (Claude Code, Copilot,
-  Cursor, Gemini CLI, Grok), para que nunca salgan activados. Si un archivo de
-  destino existente aún tiene uno activado, por ejemplo de una conversión anterior,
-  un aviso lo nombra y `check` sale con `1`; no se elimina nada. Lo mismo vale para
-  los hooks desactivados.
+  Cursor, Gemini CLI, Grok), para que nunca salgan activados. `check` tiene en
+  cuenta `disabledMcpjsonServers` en los dos archivos de ajustes de Claude,
+  `mcp.excluded` de Gemini y las entradas V1 y V2 de OpenCode en JSON y JSONC.
+  Si la fusión prevista deja un servidor activado, un aviso lo nombra y `check`
+  sale con `1`. Un cambio pendiente en el ajuste de desactivación cuenta como
+  diferencia de archivo. También se avisa de los hooks que siguen activados.
 - **configuración solo global** →
   `harness-bridge-out/<target>/<file>.snippet.json` bajo `--out` con una nota
   en el informe.

@@ -709,9 +709,11 @@ in `docs/research-final/`:
   fabricates plugin or hook code.
 - **disabled MCP servers** → left out with a warning where a server entry has no
   switch for it (Claude Code, Copilot, Cursor, Gemini CLI, Grok), so that they
-  never come out enabled. When an existing target file still has one switched on,
-  such as from an earlier conversion, a warning names it and `check` exits `1`;
-  nothing is removed. The same goes for hooks that are switched off.
+  never come out enabled. `check` considers `disabledMcpjsonServers` in both
+  Claude settings files, Gemini's `mcp.excluded` and OpenCode V1 and V2 entries
+  in JSON and JSONC. If the planned merge leaves a server enabled, a warning
+  names it and `check` exits `1`. A pending change to a native disable switch
+  counts as a file difference. Hooks left enabled are also reported.
 - **global-only config** → `harness-bridge-out/<target>/<file>.snippet.json`
   under `--out` with a report note.
 

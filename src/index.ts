@@ -382,7 +382,7 @@ async function planFromSource(
     if (step.isLast) {
       const outDir = opts.out ?? '.';
       if (sameTree) planned.diagnostics.push(...appendOnce(source, planned.files), ...(await alsoReadBySource(source, planned.files, outDir)));
-      const left = await stillEnabled(source, id, kinds, opts.options, outDir);
+      const left = await stillEnabled(source, id, kinds, opts.options, outDir, planned.files);
       planned.diagnostics.push(...left);
       if (left.length > 0) planned.isLeftEnabled = true;
     }

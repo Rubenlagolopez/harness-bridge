@@ -6,24 +6,37 @@
 
 import * as path from 'node:path';
 import { getAdapter, textsOf } from './adapters/registry.js';
+import { readDisabledServers } from './adapters/claude-code.js';
+import { mergeConfigObjects } from './adapters/opencode.js';
 import { switchedOffIn } from './adapters/common.js';
 import type { AdapterOptions, ArtifactKind, Bundle, Diagnostic, HarnessId, PlannedFile } from './ir/types.js';
 import { makeDiagnostic } from './util/diagnostics.js';
-import { readTextIfExists, resolveOutputPath, writePlannedFiles } from './util/fs.js';
-import { parseConfig } from './util/merge.js';
+import { locateMergeTarget, readTextIfExists, resolveOutputPath, writePlannedFiles } from './util/fs.js';
+import { mergeConfigText, parseConfig } from './util/merge.js';
 import { SERVER_MAPS } from './util/secret-values.js';
 import { withTempTree } from './util/temp-tree.js';
 
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-/** The names of the servers in a config file that are not switched off there. */
-function enabledServers(file: PlannedFile, text: string): Set<string> {
+/** Evaluate the config the real plan leaves behind, including switches it writes itself. */
+function enabledServers(file: PlannedFile, text: string, planned?: PlannedFile, lower?: string): Set<string> {
   if (!file.merge || file.merge === 'append-md') return new Set();
-  const config = parseConfig(file.merge, text).value;
-  if (!isObject(config)) return new Set();
-  const excluded = isObject(config.mcp) && Array.isArray(config.mcp.excluded) ? (config.mcp.excluded as unknown[]) : [];
-  const servers = SERVER_MAPS.flatMap((key) => (isObject(config[key]) ? Object.entries(config[key]) : []));
-  return new Set(servers.filter(([name, entry]) => isObject(entry) && entry.disabled !== true && entry.enabled !== false && !excluded.includes(name)).map(([name]) => name));
+  if (planned) {
+    const merged = mergeConfigText(file.merge, text, String(planned.content));
+    if (merged.status === 'merged') text = merged.text;
+  }
+  let config = parseConfig(file.merge, text).value;
+  if (!config) return new Set();
+  if (lower !== undefined) config = mergeConfigObjects(parseConfig('json', lower).value ?? {}, config);
+  const mcp = isObject(config.mcp) ? config.mcp : {};
+  const excluded = Array.isArray(mcp.excluded) ? mcp.excluded : [];
+  const servers = new Map(SERVER_MAPS.flatMap((key) => (isObject(config[key]) ? Object.entries(config[key]) : [])));
+  // OpenCode's reader gives V2 entries precedence over V1 entries with the same name.
+  if (isObject(mcp.servers)) {
+    servers.delete('servers');
+    for (const [name, entry] of Object.entries(mcp.servers)) servers.set(name, entry);
+  }
+  return new Set([...servers].filter(([name, entry]) => isObject(entry) && entry.disabled !== true && entry.enabled !== false && !excluded.includes(name)).map(([name]) => name));
 }
 
 /**
@@ -31,8 +44,8 @@ function enabledServers(file: PlannedFile, text: string): Set<string> {
  * a target without a switch for them.  An earlier conversion may have written
  * them, and there they still run.  Find that by planning them as if they were on.
  */
-export async function stillEnabled(source: Bundle, target: HarnessId, kinds: ArtifactKind[], options: AdapterOptions | undefined, outDir: string): Promise<Diagnostic[]> {
-  if (source.source === target) return [];
+export async function stillEnabled(source: Bundle, target: HarnessId, kinds: ArtifactKind[], options: AdapterOptions | undefined, outDir: string, files: PlannedFile[]): Promise<Diagnostic[]> {
+  if (source.source === target && target !== 'opencode') return [];
   const servers = kinds.includes('mcp') ? source.mcpServers.filter((server) => server.enabled === false) : [];
   const hooks = kinds.includes('hooks') ? source.hooks.filter((hook) => switchedOffIn(source, hook) !== undefined) : [];
   if (servers.length + hooks.length === 0) return [];
@@ -43,14 +56,18 @@ export async function stillEnabled(source: Bundle, target: HarnessId, kinds: Art
     hooks: hooks.map((hook) => ({ ...hook, extra: undefined })),
   };
   const plan = getAdapter(target).plan(withoutSwitches, { kinds: ['mcp', 'hooks'], options });
+  const disabled = target === 'claude-code' && servers.length ? await readDisabledServers(outDir) : new Set<string>();
+  const paths = new Set(files.map((file) => resolveOutputPath(outDir, file.path)));
   for (const file of plan.files) {
-    const text = await readTextIfExists(resolveOutputPath(outDir, file.path));
+    const actual = await locateMergeTarget(outDir, file, paths);
+    const text = await readTextIfExists(actual.target);
     if (text === undefined) continue;
-    const enabled = enabledServers(file, text);
+    const lower = actual.path !== file.path ? await readTextIfExists(resolveOutputPath(outDir, file.path)) : undefined;
+    const enabled = enabledServers(file, text, files.find((item) => item.path === file.path), lower);
     const report = (kind: ArtifactKind, what: string, item: string): void => {
-      found.push(makeDiagnostic('warn', 'lossy', kind, `${what} is switched off in the source, but ${file.path} still has it switched on; remove it there`, item, 'enabled'));
+      found.push(makeDiagnostic('warn', 'lossy', kind, `${what} is switched off in the source, but ${actual.path} still has it switched on; remove it there`, item, 'enabled'));
     };
-    for (const { name } of servers) if (enabled.has(name)) report('mcp', `MCP server '${name}'`, name);
+    for (const { name } of servers) if (!disabled.has(name) && enabled.has(name)) report('mcp', `MCP server '${name}'`, name);
     for (const hook of hooks) {
       const command = hook.command ?? hook.url;
       if (command && text.includes(JSON.stringify(command).slice(1, -1))) report('hooks', `A hook for '${hook.event}'`, hook.event);

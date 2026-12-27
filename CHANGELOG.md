@@ -18,6 +18,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Exclude nested output directories on subsequent conversions and checks.
 - Refuse `--report` collisions with inputs, project config or planned output
   before writing anything, including during a dry run or `check`.
+- Check disabled MCP servers against the planned merge, Claude project and
+  local settings, and OpenCode V2 entries in JSON and JSONC.
 
 ## [0.3.0] - 2026-12-26
 

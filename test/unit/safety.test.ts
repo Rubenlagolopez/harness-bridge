@@ -199,3 +199,47 @@ describe('report paths', () => {
     }
   });
 });
+
+describe('disabled MCP servers', () => {
+  it.each(['settings.json', 'settings.local.json'])('honours Claude %s when checking a manual disable', async (file) => {
+    await put(src, 'opencode.json', { mcp: { docs: { type: 'local', command: ['x'], enabled: false } } });
+    await put(out, '.mcp.json', { mcpServers: { docs: { command: 'x' } } });
+    const opts: ConvertOptions = { src, out, from: 'opencode', to: 'claude-code', kinds: ['mcp'] };
+    expect((await check(opts)).inSync).toBe(false);
+    await put(out, '.claude/' + file, { disabledMcpjsonServers: ['docs'] });
+    expect((await check(opts)).inSync).toBe(true);
+    expect((await convert(opts)).targets[0]!.diagnostics.some((d) => d.message.includes('still has it switched on'))).toBe(false);
+  });
+
+  async function disabledSource(): Promise<void> {
+    await put(src, '.mcp.json', { mcpServers: { docs: { command: 'x' } } });
+    await put(src, '.claude/settings.json', { disabledMcpjsonServers: ['docs'] });
+  }
+
+  it.each(['codex', 'opencode', 'windsurf', 'kiro', 'cline', 'roo-code', 'zed'] as const)('uses the disable switch planned for %s', async (to) => {
+    const opts: ConvertOptions = { src, out, from: 'claude-code', to, kinds: ['mcp'], force: to === 'cline' };
+    await put(src, '.mcp.json', { mcpServers: { docs: { command: 'x' } } });
+    await convert(opts);
+    await disabledSource();
+    const before = await check(opts);
+    expect(before.inSync).toBe(false);
+    expect(before.targets[0]!.isLeftEnabled).toBeUndefined();
+    const result = await convert(opts);
+    expect(result.targets[0]!.diagnostics.some((d) => d.message.includes('still has it switched on'))).toBe(false);
+    expect((await check(opts)).inSync).toBe(true);
+  });
+
+  it('finds an enabled OpenCode V2 server in JSONC even when a V1 entry is disabled', async () => {
+    await disabledSource();
+    const docs = { type: 'local', command: ['x'] };
+    await put(out, 'opencode.jsonc', { mcp: { servers: { docs } } });
+    const opts: ConvertOptions = { src, out, from: 'claude-code', to: 'opencode', kinds: ['mcp'] };
+    const result = await convert(opts);
+    expect(result.targets[0]!.diagnostics.some((d) => d.message.includes('opencode.jsonc still has it switched on'))).toBe(true);
+    expect((await check(opts)).inSync).toBe(false);
+    const v2 = { ...opts, options: { opencode: { configVersion: 2 } } };
+    expect((await check(v2)).targets[0]!.isLeftEnabled).toBeUndefined();
+    await convert(v2);
+    expect((await check(v2)).inSync).toBe(true);
+  });
+});

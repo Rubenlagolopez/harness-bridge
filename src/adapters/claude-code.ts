@@ -565,12 +565,12 @@ function disabledServerNames(settings: unknown): string[] {
 }
 
 /** Lists merge across settings files, so a server is disabled when any of them names it. */
-async function readDisabledServers(root: string, bundle: Bundle, readsSettings: boolean): Promise<Set<string>> {
+export async function readDisabledServers(root: string, bundle?: Bundle, readsSettings = false): Promise<Set<string>> {
   const names = new Set<string>();
   for (const file of ['settings.json', 'settings.local.json']) {
     const res = await readJsonStrictIfExists(path.join(root, '.claude', file));
     // `readSettings` reports a broken settings.json, when it runs.
-    if (res.error && !(file === 'settings.json' && readsSettings)) {
+    if (bundle && res.error && !(file === 'settings.json' && readsSettings)) {
       const rel = `.claude/${file}`;
       bundle.diagnostics.push(
         diag('warn', 'parse-error', 'mcp', `${rel} is not valid strict JSON (${res.error}); MCP servers it disables are treated as enabled`, rel),
