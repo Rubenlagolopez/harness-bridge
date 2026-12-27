@@ -886,7 +886,7 @@ function buildProgram(): Command {
     program.command('convert').description('Convert artifacts from one harness to one or more harnesses'),
   )
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
-    .option('--force', 'overwrite existing non-merge files')
+    .option('--force', 'allow overwrites and merges that could weaken restrictions or remove secrets')
     .option('--no-validate', 'write the files without checking them against the documented format of the target')
     .action(async (opts: Record<string, unknown>) => {
       await cmdConvert(opts);

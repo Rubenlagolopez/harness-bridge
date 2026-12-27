@@ -400,12 +400,16 @@ include `field` when present).
   differs is replaced as a whole, so that your credentials do not go to it. A
   merge that would remove the only copy of a secret is a `CONFLICT` without
   `--force`, see [Secrets](#secrets).
+- **Existing restrictions** such as `deny` and `ask` are protected. If a change
+  could remove one or override it through rule order, priority or a more specific
+  exception, the whole target is a `CONFLICT` without `--force`. Review the loss
+  report and `check --diff` before forcing a change. The check is conservative
+  when two rules might overlap.
 - **Converting in place** (`--out .`, the default) can change files that the
   source harness reads as well, such as `AGENTS.md`, and add new ones, such as a
   `CLAUDE.md` next to Copilot instructions; a warning says so.
 - **Existing non-merge targets** are reported as `CONFLICT` and the whole
   write for that target is aborted (exit code `1`) unless you pass `--force`.
-  Merge targets are merged even without `--force`.
 - **Malformed existing merge targets** are treated as conflicts unless
   `--force` overwrites them.
 - **`--force`** overwrites existing non-merge files. Repeated conversions with
@@ -752,7 +756,7 @@ result and loss report.
 | `--kinds <kinds>` | Comma-separated subset of `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (default all) |
 | `--scope <scope>` | `project` (default) or `user` |
 | `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested). Exits `1` when the real run would refuse a file |
-| `--force` | Overwrite existing non-merge files |
+| `--force` | Allow overwrites and merges that could weaken restrictions or remove secrets |
 | `--no-validate` | Write the files without checking them against the documented format of the target; the output, `--json` and `--report` say so. Not a config file key, so that a repository cannot switch the check off for you |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
 | `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |

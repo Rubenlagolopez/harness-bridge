@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Require `--force` for changes that could remove or override existing
+  permission restrictions. Report the risk in `convert`, dry runs and `check`.
+
 ## [0.3.0] - 2026-12-26
 
 **Check your converted permissions before you rely on them.** This version fixes

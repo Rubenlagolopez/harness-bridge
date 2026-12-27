@@ -133,8 +133,12 @@ export async function writeHarness(
   opts: WriteHarnessOptions = {},
 ): Promise<WriteHarnessResult> {
   const { id: _id, ...plan } = planTarget(getAdapter(id), bundle, normalizeKinds(opts.kinds), opts);
-  if (opts.dryRun) return plan;
-  return { ...plan, write: await writePlannedFiles(opts.out ?? '.', plan.files, { force: opts.force === true }) };
+  const { inspect } = validator(_id, plan.diagnostics, false);
+  if (opts.dryRun) {
+    await comparePlannedFiles(opts.out ?? '.', [plan.files], [inspect]);
+    return plan;
+  }
+  return { ...plan, write: await writePlannedFiles(opts.out ?? '.', plan.files, { force: opts.force === true, inspect }) };
 }
 
 /** What to convert; shared by `convert` and `check`. */
@@ -382,10 +386,14 @@ async function planConversion(
 }
 
 /** Validate each file right before it would be written, and collect the issues. */
-function validator(id: HarnessId, validate = true): { issues: ValidationIssue[]; inspect?: PlanInspector } {
+function validator(id: HarnessId, diagnostics: Diagnostic[], validate = true): { issues: ValidationIssue[]; inspect?: PlanInspector } {
   const issues: ValidationIssue[] = [];
-  if (!validate) return { issues };
   const inspect: PlanInspector = (file) => {
+    if (file.permissionRisk) {
+      const message = `${file.path}: existing restrictions in ${file.permissionRisk} are protected without --force. With --force this change may remove or weaken them`;
+      diagnostics.push(makeDiagnostic('warn', 'lossy', 'permissions', message, file.path, file.permissionRisk));
+    }
+    if (!validate) return undefined;
     const found = validateChange(id, file);
     issues.push(...found);
     const errors = found.filter((issue) => issue.level === 'error');
@@ -414,7 +422,7 @@ async function compareTargets(
   targets: PlannedTarget[],
   opts: { source: Bundle; diff?: boolean; validate?: boolean; isPreview?: boolean },
 ): Promise<{ files: CheckedFile[]; validation?: ValidationIssue[] }[]> {
-  const validators = targets.map((t) => validator(t.id, opts.validate));
+  const validators = targets.map((t) => validator(t.id, t.diagnostics, opts.validate));
   const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect), await keptInSource(opts.source, targets, outDir));
   return compared.map((files, i) => ({
     files: files.map((file) => {
@@ -440,7 +448,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const targets: ConvertTargetResult[] = [];
   const isKept = await keptInSource(rest.source, planned, outDir);
   for (const target of planned) {
-    const { issues, inspect } = validator(target.id, opts.validate);
+    const { issues, inspect } = validator(target.id, target.diagnostics, opts.validate);
     const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect, isKept });
     targets.push({ ...target, write, ...validationOf(issues) });
   }

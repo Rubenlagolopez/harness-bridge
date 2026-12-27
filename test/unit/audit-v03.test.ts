@@ -52,7 +52,7 @@ describe('merging into the config of the user', () => {
       '.devin/config.json': { permissions: { deny: ['Exec(sudo)', 'Exec(curl)'] } },
       '.devin/hooks.v1.json': { PreToolUse: [commandHook('echo SECRETHOOK', 'exec')] },
     });
-    const { notes } = await run('claude-code', 'windsurf');
+    const { notes } = await run('claude-code', 'windsurf', { force: true });
     expect(notes).toEqual(
       expect.arrayContaining([expect.stringMatching(/permissions\.deny.*lost.*1 of 2/), expect.stringMatching(/PreToolUse.*lost.*1 of 1/)]),
     );
@@ -65,7 +65,7 @@ describe('merging into the config of the user', () => {
   it('says so for TOML too, and not for a server that is written again', async () => {
     await put(src, { ...settings({ deny: ['Bash(curl *)'] }), '.mcp.json': { mcpServers: { a: { command: 'new', args: ['x'] } } } });
     await put(out, { '.grok/config.toml': '[permission]\ndeny = ["Bash(sudo *)"]\n[mcp_servers.a]\ncommand = "old"\nargs = ["y"]\n' });
-    const { notes } = await run('claude-code', 'grok');
+    const { notes } = await run('claude-code', 'grok', { force: true });
     expect(notes.filter((note) => note.includes('entries lost'))).toEqual([expect.stringContaining('permission.deny')]);
   });
 
@@ -112,24 +112,24 @@ describe('merging into the config of the user', () => {
   });
 
   it('reads the OpenCode shorthand as a rule for everything', async () => {
-    const merged = async (own: unknown, allow: string[]): Promise<unknown> => {
+    const merged = async (own: unknown, allow: string[], force = false): Promise<unknown> => {
       await put(src, settings({ allow }));
       await put(out, { 'opencode.json': { permission: own } });
-      await run('claude-code', 'opencode');
+      await run('claude-code', 'opencode', { force });
       expect(await inSync('claude-code', 'opencode')).toBe(true);
       return Object.entries((await json('opencode.json')).permission).map(([key, value]) => [key, typeof value === 'string' ? value : Object.entries(value as object)]);
     };
     expect(await merged({ bash: { 'rm *': 'deny' } }, ['Bash'])).toEqual([['bash', [['*', 'allow'], ['rm *', 'deny']]]]);
-    expect(await merged({ bash: 'deny' }, ['Bash(ls *)'])).toEqual([['bash', [['*', 'deny'], ['ls *', 'allow']]]]);
+    expect(await merged({ bash: 'deny' }, ['Bash(ls *)'], true)).toEqual([['bash', [['*', 'deny'], ['ls *', 'allow']]]]);
     // Neither pattern covers the other, and `git push --force` matches both.
-    expect(await merged({ bash: { '*': 'ask', '* --force': 'deny' } }, ['Bash(git *)'])).toEqual([['bash', [['*', 'ask'], ['git *', 'allow'], ['* --force', 'deny']]]]);
-    expect(await merged('deny', ['Bash(ls *)'])).toEqual([['*', 'deny'], ['bash', [['ls *', 'allow']]]]);
+    expect(await merged({ bash: { '*': 'ask', '* --force': 'deny' } }, ['Bash(git *)'], true)).toEqual([['bash', [['*', 'ask'], ['git *', 'allow'], ['* --force', 'deny']]]]);
+    expect(await merged('deny', ['Bash(ls *)'], true)).toEqual([['*', 'deny'], ['bash', [['ls *', 'allow']]]]);
   });
 
   it('says that a rule of the user got weaker', async () => {
     await put(src, settings({ ask: ['Bash(git push *)'], allow: ['Bash(ls *)'] }));
     await put(out, { 'opencode.json': { permission: { bash: { 'git push *': 'deny', 'ls *': 'allow' } } } });
-    const { notes } = await run('claude-code', 'opencode');
+    const { notes } = await run('claude-code', 'opencode', { force: true });
     expect(notes).toEqual([expect.stringMatching(/git push \*.*deny.*ask/)]);
   });
 });

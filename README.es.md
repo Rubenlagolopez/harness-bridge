@@ -418,14 +418,18 @@ cuando existe).
   sustituye entero, para que tus credenciales no acaben en él. Una fusión que
   eliminaría la única copia de un secreto es un `CONFLICT` sin `--force`; consulta
   [Secretos](#secretos).
+- **Restricciones existentes** como `deny` y `ask` quedan protegidas. Si un cambio
+  puede eliminar una o anularla por el orden de las reglas, su prioridad o una
+  excepción más específica, se bloquea todo el destino con `CONFLICT` salvo que
+  pases `--force`. Revisa el informe de pérdidas y `check --diff` antes de forzar
+  el cambio. Si dos reglas podrían solaparse, la comprobación es conservadora.
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
   archivos que el harness de origen también lee, como `AGENTS.md`, y añadir otros
   nuevos, como un `CLAUDE.md` junto a las instrucciones de Copilot; un aviso lo
   indica.
 - **Destinos existentes que no son de fusión** se informan como `CONFLICT` y se
   aborta toda la escritura de ese destino (código de salida `1`) salvo que
-  pases `--force`. Los destinos de fusión se fusionan aunque no pases
-  `--force`.
+  pases `--force`.
 - **Destinos de fusión existentes mal formados** se tratan como conflictos
   salvo que `--force` los sobrescriba.
 - **`--force`** sobrescribe archivos existentes que no son de fusión. Las
@@ -788,7 +792,7 @@ el resultado y el informe de pérdidas.
 | `--kinds <kinds>` | Subconjunto separado por comas de `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (por defecto todos) |
 | `--scope <scope>` | `project` (por defecto) o `user` |
 | `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe). Sale con `1` si la ejecución real rechazaría algún archivo |
-| `--force` | Sobrescribe archivos existentes que no son de fusión |
+| `--force` | Permite sobrescrituras y fusiones que podrían debilitar restricciones o eliminar secretos |
 | `--no-validate` | Escribe los archivos sin comprobarlos con el formato documentado del destino; la salida, `--json` y `--report` lo indican. No es una clave del archivo de configuración, para que un repositorio no pueda desactivar la comprobación por ti |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
 | `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |

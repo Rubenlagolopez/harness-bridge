@@ -40,10 +40,12 @@ import {
   withEol,
   type JsoncReadResult,
   type MergeFormat,
+  type ParsedConfig,
 } from './merge.js';
+import { overridesPolicy, permissionLoss } from './permission-loss.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
-import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets, type ConfigVersion } from './secret-values.js';
+import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -278,6 +280,7 @@ async function assertNoSymlinkEscape(realOutDir: string, target: string): Promis
 export interface InspectedFile {
   /** Path that would really be written, relative to the output directory. */
   path: string;
+  permissionRisk?: string;
   planned: string | Uint8Array;
   /** The existing file, if there is one. */
   before?: Uint8Array;
@@ -497,6 +500,7 @@ interface PreflightEntry {
   path: string;
   target: string;
   notes: string[];
+  permissionRisk?: string;
   /** The write to do; missing when `conflict` or `error` rules it out. */
   write?: Preflight;
   /** Why nothing can be written here, with or without `--force`. */
@@ -601,6 +605,24 @@ async function preflightFile(
     }
   }
 
+  const protect = (field: string): void => {
+    if (entry.permissionRisk) return;
+    entry.permissionRisk = field;
+    entry.needsForce = [entry.needsForce, `existing restrictions in ${field} could be removed or weakened; review the change before using --force`].filter(Boolean).join('; ');
+  };
+  if (relPath === '.gemini/policies/harness-bridge.toml' && !original) {
+    const policies = path.dirname(target);
+    const incoming = parseConfig('toml', contentToString(file.content)).value;
+    for (const name of await walkFiles(policies)) {
+      if (!name.toLowerCase().endsWith('.toml')) continue;
+      const policy = await readTomlIfExists(path.join(policies, name));
+      if (overridesPolicy(policy.value, incoming)) {
+        protect('other Gemini policy files');
+        break;
+      }
+    }
+  }
+
   if (!original) {
     // Validate planned merge content even for new files so we never emit
     // syntactically broken config files.
@@ -617,6 +639,9 @@ async function preflightFile(
     const isText = typeof file.content === 'string' && !isExecutable(file.mode ?? 0);
     const content = isText ? withEol(contentToString(file.content), dominantEol(existingText)) : file.content;
     const isSame = isText && existingText.replaceAll('\r\n', '\n') === contentToString(file.content).replaceAll('\r\n', '\n');
+    if (!isSame && (relPath === '.codex/rules/harness-bridge.rules' || relPath === '.gemini/policies/harness-bridge.toml')) {
+      protect('the policy file');
+    }
     return plan('overwritten', isSame ? original.bytes : content, original);
   }
 
@@ -627,6 +652,7 @@ async function preflightFile(
   if (merged.status === 'invalid-planned') return { ...entry, error: merged.message };
   if (merged.status === 'invalid-existing') {
     entry.needsForce = merged.message;
+    if (/permission|tool_permissions|autoRun|approval_policy|sandbox_mode/.test(existingText)) protect('the unreadable config');
     return plan('overwritten', file.content, original);
   }
   // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
@@ -641,7 +667,10 @@ async function preflightFile(
   }
   if (file.merge !== 'append-md' && changed) {
     const format = file.merge;
-    const [before, after] = [existingText, merged.text].map((text) => ({ text, value: parseConfig(format, text).value })) as [ConfigVersion, ConfigVersion];
+    const version = (text: string) => ({ text, value: parseConfig(format, text).value });
+    const [before, after] = [version(existingText), version(merged.text)];
+    const lower = relPath.endsWith('opencode.jsonc') ? await readJsoncIfExists(target.slice(0, -1)) : undefined;
+    const risk = permissionLoss(relPath, before.value ?? {}, after.value ?? {}, lower?.value as ParsedConfig['value']);
     const found = lostSecrets(format, before, after, isKept, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined);
     const [lost, updated] = [found.lost.join(', '), found.updated.join(', ')];
     if (updated !== '') notes.push(`these secrets of the existing file took the value of the source: ${updated}`);
@@ -649,6 +678,7 @@ async function preflightFile(
       entry.needsForce = `it may hold the only copy of these secrets, and they would be gone: ${lost}; keep their values somewhere else and use --force, or choose another --out`;
       notes.push(`secrets were replaced or removed: ${lost}; their values are no longer in this file`);
     }
+    if (risk) protect(risk);
   }
   if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
     notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
@@ -696,7 +726,7 @@ async function preflight(
     }
     const refused =
       entry.write &&
-      inspect?.({ path: entry.path, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
+      inspect?.({ path: entry.path, permissionRisk: entry.permissionRisk, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
     entries.push(refused === undefined ? entry : { ...entry, error: refused, write: undefined });
   }
   return entries;

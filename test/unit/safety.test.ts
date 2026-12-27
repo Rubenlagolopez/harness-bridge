@@ -1,0 +1,85 @@
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { check, convert, type ConvertOptions } from '../../src/index.js';
+import { listFilesRel, makeTempDir, removeDir, runCli } from '../helpers.js';
+
+let root: string;
+let src: string;
+let out: string;
+beforeEach(async () => {
+  root = await makeTempDir('hb-safety-');
+  [src, out] = [path.join(root, 'src'), path.join(root, 'out')];
+  await Promise.all([fs.mkdir(src), fs.mkdir(out)]);
+});
+afterEach(() => removeDir(root));
+
+async function put(dir: string, name: string, value: string | object): Promise<void> {
+  const file = path.join(dir, name);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, typeof value === 'string' ? value : JSON.stringify(value));
+}
+const read = (dir: string, name: string) => fs.readFile(path.join(dir, name), 'utf8');
+
+describe('existing restrictions', () => {
+  const settings = '.claude/settings.json';
+  it('requires force and reports the loss in convert, preview and check', async () => {
+    await put(src, 'opencode.json', { permission: { bash: { 'git status': 'allow' } } });
+    const permissions = { deny: ['Bash(sudo *)', 'Read(.env)'], ask: ['Write'] };
+    await put(out, settings, { permissions });
+    const opts: ConvertOptions = { src, out, from: 'opencode', to: 'claude-code' };
+    const normal = await convert(opts);
+    expect(normal.targets[0]!.write?.conflicts[0]?.message).toContain('--force');
+    const preview = await convert({ ...opts, dryRun: true });
+    expect(preview.targets[0]!.preview?.[0]?.needsForce).toContain('--force');
+    const checked = await check(opts);
+    expect(checked.inSync).toBe(false);
+    expect(JSON.parse(await read(out, settings)).permissions).toEqual(permissions);
+    const forced = await convert({ ...opts, force: true });
+    expect(JSON.parse(await read(out, settings)).permissions.deny).toEqual([]);
+    for (const result of [normal, preview, checked, forced]) {
+      expect(result.targets[0]!.diagnostics).toContainEqual(expect.objectContaining({
+        kind: 'permissions', code: 'lossy', message: expect.stringMatching(/restriction.*permissions\.ask.*permissions\.deny.*--force/),
+      }));
+    }
+    expect((await check(opts)).inSync).toBe(true);
+  });
+
+  it.each([
+    ['claude-code', settings, { permissions: { deny: ['Read', 'Write'] } }, { deny: ['Read'] }],
+    ['windsurf', '.devin/config.json', { permissions: { ask: ['Exec'] } }, { ask: ['Bash'], allow: ['Bash(git *)'] }],
+    ['grok', '.grok/config.toml', '[permission]\nask = ["Bash"]', { ask: ['Read'] }],
+    ['zed', '.zed/settings.json', { agent: { tool_permissions: { default: 'deny' } } }, { allow: ['Bash'] }],
+    ['opencode', 'opencode.jsonc', { permission: { bash: 'deny' } }, { allow: ['Bash(git *)'] }],
+    ['opencode', 'opencode.json', { permission: 'ask' }, { allow: ['Bash'] }],
+    ['codex', '.codex/rules/harness-bridge.rules', 'prefix_rule(pattern=["rm"], decision="forbidden")', { deny: ['Bash(git *)'] }],
+    ['gemini-cli', '.gemini/policies/harness-bridge.toml', '[[rule]]\ntoolName="read_file"\ndecision="deny"', { deny: ['Bash'] }],
+  ] as const)('protects %s restrictions in %s', async (to, file, own, permissions) => {
+    await put(src, settings, { permissions });
+    await put(out, file, own);
+    const before = await read(out, file);
+    const opts: ConvertOptions = { src, out, from: 'claude-code', to, kinds: ['permissions'] };
+    const target = (await convert(opts)).targets[0]!;
+    expect(target.diagnostics).toContainEqual(expect.objectContaining({ kind: 'permissions', message: expect.stringMatching(/restriction.*--force/) }));
+    expect(target.write?.conflicts).toHaveLength(1);
+    expect(await read(out, file)).toBe(before);
+  });
+
+  it('checks lower precedence OpenCode settings and Gemini policy priorities', async () => {
+    await put(src, settings, { permissions: { allow: ['Bash(git *)'] } });
+    await put(out, 'opencode.json', { permission: 'deny' });
+    await put(out, 'opencode.jsonc', {});
+    await put(out, '.gemini/policies/mine.toml', '[[rule]]\ntoolName="run_shell_command"\ndecision="deny"\npriority=1');
+    const result = await convert({ src, out, from: 'claude-code', to: ['opencode', 'gemini-cli'] });
+    expect(result.targets.map((t) => t.write?.conflicts.length)).toEqual([1, 1]);
+  });
+
+  it('detects an OpenCode V2 restriction overridden by order alone', async () => {
+    const permissions = [{ action: 'bash', resource: '*', effect: 'deny' }, { action: 'bash', resource: 'git *', effect: 'allow' }];
+    await put(src, 'opencode.json', { permissions });
+    await put(out, 'opencode.json', { permissions: [...permissions].reverse() });
+    const opts: ConvertOptions = { src, out, from: 'opencode', to: 'opencode', options: { opencode: { configVersion: 2 } } };
+    expect((await convert(opts)).targets[0]!.write?.conflicts).toHaveLength(1);
+    expect((await check(opts)).inSync).toBe(false);
+  });
+});
