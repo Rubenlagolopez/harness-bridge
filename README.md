@@ -400,6 +400,8 @@ include `field` when present).
   differs is replaced as a whole, so that your credentials do not go to it. A
   merge that would remove the only copy of a secret is a `CONFLICT` without
   `--force`, see [Secrets](#secrets).
+- A missing optional folder is fine. If a folder cannot be listed, `convert`
+  and `check` stop and identify it before any files are written.
 - **Existing restrictions** such as `deny` and `ask` are protected. If a change
   could remove one or override it through rule order, priority or a more specific
   exception, the whole target is a `CONFLICT` without `--force`. Review the loss

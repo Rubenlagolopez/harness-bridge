@@ -16,7 +16,6 @@
  *  - hooks: no agent lifecycle hooks -> dropped with diagnostics
  */
 
-import { readdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import {
   ALL_KINDS,
@@ -72,6 +71,7 @@ import {
   serializeFrontmatter,
 } from '../util/frontmatter.js';
 import {
+  directoryEntries,
   pathExists,
   readBytesIfExists,
   readJsoncIfExists,
@@ -197,15 +197,11 @@ const PROJECT_INSTRUCTION_ORDER = [
 const ZED_SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 async function listSubdirs(absDir: string): Promise<string[]> {
-  try {
-    const entries = await readdir(absDir, { withFileTypes: true });
-    return entries
-      .filter((e) => e.isDirectory() && !e.isSymbolicLink())
-      .map((e) => e.name)
-      .sort();
-  } catch {
-    return [];
-  }
+  const entries = await directoryEntries(absDir);
+  return entries
+    .filter((e) => e.isDirectory() && !e.isSymbolicLink())
+    .map((e) => e.name)
+    .sort();
 }
 
 // ---------------------------------------------------------------------------

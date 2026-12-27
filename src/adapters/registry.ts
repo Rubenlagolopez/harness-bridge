@@ -251,7 +251,7 @@ function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
     async read(root, opts) {
-      const notes = { links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>() };
+      const notes = { root, links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>() };
       const bundle = await readingNotes.run(notes, () => adapter.read(root, opts));
       sourceTexts.set(bundle, notes.texts);
       bundle.diagnostics.push(...readingDiagnostics(root, notes));

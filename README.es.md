@@ -418,6 +418,8 @@ cuando existe).
   sustituye entero, para que tus credenciales no acaben en él. Una fusión que
   eliminaría la única copia de un secreto es un `CONFLICT` sin `--force`; consulta
   [Secretos](#secretos).
+- Las carpetas opcionales pueden faltar. Si no se puede listar una carpeta,
+  `convert` y `check` indican cuál es y se detienen antes de escribir archivos.
 - **Restricciones existentes** como `deny` y `ask` quedan protegidas. Si un cambio
   puede eliminar una o anularla por el orden de las reglas, su prioridad o una
   excepción más específica, se bloquea todo el destino con `CONFLICT` salvo que

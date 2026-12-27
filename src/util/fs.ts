@@ -151,7 +151,19 @@ export interface WalkOptions {
 }
 
 /** Collects during a call of `run` what was read, and what was passed over: links that `walkFiles` does not follow, and files that are not UTF-8. */
-export const readingNotes = new AsyncLocalStorage<{ links: Set<string>; notUtf8: Set<string>; texts: Map<string, string> }>();
+export const readingNotes = new AsyncLocalStorage<{ root: string; links: Set<string>; notUtf8: Set<string>; texts: Map<string, string> }>();
+
+export async function directoryEntries(dir: string, optional = true): Promise<Dirent[]> {
+  try {
+    return await fs.readdir(dir, { withFileTypes: true });
+  } catch (err) {
+    const code = errorCode(err);
+    if (optional && (code === 'ENOENT' || code === 'ENOTDIR')) return [];
+    const root = readingNotes.getStore()?.root;
+    const rel = root ? path.relative(root, dir).split(path.sep).join('/') || '.' : dir;
+    throw new Error(`Cannot list directory '${rel}': ${code ?? errorMessage(err)}`, { cause: err });
+  }
+}
 
 const DEFAULT_SKIP_DIRS = ['.git', 'node_modules'];
 
@@ -160,12 +172,7 @@ export async function walkFiles(root: string, opts: WalkOptions = {}): Promise<s
   const skip = new Set([...DEFAULT_SKIP_DIRS, ...(opts.skipDirs ?? [])]);
   const out: string[] = [];
   async function visit(dirAbs: string, rel: string): Promise<void> {
-    let entries: Dirent[];
-    try {
-      entries = await fs.readdir(dirAbs, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = await directoryEntries(dirAbs, rel === '');
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
       if (entry.isSymbolicLink()) {
@@ -190,12 +197,7 @@ export async function walkDirs(root: string, opts: WalkOptions = {}): Promise<st
   const skip = new Set([...DEFAULT_SKIP_DIRS, ...(opts.skipDirs ?? [])]);
   const out: string[] = [];
   async function visit(dirAbs: string, rel: string): Promise<void> {
-    let entries: Dirent[];
-    try {
-      entries = await fs.readdir(dirAbs, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = await directoryEntries(dirAbs, rel === '');
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
       if (entry.isSymbolicLink() || !entry.isDirectory()) continue;

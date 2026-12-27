@@ -15,7 +15,6 @@
  *  - hooks / permissions: not supported -> dropped with diagnostics
  */
 
-import { readdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import {
@@ -59,6 +58,7 @@ import {
   serializeFrontmatter,
 } from '../util/frontmatter.js';
 import {
+  directoryEntries,
   pathExists,
   readBytesIfExists,
   readJsonStrictIfExists,
@@ -147,27 +147,19 @@ function ignoredRuleFile(rel: string): boolean {
 }
 
 async function listSubdirs(absDir: string): Promise<string[]> {
-  try {
-    const entries = await readdir(absDir, { withFileTypes: true });
-    return entries
-      .filter((e) => e.isDirectory() && !e.isSymbolicLink())
-      .map((e) => e.name)
-      .sort();
-  } catch {
-    return [];
-  }
+  const entries = await directoryEntries(absDir);
+  return entries
+    .filter((e) => e.isDirectory() && !e.isSymbolicLink())
+    .map((e) => e.name)
+    .sort();
 }
 
 async function listRootFiles(root: string): Promise<string[]> {
-  try {
-    const entries = await readdir(root, { withFileTypes: true });
-    return entries
-      .filter((e) => e.isFile())
-      .map((e) => e.name)
-      .sort();
-  } catch {
-    return [];
-  }
+  const entries = await directoryEntries(root);
+  return entries
+    .filter((e) => e.isFile())
+    .map((e) => e.name)
+    .sort();
 }
 
 // ---------------------------------------------------------------------------
