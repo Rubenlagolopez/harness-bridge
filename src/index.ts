@@ -21,6 +21,7 @@ import { assertChain, convertVia, withStage, type Plan } from './chain.js';
 import { applySourceOverrides, ConfigError, ignorePatternsFor, type SourceOverrides } from './config.js';
 import { readHookScripts } from './hook-scripts.js';
 import { rewriteSecrets, unwrittenSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
+import { reserveReport } from './util/report-path.js';
 import { sourceTree } from './util/source-tree.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type PlanInspector, type WriteResult } from './util/fs.js';
@@ -149,6 +150,8 @@ export async function writeHarness(
 
 /** What to convert; shared by `convert` and `check`. */
 export interface ConversionOptions extends SourceOverrides {
+  /** Paths reserved by the CLI. Check for collisions before writing any target. */
+  reservedReport?: { path: string; config?: string };
   from: HarnessId | 'auto';
   to: HarnessId | HarnessId[];
   src?: string;
@@ -339,7 +342,13 @@ async function planConversion(
   const realOut = await fs.realpath(opts.out ?? '.').catch(() => undefined);
   const rel = realOut && path.relative(realSrc, realOut);
   const nestedOutput = rel && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel) ? realOut : undefined;
-  return sourceTree.run({ nestedOutput }, () => planFromSource(opts, src, scope, kinds, toList, via, rel === ''));
+  const inputs = opts.reservedReport ? new Set<string>() : undefined;
+  const plan = await sourceTree.run({ nestedOutput, inputs }, () => planFromSource(opts, src, scope, kinds, toList, via, rel === ''));
+  if (opts.reservedReport && inputs) {
+    if (opts.reservedReport.config) inputs.add(opts.reservedReport.config);
+    await reserveReport(opts.reservedReport.path, inputs, opts.out ?? '.', plan.targets.map((target) => target.files));
+  }
+  return plan;
 }
 
 async function planFromSource(

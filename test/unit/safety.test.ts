@@ -159,3 +159,43 @@ it.skipIf(process.platform === 'win32')('excludes the real output tree through a
   expect((await convert(opts)).source.instructions).toHaveLength(1);
   expect((await convert({ ...opts, out: alias })).source.instructions).toHaveLength(2);
 });
+
+describe('report paths', () => {
+  it.each(['check', 'dry-run', 'convert'])('refuses source, config and output collisions before %s writes', async (mode) => {
+    await put(src, 'AGENTS.md', 'original');
+    await put(root, 'project.json', {});
+    const args = [mode === 'check' ? 'check' : 'convert', '--from', 'agents-md', '--to', 'cursor', '--src', src, '--out', out, '--config', path.join(root, 'project.json')];
+    if (mode === 'dry-run') args.push('--dry-run');
+    for (const file of ['src/AGENTS.md', 'project.json', 'out/AGENTS.md']) {
+      const result = runCli([...args, '--report', path.join(root, file)]);
+      expect(result.stderr).toContain('--report');
+      expect(result.status).toBe(2);
+      expect(await read(src, 'AGENTS.md')).toBe('original');
+      expect(await read(root, 'project.json')).toBe('{}');
+      expect(await listFilesRel(out)).toEqual([]);
+    }
+  });
+
+  it('protects the alternative merge destination and allows repeated dedicated reports', async () => {
+    await put(src, '.claude/settings.json', { permissions: { deny: ['Bash'] } });
+    await put(out, 'opencode.jsonc', '{}');
+    const args = ['convert', '--from', 'claude-code', '--to', 'opencode', '--src', src, '--out', out, '--report'];
+    expect(runCli([...args, path.join(out, 'opencode.jsonc')]).status).toBe(2);
+    expect(await read(out, 'opencode.jsonc')).toBe('{}');
+    for (let i = 0; i < 2; i++) expect(runCli([...args, path.join(out, 'report.md')]).status).toBe(0);
+    expect(await read(out, 'report.md')).toContain('# harness-bridge conversion report');
+  });
+
+  it.skipIf(process.platform === 'win32')('protects linked inputs and future outputs through parent aliases', async () => {
+    await put(src, 'CLAUDE.md', '@docs/info.md');
+    await put(src, 'docs/info.md', 'imported');
+    await fs.link(path.join(src, 'CLAUDE.md'), path.join(root, 'hard'));
+    await fs.symlink(src, path.join(root, 'alias'), 'dir');
+    await fs.symlink(out, path.join(root, 'dest'), 'dir');
+    const args = ['convert', '--from', 'claude-code', '--to', 'cursor', '--expand-imports', '--src', src, '--out', out, '--report'];
+    for (const file of ['alias/docs/info.md', 'hard', 'dest/AGENTS.md']) {
+      expect(runCli([...args, path.join(root, file)]).status, file).toBe(2);
+      expect(await listFilesRel(out)).toEqual([]);
+    }
+  });
+});

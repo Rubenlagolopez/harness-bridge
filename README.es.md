@@ -811,7 +811,7 @@ el resultado y el informe de pérdidas.
 | `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
 | `--model-map <entradas>` | Sustituye nombres de modelo: `"sonnet=claude-sonnet-5-5,codex:opus=<modelo>"` (repetible; `<id de harness>:` limita la entrada a un destino; las entradas mal formadas o repetidas salen con `2`) |
 | `--expand-imports` | Inserta el contenido de los imports `@ruta` de las instrucciones en los destinos que no tienen imports (ver abajo) |
-| `--report <file>` | Escribe el informe Markdown (plan de archivos + diagnósticos, sin valores secretos) |
+| `--report <file>` | Escribe el informe Markdown (plan de archivos y diagnósticos, sin valores secretos). Usa un archivo aparte. Si la ruta coincide con una entrada, la configuración cargada o una salida prevista, la ejecución se detiene antes de escribir, incluso con `--force` |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
 | `-h`, `--help` | Muestra la ayuda del comando |
 

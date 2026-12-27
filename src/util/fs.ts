@@ -105,9 +105,14 @@ async function sourcePath(file: string): Promise<string | undefined> {
 
 async function readBytes(file: string): Promise<Buffer | undefined> {
   const notes = readingNotes.getStore();
-  if (!notes) return fs.readFile(file);
+  if (!notes) {
+    const bytes = await fs.readFile(file);
+    sourceTree.getStore()?.inputs?.add(file);
+    return bytes;
+  }
   const real = await sourcePath(file);
   if (real === undefined) return undefined;
+  sourceTree.getStore()?.inputs?.add(real);
   const handle = await fs.open(real, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0));
   try {
     const stat = await handle.stat();
@@ -619,7 +624,7 @@ async function removeCreatedDirs(createdDirs: string[]): Promise<void> {
  * with another name the tool accepts (`opencode.jsonc` for `opencode.json`),
  * so a merge never creates a second config next to the user's own.
  */
-async function locateMergeTarget(
+export async function locateMergeTarget(
   outAbs: string,
   file: PlannedFile,
   planned: ReadonlySet<string>,

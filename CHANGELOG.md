@@ -16,6 +16,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Remove literal defaults from plain and `env:` references in both secret
   rewrite modes, including references to ordinary settings such as `TZ`.
 - Exclude nested output directories on subsequent conversions and checks.
+- Refuse `--report` collisions with inputs, project config or planned output
+  before writing anything, including during a dry run or `check`.
 
 ## [0.3.0] - 2026-12-26
 

@@ -668,7 +668,10 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
   const copyHookScripts = typeof rawOpts.copyHookScripts === 'boolean' ? rawOpts.copyHookScripts : config.copyHookScripts;
 
   return {
-    conversion: { from, to, src, out, kinds, scope, options, modelMap, expandImports, via: parseVia(rawOpts.via), secrets, copyHookScripts, ignore: config.ignore, rename: config.rename },
+    conversion: {
+      ...(rawOpts.report === undefined ? {} : { reservedReport: { path: String(rawOpts.report), config: file } }),
+      from, to, src, out, kinds, scope, options, modelMap, expandImports, via: parseVia(rawOpts.via), secrets, copyHookScripts, ignore: config.ignore, rename: config.rename,
+    },
     meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, secrets, config: file },
   };
 }
@@ -676,8 +679,10 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
 async function writeReport(rawOpts: Record<string, unknown>, buildReport: () => string): Promise<void> {
   if (rawOpts.report === undefined) return;
   const reportPath = path.resolve(String(rawOpts.report));
-  await fs.mkdir(path.dirname(reportPath), { recursive: true });
-  await fs.writeFile(reportPath, redactText(buildReport(), knownSecrets), 'utf8');
+  const file = { path: path.basename(reportPath), content: redactText(buildReport(), knownSecrets) };
+  const write = await writePlannedFiles(path.dirname(reportPath), [file], { force: true });
+  const problem = write.errors[0] ?? write.conflicts[0];
+  if (problem) throw new Error(`--report: ${problem.message}`);
   if (!rawOpts.json) console.log(`Report written to ${reportPath}`);
 }
 

@@ -774,7 +774,7 @@ result and loss report.
 | `--config <file>` / `--no-config` | Use another config file, or none |
 | `--model-map <entries>` | Replace model names: `"sonnet=claude-sonnet-5-5,codex:opus=<model>"` (repeatable; `<harness id>:` limits an entry to one target; malformed or repeated entries exit `2`) |
 | `--expand-imports` | Inline `@path` instruction imports for targets that have no imports (see below) |
-| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values) |
+| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values). Use a separate file. A path shared with an input, the loaded config or planned output stops the run before any writes, even with `--force` |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
 
