@@ -425,6 +425,8 @@ cuando existe).
   excepción más específica, se bloquea todo el destino con `CONFLICT` salvo que
   pases `--force`. Revisa el informe de pérdidas y `check --diff` antes de forzar
   el cambio. Si dos reglas podrían solaparse, la comprobación es conservadora.
+- Si `--out` es un subdirectorio de `--src`, `convert` y `check` lo omiten
+  al leer el origen, incluso si un enlace apunta a él.
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
   archivos que el harness de origen también lee, como `AGENTS.md`, y añadir otros
   nuevos, como un `CLAUDE.md` junto a las instrucciones de Copilot; un aviso lo

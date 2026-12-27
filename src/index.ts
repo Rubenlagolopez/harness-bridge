@@ -21,6 +21,7 @@ import { assertChain, convertVia, withStage, type Plan } from './chain.js';
 import { applySourceOverrides, ConfigError, ignorePatternsFor, type SourceOverrides } from './config.js';
 import { readHookScripts } from './hook-scripts.js';
 import { rewriteSecrets, unwrittenSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
+import { sourceTree } from './util/source-tree.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type PlanInspector, type WriteResult } from './util/fs.js';
 import { makeDiagnostic } from './util/diagnostics.js';
@@ -334,6 +335,16 @@ async function planConversion(
   if (!srcStat || !srcStat.isDirectory()) {
     throw new Error(`Source directory '${src}' does not exist or is not a directory`);
   }
+  const realSrc = await fs.realpath(src);
+  const realOut = await fs.realpath(opts.out ?? '.').catch(() => undefined);
+  const rel = realOut && path.relative(realSrc, realOut);
+  const nestedOutput = rel && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel) ? realOut : undefined;
+  return sourceTree.run({ nestedOutput }, () => planFromSource(opts, src, scope, kinds, toList, via, rel === ''));
+}
+
+async function planFromSource(
+  opts: ConversionOptions, src: string, scope: Scope, kinds: ArtifactKind[], toList: HarnessId[], via: HarnessId[], sameTree: boolean,
+) {
   const from = await resolveSourceHarness(opts.from, src);
   if (via.length > 0) assertChain(from, via, toList);
   if (via.length > 0 && opts.copyHookScripts) {
@@ -350,7 +361,6 @@ async function planConversion(
       return patterns.length > 0;
     },
   });
-  const sameTree = path.resolve(src) === path.resolve(opts.out ?? '.');
   type StepOptions = Pick<ConversionOptions, 'options' | 'modelMap' | 'secrets'>;
   const planStep = async (bundle: Bundle, id: HarnessId, stepKinds: ArtifactKind[], stepOpts: StepOptions, step: { isFirst: boolean; isLast: boolean }): Promise<PlannedTarget> => {
     // The scripts are in the source tree, so later steps have nothing to add.

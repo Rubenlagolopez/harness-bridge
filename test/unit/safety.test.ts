@@ -136,3 +136,26 @@ it.each(['env', 'strip'] as const)('removes literal defaults with --secrets %s',
   const same = await convert({ ...opts, out: src });
   expect(same.targets[0]!.write?.conflicts[0]?.message).toContain('only copy');
 });
+
+it('ignores just the nested output after two real conversions and a check', async () => {
+  await put(src, 'AGENTS.md', 'root');
+  await put(src, 'other/converted/AGENTS.md', 'keep');
+  const nested = path.join(src, 'converted');
+  const opts: ConvertOptions = { src, out: nested, from: 'agents-md', to: 'cursor', force: true };
+  await convert(opts);
+  const files = await listFilesRel(nested);
+  expect(files).toEqual(['AGENTS.md', 'other/converted/AGENTS.md']);
+  await convert(opts);
+  expect(await listFilesRel(nested)).toEqual(files);
+  expect((await check(opts)).inSync).toBe(true);
+});
+
+it.skipIf(process.platform === 'win32')('excludes the real output tree through aliases and keeps in-place reads', async () => {
+  await put(src, 'AGENTS.md', 'root');
+  await put(src, 'nested/AGENTS.md', 'nested');
+  const alias = path.join(root, 'alias');
+  await fs.symlink(src, alias, 'dir');
+  const opts: ConvertOptions = { src, out: path.join(alias, 'nested'), from: 'agents-md', to: 'cursor', dryRun: true };
+  expect((await convert(opts)).source.instructions).toHaveLength(1);
+  expect((await convert({ ...opts, out: alias })).source.instructions).toHaveLength(2);
+});

@@ -407,6 +407,8 @@ include `field` when present).
   exception, the whole target is a `CONFLICT` without `--force`. Review the loss
   report and `check --diff` before forcing a change. The check is conservative
   when two rules might overlap.
+- If `--out` is a subdirectory of `--src`, `convert` and `check` skip that
+  directory when reading the source, including when a link points to it.
 - **Converting in place** (`--out .`, the default) can change files that the
   source harness reads as well, such as `AGENTS.md`, and add new ones, such as a
   `CLAUDE.md` next to Copilot instructions; a warning says so.

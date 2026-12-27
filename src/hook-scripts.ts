@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { inOutput } from './util/source-tree.js';
 import type { Bundle, Diagnostic, HarnessId, Hook, PlannedFile } from './ir/types.js';
 import { switchedOffIn, withCommandLine } from './adapters/common.js';
 import { makeDiagnostic } from './util/diagnostics.js';
@@ -269,6 +270,7 @@ async function readScript(srcRoot: string, rel: string): Promise<Script | { prob
   const abs = path.join(srcRoot, ...rel.split('/'));
   const realRoot = await fs.realpath(srcRoot);
   const real = await fs.realpath(abs);
+  if (inOutput(real)) return { problem: 'it is in the output directory' };
   const inside = path.relative(realRoot, real);
   if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) {
     return { problem: 'it leads outside the source directory through a symlink' };

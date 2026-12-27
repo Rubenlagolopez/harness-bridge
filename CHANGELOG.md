@@ -15,6 +15,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Report unsafe links, special files and files over 16 MiB.
 - Remove literal defaults from plain and `env:` references in both secret
   rewrite modes, including references to ordinary settings such as `TZ`.
+- Exclude nested output directories on subsequent conversions and checks.
 
 ## [0.3.0] - 2026-12-26
 

@@ -43,6 +43,7 @@ import {
   type ParsedConfig,
 } from './merge.js';
 import { overridesPolicy, permissionLoss } from './permission-loss.js';
+import { inOutput, sourceTree } from './source-tree.js';
 import { mayHoldSecrets } from './imports.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
@@ -56,6 +57,7 @@ export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
 export async function pathExists(p: string): Promise<boolean> {
   try {
+    if (sourceTree.getStore()?.nestedOutput && inOutput(await fs.realpath(p))) return false;
     await fs.access(p, fsConstants.F_OK);
     return true;
   } catch {
@@ -88,6 +90,7 @@ async function sourcePath(file: string): Promise<string | undefined> {
   const notes = readingNotes.getStore();
   if (!notes) return file;
   const real = await fs.realpath(file);
+  if (inOutput(real)) return undefined;
   const rel = path.relative(notes.realRoot, real);
   if (!isInside(notes.realRoot, real)) {
     notes.refused.set(file, 'it leads outside the source directory');
@@ -224,7 +227,10 @@ export async function withSourceReads<T>(root: string, read: (notes: NonNullable
 export async function directoryEntries(dir: string, optional = true): Promise<Dirent[]> {
   try {
     const real = await sourcePath(dir);
-    return real === undefined ? [] : await fs.readdir(real, { withFileTypes: true });
+    if (real === undefined) return [];
+    const entries = await fs.readdir(real, { withFileTypes: true });
+    if (!sourceTree.getStore()?.nestedOutput || !readingNotes.getStore()) return entries;
+    return entries.filter((entry) => !inOutput(path.join(real, entry.name)));
   } catch (err) {
     const code = errorCode(err);
     if (optional && (code === 'ENOENT' || code === 'ENOTDIR')) return [];
