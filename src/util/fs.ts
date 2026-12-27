@@ -42,7 +42,7 @@ import {
   type MergeFormat,
   type ParsedConfig,
 } from './merge.js';
-import { overridesPolicy, permissionLoss } from './permission-loss.js';
+import { losesPolicy, overridesPolicy, permissionLoss } from './permission-loss.js';
 import { inOutput, sourceTree } from './source-tree.js';
 import { mayHoldSecrets } from './imports.js';
 import { withoutSourceText } from './mask.js';
@@ -690,7 +690,7 @@ async function preflightFile(
   const protect = (field: string): void => {
     if (entry.permissionRisk) return;
     entry.permissionRisk = field;
-    entry.needsForce = [entry.needsForce, `existing restrictions in ${field} could be removed or weakened; review the change before using --force`].filter(Boolean).join('; ');
+    entry.needsForce = [entry.needsForce, `existing restrictions in ${field} would be removed or overridden; add them to the source, leave permissions out with --kinds, or accept it with --force`].filter(Boolean).join('; ');
   };
   if (relPath === '.gemini/policies/harness-bridge.toml' && !original) {
     const policies = path.dirname(target);
@@ -721,7 +721,7 @@ async function preflightFile(
     const isText = typeof file.content === 'string' && !isExecutable(file.mode ?? 0);
     const content = isText ? withEol(contentToString(file.content), dominantEol(existingText)) : file.content;
     const isSame = isText && existingText.replaceAll('\r\n', '\n') === contentToString(file.content).replaceAll('\r\n', '\n');
-    if (!isSame && (relPath === '.codex/rules/harness-bridge.rules' || relPath === '.gemini/policies/harness-bridge.toml')) {
+    if (!isSame && (relPath === '.codex/rules/harness-bridge.rules' || relPath === '.gemini/policies/harness-bridge.toml') && losesPolicy(relPath, existingText, contentToString(file.content))) {
       protect('the policy file');
     }
     return plan('overwritten', isSame ? original.bytes : content, original);

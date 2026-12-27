@@ -403,10 +403,10 @@ include `field` when present).
 - A missing optional folder is fine. If a folder cannot be listed, `convert`
   and `check` stop and identify it before any files are written.
 - **Existing restrictions** such as `deny` and `ask` are protected. If a change
-  could remove one or override it through rule order, priority or a more specific
-  exception, the whole target is a `CONFLICT` without `--force`. Review the loss
-  report and `check --diff` before forcing a change. The check is conservative
-  when two rules might overlap.
+  would remove one, or a new rule would override all of it, the whole target is a
+  `CONFLICT` without `--force`. Look at the loss report and `check --diff` first.
+  A new rule that allows only a part, such as `npm test` where you ask for the
+  rest, is an exception and is merged. For OpenCode a `NOTE` names it.
 - If `--out` is a subdirectory of `--src`, `convert` and `check` skip that
   directory when reading the source, including when a link points to it.
 - **Converting in place** (`--out .`, the default) can change files that the

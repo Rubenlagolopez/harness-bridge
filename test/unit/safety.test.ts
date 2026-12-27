@@ -47,11 +47,11 @@ describe('existing restrictions', () => {
 
   it.each([
     ['claude-code', settings, { permissions: { deny: ['Read', 'Write'] } }, { deny: ['Read'] }],
-    ['windsurf', '.devin/config.json', { permissions: { ask: ['Exec'] } }, { ask: ['Bash'], allow: ['Bash(git *)'] }],
+    ['windsurf', '.devin/config.json', { permissions: { ask: ['Exec(git push)'] } }, { deny: ['Bash(rm *)'] }],
     ['grok', '.grok/config.toml', '[permission]\nask = ["Bash"]', { ask: ['Read'] }],
     ['zed', '.zed/settings.json', { agent: { tool_permissions: { default: 'deny' } } }, { allow: ['Bash'] }],
-    ['opencode', 'opencode.jsonc', { permission: { bash: 'deny' } }, { allow: ['Bash(git *)'] }],
-    ['opencode', 'opencode.json', { permission: 'ask' }, { allow: ['Bash'] }],
+    ['opencode', 'opencode.jsonc', { permission: { bash: 'deny' } }, { allow: ['Bash'] }],
+    ['opencode', 'opencode.json', { permission: { bash: { 'git push *': 'deny' } } }, { ask: ['Bash(git push *)'] }],
     ['codex', '.codex/rules/harness-bridge.rules', 'prefix_rule(pattern=["rm"], decision="forbidden")', { deny: ['Bash(git *)'] }],
     ['gemini-cli', '.gemini/policies/harness-bridge.toml', '[[rule]]\ntoolName="read_file"\ndecision="deny"', { deny: ['Bash'] }],
   ] as const)('protects %s restrictions in %s', async (to, file, own, permissions) => {
@@ -66,21 +66,48 @@ describe('existing restrictions', () => {
   });
 
   it('checks lower precedence OpenCode settings and Gemini policy priorities', async () => {
-    await put(src, settings, { permissions: { allow: ['Bash(git *)'] } });
-    await put(out, 'opencode.json', { permission: 'deny' });
+    await put(src, settings, { permissions: { allow: ['Bash'] } });
+    await put(out, 'opencode.json', { permission: { bash: 'deny' } });
     await put(out, 'opencode.jsonc', {});
-    await put(out, '.gemini/policies/mine.toml', '[[rule]]\ntoolName="run_shell_command"\ndecision="deny"\npriority=1');
+    await put(out, '.gemini/policies/mine.toml', '[[rule]]\ntoolName="run_shell_command"\ncommandPrefix="rm"\ndecision="deny"\npriority=1');
     const result = await convert({ src, out, from: 'claude-code', to: ['opencode', 'gemini-cli'] });
     expect(result.targets.map((t) => t.write?.conflicts.length)).toEqual([1, 1]);
   });
 
   it('detects an OpenCode V2 restriction overridden by order alone', async () => {
-    const permissions = [{ action: 'bash', resource: '*', effect: 'deny' }, { action: 'bash', resource: 'git *', effect: 'allow' }];
+    const permissions = [{ action: 'shell', resource: 'git *', effect: 'deny' }, { action: 'shell', resource: '*', effect: 'allow' }];
     await put(src, 'opencode.json', { permissions });
     await put(out, 'opencode.json', { permissions: [...permissions].reverse() });
     const opts: ConvertOptions = { src, out, from: 'opencode', to: 'opencode', options: { opencode: { configVersion: 2 } } };
     expect((await convert(opts)).targets[0]!.write?.conflicts).toHaveLength(1);
     expect((await check(opts)).inSync).toBe(false);
+  });
+
+  it.each([
+    ['opencode', 'opencode.json', { permission: { bash: { '*': 'ask', 'git status': 'allow' } } }, 'npm test'],
+    ['opencode', 'opencode.json', { permission: { bash: { 'npm *': 'ask', '*': 'allow' }, edit: 'deny' } }, 'npm test'], // that ask never applied
+    ['zed', '.zed/settings.json', { agent: { tool_permissions: { default: 'confirm', tools: { terminal: { always_deny: [{ pattern: 'rm' }] } } } } }, 'npm test'],
+    ['gemini-cli', '.gemini/policies/mine.toml', '[[rule]]\ntoolName="run_shell_command"\ncommandPrefix="rm"\ndecision="deny"\npriority=1', undefined],
+  ] as const)('adds an allowed command to %s without force', async (to, file, own, text) => {
+    await put(src, 'CLAUDE.md', 'instructions');
+    await put(src, settings, { permissions: { allow: ['Bash(npm test)', 'Bash(npm run *)'] } });
+    await put(out, file, own);
+    const target = (await convert({ src, out, from: 'claude-code', to })).targets[0]!;
+    expect(target.write?.conflicts).toEqual([]);
+    expect(target.write?.written.length).toBeGreaterThan(1);
+    if (text) expect(await read(out, file)).toContain(text);
+  });
+
+  it.each(['codex', 'gemini-cli'] as const)('does not call a stricter %s policy a loss', async (to) => {
+    const opts: ConvertOptions = { src, out, from: 'claude-code', to };
+    await put(src, settings, { permissions: { deny: ['Bash(rm *)'] } });
+    await convert(opts);
+    const messages = async (deny: string[]) => {
+      await put(src, settings, { permissions: { deny } });
+      return JSON.stringify((await convert(opts)).targets[0]);
+    };
+    expect(await messages(['Bash(rm *)', 'Bash(sudo *)'])).not.toContain('existing restrictions');
+    expect(await messages(['Bash(sudo *)'])).toContain('existing restrictions');
   });
 });
 

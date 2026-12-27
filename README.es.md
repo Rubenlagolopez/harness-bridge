@@ -421,10 +421,11 @@ cuando existe).
 - Las carpetas opcionales pueden faltar. Si no se puede listar una carpeta,
   `convert` y `check` indican cuál es y se detienen antes de escribir archivos.
 - **Restricciones existentes** como `deny` y `ask` quedan protegidas. Si un cambio
-  puede eliminar una o anularla por el orden de las reglas, su prioridad o una
-  excepción más específica, se bloquea todo el destino con `CONFLICT` salvo que
-  pases `--force`. Revisa el informe de pérdidas y `check --diff` antes de forzar
-  el cambio. Si dos reglas podrían solaparse, la comprobación es conservadora.
+  eliminaría una, o una regla nueva la anularía por completo, se bloquea todo el
+  destino con `CONFLICT` salvo que uses `--force`. Mira antes el informe de
+  pérdidas y `check --diff`. Una regla nueva que solo permite una parte, como
+  `npm test` donde preguntas por lo demás, es una excepción y se fusiona. En
+  OpenCode, una `NOTE` la nombra.
 - Si `--out` es un subdirectorio de `--src`, `convert` y `check` lo omiten
   al leer el origen, incluso si un enlace apunta a él.
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar

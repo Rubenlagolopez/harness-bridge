@@ -112,18 +112,18 @@ describe('merging into the config of the user', () => {
   });
 
   it('reads the OpenCode shorthand as a rule for everything', async () => {
-    const merged = async (own: unknown, allow: string[], force = false): Promise<unknown> => {
+    const merged = async (own: unknown, allow: string[]): Promise<unknown> => {
       await put(src, settings({ allow }));
       await put(out, { 'opencode.json': { permission: own } });
-      await run('claude-code', 'opencode', { force });
+      await run('claude-code', 'opencode');
       expect(await inSync('claude-code', 'opencode')).toBe(true);
       return Object.entries((await json('opencode.json')).permission).map(([key, value]) => [key, typeof value === 'string' ? value : Object.entries(value as object)]);
     };
     expect(await merged({ bash: { 'rm *': 'deny' } }, ['Bash'])).toEqual([['bash', [['*', 'allow'], ['rm *', 'deny']]]]);
-    expect(await merged({ bash: 'deny' }, ['Bash(ls *)'], true)).toEqual([['bash', [['*', 'deny'], ['ls *', 'allow']]]]);
+    expect(await merged({ bash: 'deny' }, ['Bash(ls *)'])).toEqual([['bash', [['*', 'deny'], ['ls *', 'allow']]]]);
     // Neither pattern covers the other, and `git push --force` matches both.
-    expect(await merged({ bash: { '*': 'ask', '* --force': 'deny' } }, ['Bash(git *)'], true)).toEqual([['bash', [['*', 'ask'], ['git *', 'allow'], ['* --force', 'deny']]]]);
-    expect(await merged('deny', ['Bash(ls *)'], true)).toEqual([['*', 'deny'], ['bash', [['ls *', 'allow']]]]);
+    expect(await merged({ bash: { '*': 'ask', '* --force': 'deny' } }, ['Bash(git *)'])).toEqual([['bash', [['*', 'ask'], ['git *', 'allow'], ['* --force', 'deny']]]]);
+    expect(await merged('deny', ['Bash(ls *)'])).toEqual([['*', 'deny'], ['bash', [['ls *', 'allow']]]]);
   });
 
   it('says that a rule of the user got weaker', async () => {
