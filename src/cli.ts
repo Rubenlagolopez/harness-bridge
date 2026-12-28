@@ -668,7 +668,10 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
   const copyHookScripts = typeof rawOpts.copyHookScripts === 'boolean' ? rawOpts.copyHookScripts : config.copyHookScripts;
 
   return {
-    conversion: { from, to, src, out, kinds, scope, options, modelMap, expandImports, via: parseVia(rawOpts.via), secrets, copyHookScripts, ignore: config.ignore, rename: config.rename },
+    conversion: {
+      ...(rawOpts.report === undefined ? {} : { reservedReport: { path: String(rawOpts.report), config: file } }),
+      from, to, src, out, kinds, scope, options, modelMap, expandImports, via: parseVia(rawOpts.via), secrets, copyHookScripts, ignore: config.ignore, rename: config.rename,
+    },
     meta: { src, out, scope, kinds, dryRun: rawOpts.dryRun === true, force: rawOpts.force === true, secrets, config: file },
   };
 }
@@ -676,8 +679,10 @@ async function resolveSettings(rawOpts: Record<string, unknown>): Promise<Settin
 async function writeReport(rawOpts: Record<string, unknown>, buildReport: () => string): Promise<void> {
   if (rawOpts.report === undefined) return;
   const reportPath = path.resolve(String(rawOpts.report));
-  await fs.mkdir(path.dirname(reportPath), { recursive: true });
-  await fs.writeFile(reportPath, redactText(buildReport(), knownSecrets), 'utf8');
+  const file = { path: path.basename(reportPath), content: redactText(buildReport(), knownSecrets) };
+  const write = await writePlannedFiles(path.dirname(reportPath), [file], { force: true });
+  const problem = write.errors[0] ?? write.conflicts[0];
+  if (problem) throw new Error(`--report: ${problem.message}`);
   if (!rawOpts.json) console.log(`Report written to ${reportPath}`);
 }
 
@@ -886,7 +891,7 @@ function buildProgram(): Command {
     program.command('convert').description('Convert artifacts from one harness to one or more harnesses'),
   )
     .option('--dry-run', 'print the file plan + diagnostics, write nothing')
-    .option('--force', 'overwrite existing non-merge files')
+    .option('--force', 'allow overwrites and merges that could weaken restrictions or remove secrets')
     .option('--no-validate', 'write the files without checking them against the documented format of the target')
     .action(async (opts: Record<string, unknown>) => {
       await cmdConvert(opts);

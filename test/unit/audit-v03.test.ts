@@ -52,7 +52,7 @@ describe('merging into the config of the user', () => {
       '.devin/config.json': { permissions: { deny: ['Exec(sudo)', 'Exec(curl)'] } },
       '.devin/hooks.v1.json': { PreToolUse: [commandHook('echo SECRETHOOK', 'exec')] },
     });
-    const { notes } = await run('claude-code', 'windsurf');
+    const { notes } = await run('claude-code', 'windsurf', { force: true });
     expect(notes).toEqual(
       expect.arrayContaining([expect.stringMatching(/permissions\.deny.*lost.*1 of 2/), expect.stringMatching(/PreToolUse.*lost.*1 of 1/)]),
     );
@@ -65,7 +65,7 @@ describe('merging into the config of the user', () => {
   it('says so for TOML too, and not for a server that is written again', async () => {
     await put(src, { ...settings({ deny: ['Bash(curl *)'] }), '.mcp.json': { mcpServers: { a: { command: 'new', args: ['x'] } } } });
     await put(out, { '.grok/config.toml': '[permission]\ndeny = ["Bash(sudo *)"]\n[mcp_servers.a]\ncommand = "old"\nargs = ["y"]\n' });
-    const { notes } = await run('claude-code', 'grok');
+    const { notes } = await run('claude-code', 'grok', { force: true });
     expect(notes.filter((note) => note.includes('entries lost'))).toEqual([expect.stringContaining('permission.deny')]);
   });
 
@@ -129,7 +129,7 @@ describe('merging into the config of the user', () => {
   it('says that a rule of the user got weaker', async () => {
     await put(src, settings({ ask: ['Bash(git push *)'], allow: ['Bash(ls *)'] }));
     await put(out, { 'opencode.json': { permission: { bash: { 'git push *': 'deny', 'ls *': 'allow' } } } });
-    const { notes } = await run('claude-code', 'opencode');
+    const { notes } = await run('claude-code', 'opencode', { force: true });
     expect(notes).toEqual([expect.stringMatching(/git push \*.*deny.*ask/)]);
   });
 });

@@ -400,12 +400,22 @@ include `field` when present).
   differs is replaced as a whole, so that your credentials do not go to it. A
   merge that would remove the only copy of a secret is a `CONFLICT` without
   `--force`, see [Secrets](#secrets).
+- A missing optional folder is fine. If a folder cannot be listed, `convert`
+  and `check` stop and identify it before any files are written.
+- **Existing restrictions** such as `deny`, `ask` and `disableYoloMode` are
+  protected. If a change would remove one or switch it off, or a new rule would
+  override all of it, the whole target is a `CONFLICT` without `--force`. Look at
+  the loss report and `check --diff` first. A wider rule that is at least as
+  strict, such as `git *` for `git push *`, keeps it. A new rule that allows only
+  a part, such as `npm test` where you ask for the rest, is an exception and is
+  merged. For OpenCode a `NOTE` names it.
+- If `--out` is a subdirectory of `--src`, `convert` and `check` skip that
+  directory when reading the source, including when a link points to it.
 - **Converting in place** (`--out .`, the default) can change files that the
   source harness reads as well, such as `AGENTS.md`, and add new ones, such as a
   `CLAUDE.md` next to Copilot instructions; a warning says so.
 - **Existing non-merge targets** are reported as `CONFLICT` and the whole
   write for that target is aborted (exit code `1`) unless you pass `--force`.
-  Merge targets are merged even without `--force`.
 - **Malformed existing merge targets** are treated as conflicts unless
   `--force` overwrites them.
 - **`--force`** overwrites existing non-merge files. Repeated conversions with
@@ -443,6 +453,10 @@ covers `git push --force`. So between harnesses:
 Within one harness, rules are written back as they were, for OpenCode also in the
 same order.
 
+Fixed paths such as `CLAUDE.md` may link to regular files inside `--src`.
+Links outside it or to sensitive names, special files and files over 16 MiB
+are skipped and reported. Recursive discovery skips links it encounters.
+
 ### Out-dir confinement
 
 Writes are confined to `--out`:
@@ -472,8 +486,9 @@ under keys named like `api-key`, `token`, `secret`, `password`,
 | `env` | Replaced by the reference the target documents: `${VAR}`, `${env:VAR}`, `{env:VAR}`, or Codex fields such as `bearer_token_env_var`. The names to set are printed as `.env` lines without values (`variables` in `--json`) |
 | `strip` | Left out, with a diagnostic |
 
-- Values that already are references stay. A prefix such as `Bearer ` stays in
-  the file, and a literal default (`${KEY:-abc}`) is removed.
+- `env` and `strip` keep references and prefixes such as `Bearer `. They remove
+  literal secrets from defaults in `${KEY:-abc}`, `${env:KEY:-abc}` and
+  `{env:KEY:-abc}`, even for ordinary settings such as `TZ`.
 - Where a target documents no variable syntax, `env` leaves the value out and
   says so: all of Cline, Roo Code and Zed, Grok headers, and most MCP servers
   defined inside an agent file.
@@ -696,9 +711,11 @@ in `docs/research-final/`:
   fabricates plugin or hook code.
 - **disabled MCP servers** → left out with a warning where a server entry has no
   switch for it (Claude Code, Copilot, Cursor, Gemini CLI, Grok), so that they
-  never come out enabled. When an existing target file still has one switched on,
-  such as from an earlier conversion, a warning names it and `check` exits `1`;
-  nothing is removed. The same goes for hooks that are switched off.
+  never come out enabled. `check` considers `disabledMcpjsonServers` in both
+  Claude settings files, Gemini's `mcp.excluded` and OpenCode V1 and V2 entries
+  in JSON and JSONC. If the planned merge leaves a server enabled, a warning
+  names it and `check` exits `1`. A pending change to a native disable switch
+  counts as a file difference. Hooks left enabled are also reported.
 - **global-only config** → `harness-bridge-out/<target>/<file>.snippet.json`
   under `--out` with a report note.
 
@@ -752,7 +769,7 @@ result and loss report.
 | `--kinds <kinds>` | Comma-separated subset of `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (default all) |
 | `--scope <scope>` | `project` (default) or `user` |
 | `--dry-run` | Print the masked file plan and diagnostics, with the file names that would really be used (an existing `opencode.jsonc`, for example); write nothing (a `--report` file is still written if requested). Exits `1` when the real run would refuse a file |
-| `--force` | Overwrite existing non-merge files |
+| `--force` | Allow overwrites and merges that could weaken restrictions or remove secrets |
 | `--no-validate` | Write the files without checking them against the documented format of the target; the output, `--json` and `--report` say so. Not a config file key, so that a repository cannot switch the check off for you |
 | `--opencode-config <v>` | OpenCode config dialect: `v1` (default) or `v2`; invalid values exit `2` |
 | `--legacy-prompts` | Copilot only: write commands as legacy `.github/prompts/*.prompt.md` instead of manual-only skills (`--no-legacy-prompts` undoes the config setting) |
@@ -761,7 +778,7 @@ result and loss report.
 | `--config <file>` / `--no-config` | Use another config file, or none |
 | `--model-map <entries>` | Replace model names: `"sonnet=claude-sonnet-5-5,codex:opus=<model>"` (repeatable; `<harness id>:` limits an entry to one target; malformed or repeated entries exit `2`) |
 | `--expand-imports` | Inline `@path` instruction imports for targets that have no imports (see below) |
-| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values) |
+| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values). Use a separate file. A path shared with an input, the loaded config or planned output, or a name that is read as configuration, stops the run before any writes, even with `--force` |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
 

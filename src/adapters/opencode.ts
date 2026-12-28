@@ -662,7 +662,7 @@ function mergeMcpObjects(
   return out;
 }
 
-function mergeConfigObjects(
+export function mergeConfigObjects(
   low: Record<string, unknown>,
   high: Record<string, unknown>,
 ): Record<string, unknown> {

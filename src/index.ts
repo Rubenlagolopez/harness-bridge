@@ -14,10 +14,15 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ARTIFACT_KINDS } from './ir/types.js';
 import { getAdapter, detectHarnesses, listAdapters, isHarnessId, textsOf } from './adapters/registry.js';
+import { claudeCodeAdapter as claudeCode } from './adapters/claude-code.js';
+import { opencodeAdapter as opencode } from './adapters/opencode.js';
+import { agentsMdAdapter as agentsMd } from './adapters/agents-md.js';
 import { assertChain, convertVia, withStage, type Plan } from './chain.js';
 import { applySourceOverrides, ConfigError, ignorePatternsFor, type SourceOverrides } from './config.js';
 import { readHookScripts } from './hook-scripts.js';
 import { rewriteSecrets, unwrittenSecrets, writtenRewrite, type SecretMode, type SecretVariable } from './secrets.js';
+import { reserveReport } from './util/report-path.js';
+import { sourceTree } from './util/source-tree.js';
 import { diffComparison } from './util/diff.js';
 import { comparePlannedFiles, writePlannedFiles, type FileComparison, type PlanInspector, type WriteResult } from './util/fs.js';
 import { makeDiagnostic } from './util/diagnostics.js';
@@ -60,9 +65,11 @@ export {
   type Explanation,
 } from './explain.js';
 export { validateContent, validateDirectory, type DirectoryValidation, type ValidationIssue } from './validate/index.js';
-export { claudeCodeAdapter } from './adapters/claude-code.js';
-export { opencodeAdapter } from './adapters/opencode.js';
-export { agentsMdAdapter } from './adapters/agents-md.js';
+
+// Keep the direct planners, but give public adapter reads the same source checks as readHarness.
+export const claudeCodeAdapter: Adapter = { ...claudeCode, read: getAdapter('claude-code').read };
+export const opencodeAdapter: Adapter = { ...opencode, read: getAdapter('opencode').read };
+export const agentsMdAdapter: Adapter = { ...agentsMd, read: getAdapter('agents-md').read };
 
 function normalizeKinds(kinds?: ArtifactKind[]): ArtifactKind[] {
   if (!kinds || kinds.length === 0) return [...ALL_KINDS];
@@ -133,12 +140,18 @@ export async function writeHarness(
   opts: WriteHarnessOptions = {},
 ): Promise<WriteHarnessResult> {
   const { id: _id, ...plan } = planTarget(getAdapter(id), bundle, normalizeKinds(opts.kinds), opts);
-  if (opts.dryRun) return plan;
-  return { ...plan, write: await writePlannedFiles(opts.out ?? '.', plan.files, { force: opts.force === true }) };
+  const { inspect } = validator(_id, plan.diagnostics, false);
+  if (opts.dryRun) {
+    await comparePlannedFiles(opts.out ?? '.', [plan.files], [inspect]);
+    return plan;
+  }
+  return { ...plan, write: await writePlannedFiles(opts.out ?? '.', plan.files, { force: opts.force === true, inspect }) };
 }
 
 /** What to convert; shared by `convert` and `check`. */
 export interface ConversionOptions extends SourceOverrides {
+  /** Paths reserved by the CLI. Check for collisions before writing any target. */
+  reservedReport?: { path: string; config?: string };
   from: HarnessId | 'auto';
   to: HarnessId | HarnessId[];
   src?: string;
@@ -325,6 +338,22 @@ async function planConversion(
   if (!srcStat || !srcStat.isDirectory()) {
     throw new Error(`Source directory '${src}' does not exist or is not a directory`);
   }
+  const realSrc = await fs.realpath(src);
+  const realOut = await fs.realpath(opts.out ?? '.').catch(() => undefined);
+  const rel = realOut && path.relative(realSrc, realOut);
+  const nestedOutput = rel && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel) ? realOut : undefined;
+  const inputs = opts.reservedReport ? new Set<string>() : undefined;
+  const plan = await sourceTree.run({ nestedOutput, inputs }, () => planFromSource(opts, src, scope, kinds, toList, via, rel === ''));
+  if (opts.reservedReport && inputs) {
+    if (opts.reservedReport.config) inputs.add(opts.reservedReport.config);
+    await reserveReport(opts.reservedReport.path, inputs, opts.out ?? '.', plan.targets.map((target) => target.files));
+  }
+  return plan;
+}
+
+async function planFromSource(
+  opts: ConversionOptions, src: string, scope: Scope, kinds: ArtifactKind[], toList: HarnessId[], via: HarnessId[], sameTree: boolean,
+) {
   const from = await resolveSourceHarness(opts.from, src);
   if (via.length > 0) assertChain(from, via, toList);
   if (via.length > 0 && opts.copyHookScripts) {
@@ -341,7 +370,6 @@ async function planConversion(
       return patterns.length > 0;
     },
   });
-  const sameTree = path.resolve(src) === path.resolve(opts.out ?? '.');
   type StepOptions = Pick<ConversionOptions, 'options' | 'modelMap' | 'secrets'>;
   const planStep = async (bundle: Bundle, id: HarnessId, stepKinds: ArtifactKind[], stepOpts: StepOptions, step: { isFirst: boolean; isLast: boolean }): Promise<PlannedTarget> => {
     // The scripts are in the source tree, so later steps have nothing to add.
@@ -354,7 +382,7 @@ async function planConversion(
     if (step.isLast) {
       const outDir = opts.out ?? '.';
       if (sameTree) planned.diagnostics.push(...appendOnce(source, planned.files), ...(await alsoReadBySource(source, planned.files, outDir)));
-      const left = await stillEnabled(source, id, kinds, opts.options, outDir);
+      const left = await stillEnabled(source, id, kinds, opts.options, outDir, planned.files);
       planned.diagnostics.push(...left);
       if (left.length > 0) planned.isLeftEnabled = true;
     }
@@ -382,10 +410,14 @@ async function planConversion(
 }
 
 /** Validate each file right before it would be written, and collect the issues. */
-function validator(id: HarnessId, validate = true): { issues: ValidationIssue[]; inspect?: PlanInspector } {
+function validator(id: HarnessId, diagnostics: Diagnostic[], validate = true): { issues: ValidationIssue[]; inspect?: PlanInspector } {
   const issues: ValidationIssue[] = [];
-  if (!validate) return { issues };
   const inspect: PlanInspector = (file) => {
+    if (file.permissionRisk) {
+      const message = `${file.path}: existing restrictions in ${file.permissionRisk} are protected without --force. With --force this change may remove or weaken them`;
+      diagnostics.push(makeDiagnostic('warn', 'lossy', 'permissions', message, file.path, file.permissionRisk));
+    }
+    if (!validate) return undefined;
     const found = validateChange(id, file);
     issues.push(...found);
     const errors = found.filter((issue) => issue.level === 'error');
@@ -414,7 +446,7 @@ async function compareTargets(
   targets: PlannedTarget[],
   opts: { source: Bundle; diff?: boolean; validate?: boolean; isPreview?: boolean },
 ): Promise<{ files: CheckedFile[]; validation?: ValidationIssue[] }[]> {
-  const validators = targets.map((t) => validator(t.id, opts.validate));
+  const validators = targets.map((t) => validator(t.id, t.diagnostics, opts.validate));
   const compared = await comparePlannedFiles(outDir, targets.map((t) => t.files), validators.map((v) => v.inspect), await keptInSource(opts.source, targets, outDir));
   return compared.map((files, i) => ({
     files: files.map((file) => {
@@ -440,7 +472,7 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const targets: ConvertTargetResult[] = [];
   const isKept = await keptInSource(rest.source, planned, outDir);
   for (const target of planned) {
-    const { issues, inspect } = validator(target.id, opts.validate);
+    const { issues, inspect } = validator(target.id, target.diagnostics, opts.validate);
     const write = await writePlannedFiles(outDir, target.files, { force: opts.force === true, inspect, isKept });
     targets.push({ ...target, write, ...validationOf(issues) });
   }

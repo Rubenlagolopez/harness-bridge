@@ -6,6 +6,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Require `--force` for changes that could remove or override existing
+  permission restrictions. Report the risk in `convert`, dry runs and `check`.
+- Stop before writing when a source directory cannot be listed.
+- Confine source reads to the source directory, including linked parents.
+  Report unsafe links, special files and files over 16 MiB.
+- Remove literal defaults from plain and `env:` references in both secret
+  rewrite modes, including references to ordinary settings such as `TZ`.
+- Exclude nested output directories on subsequent conversions and checks.
+- Refuse `--report` collisions with inputs, project config or planned output
+  before writing anything, including during a dry run or `check`.
+- Check disabled MCP servers against the planned merge, Claude project and
+  local settings, and OpenCode V2 entries in JSON and JSONC.
+
 ## [0.3.0] - 2026-12-26
 
 **Check your converted permissions before you rely on them.** This version fixes

@@ -11,7 +11,7 @@ import { parse as parseToml } from 'smol-toml';
 import { parse as parseYaml } from 'yaml';
 import type { HarnessId } from '../ir/types.js';
 import { parseFrontmatter } from '../util/frontmatter.js';
-import { readTextIfExists, walkFiles, type InspectedFile } from '../util/fs.js';
+import { readTextIfExists, walkFiles, withSourceReads, type InspectedFile } from '../util/fs.js';
 import { withoutSourceText } from '../util/mask.js';
 import { parseJsonc } from '../util/merge.js';
 import { FILE_RULES } from './rules/index.js';
@@ -108,6 +108,16 @@ export interface DirectoryValidation {
 
 /** Check every file that the harness has in `dir` and whose format is known. */
 export async function validateDirectory(id: HarnessId, dir: string): Promise<DirectoryValidation> {
+  return withSourceReads(dir, async (notes) => {
+    const result = await checkFiles(id, dir);
+    for (const [file, reason] of notes.refused) {
+      result.issues.push({ file: path.relative(dir, file).split(path.sep).join('/'), level: 'error', key: '', message: reason, source: 'source file' });
+    }
+    return result;
+  });
+}
+
+async function checkFiles(id: HarnessId, dir: string): Promise<DirectoryValidation> {
   const files = new Set<string>();
   for (const glob of FILE_RULES[id].flatMap((rule) => rule.paths)) {
     if (!glob.includes('*')) {

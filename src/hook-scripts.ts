@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { inOutput, sourceTree } from './util/source-tree.js';
 import type { Bundle, Diagnostic, HarnessId, Hook, PlannedFile } from './ir/types.js';
 import { switchedOffIn, withCommandLine } from './adapters/common.js';
 import { makeDiagnostic } from './util/diagnostics.js';
@@ -269,6 +270,7 @@ async function readScript(srcRoot: string, rel: string): Promise<Script | { prob
   const abs = path.join(srcRoot, ...rel.split('/'));
   const realRoot = await fs.realpath(srcRoot);
   const real = await fs.realpath(abs);
+  if (inOutput(real)) return { problem: 'it is in the output directory' };
   const inside = path.relative(realRoot, real);
   if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) {
     return { problem: 'it leads outside the source directory through a symlink' };
@@ -324,7 +326,9 @@ function looseTokens(command: string): string[] {
 }
 
 async function isFileInside(srcRoot: string, rel: string): Promise<boolean> {
-  const st = await fs.stat(path.join(srcRoot, ...rel.split('/'))).catch(() => undefined);
+  const file = path.join(srcRoot, ...rel.split('/'));
+  const st = await fs.stat(file).catch(() => undefined);
+  if (st?.isFile()) sourceTree.getStore()?.inputs?.add(file);
   return st?.isFile() ?? false;
 }
 

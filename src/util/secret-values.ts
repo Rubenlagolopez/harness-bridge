@@ -31,12 +31,14 @@ const ORDINARY_KEYS = new Set([
 const ORDINARY_VALUE = /^(?:true|false|yes|no|on|off|\d{1,5})$/i;
 const PERMISSION_VALUES = new Set(['allow', 'ask', 'deny']);
 
-const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{(?:env|file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
+const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{env:(?:(?!:-)[^}])*\}|\$?\{(?:file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
 /** `$NAME`, a reference in the headers of an HTTP hook. */
 export const BARE_DOLLAR = /\$[A-Za-z_]\w*/g;
 /** Gemini CLI also expands `%NAME%`, on Windows (gemini-cli.md:295). */
 export const GEMINI_REFERENCE = /\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/g;
-const DEFAULTED_REFERENCE = /\$\{([A-Za-z_]\w*):-([^}]*)\}/g;
+/** What is inside braces, with up to three more pairs inside, as in `${PATH:-${HOME}/bin}`. */
+const IN_BRACES = [1, 2, 3].reduce((inner) => `(?:[^{}]|\\{${inner}\\})*`, '[^{}]*');
+const DEFAULTED_REFERENCE = new RegExp(`((?:\\$\\{|\\$?\\{env:)([A-Za-z_][\\w.-]*)):-(${IN_BRACES}|[^}]*)\\}`, 'g');
 const AUTH_SCHEME = /^(Bearer|Basic|Token|ApiKey|Digest|Negotiate|Bot)\s+(?=\S)/i;
 
 /** A key outside `env`/`headers` whose string value is a secret. */
@@ -61,12 +63,12 @@ export type ValueClass =
 
 /** Classify the value of `key`.  `bare`: what is a reference there without braces. */
 export function classifyValue(key: string, value: string, bare?: RegExp): ValueClass {
-  if (isOrdinary(key, value)) return { kind: 'safe', value };
-  // `${KEY:-sk-123}` hides a literal in the default.
-  const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, name: string, fallback: string) =>
-    isOrdinary(name, fallback) ? match : `\${${name}}`,
+  // Inspect defaults even for ordinary keys like TZ. Preserve the target's reference syntax.
+  const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, ref: string, name: string, fallback: string) =>
+    !hasLiteral('secret', fallback, bare) || (!SECRET_VALUE_KEYS.test(name) && ORDINARY_VALUE.test(fallback)) ? match : ref + '}',
   );
-  const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '${$1}');
+  if (isOrdinary(key, withoutDefaults)) return { kind: 'safe', value: withoutDefaults };
+  const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '$1}');
   let rest = text.replace(REFERENCE, '');
   if (bare) rest = rest.replace(bare, '');
   const scheme = AUTH_SCHEME.exec(value)?.[0] ?? '';
@@ -78,8 +80,13 @@ export function classifyValue(key: string, value: string, bare?: RegExp): ValueC
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date);
 
+/** True for literal text, also when it is only the default of a reference. */
+function hasLiteral(key: string, value: string, bare?: RegExp): boolean {
+  const found = classifyValue(key, value, bare);
+  return found.kind !== 'safe' || found.value !== value;
+}
 const literalIn = (bare?: RegExp) => (key: string, value: unknown): boolean =>
-  (typeof value === 'string' || typeof value === 'number') && classifyValue(key, String(value), bare).kind !== 'safe';
+  (typeof value === 'string' || typeof value === 'number') && hasLiteral(key, String(value), bare);
 
 /** Objects whose entries are MCP servers. */
 export const SERVER_MAPS = ['mcpServers', 'mcp_servers', 'context_servers', 'mcp', 'servers'];
@@ -175,7 +182,7 @@ export function lostSecrets(format: 'json' | 'toml' | 'yaml', before: ConfigVers
     const isEntry = path.some((part, i) => /^\d+$/.test(part) && !isArgumentList(path[i - 1]));
     const now = at(after.value, path);
     if (typeof now !== 'string' || isEntry || !isSameServer(path)) return false;
-    return isPart ? findSecrets(now).length > 0 : now !== '' && classifyValue('secret', now, bare).kind === 'literal';
+    return isPart ? findSecrets(now).length > 0 : classifyValue('secret', now, bare).kind !== 'mixed' && hasLiteral('secret', now, bare);
   };
   const inFields = configSecrets(before.value, bare).filter((found) => isGone(found.value));
   const inComments = commentedSecrets(format, before.text).filter(isGone);

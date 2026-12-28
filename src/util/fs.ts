@@ -40,10 +40,14 @@ import {
   withEol,
   type JsoncReadResult,
   type MergeFormat,
+  type ParsedConfig,
 } from './merge.js';
+import { losesPolicy, overridesPolicy, permissionLoss } from './permission-loss.js';
+import { inOutput, sourceTree } from './source-tree.js';
+import { mayHoldSecrets } from './imports.js';
 import { withoutSourceText } from './mask.js';
 import { caseInsensitiveKey, windowsNameProblem } from './portable-names.js';
-import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets, type ConfigVersion } from './secret-values.js';
+import { GEMINI_REFERENCE, leftoverSecrets, lostSecrets } from './secret-values.js';
 
 export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
@@ -53,6 +57,7 @@ export { deepMerge, parseJsonc, type JsoncReadResult } from './merge.js';
 
 export async function pathExists(p: string): Promise<boolean> {
   try {
+    if (sourceTree.getStore()?.nestedOutput && inOutput(await fs.realpath(p))) return false;
     await fs.access(p, fsConstants.F_OK);
     return true;
   } catch {
@@ -78,9 +83,61 @@ export async function isFile(p: string): Promise<boolean> {
   return st?.isFile() ?? false;
 }
 
+const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+
+/** Check the resolved path, including every parent, before opening a source file or listing a folder. */
+async function sourcePath(file: string): Promise<string | undefined> {
+  const notes = readingNotes.getStore();
+  if (!notes) return file;
+  const real = await fs.realpath(file);
+  if (inOutput(real)) return undefined;
+  const rel = path.relative(notes.realRoot, real);
+  if (!isInside(notes.realRoot, real)) {
+    notes.refused.set(file, 'it leads outside the source directory');
+    return undefined;
+  }
+  if (rel !== path.relative(notes.root, file) && mayHoldSecrets(rel)) {
+    notes.refused.set(file, 'the linked file may hold secrets');
+    return undefined;
+  }
+  return real;
+}
+
+async function readBytes(file: string): Promise<Buffer | undefined> {
+  const notes = readingNotes.getStore();
+  if (!notes) {
+    const bytes = await fs.readFile(file);
+    sourceTree.getStore()?.inputs?.add(file);
+    return bytes;
+  }
+  const real = await sourcePath(file);
+  if (real === undefined) return undefined;
+  sourceTree.getStore()?.inputs?.add(real);
+  const handle = await fs.open(real, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0));
+  try {
+    const stat = await handle.stat();
+    if (stat.isDirectory()) return undefined;
+    if (!stat.isFile() || stat.size > MAX_SOURCE_BYTES) {
+      notes.refused.set(file, stat.isFile() ? 'it exceeds 16 MiB' : 'it is not a regular file');
+      return undefined;
+    }
+    const bytes = Buffer.alloc(stat.size);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const { bytesRead } = await handle.read(bytes, offset, bytes.length - offset, offset);
+      if (!bytesRead) throw new Error(`Source file changed while reading '${path.relative(notes.root, file)}'`);
+      offset += bytesRead;
+    }
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
 export async function readTextIfExists(p: string): Promise<string | undefined> {
   try {
-    const bytes = await fs.readFile(p);
+    const bytes = await readBytes(p);
+    if (!bytes) return undefined;
     const text = bytes.toString('utf8');
     readingNotes.getStore()?.texts.set(p, text);
     if (text.includes('\uFFFD') && !Buffer.from(text, 'utf8').equals(bytes)) readingNotes.getStore()?.notUtf8.add(p);
@@ -96,7 +153,8 @@ export async function readTextIfExists(p: string): Promise<string | undefined> {
 
 export async function readBytesIfExists(p: string): Promise<Uint8Array | undefined> {
   try {
-    return new Uint8Array(await fs.readFile(p));
+    const bytes = await readBytes(p);
+    return bytes && new Uint8Array(bytes);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') return undefined;
@@ -149,7 +207,43 @@ export interface WalkOptions {
 }
 
 /** Collects during a call of `run` what was read, and what was passed over: links that `walkFiles` does not follow, and files that are not UTF-8. */
-export const readingNotes = new AsyncLocalStorage<{ links: Set<string>; notUtf8: Set<string>; texts: Map<string, string> }>();
+export const readingNotes = new AsyncLocalStorage<{
+  root: string;
+  realRoot: string;
+  refused: Map<string, string>;
+  links: Set<string>;
+  notUtf8: Set<string>;
+  texts: Map<string, string>;
+}>();
+
+export async function withSourceReads<T>(root: string, read: (notes: NonNullable<ReturnType<typeof readingNotes.getStore>>) => Promise<T>): Promise<T> {
+  // Direct adapter reads accept an absent root and return an empty bundle.
+  const realRoot = await fs.realpath(root).catch((err) => {
+    if (errorCode(err) !== 'ENOENT') throw err;
+    return path.resolve(root);
+  });
+  const notes = {
+    root, realRoot, refused: new Map<string, string>(),
+    links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>(),
+  };
+  return readingNotes.run(notes, () => read(notes));
+}
+
+export async function directoryEntries(dir: string, optional = true): Promise<Dirent[]> {
+  try {
+    const real = await sourcePath(dir);
+    if (real === undefined) return [];
+    const entries = await fs.readdir(real, { withFileTypes: true });
+    if (!sourceTree.getStore()?.nestedOutput || !readingNotes.getStore()) return entries;
+    return entries.filter((entry) => !inOutput(path.join(real, entry.name)));
+  } catch (err) {
+    const code = errorCode(err);
+    if (optional && (code === 'ENOENT' || code === 'ENOTDIR')) return [];
+    const root = readingNotes.getStore()?.root;
+    const rel = root ? path.relative(root, dir).split(path.sep).join('/') || '.' : dir;
+    throw new Error(`Cannot list directory '${rel}': ${code ?? errorMessage(err)}`, { cause: err });
+  }
+}
 
 const DEFAULT_SKIP_DIRS = ['.git', 'node_modules'];
 
@@ -158,12 +252,7 @@ export async function walkFiles(root: string, opts: WalkOptions = {}): Promise<s
   const skip = new Set([...DEFAULT_SKIP_DIRS, ...(opts.skipDirs ?? [])]);
   const out: string[] = [];
   async function visit(dirAbs: string, rel: string): Promise<void> {
-    let entries: Dirent[];
-    try {
-      entries = await fs.readdir(dirAbs, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = await directoryEntries(dirAbs, rel === '');
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
       if (entry.isSymbolicLink()) {
@@ -188,12 +277,7 @@ export async function walkDirs(root: string, opts: WalkOptions = {}): Promise<st
   const skip = new Set([...DEFAULT_SKIP_DIRS, ...(opts.skipDirs ?? [])]);
   const out: string[] = [];
   async function visit(dirAbs: string, rel: string): Promise<void> {
-    let entries: Dirent[];
-    try {
-      entries = await fs.readdir(dirAbs, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = await directoryEntries(dirAbs, rel === '');
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
       if (entry.isSymbolicLink() || !entry.isDirectory()) continue;
@@ -278,6 +362,7 @@ async function assertNoSymlinkEscape(realOutDir: string, target: string): Promis
 export interface InspectedFile {
   /** Path that would really be written, relative to the output directory. */
   path: string;
+  permissionRisk?: string;
   planned: string | Uint8Array;
   /** The existing file, if there is one. */
   before?: Uint8Array;
@@ -497,6 +582,7 @@ interface PreflightEntry {
   path: string;
   target: string;
   notes: string[];
+  permissionRisk?: string;
   /** The write to do; missing when `conflict` or `error` rules it out. */
   write?: Preflight;
   /** Why nothing can be written here, with or without `--force`. */
@@ -538,7 +624,7 @@ async function removeCreatedDirs(createdDirs: string[]): Promise<void> {
  * with another name the tool accepts (`opencode.jsonc` for `opencode.json`),
  * so a merge never creates a second config next to the user's own.
  */
-async function locateMergeTarget(
+export async function locateMergeTarget(
   outAbs: string,
   file: PlannedFile,
   planned: ReadonlySet<string>,
@@ -601,6 +687,24 @@ async function preflightFile(
     }
   }
 
+  const protect = (field: string): void => {
+    if (entry.permissionRisk) return;
+    entry.permissionRisk = field;
+    entry.needsForce = [entry.needsForce, `existing restrictions in ${field} would be removed or overridden; add them to the source, leave permissions out with --kinds, or accept it with --force`].filter(Boolean).join('; ');
+  };
+  if (relPath === '.gemini/policies/harness-bridge.toml' && !original) {
+    const policies = path.dirname(target);
+    const incoming = parseConfig('toml', contentToString(file.content)).value;
+    for (const name of await walkFiles(policies)) {
+      if (!name.toLowerCase().endsWith('.toml')) continue;
+      const policy = await readTomlIfExists(path.join(policies, name));
+      if (overridesPolicy(policy.value, incoming)) {
+        protect('other Gemini policy files');
+        break;
+      }
+    }
+  }
+
   if (!original) {
     // Validate planned merge content even for new files so we never emit
     // syntactically broken config files.
@@ -617,6 +721,9 @@ async function preflightFile(
     const isText = typeof file.content === 'string' && !isExecutable(file.mode ?? 0);
     const content = isText ? withEol(contentToString(file.content), dominantEol(existingText)) : file.content;
     const isSame = isText && existingText.replaceAll('\r\n', '\n') === contentToString(file.content).replaceAll('\r\n', '\n');
+    if (!isSame && (relPath === '.codex/rules/harness-bridge.rules' || relPath === '.gemini/policies/harness-bridge.toml') && losesPolicy(relPath, existingText, contentToString(file.content))) {
+      protect('the policy file');
+    }
     return plan('overwritten', isSame ? original.bytes : content, original);
   }
 
@@ -627,6 +734,7 @@ async function preflightFile(
   if (merged.status === 'invalid-planned') return { ...entry, error: merged.message };
   if (merged.status === 'invalid-existing') {
     entry.needsForce = merged.message;
+    if (/permission|tool_permissions|autoRun|approval_policy|sandbox_mode/.test(existingText)) protect('the unreadable config');
     return plan('overwritten', file.content, original);
   }
   // Unchanged text keeps the original bytes, even if they are not valid UTF-8.
@@ -641,7 +749,10 @@ async function preflightFile(
   }
   if (file.merge !== 'append-md' && changed) {
     const format = file.merge;
-    const [before, after] = [existingText, merged.text].map((text) => ({ text, value: parseConfig(format, text).value })) as [ConfigVersion, ConfigVersion];
+    const version = (text: string) => ({ text, value: parseConfig(format, text).value });
+    const [before, after] = [version(existingText), version(merged.text)];
+    const lower = relPath.endsWith('opencode.jsonc') ? await readJsoncIfExists(target.slice(0, -1)) : undefined;
+    const risk = permissionLoss(relPath, before.value ?? {}, after.value ?? {}, lower?.value as ParsedConfig['value']);
     const found = lostSecrets(format, before, after, isKept, relPath.startsWith('.gemini/') ? GEMINI_REFERENCE : undefined);
     const [lost, updated] = [found.lost.join(', '), found.updated.join(', ')];
     if (updated !== '') notes.push(`these secrets of the existing file took the value of the source: ${updated}`);
@@ -649,6 +760,7 @@ async function preflightFile(
       entry.needsForce = `it may hold the only copy of these secrets, and they would be gone: ${lost}; keep their values somewhere else and use --force, or choose another --out`;
       notes.push(`secrets were replaced or removed: ${lost}; their values are no longer in this file`);
     }
+    if (risk) protect(risk);
   }
   if (changed && !Buffer.from(existingText, 'utf8').equals(original.bytes)) {
     notes.push('the file is not valid UTF-8; undecodable bytes were replaced');
@@ -696,7 +808,7 @@ async function preflight(
     }
     const refused =
       entry.write &&
-      inspect?.({ path: entry.path, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
+      inspect?.({ path: entry.path, permissionRisk: entry.permissionRisk, planned: file.content, before: entry.write.original?.bytes, after: entry.write.data });
     entries.push(refused === undefined ? entry : { ...entry, error: refused, write: undefined });
   }
   return entries;

@@ -418,14 +418,25 @@ cuando existe).
   sustituye entero, para que tus credenciales no acaben en él. Una fusión que
   eliminaría la única copia de un secreto es un `CONFLICT` sin `--force`; consulta
   [Secretos](#secretos).
+- Las carpetas opcionales pueden faltar. Si no se puede listar una carpeta,
+  `convert` y `check` indican cuál es y se detienen antes de escribir archivos.
+- **Restricciones existentes** como `deny`, `ask` y `disableYoloMode` quedan
+  protegidas. Si un cambio eliminaría o desactivaría una, o una regla nueva la
+  anularía por completo, se bloquea todo el destino con `CONFLICT` salvo que uses
+  `--force`. Mira antes el informe de pérdidas y `check --diff`. Una regla más
+  amplia e igual de estricta o más, como `git *` en lugar de `git push *`, la
+  conserva. Una regla nueva que solo permite una parte, como `npm test` donde
+  preguntas por lo demás, es una excepción y se fusiona. En OpenCode, una `NOTE`
+  la nombra.
+- Si `--out` es un subdirectorio de `--src`, `convert` y `check` lo omiten
+  al leer el origen, incluso si un enlace apunta a él.
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
   archivos que el harness de origen también lee, como `AGENTS.md`, y añadir otros
   nuevos, como un `CLAUDE.md` junto a las instrucciones de Copilot; un aviso lo
   indica.
 - **Destinos existentes que no son de fusión** se informan como `CONFLICT` y se
   aborta toda la escritura de ese destino (código de salida `1`) salvo que
-  pases `--force`. Los destinos de fusión se fusionan aunque no pases
-  `--force`.
+  pases `--force`.
 - **Destinos de fusión existentes mal formados** se tratan como conflictos
   salvo que `--force` los sobrescriba.
 - **`--force`** sobrescribe archivos existentes que no son de fusión. Las
@@ -465,6 +476,11 @@ también cubre `git push --force`. Por eso, entre harnesses:
 Dentro del mismo harness, las reglas se escriben tal como estaban; en OpenCode,
 también en el mismo orden.
 
+Las rutas fijas como `CLAUDE.md` pueden enlazar a archivos normales dentro de
+`--src`. Se omiten y se notifican los enlaces al exterior o a nombres sensibles,
+los archivos especiales y los que superan 16 MiB. La búsqueda recursiva omite
+los enlaces que encuentra.
+
 ### Confinamiento al directorio de salida
 
 Las escrituras se limitan a `--out`:
@@ -496,8 +512,9 @@ nunca los incluyen. Consulta [Seguridad y secretos](#seguridad-y-secretos).
 | `env` | Se sustituyen por la referencia que documenta el destino: `${VAR}`, `${env:VAR}`, `{env:VAR}` o campos de Codex como `bearer_token_env_var`. Los nombres que debes definir se imprimen como líneas `.env` sin valores (`variables` en `--json`) |
 | `strip` | Se dejan fuera, con un diagnóstico |
 
-- Los valores que ya son referencias se conservan. Un prefijo como `Bearer ` se
-  queda en el archivo y un valor por defecto literal (`${KEY:-abc}`) se elimina.
+- `env` y `strip` conservan las referencias y los prefijos como `Bearer `.
+  Eliminan los secretos literales de los valores por defecto en `${KEY:-abc}`,
+  `${env:KEY:-abc}` y `{env:KEY:-abc}`, incluso para ajustes como `TZ`.
 - Si un destino no documenta sintaxis de variables, `env` deja fuera el valor y
   lo avisa: todo en Cline, Roo Code y Zed, las cabeceras de Grok y la mayoría de
   servidores MCP definidos dentro de un archivo de agente.
@@ -730,10 +747,12 @@ de formato en `docs/research-final/`:
   nunca fabrica código de plugins ni hooks.
 - **servidores MCP desactivados** → se dejan fuera con un aviso cuando la
   entrada del servidor no tiene forma de desactivarlo (Claude Code, Copilot,
-  Cursor, Gemini CLI, Grok), para que nunca salgan activados. Si un archivo de
-  destino existente aún tiene uno activado, por ejemplo de una conversión anterior,
-  un aviso lo nombra y `check` sale con `1`; no se elimina nada. Lo mismo vale para
-  los hooks desactivados.
+  Cursor, Gemini CLI, Grok), para que nunca salgan activados. `check` tiene en
+  cuenta `disabledMcpjsonServers` en los dos archivos de ajustes de Claude,
+  `mcp.excluded` de Gemini y las entradas V1 y V2 de OpenCode en JSON y JSONC.
+  Si la fusión prevista deja un servidor activado, un aviso lo nombra y `check`
+  sale con `1`. Un cambio pendiente en el ajuste de desactivación cuenta como
+  diferencia de archivo. También se avisa de los hooks que siguen activados.
 - **configuración solo global** →
   `harness-bridge-out/<target>/<file>.snippet.json` bajo `--out` con una nota
   en el informe.
@@ -788,7 +807,7 @@ el resultado y el informe de pérdidas.
 | `--kinds <kinds>` | Subconjunto separado por comas de `instructions`, `rules`, `skills`, `commands`, `agents`, `mcp`, `hooks`, `permissions` (por defecto todos) |
 | `--scope <scope>` | `project` (por defecto) o `user` |
 | `--dry-run` | Imprime el plan de archivos enmascarado y los diagnósticos, con los nombres de archivo que se usarían de verdad (por ejemplo, un `opencode.jsonc` existente); no escribe nada (si se pide `--report`, el archivo de informe sí se escribe). Sale con `1` si la ejecución real rechazaría algún archivo |
-| `--force` | Sobrescribe archivos existentes que no son de fusión |
+| `--force` | Permite sobrescrituras y fusiones que podrían debilitar restricciones o eliminar secretos |
 | `--no-validate` | Escribe los archivos sin comprobarlos con el formato documentado del destino; la salida, `--json` y `--report` lo indican. No es una clave del archivo de configuración, para que un repositorio no pueda desactivar la comprobación por ti |
 | `--opencode-config <v>` | Dialecto de configuración de OpenCode: `v1` (por defecto) o `v2`; los valores no válidos salen con `2` |
 | `--legacy-prompts` | Solo Copilot: escribe los comandos como archivos de prompt obsoletos `.github/prompts/*.prompt.md` en lugar de skills solo manuales (`--no-legacy-prompts` anula el ajuste de la configuración) |
@@ -797,7 +816,7 @@ el resultado y el informe de pérdidas.
 | `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
 | `--model-map <entradas>` | Sustituye nombres de modelo: `"sonnet=claude-sonnet-5-5,codex:opus=<modelo>"` (repetible; `<id de harness>:` limita la entrada a un destino; las entradas mal formadas o repetidas salen con `2`) |
 | `--expand-imports` | Inserta el contenido de los imports `@ruta` de las instrucciones en los destinos que no tienen imports (ver abajo) |
-| `--report <file>` | Escribe el informe Markdown (plan de archivos + diagnósticos, sin valores secretos) |
+| `--report <file>` | Escribe el informe Markdown (plan de archivos y diagnósticos, sin valores secretos). Usa un archivo aparte. Si la ruta coincide con una entrada, la configuración cargada o una salida prevista, o su nombre se lee como configuración, la ejecución se detiene antes de escribir, incluso con `--force` |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
 | `-h`, `--help` | Muestra la ayuda del comando |
 

@@ -26,7 +26,7 @@ import { harnessVariableDiagnostics } from './harness-variables.js';
 import { portablePermissions, WEAKENED } from './permission-rules.js';
 import { DOCUMENTED_EVENTS } from '../ir/events.js';
 import { parseRuleString } from '../ir/tools.js';
-import { readingNotes, statSafe } from '../util/fs.js';
+import { statSafe, withSourceReads } from '../util/fs.js';
 import { isPrivateFile, COPILOT_IMPORT_FILES, moveImports } from '../util/imports.js';
 
 const registry = new Map<HarnessId, Adapter>();
@@ -230,10 +230,14 @@ const LINK_KINDS: [folder: RegExp, kind: ArtifactKind][] = [
  * The links in harness folders that were passed over, and the files that lost
  * bytes.  Links may lead out of the project, so they are not followed.
  */
-function readingDiagnostics(root: string, { links, notUtf8 }: { links: ReadonlySet<string>; notUtf8: ReadonlySet<string> }): Diagnostic[] {
+function readingDiagnostics(root: string, { links, notUtf8, refused }: { links: ReadonlySet<string>; notUtf8: ReadonlySet<string>; refused: ReadonlyMap<string, string> }): Diagnostic[] {
   const relative = (files: ReadonlySet<string>): string[] => [...files].map((file) => path.relative(root, file).split(path.sep).join('/')).sort();
   const kindOf = (rel: string): ArtifactKind => LINK_KINDS.find(([folder]) => folder.test(`/${rel}`))?.[1] ?? 'instructions';
   return [
+    ...[...refused].map(([file, reason]) => {
+      const rel = path.relative(root, file).split(path.sep).join('/');
+      return diag('warn', 'dropped', kindOf(rel), `Skipped '${rel}' because ${reason}`, rel);
+    }),
     ...relative(links)
       .filter((rel) => /^(?:\.|(?:Documents\/)?Cline\/)/.test(rel))
       .map((rel) => diag('warn', 'dropped', kindOf(rel), `'${rel}' is a symbolic link; links are not followed, so what it leads to is not converted`, rel)),
@@ -251,10 +255,12 @@ function register(adapter: Adapter): void {
   registry.set(adapter.id, {
     ...adapter,
     async read(root, opts) {
-      const notes = { links: new Set<string>(), notUtf8: new Set<string>(), texts: new Map<string, string>() };
-      const bundle = await readingNotes.run(notes, () => adapter.read(root, opts));
-      sourceTexts.set(bundle, notes.texts);
-      bundle.diagnostics.push(...readingDiagnostics(root, notes));
+      const bundle = await withSourceReads(root, async (notes) => {
+        const read = await adapter.read(root, opts);
+        sourceTexts.set(read, notes.texts);
+        read.diagnostics.push(...readingDiagnostics(root, notes));
+        return read;
+      });
       if (opts.scope === 'user') bundle.scope = 'user';
       separateNames(bundle);
       resolveServerNames(bundle);

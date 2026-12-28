@@ -12,6 +12,7 @@ import { constants as fsConstants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { inOutput, sourceTree } from './source-tree.js';
 import type { Bundle, Diagnostic, HarnessId, Instruction, Scope } from '../ir/types.js';
 import { makeDiagnostic } from './diagnostics.js';
 
@@ -49,7 +50,7 @@ const SECRET_FILE_RE = new RegExp(
 );
 const PRIVATE_KEY_RE = /-----BEGIN [A-Z ]*PRIVATE KEY/;
 
-function mayHoldSecrets(relPath: string): boolean {
+export function mayHoldSecrets(relPath: string): boolean {
   const parts = relPath.split(/[\\/]/);
   const file = parts.pop() ?? '';
   return SECRET_FILE_RE.test(file) || parts.some((dir) => SECRET_DIRS.has(dir.toLowerCase()));
@@ -204,7 +205,9 @@ async function loadImport(spec: string, from: ImportingFile, run: ExpansionRun):
   } catch {
     return { problem: 'file not found' };
   }
+  if (inOutput(real)) return { problem: 'it is in the output directory' };
   if (!isInside(run.root, real)) return { problem: 'it is outside the source directory (through a symlink)' };
+  sourceTree.getStore()?.inputs?.add(real);
   if (mayHoldSecrets(path.relative(run.root, real))) return { problem: 'the file may hold secrets' };
   if (isPrivateFile(file) || isPrivateFile(real)) return { problem: 'it is a private file' };
   if (from.stack.includes(real)) return { problem: 'it is an import cycle' };
