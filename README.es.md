@@ -423,9 +423,10 @@ cuando existe).
 - **Restricciones existentes** como `deny` y `ask` quedan protegidas. Si un cambio
   eliminaría una, o una regla nueva la anularía por completo, se bloquea todo el
   destino con `CONFLICT` salvo que uses `--force`. Mira antes el informe de
-  pérdidas y `check --diff`. Una regla nueva que solo permite una parte, como
-  `npm test` donde preguntas por lo demás, es una excepción y se fusiona. En
-  OpenCode, una `NOTE` la nombra.
+  pérdidas y `check --diff`. Una regla más amplia e igual de estricta o más, como
+  `git *` en lugar de `git push *`, la conserva. Una regla nueva que solo permite
+  una parte, como `npm test` donde preguntas por lo demás, es una excepción y se
+  fusiona. En OpenCode, una `NOTE` la nombra.
 - Si `--out` es un subdirectorio de `--src`, `convert` y `check` lo omiten
   al leer el origen, incluso si un enlace apunta a él.
 - **Convertir en el mismo sitio** (`--out .`, el valor por defecto) puede cambiar
@@ -814,7 +815,7 @@ el resultado y el informe de pérdidas.
 | `--config <file>` / `--no-config` | Usa otro archivo de configuración, o ninguno |
 | `--model-map <entradas>` | Sustituye nombres de modelo: `"sonnet=claude-sonnet-5-5,codex:opus=<modelo>"` (repetible; `<id de harness>:` limita la entrada a un destino; las entradas mal formadas o repetidas salen con `2`) |
 | `--expand-imports` | Inserta el contenido de los imports `@ruta` de las instrucciones en los destinos que no tienen imports (ver abajo) |
-| `--report <file>` | Escribe el informe Markdown (plan de archivos y diagnósticos, sin valores secretos). Usa un archivo aparte. Si la ruta coincide con una entrada, la configuración cargada o una salida prevista, la ejecución se detiene antes de escribir, incluso con `--force` |
+| `--report <file>` | Escribe el informe Markdown (plan de archivos y diagnósticos, sin valores secretos). Usa un archivo aparte. Si la ruta coincide con una entrada, la configuración cargada o una salida prevista, o su nombre se lee como configuración, la ejecución se detiene antes de escribir, incluso con `--force` |
 | `--json` | Imprime JSON legible por máquina con los secretos enmascarados |
 | `-h`, `--help` | Muestra la ayuda del comando |
 

@@ -1,12 +1,14 @@
 import { isDeepStrictEqual as equal } from 'node:util';
+import { parsePrefixRules } from '../adapters/codex-rules.js';
 import { patternCovers, rulesOverlap } from '../adapters/permission-rules.js';
+import { parseRuleString, type ParsedRule } from '../ir/tools.js';
 import { deepMerge, parseConfig } from './merge.js';
 
 type Config = Record<string, unknown>;
 const object = (v: unknown): Config => v && typeof v === 'object' && !Array.isArray(v) ? v as Config : {};
 const list = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
 const removed = (before: unknown, after: unknown): boolean => list(before).some((v) => !list(after).some((other) => equal(v, other)));
-const rank = (v: unknown): number => v === 'deny' ? 2 : v === 'ask' || v === 'confirm' ? 1 : 0;
+const rank = (v: unknown): number => v === 'deny' || v === 'forbidden' ? 2 : v === 'ask' || v === 'confirm' || v === 'prompt' ? 1 : 0;
 
 /** Flatten both OpenCode formats in evaluation order, including shorthand defaults. */
 function ordered(config: Config): Config[] {
@@ -16,29 +18,28 @@ function ordered(config: Config): Config[] {
     expand(rules).map(([resource, effect]) => ({ action, resource, effect })));
 }
 
-/** OpenCode V2 calls the `bash` action `shell`. */
-const action = (rule: Config): string => (rule.action === 'shell' ? 'bash' : String(rule.action ?? '*'));
+/** The names of OpenCode V2 for actions of V1, and the tools that both put under `edit`. */
+const ACTIONS = new Map<unknown, string>([['shell', 'bash'], ['subagent', 'task'], ['write', 'edit'], ['patch', 'edit']]);
+const action = (rule: Config): string => ACTIONS.get(rule.action) ?? String(rule.action ?? '*');
 const resource = (rule: Config): string => String(rule.resource ?? '*');
 const covers = (broad: Config, rule: Config): boolean =>
   patternCovers(action(broad), action(rule)) && patternCovers(resource(broad), resource(rule));
 
 /**
- * Last match wins.  An old restriction is lost when it is gone or weaker, or
- * when a later weaker rule applies to all of it.  A later rule for only a part
- * of it is an exception, such as `npm test` where the rest asks: adding those
- * is what an import of permissions is for, and a note names them.
+ * Last match wins.  An old restriction is lost when no rule as strict covers
+ * it, or when a later weaker rule applies to all of it.  A later rule for only
+ * a part of it is an exception, such as `npm test` where the rest asks: adding
+ * those is what an import of permissions is for, and a note names them.
  */
 function losesOrderedRule(before: Config[], after: Config[]): boolean {
-  const positions = (rules: Config[]) => new Map(rules.map((rule, i) => [JSON.stringify(rule), i]));
-  const [old, next] = [positions(before), positions(after)];
+  const name = (rule: Config): string => JSON.stringify([action(rule), resource(rule), rule.effect]);
+  const old = new Map(before.map((rule, i) => [name(rule), i]));
   return before.some((rule, i) => {
     const strength = rank(rule.effect);
-    if (!strength) return false;
-    if (before.slice(i + 1).some((later) => rank(later.effect) < strength && covers(later, rule))) return false; // it never applied
-    const at = next.get(JSON.stringify(rule)) ?? (strength === 1 ? next.get(JSON.stringify({ ...rule, effect: 'deny' })) : undefined);
-    if (at === undefined) return true;
-    return after.slice(at + 1).some((other) => {
-      if (rank(other.effect) >= strength || (old.get(JSON.stringify(other)) ?? -1) > i) return false;
+    if (!strength || before.slice(i + 1).some((later) => covers(later, rule))) return false; // it never applied
+    const at = after.findLastIndex((other) => rank(other.effect) >= strength && covers(other, rule));
+    return at < 0 || after.slice(at + 1).some((other) => {
+      if (rank(other.effect) >= strength || (old.get(name(other)) ?? -1) > i) return false;
       const isException = covers(rule, other) && !covers(other, rule);
       return !isException && rulesOverlap(`${action(rule)}(${resource(rule)})`, `${action(other)}(${resource(other)})`);
     });
@@ -60,10 +61,25 @@ function losesZedRule(before: Config, after: Config): boolean {
 /** The modes of Claude Code, from strict to loose. */
 const MODES = ['plan', 'dontAsk', 'default', 'acceptEdits', 'auto', 'bypassPermissions'];
 function isLooserMode(before: unknown, after: unknown): boolean {
-  if (before === after) return false;
-  const [a, b] = [before ?? 'default', after ?? 'default'].map((mode) => MODES.indexOf(String(mode))) as [number, number];
-  return a < 0 || b < 0 || b > a;
+  const [a, b] = [before, after].map((mode) => (mode === undefined || mode === null || mode === 'manual' ? 'default' : mode)); // two names of one mode
+  if (a === b) return false;
+  const [from, to] = [MODES.indexOf(String(a)), MODES.indexOf(String(b))];
+  return from < 0 || to < 0 || to > from;
 }
+
+/**
+ * True when a wider rule keeps a narrower one: the one for the whole tool, or a
+ * command that is the start of the other.  Other patterns have to be the same,
+ * because a star may stop at the next folder or need an argument.
+ */
+function keepsRule(kept: unknown, rule: unknown): boolean {
+  if (equal(kept, rule)) return true;
+  if (typeof kept !== 'string' || typeof rule !== 'string') return false;
+  const [a, b] = [kept, rule].map((text) => parseRuleString(text.replace(/:\*\)$/, ' *)'))) as [ParsedRule, ParsedRule]; // `git:*` is `git *`
+  if (a.tool !== b.tool || a.specifier === undefined) return a.tool === b.tool;
+  return a.tool === 'Bash' && /^[^*?]*\*?$/.test(a.specifier) && patternCovers(a.specifier, b.specifier ?? '*');
+}
+const losesRule = (before: unknown, after: unknown[]): boolean => list(before).some((rule) => !after.some((kept) => keepsRule(kept, rule)));
 
 /** Compare the actual merged values, without quoting potentially private rules. */
 export function permissionLoss(file: string, before: Config, after: Config, lower?: Config): string | undefined {
@@ -91,7 +107,7 @@ export function permissionLoss(file: string, before: Config, after: Config, lowe
     const a = object(before[key]);
     const b = object(after[key]);
     // What was asked for and is denied now did not get weaker.
-    const lost = [...(removed(a.ask, [...list(b.ask), ...list(b.deny)]) ? ['ask'] : []), ...(removed(a.deny, b.deny) ? ['deny'] : [])];
+    const lost = [...(losesRule(a.ask, [...list(b.ask), ...list(b.deny)]) ? ['ask'] : []), ...(losesRule(a.deny, list(b.deny)) ? ['deny'] : [])];
     if (lost.length) return lost.map((effect) => `${key}.${effect}`).join(', ');
     if (isLooserMode(a.defaultMode, b.defaultMode)) return 'permissions.defaultMode';
   }
@@ -121,17 +137,22 @@ export function overridesPolicy(own: unknown, planned: unknown): boolean {
     strength(rule) > strength(next) && !(Number(rule.priority) > Number(next.priority)) && !isOtherOrPart(next, rule)));
 }
 
-/** True when a restriction of one of our own policy files is not in the new version. */
+/**
+ * True when a restriction of one of our own policy files is not in the new
+ * version.  In both formats a rule for the first words covers longer commands.
+ */
 export function losesPolicy(file: string, before: string, after: string): boolean {
   if (file.endsWith('.toml')) {
     const old = parseConfig('toml', before).value;
     if (!old) return /deny|ask_user/.test(before);
     const next = policies(parseConfig('toml', after).value);
-    return policies(old).some((rule) => strength(rule) > 0
-      && !next.some((other) => strength(other) >= strength(rule) && equal({ ...other, decision: 0, priority: 0 }, { ...rule, decision: 0, priority: 0 })));
+    const rest = (rule: Config): Config => ({ ...rule, decision: 0, priority: 0, commandPrefix: 0 });
+    const prefixes = (rule: Config): string[] => [rule.commandPrefix ?? ''].flat().map(String);
+    return policies(old).some((rule) => strength(rule) > 0 && !next.some((other) => strength(other) >= strength(rule) && equal(rest(other), rest(rule))
+      && prefixes(rule).every((own) => prefixes(other).some((prefix) => prefix === '' || `${own} `.startsWith(`${prefix} `)))));
   }
-  const blocks = (text: string): string[] => (text.match(/prefix_rule\([^]*?\)/g) ?? []).map((block) => block.replace(/\s|,(?=\s*\))/g, ''));
-  const strict = /"(?:forbidden|prompt)"/;
-  const [own, next] = [blocks(before).filter((block) => strict.test(block)), blocks(after)];
-  return own.length === 0 ? strict.test(before) : removed(own, next);
+  const [own, next] = [parsePrefixRules(before), parsePrefixRules(after)];
+  if (own.errors.length > 0) return /forbidden|prompt/.test(before);
+  return own.rules.some((rule) => rank(rule.decision) > 0
+    && !next.rules.some((other) => rank(other.decision) >= rank(rule.decision) && other.pattern.every((word, i) => equal(word, rule.pattern[i]))));
 }

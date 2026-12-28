@@ -1,8 +1,10 @@
+import type { Stats } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import type { PlannedFile } from '../ir/types.js';
-import { ConfigError } from '../config.js';
-import { locateMergeTarget, resolveOutputPath } from './fs.js';
+import { CONFIG_FILE_NAMES, ConfigError } from '../config.js';
+import { resolveOutputPath } from './fs.js';
+import { ALTERNATIVE_CONFIG_NAMES } from './merge.js';
 import { caseInsensitiveKey } from './portable-names.js';
 
 /** Resolve links in parents even for files that convert has yet to create. */
@@ -16,27 +18,35 @@ async function resolved(file: string): Promise<string> {
   }
 }
 
+/** What is at `file`, or at the closest parent that exists. */
+async function nearest(file: string): Promise<Stats | undefined> {
+  const parent = path.dirname(file);
+  return (await fs.stat(file).catch(() => undefined)) ?? (parent === file ? undefined : nearest(parent));
+}
+
 /** Check every target before the first write, including targets that may be refused. */
 export async function reserveReport(
   report: string, inputs: Set<string>, out: string, plans: PlannedFile[][],
 ): Promise<void> {
   const file = path.resolve(report);
   const conflict = () => new ConfigError('--report must be a separate regular file, distinct from inputs, project config and output files');
+  const key = (name: string) => process.platform === 'linux' ? name : caseInsensitiveKey(name);
   // Planned paths treat both separators alike, even on POSIX.
-  if (path.basename(file).includes('\\')) throw conflict();
+  if (path.basename(file).includes('\\') || CONFIG_FILE_NAMES.some((name) => name === key(path.basename(file)))) throw conflict();
+  // The folder may not exist yet, but what is above it cannot be a file.
+  if ((await nearest(path.dirname(file)))?.isDirectory() === false) throw conflict();
   const stat = await fs.lstat(file, { bigint: true }).catch((err) => {
     if (err.code !== 'ENOENT') throw err;
     return undefined;
   });
   if (stat && !stat.isFile()) throw conflict();
-  const key = (name: string) => process.platform === 'linux' ? name : caseInsensitiveKey(name);
   const destination = key(await resolved(file));
-  for (const files of plans) {
-    const planned = new Set(files.map((item) => resolveOutputPath(out, item.path)));
-    for (const item of files) {
-      inputs.add(resolveOutputPath(out, item.path));
-      inputs.add((await locateMergeTarget(out, item, planned)).target);
-    }
+  for (const item of plans.flat()) {
+    const target = resolveOutputPath(out, item.path);
+    inputs.add(target);
+    // The harness also reads the other name, even when there is no such file yet.
+    const other = item.merge && ALTERNATIVE_CONFIG_NAMES[path.basename(target)];
+    if (other) inputs.add(path.join(path.dirname(target), other));
   }
   for (const input of inputs) {
     const name = key(await resolved(path.resolve(input)));

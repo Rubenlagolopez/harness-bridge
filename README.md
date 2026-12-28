@@ -405,7 +405,8 @@ include `field` when present).
 - **Existing restrictions** such as `deny` and `ask` are protected. If a change
   would remove one, or a new rule would override all of it, the whole target is a
   `CONFLICT` without `--force`. Look at the loss report and `check --diff` first.
-  A new rule that allows only a part, such as `npm test` where you ask for the
+  A wider rule that is at least as strict, such as `git *` for `git push *`, keeps
+  it. A new rule that allows only a part, such as `npm test` where you ask for the
   rest, is an exception and is merged. For OpenCode a `NOTE` names it.
 - If `--out` is a subdirectory of `--src`, `convert` and `check` skip that
   directory when reading the source, including when a link points to it.
@@ -776,7 +777,7 @@ result and loss report.
 | `--config <file>` / `--no-config` | Use another config file, or none |
 | `--model-map <entries>` | Replace model names: `"sonnet=claude-sonnet-5-5,codex:opus=<model>"` (repeatable; `<harness id>:` limits an entry to one target; malformed or repeated entries exit `2`) |
 | `--expand-imports` | Inline `@path` instruction imports for targets that have no imports (see below) |
-| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values). Use a separate file. A path shared with an input, the loaded config or planned output stops the run before any writes, even with `--force` |
+| `--report <file>` | Write the Markdown report (file plan + diagnostics, no secret values). Use a separate file. A path shared with an input, the loaded config or planned output, or a name that is read as configuration, stops the run before any writes, even with `--force` |
 | `--json` | Print machine-readable JSON with secrets masked |
 | `-h`, `--help` | Show command help |
 

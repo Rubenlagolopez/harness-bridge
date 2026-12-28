@@ -2,6 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { check, convert, type ConvertOptions } from '../../src/index.js';
+import { losesPolicy, permissionLoss } from '../../src/util/permission-loss.js';
 import { listFilesRel, makeTempDir, removeDir, runCli } from '../helpers.js';
 
 let root: string;
@@ -100,14 +101,62 @@ describe('existing restrictions', () => {
 
   it.each(['codex', 'gemini-cli'] as const)('does not call a stricter %s policy a loss', async (to) => {
     const opts: ConvertOptions = { src, out, from: 'claude-code', to };
-    await put(src, settings, { permissions: { deny: ['Bash(rm *)'] } });
+    await put(src, settings, { permissions: { deny: ['Bash(git push *)'] } });
     await convert(opts);
     const messages = async (deny: string[]) => {
       await put(src, settings, { permissions: { deny } });
       return JSON.stringify((await convert(opts)).targets[0]);
     };
-    expect(await messages(['Bash(rm *)', 'Bash(sudo *)'])).not.toContain('existing restrictions');
+    expect(await messages(['Bash(git push *)', 'Bash(sudo *)'])).not.toContain('existing restrictions');
+    expect(await messages(['Bash(git *)', 'Bash(sudo *)'])).not.toContain('existing restrictions');
+    expect(await messages(['Bash(git push origin *)', 'Bash(sudo *)'])).toContain('existing restrictions');
     expect(await messages(['Bash(sudo *)'])).toContain('existing restrictions');
+  });
+
+  const claude = (permissions: object) => ({ permissions });
+  const opencode = (...rules: [action: string, resource: string, effect: string][]) =>
+    ({ permissions: rules.map(([action, resource, effect]) => ({ action, resource, effect })) });
+  it.each([
+    ['the other name of the default mode', settings, claude({ defaultMode: 'manual' }), claude({ defaultMode: 'default' })],
+    ['a wider rule', settings, claude({ deny: ['Bash(git push *)', 'Bash(git pull:*)', 'Bash(rm)'], ask: ['Read(src/**)'] }), claude({ deny: ['Bash(git *)', 'Bash(rm *)'], ask: ['Read'] })],
+    ['a wider and stricter rule', settings, claude({ ask: ['Bash(git push *)', 'Write(src/**)'] }), claude({ deny: ['Bash(git *)', 'Write'] })],
+    ['another name of an action', 'opencode.json', opencode(['write', 'src/**', 'deny'], ['subagent', '*', 'ask']), opencode(['edit', 'src/**', 'deny'], ['task', '*', 'ask'])],
+    ['another order of the keys', 'opencode.json', { permissions: [{ effect: 'deny', resource: 'rm *', action: 'shell' }] }, opencode(['shell', 'rm *', 'deny'])],
+    ['a rule that a later one repeats', 'opencode.json', opencode(['shell', 'rm *', 'deny'], ['shell', '*', 'deny']), opencode(['shell', '*', 'deny'])],
+    ['a wider OpenCode rule', 'opencode.json', opencode(['shell', 'git push *', 'ask']), opencode(['shell', 'git *', 'deny'], ['shell', 'npm *', 'allow'])],
+  ])('does not call %s a loss', (_, file, before, after) => {
+    expect(permissionLoss(file, before, after)).toBeUndefined();
+  });
+
+  it.each([
+    ['a looser mode', settings, claude({ defaultMode: 'manual' }), claude({ defaultMode: 'acceptEdits' })],
+    ['an unknown mode', settings, claude({ defaultMode: 'default' }), claude({ defaultMode: 'new' })],
+    ['a narrower rule', settings, claude({ deny: ['Bash(git *)'] }), claude({ deny: ['Bash(git push *)'] })],
+    ['a rule for whole words only', settings, claude({ deny: ['Bash(git*)'] }), claude({ deny: ['Bash(git *)'] })],
+    ['a rule with a star in the middle', settings, claude({ deny: ['Bash(npm run test)'] }), claude({ deny: ['Bash(npm * test *)'] })],
+    ['a rule with a question mark, which is no wildcard', settings, claude({ deny: ['Bash(ls a)'] }), claude({ deny: ['Bash(ls ?)'] })],
+    ['a wider but weaker rule', settings, claude({ deny: ['Bash(git push *)'] }), claude({ ask: ['Bash'] })],
+    ['a rule of another tool', settings, claude({ deny: ['Read(.env)'] }), claude({ deny: ['Write'] })],
+    ['a path pattern, in which a star stops at a folder', settings, claude({ deny: ['Read(/src/a/*.ts)'] }), claude({ deny: ['Read(/src/*.ts)'] })],
+    ['a wider OpenCode rule with a hole', 'opencode.json', opencode(['shell', 'git push *', 'deny']), opencode(['shell', 'git *', 'deny'], ['shell', 'git push *', 'allow'])],
+    ['a later rule under another name', 'opencode.json', opencode(['edit', 'src/**', 'deny']), opencode(['edit', 'src/**', 'deny'], ['write', '*', 'allow'])],
+  ])('calls %s a loss', (_, file, before, after) => {
+    expect(permissionLoss(file, before, after)).toBeDefined();
+  });
+
+  it('compares Codex rules by what they match', () => {
+    const rule = (pattern: unknown[], decision: string, why = 'x') => `prefix_rule(\n    pattern = ${JSON.stringify(pattern)},\n    decision = "${decision}",\n    justification = "${why}",\n)\n`;
+    const loses = (before: string, after: string) => losesPolicy('.codex/rules/harness-bridge.rules', before, after);
+    const rm = rule(['rm'], 'forbidden');
+    const push = rule(['git', 'push'], 'prompt');
+    expect(loses(push + rm, rule(['git'], 'forbidden', 'other (words)') + rm)).toBe(false);
+    expect(loses(rm + rule(['ls'], 'allow'), rm)).toBe(false);
+    expect(loses(rule(['git'], 'forbidden'), rule(['git', 'push'], 'forbidden'))).toBe(true);
+    expect(loses(rm, rule(['rm'], 'prompt'))).toBe(true);
+    expect(loses(rule(['python', '-c', 'print(1)'], 'forbidden') + rm, rm)).toBe(true);
+    expect(loses(rule(['a b'], 'forbidden'), rule(['ab'], 'forbidden'))).toBe(true);
+    expect(loses(rule(['git', ['push', 'pull']], 'forbidden'), rule(['git', ['push']], 'forbidden'))).toBe(true);
+    expect(loses('prefix_rule(pattern=["rm"], decision="forbidden"', rm)).toBe(true); // it cannot be read
   });
 });
 
@@ -211,6 +260,19 @@ describe('report paths', () => {
     expect(await read(out, 'opencode.jsonc')).toBe('{}');
     for (let i = 0; i < 2; i++) expect(runCli([...args, path.join(out, 'report.md')]).status).toBe(0);
     expect(await read(out, 'report.md')).toContain('# harness-bridge conversion report');
+  });
+
+  it('refuses names that would be read as configuration later, and a file as a folder', async () => {
+    await put(src, '.claude/settings.json', { permissions: { deny: ['Bash'] } });
+    await put(root, 'notes.txt', 'mine');
+    const args = ['convert', '--from', 'claude-code', '--to', 'opencode', '--src', src, '--out', out, '--report'];
+    for (const file of ['out/opencode.jsonc', '.harness-bridge.json', '.harness-bridge.jsonc', 'notes.txt/report.md', 'notes.txt/new/report.md']) {
+      const result = runCli([...args, path.join(root, file)]);
+      expect(result.stderr, file).toContain('--report');
+      expect(result.status, file).toBe(2);
+      expect(await listFilesRel(out)).toEqual([]);
+    }
+    expect(await read(root, 'notes.txt')).toBe('mine');
   });
 
   it.skipIf(process.platform === 'win32')('protects linked inputs and future outputs through parent aliases', async () => {
