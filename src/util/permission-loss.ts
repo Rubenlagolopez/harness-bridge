@@ -67,6 +67,9 @@ function isLooserMode(before: unknown, after: unknown): boolean {
   return from < 0 || to < 0 || to > from;
 }
 
+/** Gemini CLI and Devin compare the first words of a command. */
+const startsWith = (command: string, words: string): boolean => `${command} `.startsWith(`${words} `);
+
 /**
  * True when a wider rule keeps a narrower one: the one for the whole tool, or a
  * command that is the start of the other.  Other patterns have to be the same,
@@ -77,6 +80,7 @@ function keepsRule(kept: unknown, rule: unknown): boolean {
   if (typeof kept !== 'string' || typeof rule !== 'string') return false;
   const [a, b] = [kept, rule].map((text) => parseRuleString(text.replace(/:\*\)$/, ' *)'))) as [ParsedRule, ParsedRule]; // `git:*` is `git *`
   if (a.tool !== b.tool || a.specifier === undefined) return a.tool === b.tool;
+  if (a.tool === 'Exec') return startsWith(b.specifier ?? '', a.specifier);
   return a.tool === 'Bash' && /^[^*?]*\*?$/.test(a.specifier) && patternCovers(a.specifier, b.specifier ?? '*');
 }
 const losesRule = (before: unknown, after: unknown[]): boolean => list(before).some((rule) => !after.some((kept) => keepsRule(kept, rule)));
@@ -149,7 +153,7 @@ export function losesPolicy(file: string, before: string, after: string): boolea
     const rest = (rule: Config): Config => ({ ...rule, decision: 0, priority: 0, commandPrefix: 0 });
     const prefixes = (rule: Config): string[] => [rule.commandPrefix ?? ''].flat().map(String);
     return policies(old).some((rule) => strength(rule) > 0 && !next.some((other) => strength(other) >= strength(rule) && equal(rest(other), rest(rule))
-      && prefixes(rule).every((own) => prefixes(other).some((prefix) => prefix === '' || `${own} `.startsWith(`${prefix} `)))));
+      && prefixes(rule).every((own) => prefixes(other).some((prefix) => prefix === '' || startsWith(own, prefix)))));
   }
   const [own, next] = [parsePrefixRules(before), parsePrefixRules(after)];
   if (own.errors.length > 0) return /forbidden|prompt/.test(before);

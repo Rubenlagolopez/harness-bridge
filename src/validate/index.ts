@@ -111,7 +111,7 @@ export async function validateDirectory(id: HarnessId, dir: string): Promise<Dir
   return withSourceReads(dir, async (notes) => {
     const result = await checkFiles(id, dir);
     for (const [file, reason] of notes.refused) {
-      result.issues.push({ file: path.relative(dir, file), level: 'error', key: '', message: reason, source: 'source file' });
+      result.issues.push({ file: path.relative(dir, file).split(path.sep).join('/'), level: 'error', key: '', message: reason, source: 'source file' });
     }
     return result;
   });
