@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { check, convert, type ConvertOptions } from '../../src/index.js';
-import { losesPolicy, permissionLoss } from '../../src/util/permission-loss.js';
+import { losesPolicy, overridesPolicy, permissionLoss } from '../../src/util/permission-loss.js';
 import { listFilesRel, makeTempDir, removeDir, runCli } from '../helpers.js';
 
 let root: string;
@@ -114,6 +114,7 @@ describe('existing restrictions', () => {
   });
 
   const claude = (permissions: object) => ({ permissions });
+  const zed = (terminal: object) => ({ agent: { tool_permissions: { tools: { terminal } } } });
   const opencode = (...rules: [action: string, resource: string, effect: string][]) =>
     ({ permissions: rules.map(([action, resource, effect]) => ({ action, resource, effect })) });
   it.each([
@@ -121,6 +122,9 @@ describe('existing restrictions', () => {
     ['a wider rule', settings, claude({ deny: ['Bash(git push *)', 'Bash(git pull:*)', 'Bash(rm)'], ask: ['Read(src/**)'] }), claude({ deny: ['Bash(git *)', 'Bash(rm *)'], ask: ['Read'] })],
     ['a wider and stricter rule', settings, claude({ ask: ['Bash(git push *)', 'Write(src/**)'] }), claude({ deny: ['Bash(git *)', 'Write'] })],
     ['a wider rule of Devin', '.devin/config.json', claude({ deny: ['Exec(git push)'] }), claude({ deny: ['Exec(git)'] })],
+    ['a whole tool in the other spelling of Devin', '.devin/config.json', claude({ deny: ['Read(.env)', 'Exec(git push)'] }), claude({ deny: ['read', 'exec'] })],
+    ['a stricter sandbox', '.codex/config.toml', { sandbox_mode: 'danger-full-access', approval_policy: 'on-request' }, { sandbox_mode: 'read-only', approval_policy: 'untrusted' }],
+    ['a question where Zed denies the rest', '.zed/settings.json', zed({ default: 'deny', always_confirm: [{ pattern: 'rm' }] }), zed({ default: 'deny', always_confirm: [{ pattern: 'ls' }] })],
     ['another name of an action', 'opencode.json', opencode(['write', 'src/**', 'deny'], ['subagent', '*', 'ask']), opencode(['edit', 'src/**', 'deny'], ['task', '*', 'ask'])],
     ['another order of the keys', 'opencode.json', { permissions: [{ effect: 'deny', resource: 'rm *', action: 'shell' }] }, opencode(['shell', 'rm *', 'deny'])],
     ['a rule that a later one repeats', 'opencode.json', opencode(['shell', 'rm *', 'deny'], ['shell', '*', 'deny']), opencode(['shell', '*', 'deny'])],
@@ -138,12 +142,32 @@ describe('existing restrictions', () => {
     ['a rule with a question mark, which is no wildcard', settings, claude({ deny: ['Bash(ls a)'] }), claude({ deny: ['Bash(ls ?)'] })],
     ['the start of a word in Devin', '.devin/config.json', claude({ deny: ['Exec(github)'] }), claude({ deny: ['Exec(git)'] })],
     ['a wider but weaker rule', settings, claude({ deny: ['Bash(git push *)'] }), claude({ ask: ['Bash'] })],
+    ['a switch that goes off', settings, claude({ blockReadsOutsideWorkingDirectories: true }), claude({ blockReadsOutsideWorkingDirectories: false })],
+    ['a mode that comes back', settings, claude({ disableBypassPermissionsMode: 'disable' }), claude({})],
+    ['a switch of Gemini that goes off', '.gemini/settings.json', { security: { disableYoloMode: true } }, { security: { disableYoloMode: false } }],
+    ['one more tool in Gemini', '.gemini/settings.json', { tools: { core: ['read_file'] } }, { tools: { core: ['read_file', 'run_shell_command'] } }],
+    ['a looser sandbox', '.codex/config.toml', { sandbox_mode: 'read-only' }, { sandbox_mode: 'workspace-write' }],
+    ['a question instead of a firm no', '.codex/config.toml', { approval_policy: 'never' }, { approval_policy: 'on-request' }],
+    ['a command that Zed allows by name', '.zed/settings.json', zed({ default: 'deny', always_confirm: [{ pattern: 'rm' }] }), zed({ default: 'deny', always_allow: [{ pattern: 'rm' }] })],
     ['a rule of another tool', settings, claude({ deny: ['Read(.env)'] }), claude({ deny: ['Write'] })],
     ['a path pattern, in which a star stops at a folder', settings, claude({ deny: ['Read(/src/a/*.ts)'] }), claude({ deny: ['Read(/src/*.ts)'] })],
     ['a wider OpenCode rule with a hole', 'opencode.json', opencode(['shell', 'git push *', 'deny']), opencode(['shell', 'git *', 'deny'], ['shell', 'git push *', 'allow'])],
     ['a later rule under another name', 'opencode.json', opencode(['edit', 'src/**', 'deny']), opencode(['edit', 'src/**', 'deny'], ['write', '*', 'allow'])],
   ])('calls %s a loss', (_, file, before, after) => {
     expect(permissionLoss(file, before, after)).toBeDefined();
+  });
+
+  it('compares Gemini rules by what they match and by their priority', () => {
+    const rule = (toolName: string, decision: string, priority: number, commandPrefix?: string) => ({ toolName, decision, priority, ...(commandPrefix && { commandPrefix }) });
+    const toml = (...rules: object[]) => rules.map((r) => '[[rule]]\n' + Object.entries(r).map(([key, value]) => `${key} = ${JSON.stringify(value)}\n`).join('')).join('');
+    const loses = (before: string, after: string) => losesPolicy('.gemini/policies/harness-bridge.toml', before, after);
+    const npm = toml(rule('run_shell_command', 'deny', 300, 'npm test'));
+    expect(loses(npm, toml(rule('run_shell_command', 'deny', 300, 'npm')))).toBe(false);
+    expect(loses(npm, toml(rule('run_shell_command', 'deny', 30), rule('run_shell_command', 'allow', 100, 'npm')))).toBe(true);
+    const mine = { rule: [{ ...rule('run_shell_command', 'deny', 1, 'rm'), denyMessage: 'no' }] };
+    expect(overridesPolicy(mine, { rule: [rule('read_file', 'allow', 100)] })).toBe(false);
+    expect(overridesPolicy(mine, { rule: [rule('run_shell_command', 'allow', 100, 'npm')] })).toBe(false);
+    expect(overridesPolicy(mine, { rule: [rule('run_shell_command', 'allow', 100)] })).toBe(true);
   });
 
   it('compares Codex rules by what they match', () => {
@@ -200,6 +224,11 @@ it.each(['env', 'strip'] as const)('removes literal defaults with --secrets %s',
     TZ: '${TZ:-sk-example123456}',
     OTHER: '${NODE_ENV:-sk-example123456}',
     DEBUG: '${DEBUG:-true}',
+    PATH: '${PATH:-${HOME}/bin}',
+    LANG: '${LANG:-${A:-${B:-sk-example123456}}}',
+    TMP: '${TMP:-sk-example{123456}',
+    SHELL: '${SHELL:-${LOGIN_SHELL}}',
+    PROGRAMS: '${env:ProgramFiles(x86)}',
   };
   await put(src, '.mcp.json', { mcpServers: { s: { command: 'x', env } } });
   const opts: ConvertOptions = { src, out, from: 'claude-code', to: 'claude-code', secrets };
@@ -208,11 +237,23 @@ it.each(['env', 'strip'] as const)('removes literal defaults with --secrets %s',
   expect(text).not.toContain('sk-example');
   expect(JSON.parse(text).mcpServers.s.env).toEqual({
     TOKEN: '${env:API_KEY}', HOME: '{env:HOME}', TZ: '${TZ}', OTHER: '${NODE_ENV}', DEBUG: env.DEBUG,
+    PATH: '${PATH}', LANG: '${LANG}', TMP: '${TMP}', SHELL: env.SHELL, PROGRAMS: env.PROGRAMS,
   });
   expect(result.targets[0]!.diagnostics.some((d) => d.message.includes('literal default'))).toBe(true);
   expect((await check(opts)).inSync).toBe(true);
   const same = await convert({ ...opts, out: src });
   expect(same.targets[0]!.write?.conflicts[0]?.message).toContain('only copy');
+});
+
+it('takes another default of a reference as an update, and none as a loss', async () => {
+  const server = (key: string) => ({ mcpServers: { s: { command: 'x', env: { API_KEY: key } } } });
+  await put(out, '.mcp.json', server('${API_KEY:-old-default-1}'));
+  const opts: ConvertOptions = { src, out, from: 'claude-code', to: 'claude-code' };
+  await put(src, '.mcp.json', server('${API_KEY}'));
+  expect((await convert(opts)).targets[0]!.write?.conflicts[0]?.message).toContain('only copy');
+  await put(src, '.mcp.json', server('${API_KEY:-new-default-2}'));
+  expect((await convert(opts)).targets[0]!.write?.conflicts).toEqual([]);
+  expect(await read(out, '.mcp.json')).toContain('new-default-2');
 });
 
 it('ignores just the nested output after two real conversions and a check', async () => {

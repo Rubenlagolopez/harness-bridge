@@ -31,12 +31,14 @@ const ORDINARY_KEYS = new Set([
 const ORDINARY_VALUE = /^(?:true|false|yes|no|on|off|\d{1,5})$/i;
 const PERMISSION_VALUES = new Set(['allow', 'ask', 'deny']);
 
-const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{env:[A-Za-z_][\w.-]*\}|\$?\{(?:file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
+const REFERENCE = /\$\{\{[^}]*\}\}|\{\{[^}]*\}\}|\$?\{env:(?:(?!:-)[^}])*\}|\$?\{(?:file|input|command):[^}]*\}|\$\{[A-Za-z_][\w.]*\}/g;
 /** `$NAME`, a reference in the headers of an HTTP hook. */
 export const BARE_DOLLAR = /\$[A-Za-z_]\w*/g;
 /** Gemini CLI also expands `%NAME%`, on Windows (gemini-cli.md:295). */
 export const GEMINI_REFERENCE = /\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/g;
-const DEFAULTED_REFERENCE = /((?:\$\{|\$?\{env:)([A-Za-z_][\w.-]*)):-([^}]*)\}/g;
+/** What is inside braces, with up to three more pairs inside, as in `${PATH:-${HOME}/bin}`. */
+const IN_BRACES = [1, 2, 3].reduce((inner) => `(?:[^{}]|\\{${inner}\\})*`, '[^{}]*');
+const DEFAULTED_REFERENCE = new RegExp(`((?:\\$\\{|\\$?\\{env:)([A-Za-z_][\\w.-]*)):-(${IN_BRACES}|[^}]*)\\}`, 'g');
 const AUTH_SCHEME = /^(Bearer|Basic|Token|ApiKey|Digest|Negotiate|Bot)\s+(?=\S)/i;
 
 /** A key outside `env`/`headers` whose string value is a secret. */
@@ -63,7 +65,7 @@ export type ValueClass =
 export function classifyValue(key: string, value: string, bare?: RegExp): ValueClass {
   // Inspect defaults even for ordinary keys like TZ. Preserve the target's reference syntax.
   const withoutDefaults = value.replace(DEFAULTED_REFERENCE, (match, ref: string, name: string, fallback: string) =>
-    fallback === '' || (!SECRET_VALUE_KEYS.test(name) && ORDINARY_VALUE.test(fallback)) ? match : ref + '}',
+    !hasLiteral('secret', fallback, bare) || (!SECRET_VALUE_KEYS.test(name) && ORDINARY_VALUE.test(fallback)) ? match : ref + '}',
   );
   if (isOrdinary(key, withoutDefaults)) return { kind: 'safe', value: withoutDefaults };
   const text = withoutDefaults.replace(DEFAULTED_REFERENCE, '$1}');
@@ -78,11 +80,13 @@ export function classifyValue(key: string, value: string, bare?: RegExp): ValueC
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date);
 
-const literalIn = (bare?: RegExp) => (key: string, value: unknown): boolean => {
-  if (typeof value !== 'string' && typeof value !== 'number') return false;
-  const found = classifyValue(key, String(value), bare);
-  return found.kind !== 'safe' || found.value !== String(value);
-};
+/** True for literal text, also when it is only the default of a reference. */
+function hasLiteral(key: string, value: string, bare?: RegExp): boolean {
+  const found = classifyValue(key, value, bare);
+  return found.kind !== 'safe' || found.value !== value;
+}
+const literalIn = (bare?: RegExp) => (key: string, value: unknown): boolean =>
+  (typeof value === 'string' || typeof value === 'number') && hasLiteral(key, String(value), bare);
 
 /** Objects whose entries are MCP servers. */
 export const SERVER_MAPS = ['mcpServers', 'mcp_servers', 'context_servers', 'mcp', 'servers'];
@@ -178,7 +182,7 @@ export function lostSecrets(format: 'json' | 'toml' | 'yaml', before: ConfigVers
     const isEntry = path.some((part, i) => /^\d+$/.test(part) && !isArgumentList(path[i - 1]));
     const now = at(after.value, path);
     if (typeof now !== 'string' || isEntry || !isSameServer(path)) return false;
-    return isPart ? findSecrets(now).length > 0 : now !== '' && classifyValue('secret', now, bare).kind === 'literal';
+    return isPart ? findSecrets(now).length > 0 : classifyValue('secret', now, bare).kind !== 'mixed' && hasLiteral('secret', now, bare);
   };
   const inFields = configSecrets(before.value, bare).filter((found) => isGone(found.value));
   const inComments = commentedSecrets(format, before.text).filter(isGone);
