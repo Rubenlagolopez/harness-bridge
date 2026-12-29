@@ -6,20 +6,44 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-29
+
+**Before you upgrade:** a conversion that would remove, switch off or override
+an existing permission restriction now stops with exit `1` for that target
+until you pass `--force`, and an unreadable source folder stops `convert` and
+`check` before anything is written. `--secrets env` and `--secrets strip` also
+remove text defaults from references such as `${NAME:-value}`, including in
+ordinary settings like `TZ`. Set those variables yourself. `--report` now
+refuses a path that collides with an input, the config or a planned file.
+
 ### Fixed
 
-- Require `--force` for changes that could remove or override existing
-  permission restrictions. Report the risk in `convert`, dry runs and `check`.
-- Stop before writing when a source directory cannot be listed.
-- Confine source reads to the source directory, including linked parents.
-  Report unsafe links, special files and files over 16 MiB.
-- Remove literal defaults from plain and `env:` references in both secret
-  rewrite modes, including references to ordinary settings such as `TZ`.
-- Exclude nested output directories on subsequent conversions and checks.
-- Refuse `--report` collisions with inputs, project config or planned output
-  before writing anything, including during a dry run or `check`.
-- Check disabled MCP servers against the planned merge, Claude project and
-  local settings, and OpenCode V2 entries in JSON and JSONC.
+- **Permission restrictions are protected across conversions.** If a conversion
+  would remove an existing restriction in the target's files (such as `deny`,
+  `ask` or `disableYoloMode`), switch it off, including sandbox modes, or
+  override all of it with a new rule, that target is a conflict: nothing is
+  written for it and the exit code is `1`. `--force` writes anyway; `check` and
+  `convert --dry-run` report the conflict too. A wider rule that is at least as
+  strict keeps a narrower one, for example `git *` for `git push *`, and a new
+  rule that allows only a part is merged as before.
+- `convert` and `check` stop before writing anything when a source folder
+  cannot be listed. Before, they went on without those files.
+- Sources are read only inside the source folder, also for fixed paths such as
+  `CLAUDE.md` and for linked folders. Links that lead outside, special files
+  and files over 16 MiB are skipped and reported.
+- `--secrets env` and `--secrets strip` remove the default value from
+  references such as `${NAME:-value}`, `${env:NAME:-value}` and
+  `{env:NAME:-value}` in ordinary settings too, such as `TZ`, because it could
+  be a secret. A switch such as `true`, a short number and a default that is
+  only another reference stay. Set the variable if you relied on a default.
+- An output folder inside the source folder is no longer read as a source.
+- `--report` refuses a path that is also an input, the loaded config or a
+  planned output file, and a name that would be read as configuration later,
+  such as `opencode.jsonc`. It does so before anything is written, also in a
+  dry run, in `check` and with `--force`.
+- The check for disabled MCP servers that would still be on looks at the merged
+  result, at both Claude settings files, at Gemini's `mcp.excluded`, and at
+  OpenCode V1 and V2 entries in JSON and JSONC.
 
 ## [0.3.0] - 2026-12-26
 

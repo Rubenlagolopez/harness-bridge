@@ -1,6 +1,6 @@
 # harness-bridge — Development Roadmap
 
-Status: v0.3.0 (2026-12-26).
+Status: v0.3.1 (2026-12-29).
 Scope: everything still open after the v0.2.0 release and the two audits —
 correctness follow-ups, fidelity, DX/safety, new artifact kinds and harnesses,
 and release engineering. See [`AUDIT.md`](AUDIT.md) and
